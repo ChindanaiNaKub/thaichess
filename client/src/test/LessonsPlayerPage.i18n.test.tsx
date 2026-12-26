@@ -25,7 +25,17 @@ vi.mock('../lib/lessonPuzzles', () => ({
 
 vi.mock('../lib/lessonProgress', () => ({
   useLessonProgress: () => ({
-    completedLessonSet: new Set<string>(),
+    completedLessonSet: new Set([
+      'board-and-battlefield',
+      'pawn-basics',
+      'knight-basics',
+      'rook-basics',
+      'khon-basics',
+      'met-basics',
+      'values-captures-and-safety',
+      'check-and-checkmate',
+      'opening-principles',
+    ]),
     startedLessonSet: new Set<string>(),
     visitLesson: vi.fn(),
     completeLesson: vi.fn(),
