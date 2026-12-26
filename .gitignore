@@ -53,6 +53,14 @@ Thumbs.db
 *.tmp
 *.temp
 .cache/
+
+# Local leftovers (arena shim, planning notes, screenshots, Search Console dumps)
+scripts/uci-bot-shim
+scripts/uci-bot-shim.ts
+tasks/
+/--full-page
+thaichess.dev-Coverage-*/
+thaichess.dev-Coverage-*.zip
 assets/
 !client/src/assets/
 !client/src/assets/pieces/
