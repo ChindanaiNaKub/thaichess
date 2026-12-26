@@ -49,7 +49,7 @@ export interface BotDialogueRules {
 }
 
 export interface BotAvatarDefinition {
-  asset?: string | null;
+  winkfold: string;
   monogram: string;
   sigil: string;
   colors: [string, string];
@@ -177,7 +177,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Heir of Amber Court',
     rating: 420,
     avatar: {
-      asset: '/bot-avatars/saman-noi.svg',
+      winkfold: 'profiles/first-curl',
       monogram: 'SN',
       sigil: 'Buffalo Calf',
       colors: ['#7F1D1D', '#F59E0B'],
@@ -260,7 +260,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Tactician of Reed Market',
     rating: 560,
     avatar: {
-      asset: '/bot-avatars/mae-mali.svg',
+      winkfold: 'profiles/tabby-cat',
       monogram: 'MM',
       sigil: 'Market Cat',
       colors: ['#FB923C', '#0F766E'],
@@ -343,7 +343,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Watch of Lotus Gate',
     rating: 760,
     avatar: {
-      asset: '/bot-avatars/krailert.svg',
+      winkfold: 'profiles/floppy-dog',
       monogram: 'KR',
       sigil: 'Gate Hound',
       colors: ['#1F2937', '#64748B'],
@@ -426,7 +426,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Scholar of Lantern Cloister',
     rating: 980,
     avatar: {
-      asset: '/bot-avatars/phra-suman.svg',
+      winkfold: 'profiles/square-frames',
       monogram: 'PS',
       sigil: 'Cloister Owl',
       colors: ['#A16207', '#14532D'],
@@ -509,7 +509,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Matron of Riverlight Sala',
     rating: 1120,
     avatar: {
-      asset: '/bot-avatars/mekhala-saeng.svg',
+      winkfold: 'profiles/silver-bun',
       monogram: 'MS',
       sigil: 'River Elephant',
       colors: ['#312E81', '#0F766E'],
@@ -592,7 +592,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Captain of the Red Frontier',
     rating: 1360,
     avatar: {
-      asset: '/bot-avatars/kiet-archive.svg',
+      winkfold: 'profiles/blue-visor',
       monogram: 'WI',
       sigil: 'Fighting Cock',
       colors: ['#7C2D12', '#991B1B'],
@@ -675,7 +675,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Whisper of the Mirror Court',
     rating: 1520,
     avatar: {
-      asset: '/bot-avatars/marut-rattanak.svg',
+      winkfold: 'profiles/combed-side-part',
       monogram: 'MR',
       sigil: 'Black Panther',
       colors: ['#581C87', '#1D4ED8'],
@@ -758,7 +758,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Archivist of the Elephant Ledger',
     rating: 1660,
     avatar: {
-      asset: '/bot-avatars/laksit-prasert.svg',
+      winkfold: 'profiles/warm-receding',
       monogram: 'LP',
       sigil: 'Ledger Tortoise',
       colors: ['#1F2937', '#92400E'],
@@ -841,7 +841,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Strategist of Lotus Palace',
     rating: 1810,
     avatar: {
-      asset: '/bot-avatars/chanin-surasi.svg',
+      winkfold: 'profiles/brush-pompadour',
       monogram: 'CS',
       sigil: 'Palace Peacock',
       colors: ['#7C3AED', '#B45309'],
@@ -924,7 +924,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Mistress of the Moon Pavilion',
     rating: 1940,
     avatar: {
-      asset: '/bot-avatars/lalin-busaba.svg',
+      winkfold: 'profiles/victory-roll',
       monogram: 'LB',
       sigil: 'Moon Hare',
       colors: ['#F3EFFF', '#0F172A'],
@@ -1007,7 +1007,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Keeper of the Emerald Archive',
     rating: 2110,
     avatar: {
-      asset: '/bot-avatars/khun-intharat.svg',
+      winkfold: 'profiles/felt-fedora',
       monogram: 'KI',
       sigil: 'Emerald Viper',
       colors: ['#34D399', '#064E3B'],
@@ -1060,7 +1060,7 @@ export const BOT_PERSONAS: readonly BotPersona[] = [
     title: 'Grandmaster of the Royal Hall',
     rating: 2260,
     avatar: {
-      asset: '/bot-avatars/ajarn-krailert.svg',
+      winkfold: 'profiles/charcoal-fade',
       monogram: 'AK',
       sigil: 'Royal Hornbill',
       colors: ['#111827', '#B91C1C'],
