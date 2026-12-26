@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { getPuzzleProgressSummary } from '../lib/puzzleProgressSummary';
-import { PUZZLES } from '@shared/puzzles';
+import { PUZZLES } from '@shared/puzzlesRuntime';
 
 describe('puzzleProgress summary', () => {
   it('computes success rate and adaptive difficulty from attempts', () => {

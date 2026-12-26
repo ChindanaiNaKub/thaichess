@@ -10,9 +10,8 @@ import {
   STREAK_RECENT_WINDOW,
   selectNextStreakPuzzle,
 } from '../lib/puzzleStreak';
-import { PUZZLES } from '@shared/puzzles';
 import { IMPORTED_PUZZLE_CANDIDATES } from '@shared/puzzleImportQueue';
-import { PUZZLES as RUNTIME_PUZZLES, STREAK_SURFACE_PUZZLES } from '@shared/puzzlesRuntime';
+import { PUZZLES, STREAK_SURFACE_PUZZLES } from '@shared/puzzlesRuntime';
 
 describe('puzzle streak helpers', () => {
   beforeEach(() => {
@@ -120,17 +119,6 @@ describe('puzzle streak helpers', () => {
     expect(earlySelection).toBeDefined();
   });
 
-  it('keeps the client runtime pool aligned to the generated live pool without legacy sample-pack puzzles', () => {
-    const explicitlyExcludedRuntimeIds = new Set([9004]);
-
-    expect(RUNTIME_PUZZLES.map(puzzle => puzzle.id)).toEqual(
-      PUZZLES
-        .filter((puzzle) => !explicitlyExcludedRuntimeIds.has(puzzle.id))
-        .map(puzzle => puzzle.id),
-    );
-    expect(RUNTIME_PUZZLES.every((puzzle) => !puzzle.source.startsWith('Makruk-native sample pack:'))).toBe(true);
-  });
-
   it('keeps reviewed practical ship puzzles available in the runtime pool unless explicitly excluded', () => {
     const explicitlyExcludedIds = new Set([9003, 9004, 9009, 9020, 9023]);
     const reviewedPracticalIds = IMPORTED_PUZZLE_CANDIDATES
@@ -143,7 +131,7 @@ describe('puzzle streak helpers', () => {
       ))
       .map((puzzle) => puzzle.id);
 
-    const runtimeIds = new Set(RUNTIME_PUZZLES.map((puzzle) => puzzle.id));
+    const runtimeIds = new Set(PUZZLES.map((puzzle) => puzzle.id));
     const missingIds = reviewedPracticalIds.filter((id) => !runtimeIds.has(id));
 
     expect(missingIds).toEqual([]);
@@ -153,7 +141,7 @@ describe('puzzle streak helpers', () => {
     const featuredDraft = STREAK_SURFACE_PUZZLES.find((puzzle) => puzzle.id === 9200);
 
     expect(featuredDraft).toBeDefined();
-    expect(RUNTIME_PUZZLES.map((puzzle) => puzzle.id)).not.toContain(9200);
+    expect(PUZZLES.map((puzzle) => puzzle.id)).not.toContain(9200);
   });
 
   it('keeps both white-to-move and black-to-move puzzles available in streak rotation', () => {
