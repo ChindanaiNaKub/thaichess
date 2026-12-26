@@ -496,6 +496,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'puzzle.previous': 'ก่อนหน้า',
   'puzzle.all_puzzles': 'ปริศนาทั้งหมด',
   'puzzle.back_to_lessons': 'กลับไปบทเรียน',
+  'puzzle.back_to_puzzles': 'กลับไปปริศนา',
   'puzzle.not_found': 'ไม่พบปริศนา',
   'puzzle.back': 'กลับไปปริศนา',
   'puzzle.lesson': 'บทเรียน',

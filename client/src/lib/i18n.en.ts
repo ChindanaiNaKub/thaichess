@@ -523,6 +523,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'puzzle.previous': 'Previous',
   'puzzle.all_puzzles': 'All Puzzles',
   'puzzle.back_to_lessons': 'Back to Lessons',
+  'puzzle.back_to_puzzles': 'Back to Puzzles',
   'puzzle.not_found': 'Puzzle not found',
   'puzzle.back': 'Back to Puzzles',
   'puzzle.lesson': 'Lesson',
