@@ -177,7 +177,7 @@ export class GameManager {
     gameId: string,
     socketId: string,
     options: { playerId?: string; userId?: string | null; displayName?: string | null; rating?: number | null } = {},
-  ): Promise<{ room: GameRoom; color: PieceColor; reconnected: boolean } | null> {
+  ): Promise<{ room: GameRoom; color: PieceColor; reconnected: boolean; displacedSocketId?: string | null } | null> {
     const previousLock = this.joinGameLocks.get(gameId);
     const waitForPreviousLock = previousLock?.catch(() => undefined) ?? Promise.resolve();
     const currentLock = createDeferredLock();
@@ -204,8 +204,9 @@ export class GameManager {
 
       // Reconnection: restore the player's seat using the durable player id.
       if (room.whitePlayerId === playerId) {
-        if (room.white && room.white !== socketId) {
-          this.socketGames.delete(room.white);
+        const displacedSocketId = room.white && room.white !== socketId ? room.white : null;
+        if (displacedSocketId) {
+          this.socketGames.delete(displacedSocketId);
         }
         room.white = socketId;
         room.whiteUserId = options.userId ?? room.whiteUserId;
@@ -219,12 +220,13 @@ export class GameManager {
           lastSeenAt: Date.now(),
         });
         this.touchGame(gameId);
-        return { room, color: 'white', reconnected: true };
+        return { room, color: 'white', reconnected: true, displacedSocketId };
       }
 
       if (room.blackPlayerId === playerId) {
-        if (room.black && room.black !== socketId) {
-          this.socketGames.delete(room.black);
+        const displacedSocketId = room.black && room.black !== socketId ? room.black : null;
+        if (displacedSocketId) {
+          this.socketGames.delete(displacedSocketId);
         }
         room.black = socketId;
         room.blackUserId = options.userId ?? room.blackUserId;
@@ -238,7 +240,7 @@ export class GameManager {
           lastSeenAt: Date.now(),
         });
         this.touchGame(gameId);
-        return { room, color: 'black', reconnected: true };
+        return { room, color: 'black', reconnected: true, displacedSocketId };
       }
 
       // Atomic: Try to join as white (now protected by lock)

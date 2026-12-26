@@ -356,6 +356,24 @@ describe('socket entry handlers', () => {
     expect(ioMock.to('black-old').emitMock).toHaveBeenCalledWith('opponent_reconnected');
   });
 
+  it('notifies the displaced tab when a second socket reclaims the same player seat', async () => {
+    const room = gameManager.createGame(timeControl, {
+      ownerSocketId: 'white-tab-1',
+      ownerPlayerId: 'guest_white',
+      ownerColorPreference: 'white',
+    });
+
+    const firstTab = connectSocket('white-tab-1', null, 'guest_white');
+    const secondTab = connectSocket('white-tab-2', null, 'guest_white');
+    await secondTab.trigger('join_game', { gameId: room.id });
+
+    expect(gameManager.getGame(room.id)?.white).toBe('white-tab-2');
+    expect(ioMock.to('white-tab-1').emitMock).toHaveBeenCalledWith('error', {
+      message: 'Seat taken by another tab.',
+    });
+    expect(firstTab.id).toBe('white-tab-1');
+  });
+
   it('lets spectators join read-only and receive live updates without becoming players', async () => {
     const room = gameManager.createGame(timeControl);
     await gameManager.joinGame(room.id, 'white-socket');

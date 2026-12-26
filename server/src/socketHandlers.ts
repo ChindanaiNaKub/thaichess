@@ -503,8 +503,12 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
           return;
         }
 
-        const { room, color, reconnected } = result;
+        const { room, color, reconnected, displacedSocketId } = result;
         socket.join(gameId);
+
+        if (displacedSocketId) {
+          deps.io.to(displacedSocketId).emit('error', { message: 'Seat taken by another tab.' });
+        }
 
         if (reconnected) {
           deps.monitoring.recordEvent('game.reconnectSuccess', 'game_reconnect_success', {
