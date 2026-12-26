@@ -981,7 +981,10 @@ export class GameManager {
     }
   }
 
-  cleanupOldGames(hooks: { onDisconnectedExpired?: (room: GameRoom) => void } = {}): void {
+  cleanupOldGames(hooks: {
+    onDisconnectedExpired?: (room: GameRoom) => void;
+    onRoomDeleted?: (room: GameRoom) => void;
+  } = {}): void {
     const now = Date.now();
     for (const [id, room] of this.games) {
       const lastActivity = this.roomLastActivity.get(id) ?? room.createdAt;
@@ -998,6 +1001,7 @@ export class GameManager {
           this.finalizeAbandonedGame(room, id, whiteDisconnectedAt, blackDisconnectedAt);
           hooks.onDisconnectedExpired?.(room);
         }
+        hooks.onRoomDeleted?.(room);
         this.deleteGame(id, room);
       }
     }

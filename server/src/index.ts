@@ -227,6 +227,12 @@ cleanupIntervals.push(setInterval(() => {
           logError('expired_game_persistence_failed', error, { gameId: room.id });
         });
     },
+    onRoomDeleted: (room) => {
+      if (room.status !== 'waiting') return;
+      for (const socketId of [room.white, room.black, ...room.spectators]) {
+        if (socketId) io.to(socketId).emit('error', { message: 'Game not found' });
+      }
+    },
   });
 }, 1800000));
 // Cleanup stale matchmaking entries every minute
