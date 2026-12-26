@@ -184,6 +184,11 @@ describe('better-auth email otp', () => {
       }),
     });
 
+    expect(enableTwoFactor.method).toBe('totp');
+    if (enableTwoFactor.method !== 'totp') {
+      throw new Error('Expected TOTP setup details.');
+    }
+
     expect(enableTwoFactor.totpURI).toContain('otpauth://totp/');
     expect(enableTwoFactor.backupCodes.length).toBeGreaterThan(0);
 

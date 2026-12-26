@@ -229,8 +229,13 @@ function useAccountPageScreen() {
         throw response.error;
       }
 
-      setAdminSetupUri(response.data?.totpURI ?? '');
-      setPendingAdminBackupCodes(response.data?.backupCodes ?? []);
+      const setup = response.data;
+      if (setup?.method !== 'totp') {
+        throw new Error('Expected TOTP setup details.');
+      }
+
+      setAdminSetupUri(setup.totpURI);
+      setPendingAdminBackupCodes(setup.backupCodes);
       setAdminSecurityMessage(t('account.admin_security_setup_started'));
     } catch {
       setAdminSecurityError(t('account.admin_security_setup_failed'));
