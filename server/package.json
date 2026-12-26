@@ -16,8 +16,8 @@
     "generate:puzzle-loop": "nub src/scripts/runPuzzleLoop.ts",
     "validate:puzzles": "nub src/scripts/validatePuzzles.ts",
     "validate:puzzle-candidates": "nub src/scripts/validatePuzzleCandidates.ts",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint": "oxlint .",
+    "lint:fix": "oxlint . --fix"
   },
   "dependencies": {
     "@better-auth/core": "^1.6.25",
@@ -39,7 +39,7 @@
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.0",
     "@types/uuid": "^10.0.0",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "optionalDependencies": {
     "@libsql/linux-x64-gnu": "^0.5.28"

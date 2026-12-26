@@ -7,10 +7,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@shared': path.resolve(__dirname, '../shared'),
+      '@shared': path.resolve(import.meta.dirname, '../shared'),
     },
   },
   test: {
+    dir: './src',
     globals: true,
     environment: 'jsdom',
     environmentOptions: {
@@ -20,6 +21,12 @@ export default defineConfig({
       },
     },
     setupFiles: ['./src/test/setup.ts'],
+    forceRerunTriggers: [
+      '**/package.json',
+      '**/{vitest,vite}.config.*',
+      'src/test/setup.ts',
+      'public/engines/**',
+    ],
     include: ['**/*.{test,spec}.{js,jsx,ts,tsx}'],
     exclude: ['node_modules', 'dist', 'e2e', '**/*.bench.test.ts'],
     benchmark: {

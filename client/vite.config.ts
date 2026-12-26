@@ -20,18 +20,20 @@ export default defineConfig(({ command }) => {
             'import.meta.env.PROD': 'true',
             'import.meta.env.MODE': JSON.stringify('production'),
           },
-          esbuild: {
-            jsxDev: false,
+          oxc: {
+            jsx: {
+              development: false,
+            },
           },
         }
       : {}),
 
     // Monorepo: shared `.env` / `.env.example` live at the repo root (not client/).
-    envDir: path.resolve(__dirname, '..'),
+    envDir: path.resolve(import.meta.dirname, '..'),
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        '@shared': path.resolve(__dirname, '../shared'),
+        '@shared': path.resolve(import.meta.dirname, '../shared'),
       },
     },
     worker: {
