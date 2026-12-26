@@ -34,19 +34,17 @@ function isGuestCredentials(value: unknown): value is GuestCredentials {
 function readStoredGuestCredentials(): GuestCredentials | null {
   if (typeof window === 'undefined') return null;
 
-  const stored = window.localStorage.getItem(GUEST_CREDENTIALS_STORAGE_KEY);
-  if (!stored) return null;
-
   try {
+    const stored = window.localStorage.getItem(GUEST_CREDENTIALS_STORAGE_KEY);
+    if (!stored) return null;
+
     const parsed: unknown = JSON.parse(stored);
     if (isGuestCredentials(parsed)) return parsed;
-  } catch {
     window.localStorage.removeItem(GUEST_CREDENTIALS_STORAGE_KEY);
     return null;
+  } catch {
+    return null;
   }
-
-  window.localStorage.removeItem(GUEST_CREDENTIALS_STORAGE_KEY);
-  return null;
 }
 
 async function requestGuestCredentials(): Promise<GuestCredentials> {
@@ -93,6 +91,15 @@ export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(get
   timeout: 10000,
   auth: {},
 });
+
+export function getGuestAuthHeaders(): Record<string, string> {
+  const credentials = readStoredGuestCredentials();
+  if (!credentials) return {};
+  return {
+    'x-guest-player-id': credentials.playerId,
+    'x-guest-token': credentials.token,
+  };
+}
 
 export function connectSocket() {
   void ensureGuestCredentials().then((credentials) => {

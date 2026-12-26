@@ -32,6 +32,7 @@ vi.mock('../database', () => ({
 
 vi.mock('../auth', () => ({
   getAuthenticatedUser: vi.fn(async () => null),
+  getAuthenticatedPlayer: vi.fn(async () => null),
 }));
 
 describe('games routes query validation', () => {
@@ -44,6 +45,7 @@ describe('games routes query validation', () => {
     databaseMocks.getPositionGames.mockResolvedValue({ games: [], total: 0 });
 
     const app = express();
+    app.use(express.json());
     app.use(createGamesRouter({
       gameManager: {
         getGame: () => null,
@@ -74,6 +76,23 @@ describe('games routes query validation', () => {
         resolve();
       });
     });
+  });
+
+  it('rejects unauthenticated bot and local game saves', async () => {
+    const botResponse = await fetch(`${baseUrl}/api/games/bot`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    const localResponse = await fetch(`${baseUrl}/api/games/local`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+
+    expect(botResponse.status).toBe(401);
+    expect(localResponse.status).toBe(401);
+    expect(databaseMocks.saveCompletedGame).not.toHaveBeenCalled();
   });
 
   it('rejects invalid game search query parameters with 400', async () => {

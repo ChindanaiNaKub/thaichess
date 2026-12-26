@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Move, Board } from '@shared/types';
+import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/socket';
 
 export interface LocalGameResult {
   id: string;
@@ -15,9 +16,11 @@ export interface LocalGameResult {
 
 // API function for saving local game result
 async function saveLocalGame(result: LocalGameResult): Promise<void> {
+  await ensureGuestCredentials().catch(() => null);
   const response = await fetch('/api/games/local', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...getGuestAuthHeaders() },
     body: JSON.stringify(result),
   });
 

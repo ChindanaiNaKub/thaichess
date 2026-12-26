@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MoveSchema } from './types';
 
 /**
  * API Endpoint Validation Schemas
@@ -112,7 +113,7 @@ export const SaveBotGameSchema = z.object({
     .min(1)
     .max(100)
     .optional(),
-  moves: z.array(z.any()),
+  moves: z.array(MoveSchema).max(240, 'Too many moves for one game'),
   finalBoard: z.array(z.any()).min(1, 'Final board is required'),
   moveCount: z.number().int().min(0).optional(),
   timeControl: z.object({
@@ -141,7 +142,7 @@ export const SaveLocalGameSchema = z.object({
     .max(50, 'Black player name too long')
     .optional()
     .transform((name) => name?.trim()),
-  moves: z.array(z.any()),
+  moves: z.array(MoveSchema).max(240, 'Too many moves for one game'),
   finalBoard: z.array(z.any()).min(1, 'Final board is required'),
   moveCount: z.number().int().min(0).optional(),
   timeControl: z.object({

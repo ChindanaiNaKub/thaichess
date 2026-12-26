@@ -1,7 +1,7 @@
 import { Router, type RequestHandler } from 'express';
 import type { AuthUser } from '../database';
 import { recordFairPlayEvent } from '../database';
-import { getAuthenticatedUser } from '../auth';
+import { getAuthenticatedPlayer, getAuthenticatedUser } from '../auth';
 import { analyzeGameWithEngine, analyzePositionWithEngine, getBotMoveWithEngine } from '../engineGateway';
 import type { GameManager } from '../gameManager';
 import { logError, logWarn } from '../logger';
@@ -15,6 +15,8 @@ export interface AnalysisRouterDeps {
   analysisLimiter: RequestHandler;
   gameReviewLimiter: RequestHandler;
   positionAnalysisLimiter: RequestHandler;
+  botMoveLimiter?: RequestHandler;
+  requireTrustedWriteOriginMiddleware?: RequestHandler;
 }
 
 async function enforceAnalysisFairPlayPolicy(
@@ -55,6 +57,9 @@ async function enforceAnalysisFairPlayPolicy(
 
 export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
   const { gameManager, analysisLimiter, gameReviewLimiter, positionAnalysisLimiter } = deps;
+  const botMoveLimiter = deps.botMoveLimiter ?? analysisLimiter;
+  const requireTrustedWriteOriginMiddleware = deps.requireTrustedWriteOriginMiddleware
+    ?? ((_req, _res, next) => next());
   const router = Router();
 
   router.post('/api/analysis/game', analysisLimiter, gameReviewLimiter, async (req, res) => {
@@ -165,7 +170,12 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
     res.json(analysis);
   });
 
-  router.post('/api/bot/move', analysisLimiter, async (req, res) => {
+  router.post('/api/bot/move', requireTrustedWriteOriginMiddleware, botMoveLimiter, async (req, res) => {
+    const player = await getAuthenticatedPlayer(req);
+    if (!player) {
+      res.status(401).json({ error: 'Sign in or start a guest session before requesting a bot move.' });
+      return;
+    }
     if (await enforceAnalysisFairPlayPolicy(gameManager, req, res)) return;
 
     const parseResult = BotMoveSchema.safeParse(req.body);
