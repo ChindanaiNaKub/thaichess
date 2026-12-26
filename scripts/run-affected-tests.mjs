@@ -1,6 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
+const repoRoot = path.resolve(import.meta.dirname, '..');
+
 const workspace = process.argv[2];
 if (workspace !== 'client' && workspace !== 'server') {
   console.error('Usage: node scripts/run-affected-tests.mjs <client|server>');
@@ -8,7 +10,7 @@ if (workspace !== 'client' && workspace !== 'server') {
 }
 
 const baseRef = process.env.BASE_REF;
-const cwd = path.resolve(workspace);
+const cwd = path.join(repoRoot, workspace);
 const vitestArgs = workspace === 'server' ? ['vitest', 'run', '--config', 'vitest.config.ts'] : ['vitest', 'run'];
 
 function run(extra) {
@@ -22,7 +24,7 @@ function report(result) {
 
 function hasVerifiedBase() {
   if (!baseRef) return false;
-  const check = spawnSync('git', ['rev-parse', '--verify', baseRef], { stdio: 'ignore' });
+  const check = spawnSync('git', ['rev-parse', '--verify', baseRef], { cwd: repoRoot, stdio: 'ignore' });
   return check.status === 0;
 }
 

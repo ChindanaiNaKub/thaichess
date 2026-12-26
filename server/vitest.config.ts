@@ -15,8 +15,8 @@ export default defineConfig({
     forceRerunTriggers: [
       '**/package.json',
       '**/{vitest,vite}.config.*',
-      '../client/public/engines/**',
-      '../scripts/**',
+      '**/client/public/engines/**',
+      '**/scripts/**',
     ],
     restoreMocks: true,
     clearMocks: true,
