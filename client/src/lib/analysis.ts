@@ -131,9 +131,12 @@ export async function requestBotMove(
     counting: state.counting,
   });
 
+  const { ensureGuestCredentials, getGuestAuthHeaders } = await import('./socket');
+  await ensureGuestCredentials().catch(() => null);
   const response = await fetch('/api/bot/move', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...getGuestAuthHeaders() },
     signal: options?.signal,
     body: JSON.stringify({
       position: serialized.position,

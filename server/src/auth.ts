@@ -109,6 +109,21 @@ export async function getAuthenticatedUser(req: Request): Promise<AuthUser | nul
   return getAuthenticatedUserFromCookieHeader(req.headers.cookie);
 }
 
+export async function getAuthenticatedPlayer(req: Request): Promise<{ user: AuthUser | null; guestPlayerId: string | null } | null> {
+  const user = await getAuthenticatedUser(req);
+  if (user) {
+    return { user, guestPlayerId: null };
+  }
+
+  const guestPlayerId = req.get('x-guest-player-id');
+  const guestToken = req.get('x-guest-token');
+  if (verifyGuestCredentials(guestPlayerId, guestToken)) {
+    return { user: null, guestPlayerId: guestPlayerId ?? null };
+  }
+
+  return null;
+}
+
 export async function getAuthenticatedUserFromCookieHeader(cookieHeader?: string): Promise<AuthUser | null> {
   const betterAuthUser = await getBetterAuthUserFromCookieHeader(cookieHeader);
   if (betterAuthUser) {

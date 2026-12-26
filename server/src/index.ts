@@ -134,6 +134,14 @@ const positionAnalysisLimiter = rateLimit({
   message: { error: 'Too many position analysis requests. Please slow down.' },
 });
 
+const botMoveLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 8,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many bot move requests. Please slow down.' },
+});
+
 const gameManager = new GameManager();
 const matchmaking = new MatchmakingQueue();
 const socketRateLimiter = new SocketRateLimiter();
@@ -298,12 +306,14 @@ io.on('connection', createSocketConnectionHandler({
 }));
 
 // --- REST API (domain routers) ---
-app.use(createGamesRouter({ gameManager }));
+app.use(createGamesRouter({ gameManager, requireTrustedWriteOriginMiddleware }));
 app.use(createAnalysisRouter({
   gameManager,
   analysisLimiter,
   gameReviewLimiter,
   positionAnalysisLimiter,
+  botMoveLimiter,
+  requireTrustedWriteOriginMiddleware,
 }));
 app.use(createLeaderboardRouter({
   monitoring,
