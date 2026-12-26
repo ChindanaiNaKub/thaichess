@@ -344,6 +344,8 @@ app.use(createLeaderboardRouter({
   monitoring,
   getStartupState: () => startupState,
   getStartupError: () => startupError,
+  gameManager,
+  getActiveSocketCount: () => io.engine.clientsCount,
 }));
 app.use(createAuthRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createFairPlayRouter({ gameManager, requireTrustedWriteOriginMiddleware }));

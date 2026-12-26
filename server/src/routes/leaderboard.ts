@@ -3,10 +3,10 @@ import {
   getLeaderboard,
   getLeaderboardCount,
   getStats,
-  getDatabaseStats,
   pingDatabase,
 } from '../database';
 import type { MonitoringStore } from '../monitoring';
+import type { GameManager } from '../gameManager';
 import { logError } from '../logger';
 import { normalizeLeaderboardLimit, normalizeLeaderboardPage } from '../leaderboardPagination';
 
@@ -16,10 +16,12 @@ export interface LeaderboardRouterDeps {
   monitoring: MonitoringStore;
   getStartupState: () => StartupState;
   getStartupError: () => string | null;
+  gameManager?: GameManager;
+  getActiveSocketCount?: () => number;
 }
 
 export function createLeaderboardRouter(deps: LeaderboardRouterDeps): Router {
-  const { monitoring, getStartupState, getStartupError } = deps;
+  const { monitoring, getStartupState } = deps;
   const router = Router();
 
   router.get('/api/leaderboard', async (req, res) => {
@@ -37,7 +39,25 @@ export function createLeaderboardRouter(deps: LeaderboardRouterDeps): Router {
     res.json(stats);
   });
 
-  router.get('/api/metrics', (_req, res) => {
+  router.get('/api/metrics', (req, res) => {
+    const metricsToken = process.env.METRICS_TOKEN?.trim();
+    const providedToken = req.get('x-metrics-token') || req.query.token;
+    const remoteAddress = req.ip || req.socket.remoteAddress || '';
+    const loopback = remoteAddress === '127.0.0.1' || remoteAddress === '::1' || remoteAddress === '::ffff:127.0.0.1';
+    const tokenOk = Boolean(metricsToken) && providedToken === metricsToken;
+    if (!loopback && !tokenOk) {
+      res.status(404).json({ error: 'Not found' });
+      return;
+    }
+
+    if (deps.gameManager) {
+      const counts = deps.gameManager.getGameCounts();
+      monitoring.setActiveGames(counts.waiting + counts.playing);
+    }
+    if (deps.getActiveSocketCount) {
+      monitoring.setActiveSocketConnections(deps.getActiveSocketCount());
+    }
+
     res.set('Content-Type', 'text/plain');
     res.send(monitoring.getPrometheusMetrics());
   });
@@ -50,11 +70,9 @@ export function createLeaderboardRouter(deps: LeaderboardRouterDeps): Router {
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
       startupState: getStartupState(),
-      startupError: getStartupError(),
       dependencies: {
         database: 'unknown' as 'ok' | 'error',
       },
-      databaseStats: getDatabaseStats(),
     };
 
     try {
