@@ -1,6 +1,7 @@
 export const TH_TRANSLATIONS: Record<string, string> = {
   // Common
   'app.name': 'หมากรุก',
+  'app.skip_to_content': 'ข้ามไปยังเนื้อหาหลัก',
   'app.tagline': 'หมากรุกไทย — เล่นได้ทันที',
   'nav.play': 'เล่น',
   'nav.watch': 'ชมสด',
@@ -269,6 +270,8 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'bot.you_won': 'คุณชนะ!',
   'bot.bot_wins': 'บอทชนะ',
   'bot.resign': '⚐ ยอมแพ้',
+  'bot.save_success': 'บันทึกเกมแล้ว',
+  'bot.save_failed': 'บันทึกเกมนี้ไม่สำเร็จ',
   'bot.resign_confirm': 'ยอมแพ้เกมนี้? คุณจะแพ้',
   'bot.engine_unavailable': 'Fairy-Stockfish ยังไม่พร้อมใช้งาน โปรดลองอีกครั้งในอีกสักครู่',
   'bot.vs_bot': 'กับบอท',

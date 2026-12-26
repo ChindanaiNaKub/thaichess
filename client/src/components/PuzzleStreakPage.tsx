@@ -25,6 +25,7 @@ import {
   getPublicPuzzleTitle,
   getPuzzleOriginLabel,
   getPuzzleSourceLabel,
+  translatePuzzleContent,
   type PuzzleStatus,
   type StreakFeedback,
   type StreakMilestoneTone,
@@ -464,9 +465,9 @@ function usePuzzleStreakPageScreen() {
     : undefined;
   const hintSquare = showHint && hintMove ? hintMove.from : null;
   const revealedHints = currentPuzzle ? [
-    hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: currentPuzzle.hint1 } : null,
-    hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: currentPuzzle.hint2 } : null,
-    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: currentPuzzle.keyIdea } : null,
+    hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: translatePuzzleContent(currentPuzzle.hint1, t) } : null,
+    hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: translatePuzzleContent(currentPuzzle.hint2, t) } : null,
+    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: translatePuzzleContent(currentPuzzle.keyIdea, t) } : null,
   ].filter((entry): entry is { label: string; text: string } => Boolean(entry && (entry.text ?? '').trim().length > 0)) : [];
   const checkpointProgress = ((solvedCount % STREAK_CHECKPOINT_INTERVAL) / STREAK_CHECKPOINT_INTERVAL) * 100;
   const adaptiveProgress = Math.max(10, Math.min(100, ((adaptiveDifficultyScore - 780) / (2200 - 780)) * 100));

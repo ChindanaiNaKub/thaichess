@@ -108,6 +108,7 @@ function RandomPuzzleRedirect() {
 }
 
 export default function App() {
+  const { t } = useTranslation();
   const [showFeedbackWidget, setShowFeedbackWidget] = useState(
     import.meta.env.MODE === 'test' && !isAutomatedBrowser(),
   );
@@ -127,7 +128,7 @@ export default function App() {
     <div className="min-h-screen bg-surface">
       <SeoHeadManager />
       <a href="#main-content" className="skip-to-content">
-        Skip to main content
+        {t('app.skip_to_content')}
       </a>
       <Suspense fallback={<RouteFallback />}>
         <RouteTranslationLoader />
