@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';
 import { logInfo, logWarn } from './logger';
-import type { EngineServiceAnalyzeRequest, EngineServiceAnalyzeResponse } from '../../shared/engineAdapter';
+import { normalizeEngineFen, type EngineServiceAnalyzeRequest, type EngineServiceAnalyzeResponse } from '../../shared/engineAdapter';
 
 const BINARY_PATH_RAW = process.env.FAIRY_STOCKFISH_BINARY_PATH?.trim() || '';
 const PROJECT_ROOT_CANDIDATES = [
@@ -54,21 +54,6 @@ function parseInteger(value: string | undefined): number | undefined {
   if (!value) return undefined;
   const parsed = Number.parseInt(value, 10);
   return Number.isFinite(parsed) ? parsed : undefined;
-}
-
-function normalizeEngineFen(position: string): string {
-  const parts = position.trim().split(/\s+/);
-  if (!parts[0]) return position.trim();
-
-  // Fairy-Stockfish's makruk variant uses M/m for Met movement and does not
-  // accept our internal F/f marker for promoted pawns. For engine analysis a
-  // promoted pawn can be represented as a Met because it has the same moves.
-  const board = parts[0].replaceAll('F', 'M').replaceAll('f', 'm');
-  if (parts.length >= 4) return [board, ...parts.slice(1)].join(' ');
-  if (parts.length === 2) {
-    return `${board} ${parts[1]} - - 0 1`;
-  }
-  return [board, ...parts.slice(1)].join(' ');
 }
 
 function parseInfoLine(line: string): ParsedInfo {

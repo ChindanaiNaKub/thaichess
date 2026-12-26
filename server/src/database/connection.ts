@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { createClient, type Client, type InStatement } from '@libsql/client';
 import { logError, logInfo, logWarn } from '../logger';
+import { findWorkspaceRoot } from '../workspaceRoot';
 import '../env';
 
 const TURSO_DATABASE_URL = process.env.TURSO_DATABASE_URL?.trim() || undefined;
@@ -95,30 +96,6 @@ async function ensureColumn(table: string, column: string, definition: string) {
       return;
     }
     throw error;
-  }
-}
-
-function findWorkspaceRoot(startDir: string): string {
-  let currentDir = path.resolve(startDir);
-
-  while (true) {
-    const packageJsonPath = path.join(currentDir, 'package.json');
-    if (fs.existsSync(packageJsonPath)) {
-      try {
-        const parsed = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as { workspaces?: unknown };
-        if (Array.isArray(parsed.workspaces) && parsed.workspaces.includes('server')) {
-          return currentDir;
-        }
-      } catch {
-        // Ignore malformed package.json candidates and keep walking upward.
-      }
-    }
-
-    const parentDir = path.dirname(currentDir);
-    if (parentDir === currentDir) {
-      return startDir;
-    }
-    currentDir = parentDir;
   }
 }
 

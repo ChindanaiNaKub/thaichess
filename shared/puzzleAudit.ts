@@ -1,7 +1,6 @@
 import { makeMove } from './engine';
 import type { GameState, PieceType } from './types';
-import type { Puzzle } from './puzzles';
-import { hasPassingReviewChecklist, isPuzzleReadyToShip } from './puzzles';
+import { hasPassingReviewChecklist, isPuzzleReadyToShip, type Puzzle } from './puzzleTypes';
 import { createGameStateFromPuzzle, getMaterialSwing, isTacticalTheme } from './puzzleSolver';
 import { isMateTheme, isPromotionTheme } from './puzzleThemes';
 

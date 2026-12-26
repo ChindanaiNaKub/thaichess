@@ -1,6 +1,6 @@
-import { getLegalMoves, hasAnyLegalMoves, isInCheck, makeMove, posToAlgebraic } from './engine';
+import { getAllLegalMoves as getAllLegalMovesForColor, getLegalMoves, hasAnyLegalMoves, isBoardShapeValid, isInCheck, makeMove, posToAlgebraic } from './engine';
 import type { Board, Move, PieceColor, Position } from './types';
-import type { Puzzle, PuzzleMoveReference, PuzzleSolutionLine } from './puzzles';
+import type { Puzzle, PuzzleMoveReference, PuzzleSolutionLine } from './puzzleTypes';
 import { classifyMaterialGain } from './puzzleDoctrine';
 import {
   createGameStateFromPuzzle,
@@ -37,10 +37,6 @@ export interface PuzzleTurnValidationResult {
 const COUNTING_TEXT_REGEX = /\b(?:sak mak|sak kradan|count(?:ing|ed)?|final attack|draw|16|22|32|44|64|8)\b/i;
 const VAGUE_OBJECTIVE_REGEX = /\b(?:find the move|find a move|find the best move|play the best move|best move|keep the streak alive)\b/i;
 
-function isBoardShapeValid(board: Board): boolean {
-  return board.length === 8 && board.every(row => row.length === 8);
-}
-
 function moveEquals(left: PuzzleMoveReference | Move, right: PuzzleMoveReference | Move): boolean {
   return left.from.row === right.from.row &&
     left.from.col === right.from.col &&
@@ -64,26 +60,6 @@ function shouldUseEngineLineWithoutExhaustiveSearch(puzzle: Puzzle): boolean {
 
   return puzzle.verification.verificationStatus === 'engine_verified' &&
     longestLine > 9;
-}
-
-function getAllLegalMovesForColor(board: Board, color: PieceColor): Move[] {
-  const moves: Move[] = [];
-
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col < 8; col += 1) {
-      const piece = board[row]?.[col];
-      if (!piece || piece.color !== color) continue;
-
-      for (const target of getLegalMoves(board, { row, col })) {
-        moves.push({
-          from: { row, col },
-          to: { ...target },
-        });
-      }
-    }
-  }
-
-  return moves;
 }
 
 function validateTeachingFields(puzzle: Puzzle, errors: string[], warnings: string[]): void {

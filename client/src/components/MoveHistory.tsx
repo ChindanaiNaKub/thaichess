@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react';
 import type { Move, Board } from '@shared/types';
-import { posToAlgebraic } from '@shared/engine';
+import { formatPlayedMove as formatMove } from '@shared/engine';
 import { useTranslation } from '../lib/i18n';
 
 interface MoveHistoryProps {
@@ -8,13 +8,6 @@ interface MoveHistoryProps {
   initialBoard: Board;
   currentMoveIndex?: number;
   onMoveClick?: (index: number) => void;
-}
-
-function formatMove(move: Move) {
-  const dest = posToAlgebraic(move.to);
-  const from = posToAlgebraic(move.from);
-  const promo = move.promoted ? '=M' : '';
-  return `${from}${move.captured ? 'x' : '-'}${dest}${promo}`;
 }
 
 export default function MoveHistory({ moves, currentMoveIndex, onMoveClick }: MoveHistoryProps) {

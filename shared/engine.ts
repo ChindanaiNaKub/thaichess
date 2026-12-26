@@ -5,8 +5,12 @@ import {
   isMakrukPiecesHonorImmediateDraw,
 } from './makrukRules';
 
+export function createEmptyBoard(): Board {
+  return Array.from({ length: 8 }, () => Array(8).fill(null));
+}
+
 export function createInitialBoard(): Board {
-  const board: Board = Array(8).fill(null).map(() => Array(8).fill(null));
+  const board: Board = createEmptyBoard();
 
   // White pieces (rows 0-2)
   const whiteBackRank: PieceType[] = ['R', 'N', 'S', 'K', 'M', 'S', 'N', 'R'];
@@ -50,7 +54,7 @@ function isInBounds(row: number, col: number): boolean {
   return row >= 0 && row < 8 && col >= 0 && col < 8;
 }
 
-function cloneBoard(board: Board): Board {
+export function cloneBoard(board: Board): Board {
   return board.map(row => row.map(cell => cell ? { ...cell } : null));
 }
 
@@ -74,7 +78,7 @@ export function createPromotedPawn(color: PieceColor): Piece {
   return { type: 'PM', color };
 }
 
-function findKing(board: Board, color: PieceColor): Position | null {
+export function findKing(board: Board, color: PieceColor): Position | null {
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
       const piece = board[row][col];
@@ -695,6 +699,52 @@ export function getLastMoveForView(
   }
 
   return getMoveAtIndex(state.moveHistory, viewMoveIndex);
+}
+
+export function getAllLegalMoves(board: Board, color: PieceColor): Array<{ from: Position; to: Position }> {
+  const moves: Array<{ from: Position; to: Position }> = [];
+  for (const { pos } of getAllPieces(board, color)) {
+    for (const to of getLegalMoves(board, pos)) {
+      moves.push({ from: pos, to });
+    }
+  }
+  return moves;
+}
+
+export function createPositionState(
+  board: Board,
+  turn: PieceColor,
+  counting: CountingState | null = null,
+): GameState {
+  return {
+    board: cloneBoard(board),
+    turn,
+    moveHistory: [],
+    lastMove: null,
+    isCheck: isInCheck(board, turn),
+    isCheckmate: false,
+    isStalemate: false,
+    isDraw: false,
+    gameOver: false,
+    winner: null,
+    resultReason: null,
+    counting: counting ? { ...counting } : null,
+    whiteTime: 0,
+    blackTime: 0,
+    lastMoveTime: 0,
+    moveCount: 0,
+  };
+}
+
+export function formatPlayedMove(move: Pick<Move, 'from' | 'to' | 'captured' | 'promoted'>): string {
+  const from = posToAlgebraic(move.from);
+  const dest = posToAlgebraic(move.to);
+  const promo = move.promoted ? '=M' : '';
+  return `${from}${move.captured ? 'x' : '-'}${dest}${promo}`;
+}
+
+export function isBoardShapeValid(board: Board): boolean {
+  return board.length === 8 && board.every(row => row.length === 8);
 }
 
 export function getAllPieces(board: Board, color: PieceColor): { piece: Piece; pos: Position }[] {

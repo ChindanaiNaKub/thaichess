@@ -1,5 +1,5 @@
 import type { Move } from '@shared/types';
-import { posToAlgebraic } from '@shared/engine';
+import { formatPlayedMove as formatMove, posToAlgebraic } from '@shared/engine';
 import { formatEval } from '@shared/analysis';
 import type { PositionAnalysisResult } from '@shared/engineAdapter';
 import { useTranslation } from '../lib/i18n';
@@ -29,13 +29,6 @@ interface PostGameReviewPanelProps {
   engineAnalysis: PositionAnalysisResult | null;
   engineAnalyzing: boolean;
   engineError: string | null;
-}
-
-function formatMove(move: Move): string {
-  const from = posToAlgebraic(move.from);
-  const to = posToAlgebraic(move.to);
-  const promotion = move.promoted ? '=M' : '';
-  return `${from}${move.captured ? 'x' : '-'}${to}${promotion}`;
 }
 
 function formatBranchAnchor(moveIndex: number | null, t: (key: string, params?: Record<string, string | number>) => string): string {

@@ -1,5 +1,6 @@
-import { createInitialBoard, getLegalMoves, isInCheck, makeMove } from '@shared/engine';
+import { createEmptyBoard, createInitialBoard, findKing, getAllLegalMoves as getAllLegalMovesForColor, getLegalMoves, isInCheck, makeMove } from '@shared/engine';
 import { evaluatePosition } from '@shared/analysis';
+import { PIECE_VALUES as LESSON_PIECE_VALUES } from '@shared/makrukEval';
 import type { Board, Piece, PieceColor, PieceType, Position } from '@shared/types';
 
 export type LessonLevel = 'beginner' | 'intermediate' | 'advanced';
@@ -136,22 +137,12 @@ export interface LessonValidationIssue {
 
 type Placement = [square: string, type: PieceType, color: PieceColor];
 
-const LESSON_PIECE_VALUES: Record<PieceType, number> = {
-  K: 0,
-  R: 500,
-  N: 300,
-  S: 250,
-  M: 200,
-  PM: 200,
-  P: 100,
-};
-
 function piece(type: PieceType, color: PieceColor): Piece {
   return { type, color };
 }
 
 function emptyBoard(): Board {
-  return Array.from({ length: 8 }, () => Array(8).fill(null));
+  return createEmptyBoard();
 }
 
 function square(name: string): Position {
@@ -257,16 +248,7 @@ function countKings(boardState: Board, color: PieceColor): number {
 }
 
 function findKingPosition(boardState: Board, color: PieceColor): Position | null {
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col < 8; col += 1) {
-      const cell = boardState[row][col];
-      if (cell?.type === 'K' && cell.color === color) {
-        return { row, col };
-      }
-    }
-  }
-
-  return null;
+  return findKing(boardState, color);
 }
 
 function areAdjacent(left: Position, right: Position): boolean {
@@ -422,26 +404,6 @@ function createSimulationState(boardState: Board, turn: PieceColor) {
     lastMoveTime: 0,
     moveCount: 0,
   };
-}
-
-function getAllLegalMovesForColor(boardState: Board, color: PieceColor): Array<{ from: Position; to: Position }> {
-  const moves: Array<{ from: Position; to: Position }> = [];
-
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col < 8; col += 1) {
-      const occupant = boardState[row][col];
-      if (!occupant || occupant.color !== color) continue;
-
-      for (const destination of getLegalMoves(boardState, { row, col })) {
-        moves.push({
-          from: { row, col },
-          to: destination,
-        });
-      }
-    }
-  }
-
-  return moves;
 }
 
 function validatePiecePlacement(boardState: Board, scope: string): LessonValidationIssue[] {

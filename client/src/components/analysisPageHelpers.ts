@@ -1,5 +1,5 @@
 import type { Move } from '@shared/types';
-import { posToAlgebraic } from '@shared/engine';
+import { formatPlayedMove as formatReviewMove } from '@shared/engine';
 import type { GameAnalysis, MoveClassification } from '@shared/analysis';
 import { DEFAULT_GAME_ANALYSIS_MOVETIME_MS, getGameAnalysisCacheKey, readCachedGameAnalysis, writeCachedGameAnalysis } from '../lib/analysisCache';
 import type { GameAnalysisData } from '../queries/analysis';
@@ -60,9 +60,3 @@ export function buildMovePairs(moves: Move[], analysis: GameAnalysis | null): Mo
   return pairs;
 }
 
-export function formatReviewMove(move: Move): string {
-  const from = posToAlgebraic(move.from);
-  const dest = posToAlgebraic(move.to);
-  const promo = move.promoted ? '=M' : '';
-  return `${from}${move.captured ? 'x' : '-'}${dest}${promo}`;
-}

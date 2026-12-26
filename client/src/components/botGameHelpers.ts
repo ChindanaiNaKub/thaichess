@@ -1,5 +1,9 @@
 import type { PieceColor, GameState } from '@shared/types';
 import { hasAnyLegalMoves, isInCheck } from '@shared/engine';
+import type { TranslateFn } from '../lib/countingLabel';
+
+export type { TranslateFn };
+export { getCountingLabel as getBotCountingLabel } from '../lib/countingLabel';
 
 /** Map bot IDs to i18n translation keys. */
 const BOT_ID_TO_I18N_KEY: Record<string, string> = {
@@ -28,8 +32,6 @@ export type BotTranslationFields = {
   weakness: string;
   chatStyle: string;
 };
-
-export type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
 
 function getSafeBotTranslationValue(
   t: (key: string) => string,
@@ -107,26 +109,3 @@ export function buildNoMoveGameOverState(state: GameState): GameState | null {
   };
 }
 
-/** Counting status copy for the bot side panel. */
-export function getBotCountingLabel(
-  t: TranslateFn,
-  counting: NonNullable<GameState['counting']>,
-): string {
-  if (!counting.active) {
-    return t('game.counting_available', {
-      type: t(counting.type === 'board_honor' ? 'game.counting_board_honor' : 'game.counting_pieces_honor'),
-      color: t(counting.countingColor === 'white' ? 'common.white' : 'common.black'),
-    });
-  }
-  if (counting.finalAttackPending) {
-    return t('game.counting_final', {
-      type: t(counting.type === 'board_honor' ? 'game.counting_board_honor' : 'game.counting_pieces_honor'),
-    });
-  }
-  return t('game.counting_status', {
-    type: t(counting.type === 'board_honor' ? 'game.counting_board_honor' : 'game.counting_pieces_honor'),
-    color: t(counting.countingColor === 'white' ? 'common.white' : 'common.black'),
-    current: counting.currentCount,
-    limit: counting.limit,
-  });
-}

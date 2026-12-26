@@ -1,4 +1,5 @@
-import { getLegalMoves, isInCheck, makeMove } from './engine';
+import { cloneBoard, createPositionState, getLegalMoves, makeMove } from './engine';
+import { PIECE_VALUES } from './makrukEval';
 import {
   buildPuzzlePositionKey,
   derivePuzzleOrigin,
@@ -19,17 +20,8 @@ import type {
   PuzzleSolutionLine,
   PuzzleVerification,
   PuzzleStreakTier,
-} from './puzzles';
+} from './puzzleTypes';
 import type { Board, CountingState, PieceColor } from './types';
-
-const PIECE_VALUES = {
-  R: 500,
-  N: 300,
-  S: 250,
-  M: 200,
-  PM: 200,
-  P: 100,
-} as const;
 
 export type RawPuzzle = Omit<
   Puzzle,
@@ -114,10 +106,6 @@ export type RawPuzzle = Omit<
   takeaway?: string;
 };
 
-function cloneBoard(board: Board): Board {
-  return board.map(row => row.map(cell => (cell ? { ...cell } : null)));
-}
-
 function movesEqual(left: PuzzleMoveReference, right: PuzzleMoveReference): boolean {
   return left.from.row === right.from.row &&
     left.from.col === right.from.col &&
@@ -152,24 +140,7 @@ function countCandidateMoves(board: Board, color: PieceColor): number {
 }
 
 function createState(board: Board, toMove: PieceColor, counting: CountingState | null) {
-  return {
-    board: cloneBoard(board),
-    turn: toMove,
-    moveHistory: [],
-    lastMove: null,
-    isCheck: isInCheck(board, toMove),
-    isCheckmate: false,
-    isStalemate: false,
-    isDraw: false,
-    gameOver: false,
-    winner: null,
-    resultReason: null,
-    counting: counting ? { ...counting } : null,
-    whiteTime: 0,
-    blackTime: 0,
-    lastMoveTime: 0,
-    moveCount: 0,
-  };
+  return createPositionState(board, toMove, counting);
 }
 
 function deriveGoalFromTheme(theme: string, toMove: PieceColor): PuzzleGoal {

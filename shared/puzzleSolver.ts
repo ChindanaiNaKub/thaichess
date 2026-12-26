@@ -1,20 +1,12 @@
-import { getLegalMoves, isInCheck, makeMove } from './engine';
+import { cloneBoard, findKing, getAllLegalMoves, getLegalMoves, isInCheck, makeMove } from './engine';
+import { PIECE_VALUES } from './makrukEval';
 import type { Board, GameState, Move, PieceColor, PieceType } from './types';
-import type { Puzzle, PuzzleMoveReference, PuzzleSolutionLine } from './puzzles';
+import type { Puzzle, PuzzleMoveReference, PuzzleSolutionLine } from './puzzleTypes';
 import {
   isMateTheme,
   isPromotionTheme,
   isTacticalTheme as isMaterialTheme,
 } from './puzzleThemes';
-
-const PIECE_VALUES: Record<Exclude<PieceType, 'K'>, number> = {
-  R: 500,
-  N: 300,
-  S: 250,
-  M: 200,
-  PM: 200,
-  P: 100,
-};
 
 export const TACTICAL_WIN_SWING = 200;
 
@@ -38,10 +30,6 @@ export interface ObjectiveMoveEvaluation {
 const goalSatisfyingFirstMoveCache = new WeakMap<Puzzle, Move[]>();
 const objectivePreservingFirstMoveCache = new WeakMap<Puzzle, Move[]>();
 const objectiveMoveEvaluationCache = new WeakMap<Puzzle, ObjectiveMoveEvaluation[]>();
-
-function cloneBoard(board: Board): Board {
-  return board.map(row => row.map(cell => (cell ? { ...cell } : null)));
-}
 
 function getMaterialBalance(board: Board, color: PieceColor): number {
   let own = 0;
@@ -76,16 +64,7 @@ function getSearchDepth(puzzle: Puzzle): number {
 }
 
 function findKingPosition(board: Board, color: PieceColor): { row: number; col: number } | null {
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col < 8; col += 1) {
-      const piece = board[row][col];
-      if (piece?.type === 'K' && piece.color === color) {
-        return { row, col };
-      }
-    }
-  }
-
-  return null;
+  return findKing(board, color);
 }
 
 function getMatchingSolutionLines(state: GameState, puzzle: Puzzle): PuzzleSolutionLine[] {
@@ -126,26 +105,6 @@ function doesStateSatisfyGoal(puzzle: Puzzle, state: GameState): boolean {
     default:
       return false;
   }
-}
-
-function getAllLegalMoves(board: Board, color: PieceColor): Move[] {
-  const legalMoves: Move[] = [];
-
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const piece = board[row][col];
-      if (!piece || piece.color !== color) continue;
-
-      for (const target of getLegalMoves(board, { row, col })) {
-        legalMoves.push({
-          from: { row, col },
-          to: target,
-        });
-      }
-    }
-  }
-
-  return legalMoves;
 }
 
 function getKingMobility(board: Board, color: PieceColor): number {

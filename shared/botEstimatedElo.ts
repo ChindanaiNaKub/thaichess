@@ -1,3 +1,5 @@
+import { clampBotLevel } from './botStrength';
+
 export interface BotEstimatedEloRange {
   min: number;
   max: number | null;
@@ -18,11 +20,6 @@ export const botLevelToEstimatedEloMap: Record<number, BotEstimatedEloRange> = {
   11: { min: 1900, max: 2150 },
   12: { min: 2150, max: null },
 };
-
-function clampBotLevel(level: number): number {
-  if (!Number.isFinite(level)) return 5;
-  return Math.min(12, Math.max(1, Math.round(level)));
-}
 
 export function getBotEstimatedEloRange(level: number): BotEstimatedEloRange {
   return botLevelToEstimatedEloMap[clampBotLevel(level)];

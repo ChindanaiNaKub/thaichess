@@ -3,6 +3,7 @@ import type { PieceColor, RatingChangeSummary } from '@shared/types';
 import { useTranslation } from '../lib/i18n';
 import { GameOverOutcomeMark } from './GameOverOutcomeMark';
 import {
+  getGameOverReasonText,
   getGameOverResultLabel,
   isGameOverCelebratory,
   resolveGameOverOutcome,
@@ -62,18 +63,7 @@ export default function GameOverPanel({
   const hasPeakSecondary = !moreExtrasOnly && Boolean(onAnalyze || moreExtras);
   const hasReportTools = Boolean(onReport || reportStatusMessage);
 
-  const getReasonText = () => {
-    switch (reason) {
-      case 'checkmate': return isDraw ? '' : t('gameover.by_checkmate');
-      case 'resignation': return t('gameover.by_resign');
-      case 'timeout': return t('gameover.by_timeout');
-      case 'stalemate': return t('gameover.by_stalemate');
-      case 'draw_agreement': return t('gameover.by_agreement');
-      case 'insufficient_material': return t('gameover.by_material');
-      case 'counting_rule': return t('gameover.by_counting');
-      default: return t('gameover.by_unknown');
-    }
-  };
+  const getReasonText = () => getGameOverReasonText(reason, isDraw, t);
 
   const outcome = resolveGameOverOutcome(winner, playerColor);
 

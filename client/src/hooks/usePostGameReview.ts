@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { CountingState, GameState, LastMove, Move, Piece, PieceColor, Position, ResultReason } from '@shared/types';
-import { createInitialGameState, createPromotedPawn, getLegalMoves, hasAnyLegalMoves, isInCheck, makeMove } from '@shared/engine';
+import { cloneBoard, createInitialGameState, createPromotedPawn, getLegalMoves, hasAnyLegalMoves, isInCheck, makeMove } from '@shared/engine';
 import {
   emptyBoardSelection,
   findKingInCheckSquare,
@@ -86,10 +86,6 @@ interface UsePostGameReviewResult {
   legalMoves: Position[];
   handleSquareClick: (pos: Position) => void;
   handlePieceDrop: (from: Position, to: Position) => void;
-}
-
-function cloneBoard(board: GameState['board']): GameState['board'] {
-  return board.map((row) => row.map((piece) => (piece ? { ...piece } : null)));
 }
 
 function cloneMove(move: Move): Move {

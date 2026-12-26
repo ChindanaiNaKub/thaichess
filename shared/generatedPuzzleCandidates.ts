@@ -1,4 +1,4 @@
-import type { PuzzleCandidateDraft } from './puzzleImportQueue';
+import type { PuzzleCandidateDraft } from './puzzleTypes';
 
 export const GENERATED_PUZZLE_CANDIDATE_DRAFTS: PuzzleCandidateDraft[] = [
   {

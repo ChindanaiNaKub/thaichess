@@ -19,7 +19,7 @@ import {
   shouldUseExternalEngineForBot,
   type BotSearchOptions,
 } from '../../shared/botEngine';
-import { MAX_BOT_LEVEL } from '../../shared/botStrength';
+import { clampBotLevel } from '../../shared/botStrength';
 import {
   moveToUci,
   serializeAnalysisPosition,
@@ -158,11 +158,6 @@ function writeCachedPositionAnalysis(cacheKey: string, result: ExternalPositionA
     if (!oldest) break;
     positionAnalysisCache.delete(oldest);
   }
-}
-
-function clampBotLevel(level: number): number {
-  if (!Number.isFinite(level)) return 5;
-  return Math.min(MAX_BOT_LEVEL, Math.max(1, Math.round(level)));
 }
 
 function getBotMovetime(level: number): number {

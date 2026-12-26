@@ -1,84 +1,10 @@
-import type { Puzzle, PuzzleStreakTier } from './puzzles';
-import type { PuzzleOrigin } from './puzzleMetadata';
+import type { Puzzle, PuzzleCandidateDraft, PuzzleStreakTier } from './puzzleTypes';
 import { finalizePuzzle } from './puzzleCatalog';
 import { GENERATED_PUZZLE_CANDIDATE_DRAFTS } from './generatedPuzzleCandidates';
 import { isCountingTheme, isDefensiveTheme, isMateTheme, isPromotionTheme, isTacticalTheme } from './puzzleThemes';
 import type { Board, PieceColor, PieceType, Position } from './types';
 
-export interface PuzzleCandidateDraft extends Omit<
-  Puzzle,
-  | 'reviewStatus'
-  | 'reviewChecklist'
-  | 'origin'
-  | 'sourceGameId'
-  | 'sourcePly'
-  | 'sourceLicense'
-  | 'sourceGameUrl'
-  | 'sourceAuthor'
-  | 'sourcePermissionStatus'
-  | 'tags'
-  | 'positionKey'
-  | 'verification'
-  | 'duplicateOf'
-  | 'difficultyScore'
-  | 'difficultyProfile'
-  | 'progressionStage'
-  | 'streakTier'
-  | 'pool'
-  | 'minimumStreakRequired'
-  | 'boardPosition'
-  | 'positionAuthority'
-  | 'solutionAuthority'
-  | 'boardOrientation'
-  | 'pieceList'
-  | 'counting'
-  | 'solution'
-  | 'goal'
-  | 'acceptedMoves'
-  | 'solutionLines'
-  | 'objective'
-  | 'whyPositionMatters'
-  | 'dependsOnCounting'
-  | 'ruleImpact'
-  | 'hint1'
-  | 'hint2'
-  | 'keyIdea'
-  | 'commonWrongMove'
-  | 'wrongMoveExplanation'
-  | 'takeaway'
-  | 'sideToMove'
-> {
-  origin?: PuzzleOrigin;
-  sourceGameId?: string | null;
-  sourcePly?: number | null;
-  sourceLicense?: string | null;
-  sourceGameUrl?: string | null;
-  sourceAuthor?: string | null;
-  sourcePermissionStatus?: Puzzle['sourcePermissionStatus'];
-  tags?: string[];
-  positionKey?: string;
-  verification?: Puzzle['verification'];
-  duplicateOf?: number | null;
-  difficultyScore?: number;
-  streakTier?: PuzzleStreakTier;
-  sideToMove?: Puzzle['sideToMove'];
-  boardOrientation?: Puzzle['boardOrientation'];
-  counting?: Puzzle['counting'];
-  dependsOnCounting?: boolean;
-  solution?: Puzzle['solution'];
-  goal?: Puzzle['goal'];
-  acceptedMoves?: Puzzle['acceptedMoves'];
-  solutionLines?: Puzzle['solutionLines'];
-  objective?: string;
-  whyPositionMatters?: string;
-  ruleImpact?: string;
-  hint1?: string;
-  hint2?: string;
-  keyIdea?: string;
-  commonWrongMove?: Puzzle['commonWrongMove'];
-  wrongMoveExplanation?: string;
-  takeaway?: string;
-}
+export type { PuzzleCandidateDraft };
 
 export function createImportedPuzzleCandidate(draft: PuzzleCandidateDraft): Puzzle {
   return finalizePuzzle({

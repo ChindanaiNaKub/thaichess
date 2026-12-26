@@ -1,4 +1,4 @@
-import { isInCheck } from '@shared/engine';
+import { cloneBoard, isInCheck } from '@shared/engine';
 import type { GameState, Position } from '@shared/types';
 import type { LessonScene } from '../lib/lessons';
 
@@ -8,7 +8,7 @@ export function shouldLogLessonDebug(): boolean {
 }
 
 export function createLessonGameState(scene: LessonScene): GameState {
-  const board = scene.board.map(row => row.map(piece => (piece ? { ...piece } : null)));
+  const board = cloneBoard(scene.board);
   return {
     board,
     turn: scene.toMove,
@@ -28,14 +28,6 @@ export function createLessonGameState(scene: LessonScene): GameState {
     moveCount: 0,
   };
 }
-
-export function getPublicPuzzleTitle(title: string): string {
-  return title
-    .replace(/\s*\([0-9a-f]{8}\s*@\s*ply\s*\d+\)$/i, '')
-    .replace(/^Real-Game\s+/i, '')
-    .trim();
-}
-
 
 export function formatMoveLabel(move: { from: Position; to: Position }): string {
   const toSquare = (pos: Position) => `${String.fromCharCode(97 + pos.col)}${pos.row + 1}`;

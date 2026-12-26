@@ -19,9 +19,9 @@ import { useSquareFitSize } from '../hooks/useSquareFitSize';
 import {
   createLessonGameState,
   formatMoveLabel,
-  getPublicPuzzleTitle,
   shouldLogLessonDebug,
 } from '../lib/lessonSharedUtils';
+import { getPublicPuzzleTitle } from './PuzzleShared';
 
 function StructuredLessonPlayer() {
   return useStructuredLessonPlayerScreen();

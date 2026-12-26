@@ -1,4 +1,4 @@
-import type { ToastType } from './toast';
+export type ToastType = 'success' | 'error' | 'info';
 
 /** Success/info stay brief; errors linger so they can be read under stress. */
 export const TOAST_DURATION_MS: Record<ToastType, number> = {

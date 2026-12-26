@@ -9,6 +9,24 @@ export function formatTimeControl(initial: number, increment: number): string {
   return `${base}+${increment}`;
 }
 
+export function formatWholeMinuteTimeControl(initial: number, increment: number): string {
+  const mins = Math.floor(initial / 60);
+  return increment > 0 ? `${mins}+${increment}` : `${mins}+0`;
+}
+
+export function formatTimeAgo(
+  timestamp: number,
+  t: TranslationFn,
+  lang: 'th' | 'en',
+): string {
+  const seconds = Math.floor(Date.now() / 1000 - timestamp);
+  if (seconds < 60) return t('time.just_now');
+  if (seconds < 3600) return t('time.min_ago', { n: Math.floor(seconds / 60) });
+  if (seconds < 86400) return t('time.hour_ago', { n: Math.floor(seconds / 3600) });
+  if (seconds < 604800) return t('time.day_ago', { n: Math.floor(seconds / 86400) });
+  return new Date(timestamp * 1000).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-US');
+}
+
 export function getResultScore(winner: PieceColor | null): string {
   if (!winner) return '1/2-1/2';
   return winner === 'white' ? '1-0' : '0-1';

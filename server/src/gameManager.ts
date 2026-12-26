@@ -98,6 +98,52 @@ export class GameManager {
     return room;
   }
 
+  startMatchedGame(
+    timeControl: TimeControl,
+    seats: {
+      white: {
+        socketId: string;
+        playerId: string;
+        userId: string | null;
+        displayName: string | null;
+        rating: number | null;
+      };
+      black: {
+        socketId: string;
+        playerId: string;
+        userId: string | null;
+        displayName: string | null;
+        rating: number | null;
+      };
+      rated: boolean;
+    },
+  ): GameRoom {
+    const room = this.createGame(timeControl, {
+      gameMode: 'quick_play',
+      rated: seats.rated,
+    });
+
+    room.white = seats.white.socketId;
+    room.black = seats.black.socketId;
+    room.whitePlayerId = seats.white.playerId;
+    room.blackPlayerId = seats.black.playerId;
+    room.whiteUserId = seats.white.userId;
+    room.blackUserId = seats.black.userId;
+    room.whitePlayerName = seats.white.displayName;
+    room.blackPlayerName = seats.black.displayName;
+    room.whiteRating = seats.white.rating;
+    room.blackRating = seats.black.rating;
+    room.status = 'playing';
+    room.gameState.lastMoveTime = Date.now();
+
+    this.socketGames.set(seats.white.socketId, room.id);
+    this.socketGames.set(seats.black.socketId, room.id);
+    this.playerGames.set(seats.white.playerId, room.id);
+    this.playerGames.set(seats.black.playerId, room.id);
+    this.touchGame(room.id);
+    return room;
+  }
+
   async joinGame(
     gameId: string,
     socketId: string,
@@ -631,16 +677,6 @@ export class GameManager {
     }
 
     return gameId;
-  }
-
-  setPlayerGame(playerId: string, gameId: string): void {
-    this.playerGames.set(playerId, gameId);
-    this.touchGame(gameId);
-  }
-
-  setSocketGame(socketId: string, gameId: string): void {
-    this.socketGames.set(socketId, gameId);
-    this.touchGame(gameId);
   }
 
   updatePlayerPresence(

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { PublicLiveGameSummary } from '@shared/types';
 import { routes, spectatorGameRoute } from '../lib/routes';
 import { useTranslation } from '../lib/i18n';
+import { formatTimeControl } from '../lib/gamePresentation';
 
 interface LiveGamesPanelProps {
   games: PublicLiveGameSummary[];
@@ -19,12 +20,6 @@ interface LiveGamesPanelProps {
   omitSectionChrome?: boolean;
   /** Show Find/Bot accelerators in the empty state (full Live page). */
   showEmptyPlayActions?: boolean;
-}
-
-function formatTimeControl(initial: number, increment: number) {
-  const minutes = initial / 60;
-  const base = Number.isInteger(minutes) ? minutes.toString() : (Math.round(minutes * 10) / 10).toString();
-  return `${base}+${increment}`;
 }
 
 function formatUpdatedLabel(lastMoveAt: number, t: ReturnType<typeof useTranslation>['t']) {
