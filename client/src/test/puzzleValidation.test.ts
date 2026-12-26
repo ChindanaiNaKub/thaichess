@@ -17,6 +17,7 @@ import {
   isPuzzleReadyToShip,
   type Puzzle,
 } from '@shared/puzzles';
+import { PUZZLES as RUNTIME_PUZZLES } from '@shared/puzzlesRuntime';
 import { finalizePuzzle, type RawPuzzle } from '@shared/puzzleCatalog';
 import { buildPuzzlePublishAuditRow } from '@shared/puzzlePublishing';
 import { IMPORTED_PUZZLE_CANDIDATES, createImportedPuzzleCandidate } from '@shared/puzzleImportQueue';
@@ -150,6 +151,17 @@ describe('puzzleValidation', () => {
     expect(QUARANTINED_PUZZLES.map(puzzle => puzzle.id)).toContain(9199);
     expect(QUARANTINED_PUZZLES.map(puzzle => puzzle.id)).toContain(9200);
     expect(QUARANTINED_PUZZLES).toHaveLength(3);
+  });
+
+  it('keeps the client runtime pool aligned to the generated live pool without legacy sample-pack puzzles', () => {
+    const explicitlyExcludedRuntimeIds = new Set([9004]);
+
+    expect(RUNTIME_PUZZLES.map(puzzle => puzzle.id)).toEqual(
+      PUZZLES
+        .filter((puzzle) => !explicitlyExcludedRuntimeIds.has(puzzle.id))
+        .map(puzzle => puzzle.id),
+    );
+    expect(RUNTIME_PUZZLES.every((puzzle) => !puzzle.source.startsWith('Makruk-native sample pack:'))).toBe(true);
   });
 
   it('aligns every live puzzle sideToMove with its first solution move', () => {
