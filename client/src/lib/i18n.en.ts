@@ -1,6 +1,7 @@
 export const EN_TRANSLATIONS: Record<string, string> = {
   // Common
   'app.name': 'ThaiChess',
+  'app.skip_to_content': 'Skip to main content',
   'app.tagline': 'Makruk — play in seconds',
   'nav.play': 'Play',
   'nav.watch': 'Watch',
@@ -273,6 +274,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'bot.you_won': 'You Won!',
   'bot.bot_wins': 'Bot Wins',
   'bot.resign': '⚐ Resign',
+  'bot.save_success': 'Game saved.',
+  'bot.save_failed': 'Could not save this game.',
   'bot.resign_confirm': 'Resign this game? You will lose.',
   'bot.engine_unavailable': 'Fairy-Stockfish is unavailable. Please try again in a moment.',
   'bot.vs_bot': 'vs Bot',

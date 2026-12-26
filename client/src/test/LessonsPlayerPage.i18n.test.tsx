@@ -80,7 +80,8 @@ describe('LessonPlayerPage i18n', () => {
       { wrapper },
     );
 
-    expect(screen.getByText('บทเรียน · Opening Principles')).toBeInTheDocument();
+    expect(screen.getByText('บทเรียน · หลักการหมากเปิด')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'หลักการหมากเปิด' })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'เส้นทางคอร์ส' }).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'ปริศนา' })).toBeInTheDocument();
     expect(screen.getByText(/ปานกลาง · บทเรียน 9/)).toBeInTheDocument();

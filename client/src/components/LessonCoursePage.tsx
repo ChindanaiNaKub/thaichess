@@ -5,13 +5,14 @@ import { LESSON_MODULES, MAKRUK_LESSONS } from '../lib/lessons';
 import { useLessonProgress, useLessonProgressSummary } from '../lib/lessonProgress';
 import { isLessonUnlocked } from '../lib/lessonUnlock';
 import { useTranslation } from '../lib/i18n';
+import { getLocalizedLessonObjective, getLocalizedLessonTitle } from '../lib/lessonCopy';
 import Header from './Header';
 import { CoursePreviewBoard } from './LessonsShared';
 import { shouldLogLessonDebug } from '../lib/lessonSharedUtils';
 
 export default function LessonCoursePage() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { completedLessonSet, startedLessonSet } = useLessonProgress();
   const lessonSummary = useLessonProgressSummary();
   const nextLesson = lessonSummary.nextLesson ?? MAKRUK_LESSONS[0] ?? null;
@@ -150,8 +151,8 @@ export default function LessonCoursePage() {
                           }`}
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-text-bright">{lesson.title}</p>
-                            <p className="mt-1 text-sm text-text-dim">{lesson.objective}</p>
+                            <p className="font-semibold text-text-bright">{getLocalizedLessonTitle(lesson, lang)}</p>
+                            <p className="mt-1 text-sm text-text-dim">{getLocalizedLessonObjective(lesson, lang)}</p>
                             <p className="mt-1 text-xs text-text-dim">
                               {t('lessons.course.lesson_label', { order: lesson.order })}
                               {' · '}
