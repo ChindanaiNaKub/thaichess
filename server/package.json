@@ -27,7 +27,7 @@
     "better-auth": "^1.6.25",
     "cors": "^2.8.5",
     "drizzle-orm": "^0.45.2",
-    "express": "^4.22.2",
+    "express": "^4.22.3",
     "express-rate-limit": "^8.6.1",
     "socket.io": "^4.8.0",
     "uuid": "^14.0.1",
