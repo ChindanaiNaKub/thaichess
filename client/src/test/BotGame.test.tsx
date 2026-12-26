@@ -533,4 +533,21 @@ describe('BotGame', () => {
     });
     expect(typeof body.id).toBe('string');
   });
+
+  it('uses the queued matchmaking clock when opened from bot fallback', () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    render(
+      <MemoryRouter initialEntries={['/bot?source=matchmaking_fallback&initial=300&increment=0']}>
+        <QueryClientProvider client={queryClient}>
+          <BotGame />
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getAllByTestId('start-game-button')[0]);
+
+    expect(clockPropsMock.mock.calls.some((call) => call[0]?.time === 300_000)).toBe(true);
+  });
 });
