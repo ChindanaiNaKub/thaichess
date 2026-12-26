@@ -8,7 +8,7 @@ export const DEFAULT_SEO_IMAGE_PATH = '/og-felt-table.jpg';
  * Static lastmod for sitemap entries. Bump when indexable content changes;
  * a per-request "today" date tells Google nothing about real content changes.
  */
-export const SEO_SITEMAP_LASTMOD = '2026-09-08';
+export const SEO_SITEMAP_LASTMOD = '2026-12-27';
 
 export interface SeoRouteData {
   title: string;
@@ -247,8 +247,8 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
 
   if (cleanPath === '/') {
     return {
-      title: 'เล่นหมากรุกไทยออนไลน์ฟรี | Play Makruk Online Free',
-      description: 'เล่นหมากรุกไทยออนไลน์ฟรี ฝึกกับบอท แก้โจทย์ และเรียนรู้กติกา Play Makruk online free.',
+      title: 'หมากรุกไทย | เล่นหมากรุกไทยออนไลน์ฟรี | ThaiChess',
+      description: 'หมากรุกไทยออนไลน์ฟรี เล่นกับเพื่อน ฝึกกับบอท แก้โจทย์ และเรียนกติกาหมากรุกไทยได้ทันทีในเบราว์เซอร์ ไม่ต้องสมัคร',
       path: '/',
       lang: 'th',
       keywords: [...defaultKeywords, 'เล่นหมากรุกไทยฟรี', 'หมากรุกไทยออนไลน์', 'สอนหมากรุกไทย', 'Makruk online free', 'Thai chess online free'],
@@ -261,9 +261,10 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
       ],
       snapshot: {
         kicker: { text: 'ThaiChess • Makruk • หมากรุกไทย' },
-        heading: { text: 'เล่นหมากรุกไทยออนไลน์', lang: 'th' },
+        heading: { text: 'หมากรุกไทย เล่นออนไลน์ได้ทันที', lang: 'th' },
         paragraphs: [
           { text: 'หมากรุกไทยหรือ Makruk เป็นหมากรุกดั้งเดิมของไทย เว็บไซต์นี้ให้เล่นหมากรุกไทยออนไลน์ฟรี ฝึกกับบอท แก้โจทย์ และเรียนรู้กติกา', lang: 'th' },
+          { text: 'หมากรุกไทยใช้กระดาน 8×8 มีขุน เม็ด โคน ม้า เรือ และเบี้ย เบี้ยเริ่มที่แถวสาม หงายเป็นเบี้ยหงาย และมีกฎการนับในช่วงท้ายเกม', lang: 'th' },
         ],
         bullets: [
           { text: 'เล่นหมากรุกไทยออนไลน์กับเพื่อนหรือผู้เล่นทั่วโลก', lang: 'th' },
@@ -277,6 +278,7 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
           { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
           { href: '/lessons', label: 'บทเรียนหมากรุกไทย', lang: 'th' },
           { href: '/bot', label: 'เล่นกับบอท', lang: 'th' },
+          { href: '/about', label: 'เกี่ยวกับ ThaiChess', lang: 'th' },
         ],
       },
     };
@@ -444,10 +446,10 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
 
   if (cleanPath === '/what-is-makruk') {
     return {
-      title: 'What Is Makruk (หมากรุกไทย)? | Learn Thai Chess',
-      description: 'Learn what Makruk, or หมากรุกไทย, is, how Thai chess differs from western chess, and why this traditional game rewards patient, technical play.',
+      title: 'หมากรุกไทยคืออะไร | กติกาและที่มาของหมากรุกไทย | What Is Makruk',
+      description: 'หมากรุกไทยคือหมากรุกดั้งเดิมของไทย อธิบายความต่างจากหมากรุกสากล การเดินหมาก การหงาย และกฎการนับแบบเข้าใจง่าย',
       path: '/what-is-makruk',
-      lang: 'en',
+      lang: 'th',
       keywords: [...defaultKeywords, 'what is Makruk', 'learn Makruk', 'Thai chess explained', 'หมากรุกไทยคืออะไร'],
       type: 'article',
       image: defaultImage,
@@ -455,10 +457,10 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
         {
           '@context': 'https://schema.org',
           '@type': 'Article',
-          headline: 'What Is Makruk (หมากรุกไทย)?',
+          headline: 'หมากรุกไทยคืออะไร',
           about: ['Makruk', 'Thai chess', 'หมากรุกไทย'],
           url: `${baseUrl}/what-is-makruk`,
-          description: 'An introduction to Makruk, the traditional chess game of Thailand.',
+          description: 'หมากรุกไทยคือหมากรุกดั้งเดิมของไทย และต่างจากหมากรุกสากลอย่างไร',
           inLanguage: ['en', 'th'],
           image: defaultImage,
         },
@@ -478,19 +480,19 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
         ]),
       ],
       snapshot: {
-        heading: { text: 'What Is Makruk?' },
+        heading: { text: 'หมากรุกไทยคืออะไร', lang: 'th' },
         paragraphs: [
-          { text: 'Makruk is the traditional chess game of Thailand. It is closely related to chess, but the piece values, openings, and endgames create a different strategic style.' },
           { text: 'หมากรุกไทยเป็นหมากรุกดั้งเดิมของไทย แม้จะเกี่ยวข้องกับหมากรุกสากล แต่รูปแบบการเดินหมากและแผนการเล่นมีเอกลักษณ์ของตัวเอง', lang: 'th' },
+          { text: 'เม็ดเดินได้สั้นกว่าควีน โคนเดินต่างจากบิชอป เบี้ยเริ่มที่แถวสาม และช่วงท้ายเกมมีกฎการนับ', lang: 'th' },
         ],
         bullets: [
-          { text: 'Learn how Makruk differs from western chess.' },
-          { text: 'Understand the role of promotion and the counting rule.' },
+          { text: 'หมากรุกไทยต่างจากหมากรุกสากลอย่างไร', lang: 'th' },
+          { text: 'การหงายเบี้ยและกฎการนับที่มือใหม่ต้องรู้', lang: 'th' },
         ],
         links: [
           { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
-          { href: '/play-makruk-online', label: 'Play Makruk online' },
-          { href: '/lessons', label: 'Makruk lessons' },
+          { href: '/play-makruk-online', label: 'เล่นหมากรุกไทยออนไลน์', lang: 'th' },
+          { href: '/lessons', label: 'บทเรียนหมากรุกไทย', lang: 'th' },
           { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
         ],
       },
@@ -561,10 +563,10 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
 
   if (cleanPath === '/play-makruk-online') {
     return {
-      title: 'Play Makruk Online | Thai Chess / หมากรุกไทย in Your Browser',
-      description: 'Play Makruk online in your browser, practice against the bot, solve Thai chess puzzles, or challenge other players without installing anything.',
+      title: 'เล่นหมากรุกไทยออนไลน์ | หมากรุกไทยในเบราว์เซอร์ | ThaiChess',
+      description: 'เล่นหมากรุกไทยออนไลน์ฟรีในเบราว์เซอร์ เจอผู้เล่นจริง ฝึกกับบอท แก้โจทย์ และเรียนกติกาได้ทันที ไม่ต้องติดตั้ง',
       path: '/play-makruk-online',
-      lang: 'en',
+      lang: 'th',
       keywords: [...defaultKeywords, 'play Makruk online', 'Thai chess online', 'browser Makruk', 'เล่นหมากรุกไทยออนไลน์'],
       type: 'article',
       image: defaultImage,
@@ -572,10 +574,10 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
         {
           '@context': 'https://schema.org',
           '@type': 'Article',
-          headline: 'Play Makruk Online',
-          about: ['Makruk', 'Thai chess online'],
+          headline: 'เล่นหมากรุกไทยออนไลน์',
+          about: ['Makruk', 'Thai chess online', 'หมากรุกไทย'],
           url: `${baseUrl}/play-makruk-online`,
-          description: 'A guide to the best ways to start playing Makruk online.',
+          description: 'วิธีเริ่มเล่นหมากรุกไทยออนไลน์ในเบราว์เซอร์',
           inLanguage: ['en', 'th'],
           image: defaultImage,
         },
@@ -595,14 +597,14 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
         ]),
       ],
       snapshot: {
-        heading: { text: 'Play Makruk Online' },
+        heading: { text: 'เล่นหมากรุกไทยออนไลน์', lang: 'th' },
         paragraphs: [
-          { text: 'Start playing Makruk in your browser with live games, bot practice, puzzles, and lessons. No installation is required.' },
           { text: 'เริ่มเล่นหมากรุกไทยออนไลน์ได้ทันทีในเบราว์เซอร์ ทั้งแบบเจอผู้เล่นจริง เล่นกับบอท และฝึกจากโจทย์', lang: 'th' },
+          { text: 'ไม่ต้องติดตั้งโปรแกรม และโหมดหลักไม่บังคับสมัครสมาชิก', lang: 'th' },
         ],
         links: [
-          { href: '/quick-play', label: 'Quick Play' },
-          { href: '/bot', label: 'Play vs Bot' },
+          { href: '/quick-play', label: 'เล่นด่วน', lang: 'th' },
+          { href: '/bot', label: 'เล่นกับบอท', lang: 'th' },
           { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
           { href: '/lessons', label: 'บทเรียนหมากรุกไทย', lang: 'th' },
           { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
@@ -853,6 +855,36 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
       description: 'Play ThaiChess online.',
       path: cleanPath,
       robots: 'noindex, nofollow',
+    };
+  }
+
+  if (cleanPath === '/privacy') {
+    return {
+      title: 'Privacy Policy | ThaiChess',
+      description: 'How ThaiChess handles account, gameplay, and optional analytics data.',
+      path: '/privacy',
+      robots: 'noindex, follow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/terms') {
+    return {
+      title: 'Terms of Service | ThaiChess',
+      description: 'Terms for playing Makruk on ThaiChess, including accounts, fair play, and acceptable use.',
+      path: '/terms',
+      robots: 'noindex, follow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/fair-play') {
+    return {
+      title: 'Fair Play | ThaiChess',
+      description: 'ThaiChess fair-play rules for rated Makruk games and reports.',
+      path: '/fair-play',
+      robots: 'noindex, follow',
+      lang: 'en',
     };
   }
 

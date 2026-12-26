@@ -11,7 +11,7 @@ test.describe('Homepage', () => {
   test('puts the quick-play CTA and every main way to play above the fold', async ({ page }) => {
     await gotoHome(page);
 
-    await expect(page).toHaveTitle(/Play Makruk Online Free/);
+    await expect(page).toHaveTitle(/หมากรุกไทย/);
 
     await expect(page.locator('#home-cta').getByRole('button', { name: /play vs bot/i })).toBeVisible();
     const ways = page.locator('#home-ways');

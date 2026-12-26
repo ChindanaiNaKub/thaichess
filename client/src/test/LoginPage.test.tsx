@@ -72,6 +72,7 @@ describe('LoginPage', () => {
   beforeEach(() => {
     window.sessionStorage.clear();
     window.localStorage.clear();
+    window.localStorage.setItem('thaichess-lang', 'en');
     window.history.pushState({}, '', '/login');
     navigateMock.mockReset();
     authClientMock.emailOtp.sendVerificationOtp.mockReset();

@@ -29,7 +29,7 @@ describe('renderSeoHtml', () => {
     const html = renderSeoHtml(template, '/what-is-makruk', 'https://thaichess.dev');
 
     expect(html).toContain('<div id="root"><main data-seo-snapshot="true">');
-    expect(html).toContain('What Is Makruk (หมากรุกไทย)? | Learn Thai Chess');
+    expect(html).toContain('หมากรุกไทยคืออะไร | กติกาและที่มาของหมากรุกไทย | What Is Makruk');
     expect(html).toContain('หมากรุกไทยเป็นหมากรุกดั้งเดิมของไทย');
     expect(html).toContain('application/ld+json');
     expect(html).toContain('<meta property="og:image" content="https://thaichess.dev/og-felt-table.jpg" />');
@@ -59,6 +59,17 @@ describe('renderSeoHtml', () => {
 
     expect(html).toContain('<meta name="robots" content="noindex, follow" />');
     expect(html).not.toContain('data-seo-snapshot="true"');
+  });
+
+  it('serves privacy and terms as real noindex pages instead of not-found', () => {
+    const privacy = renderSeoHtml(template, '/privacy', 'https://thaichess.dev');
+    const terms = renderSeoHtml(template, '/terms', 'https://thaichess.dev');
+
+    expect(privacy).toContain('<title>Privacy Policy | ThaiChess</title>');
+    expect(privacy).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(privacy).not.toContain('Page Not Found');
+    expect(terms).toContain('<title>Terms of Service | ThaiChess</title>');
+    expect(terms).not.toContain('Page Not Found');
   });
 
   it('renders unknown paths as a noindex not-found route', () => {
@@ -92,11 +103,11 @@ describe('renderSeoHtml', () => {
     expect(home).not.toContain('Play with friends, quick matchmaking');
     expect(home).toContain('เล่นกับบอท');
 
-    const guideEn = renderSeoHtml(template, '/what-is-makruk', 'https://thaichess.dev');
-    expect(guideEn).toContain('<html lang="en">');
-    expect(guideEn).toContain('<meta property="og:locale" content="en_US" />');
-    expect(guideEn).not.toContain('og:locale:alternate');
-    expect(guideEn).not.toContain('hreflang');
+    const guideThIntro = renderSeoHtml(template, '/what-is-makruk', 'https://thaichess.dev');
+    expect(guideThIntro).toContain('<html lang="th">');
+    expect(guideThIntro).toContain('<meta property="og:locale" content="th_TH" />');
+    expect(guideThIntro).not.toContain('og:locale:alternate');
+    expect(guideThIntro).not.toContain('hreflang');
 
     const guideTh = renderSeoHtml(template, '/how-to-play-makruk', 'https://thaichess.dev');
     expect(guideTh).toContain('<html lang="th">');
