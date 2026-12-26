@@ -47,19 +47,29 @@ function hashAuthValue(value: string) {
 export interface GuestCredentials {
   playerId: string;
   token: string;
+  expiresAt: number;
 }
 
-export function createGuestCredentials(): GuestCredentials {
+const GUEST_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function createGuestCredentials(now = Date.now()): GuestCredentials {
   const playerId = `guest_${crypto.randomBytes(24).toString('hex')}`;
-  return { playerId, token: hashAuthValue(playerId) };
+  const expiresAt = now + GUEST_TOKEN_TTL_MS;
+  return { playerId, token: `${expiresAt}.${hashAuthValue(`${playerId}.${expiresAt}`)}`, expiresAt };
 }
 
-export function verifyGuestCredentials(playerId: unknown, token: unknown): boolean {
+export function verifyGuestCredentials(playerId: unknown, token: unknown, now = Date.now()): boolean {
   if (typeof playerId !== 'string' || typeof token !== 'string') return false;
   if (!GUEST_PLAYER_ID_PATTERN.test(playerId)) return false;
 
-  const expected = Buffer.from(hashAuthValue(playerId), 'hex');
-  const provided = Buffer.from(token, 'hex');
+  const separatorIndex = token.indexOf('.');
+  if (separatorIndex <= 0) return false;
+  const expiresAt = Number(token.slice(0, separatorIndex));
+  const providedHex = token.slice(separatorIndex + 1);
+  if (!Number.isInteger(expiresAt) || expiresAt <= now) return false;
+
+  const expected = Buffer.from(hashAuthValue(`${playerId}.${expiresAt}`), 'hex');
+  const provided = Buffer.from(providedHex, 'hex');
   if (provided.length !== expected.length) return false;
 
   return crypto.timingSafeEqual(provided, expected);
