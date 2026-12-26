@@ -12,6 +12,7 @@ import {
 } from '../lib/lessons';
 import { getRelatedPuzzlesForLesson } from '../lib/lessonPuzzles';
 import { useLessonProgress } from '../lib/lessonProgress';
+import { isLessonUnlocked } from '../lib/lessonUnlock';
 import { useTranslation } from '../lib/i18n';
 import Header from './Header';
 import Board from './Board';
@@ -80,8 +81,16 @@ function useStructuredLessonPlayerScreen() {
   const activeScene = activeStep?.scene ?? lesson?.example ?? null;
   const expectsMove = Boolean(activeStep && 'expectedMove' in activeStep && activeStep.expectedMove);
   const lessonCompleted = lesson ? completedLessonSet.has(lesson.id) : false;
+  const lessonUnlocked = lesson
+    ? isLessonUnlocked(lesson.id, completedLessonSet) || completedLessonSet.has(lesson.id)
+    : false;
   const nextLessonId = lesson ? getNextLessonId(lesson.id) : null;
   const previousLessonId = lesson ? getPreviousLessonId(lesson.id) : null;
+
+  useEffect(() => {
+    if (!lesson || lessonUnlocked) return;
+    navigate(routes.lessons, { replace: true });
+  }, [lesson, lessonUnlocked, navigate]);
   const relatedPuzzles = useMemo(() => (lesson ? getRelatedPuzzlesForLesson(lesson) : []), [lesson]);
 
   useEffect(() => {
@@ -111,6 +120,10 @@ function useStructuredLessonPlayerScreen() {
     setFeedback(null);
     setResolved(false);
   }, [activeScene, phase, guidedIndex, practiceIndex]);
+
+  if (lesson && !lessonUnlocked) {
+    return null;
+  }
 
   if (!lesson) {
     return (
@@ -456,7 +469,7 @@ function useStructuredLessonPlayerScreen() {
                 >
                   {t('lessons.player.course_path')}
                 </button>
-                {nextLessonId && (
+                {nextLessonId && lessonCompleted && (
                   <button
                     type="button"
                     onClick={() => navigate(lessonRoute(nextLessonId))}
