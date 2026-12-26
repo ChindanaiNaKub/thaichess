@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DEFAULT_BOT_PERSONA_ID, getBotPersonaById } from '@shared/botPersonas';
 import { getBotPublicStrengthLabel } from '@shared/botEngine';
 import { formatBotEstimatedEloRange } from '@shared/botEstimatedElo';
@@ -41,8 +41,7 @@ import type { Arrow } from '../components/Board';
 import { BotGameActiveView } from '../components/BotGameActiveView';
 import { BotGameSetupView } from '../components/BotGameSetupView';
 import {
-  BOT_GAME_TIME_CONTROL,
-  DEFAULT_PLAY_TIME_MS,
+  resolveBotGameTimeControl,
   buildNoMoveGameOverState,
   createBotGameId,
   getBotCountingLabel,
@@ -53,6 +52,9 @@ import {
 
 export function useBotGameScreen() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const timeControl = useMemo(() => resolveBotGameTimeControl(searchParams), [searchParams]);
+  const playTimeMs = timeControl.initial * 1000;
   const { t, lang } = useTranslation();
   const reviewT = useReviewCopy();
   const { user } = useAuth();
@@ -61,7 +63,7 @@ export function useBotGameScreen() {
   const [playerColor, setPlayerColor] = useState<PieceColor>('white');
   const [currentGameId, setCurrentGameId] = useState<string | null>(null);
   const [sideChoice, setSideChoice] = useState<SideChoice>('white');
-  const [gameState, setGameState] = useState<GameState>(() => createInitialGameState(DEFAULT_PLAY_TIME_MS, DEFAULT_PLAY_TIME_MS));
+  const [gameState, setGameState] = useState<GameState>(() => createInitialGameState(playTimeMs, playTimeMs));
   const [showDetails, setShowDetails] = useState(false);
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [legalMoves, setLegalMoves] = useState<Position[]>([]);
@@ -170,7 +172,7 @@ export function useBotGameScreen() {
       botId: selectedBotId,
       result: gameState.winner || 'draw',
       resultReason: gameOverInfo?.reason || 'unknown',
-      timeControl: BOT_GAME_TIME_CONTROL,
+      timeControl,
       moves: gameState.moveHistory,
       finalBoard: gameState.board,
       moveCount: gameState.moveHistory.length,
@@ -191,7 +193,7 @@ export function useBotGameScreen() {
         }));
       },
     });
-  }, [currentGameId, gameState, playerColor, playerDisplayName, botLevel, selectedBotId, gameOverInfo, navigate, saveBotGameMutation]);
+  }, [currentGameId, gameState, playerColor, playerDisplayName, botLevel, selectedBotId, gameOverInfo, navigate, saveBotGameMutation, timeControl]);
 
   useEffect(() => {
     gameStateRef.current = gameState;
@@ -447,7 +449,7 @@ export function useBotGameScreen() {
         botId: selectedBot.id,
         result: gameState.winner || 'draw',
         resultReason: gameOverInfo.reason,
-        timeControl: BOT_GAME_TIME_CONTROL,
+        timeControl,
         moves: gameState.moveHistory,
         finalBoard: gameState.board,
         moveCount: gameState.moveCount,
@@ -476,6 +478,7 @@ export function useBotGameScreen() {
     saveBotGameMutation,
     showToast,
     t,
+    timeControl,
   ]);
 
   // Reset history browsing when a new move arrives mid-game.
@@ -642,7 +645,7 @@ export function useBotGameScreen() {
     const resolvedColor: PieceColor = sideChoice === 'random'
       ? (Math.random() < 0.5 ? 'white' : 'black')
       : sideChoice;
-    const freshState = createInitialGameState(DEFAULT_PLAY_TIME_MS, DEFAULT_PLAY_TIME_MS);
+    const freshState = createInitialGameState(playTimeMs, playTimeMs);
 
     setPlayerColor(resolvedColor);
     setGameState(freshState);
@@ -666,7 +669,7 @@ export function useBotGameScreen() {
     clearPendingBotRequest();
     resetBotChat();
     setGameStarted(false);
-    setGameState(createInitialGameState(DEFAULT_PLAY_TIME_MS, DEFAULT_PLAY_TIME_MS));
+    setGameState(createInitialGameState(playTimeMs, playTimeMs));
     setSelectedSquare(null);
     setLegalMoves([]);
     setGameOverInfo(null);
