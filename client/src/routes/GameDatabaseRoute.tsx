@@ -4,13 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '../lib/i18n';
 import { routes, savedGameAnalysisRoute } from '../lib/routes';
 import { gameSearchQueryOptions, type GameEntry, type GameSearchParams } from '../queries/games';
+import { formatTimeAgo, formatWholeMinuteTimeControl as formatTimeControl } from '../lib/gamePresentation';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-
-function formatTimeControl(initial: number, increment: number): string {
-  const mins = Math.floor(initial / 60);
-  return increment > 0 ? `${mins}+${increment}` : `${mins}+0`;
-}
 
 function formatResult(result: string): { text: string; color: string } {
   if (result === 'draw') return { text: '½-½', color: 'text-accent' };
@@ -21,15 +17,6 @@ function formatResult(result: string): { text: string; color: string } {
 function formatPlayerLabel(name: string, rating: number | null | undefined): string {
   const displayName = name.trim() || 'Anonymous';
   return typeof rating === 'number' ? `${displayName} (${rating})` : displayName;
-}
-
-function formatTimeAgo(timestamp: number, t: ReturnType<typeof useTranslation>['t'], lang: ReturnType<typeof useTranslation>['lang']): string {
-  const seconds = Math.floor(Date.now() / 1000 - timestamp);
-  if (seconds < 60) return t('time.just_now');
-  if (seconds < 3600) return t('time.min_ago', { n: Math.floor(seconds / 60) });
-  if (seconds < 86400) return t('time.hour_ago', { n: Math.floor(seconds / 3600) });
-  if (seconds < 604800) return t('time.day_ago', { n: Math.floor(seconds / 86400) });
-  return new Date(timestamp * 1000).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-US');
 }
 
 function GameRow({

@@ -5,7 +5,8 @@ import {
   type BotPersona,
 } from '@shared/botPersonas';
 import { getBotDialoguePack, type BotDialogueLocale } from '@shared/botDialogueCatalog';
-import type { GameState, Move, PieceColor, PieceType } from '@shared/types';
+import { PIECE_VALUES } from '@shared/makrukEval';
+import type { GameState, Move, PieceColor } from '@shared/types';
 
 export interface BotChatMessage {
   id: string;
@@ -41,16 +42,6 @@ interface MoveDialogueContext {
   history: BotChatHistory;
   trigger: 'after_player_move' | 'after_bot_move';
 }
-
-const PIECE_VALUES: Record<PieceType, number> = {
-  K: 0,
-  R: 500,
-  N: 300,
-  S: 250,
-  M: 200,
-  PM: 200,
-  P: 100,
-};
 
 function randomBetween(minMs: number, maxMs: number): number {
   if (maxMs <= minMs) {

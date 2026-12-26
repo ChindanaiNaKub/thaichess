@@ -1,18 +1,16 @@
 import { IMPORTED_PUZZLE_CANDIDATES } from './puzzleImportQueue';
-import type { Puzzle, PuzzlePoolDiagnostics } from './puzzles';
+import {
+  hasPassingReviewChecklist,
+  type Puzzle,
+  type PuzzlePoolDiagnostics,
+} from './puzzleTypes';
 
-export type { Puzzle, PuzzlePoolDiagnostics } from './puzzles';
+export type { Puzzle, PuzzlePoolDiagnostics } from './puzzleTypes';
 
 const RUNTIME_EXCLUDED_PUZZLE_IDS = new Set<number>([
   // The full audit catalog rejects this editorial draft; keep that expensive gate out of runtime imports.
   9004,
 ]);
-
-function hasPassingReviewChecklist(puzzle: Puzzle): boolean {
-  return puzzle.reviewChecklist.themeClarity === 'pass' &&
-    puzzle.reviewChecklist.teachingValue === 'pass' &&
-    puzzle.reviewChecklist.duplicateRisk === 'clear';
-}
 
 function isRuntimeLivePuzzle(puzzle: Puzzle): boolean {
   const isEligibleOrigin = puzzle.origin === 'engine-generated' || puzzle.origin === 'curated-manual';

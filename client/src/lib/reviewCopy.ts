@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation, type Language } from './i18n';
+import { applyParams } from './i18nRuntime';
 
 type ReviewCopyKey =
   | 'review.title'
@@ -109,16 +110,6 @@ const REVIEW_COPY: Record<Language, ReviewCopyCatalog> = {
 };
 
 export const REVIEW_COPY_CATALOGS = REVIEW_COPY;
-
-function applyParams(text: string, params?: Record<string, string | number>): string {
-  if (params) {
-    for (const [key, value] of Object.entries(params)) {
-      text = text.replace(new RegExp(`\\{${key}\\}`, 'g'), String(value));
-    }
-  }
-
-  return text;
-}
 
 export function useReviewCopy() {
   const { lang } = useTranslation();

@@ -1,4 +1,4 @@
-import { createInitialBoard, createInitialGameState, getLegalMoves, isInCheck, makeMove } from './engine';
+import { cloneBoard, createInitialBoard, createInitialGameState, createPositionState, getAllLegalMoves as getAllLegalMovesForColor, getLegalMoves, makeMove } from './engine';
 import {
   validateMakrukGeneratedPosition,
   validateMakrukPosition,
@@ -6,7 +6,7 @@ import {
 } from './makrukPositionValidation';
 import { TACTICAL_WIN_SWING, getMaterialSwing } from './puzzleSolver';
 import type { Board, GameState, Move, Piece, PieceColor, PieceType, Position } from './types';
-import type { Puzzle } from './puzzles';
+import type { Puzzle } from './puzzleTypes';
 import type { PuzzleCandidateDraft } from './puzzleImportQueue';
 import { validatePuzzle } from './puzzleValidation';
 import { finalizePuzzle } from './puzzleCatalog';
@@ -202,10 +202,6 @@ function getSeedDifficulty(
   return isMiddlegameRichBoard(board) ? 'advanced' : 'intermediate';
 }
 
-function cloneBoard(board: Board): Board {
-  return board.map(row => row.map(cell => (cell ? { ...cell } : null)));
-}
-
 function boardsEqual(left: Board, right: Board): boolean {
   if (left.length !== right.length) return false;
 
@@ -225,49 +221,6 @@ function boardsEqual(left: Board, right: Board): boolean {
   return true;
 }
 
-function createGameState(board: Board, turn: PieceColor): GameState {
-  return {
-    board: cloneBoard(board),
-    turn,
-    moveHistory: [],
-    lastMove: null,
-    isCheck: isInCheck(board, turn),
-    isCheckmate: false,
-    isStalemate: false,
-    isDraw: false,
-    gameOver: false,
-    winner: null,
-    resultReason: null,
-    counting: null,
-    whiteTime: 0,
-    blackTime: 0,
-    lastMoveTime: 0,
-    moveCount: 0,
-  };
-}
-
-function getAllLegalMovesForColor(board: Board, color: PieceColor): Move[] {
-  const moves: Move[] = [];
-
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col < 8; col += 1) {
-      const piece = board[row]?.[col];
-      if (!piece || piece.color !== color) {
-        continue;
-      }
-
-      for (const target of getLegalMoves(board, { row, col })) {
-        moves.push({
-          from: { row, col },
-          to: { ...target },
-        });
-      }
-    }
-  }
-
-  return moves;
-}
-
 function resolveGenerationStartState(input: PuzzleGenerationSource): GameState | null {
   const defaultBoard = createInitialBoard();
   const providedBoard = input.initialBoard ? cloneBoard(input.initialBoard) : defaultBoard;
@@ -284,7 +237,7 @@ function resolveGenerationStartState(input: PuzzleGenerationSource): GameState |
     });
 
     return replay.valid && replay.finalState
-      ? createGameState(replay.finalState.board, replay.finalState.turn)
+      ? createPositionState(replay.finalState.board, replay.finalState.turn)
       : null;
   }
 
@@ -555,7 +508,7 @@ function getSafeMovesForPiece(board: Board, from: Position): Position[] {
   const piece = board[from.row]?.[from.col];
   if (!piece) return [];
 
-  const state = createGameState(board, piece.color);
+  const state = createPositionState(board, piece.color);
 
   return getLegalMoves(board, from).filter(to => {
     const nextState = makeMove(state, from, to);
@@ -678,7 +631,7 @@ export function classifyMaterialTheme(
   solution: Move[],
 ): 'Fork' | 'Pin' | 'HangingPiece' | 'Tactic' | 'DoubleAttack' | 'Discovery' | 'TrappedPiece' | 'Endgame' {
   const firstMove = solution[0];
-  const initialState = createGameState(board, toMove);
+  const initialState = createPositionState(board, toMove);
 
   if (firstMove) {
     const firstState = makeMove(initialState, firstMove.from, firstMove.to);
@@ -731,7 +684,7 @@ export function classifyMaterialTheme(
 }
 
 function analyzeTheme(board: Board, toMove: PieceColor, solution: Move[]): ThemeAnalysis | null {
-  const initialState = createGameState(board, toMove);
+  const initialState = createPositionState(board, toMove);
   const finalState = playMoveSequence(initialState, solution);
   const firstMove = solution[0];
   const firstMoveCapture = firstMove

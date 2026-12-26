@@ -32,7 +32,7 @@ import { createLeaderboardRouter } from './routes/leaderboard';
 import { createPuzzlesRouter } from './routes/puzzles';
 import { createSeoRouter } from './routes/seo';
 import { createSpaRouter } from './routes/spa';
-import { findWorkspaceRoot } from './routes/siteUrl';
+import { findWorkspaceRoot } from './workspaceRoot';
 
 const app = express();
 app.disable('x-powered-by');

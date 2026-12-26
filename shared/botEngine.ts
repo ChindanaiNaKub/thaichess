@@ -1,13 +1,22 @@
 import { Board, PieceColor, PieceType, Position, GameState } from './types';
-import { getLegalMoves, makeMove, getAllPieces, isInCheck } from './engine';
+import { getLegalMoves, makeMove, getAllLegalMoves, getAllPieces, isInCheck } from './engine';
 import { getBotPersonaById } from './botPersonas';
 import {
   clampBotLevel,
   getBotDisplayedStrength,
-  getBotLevelConfig as getStrengthConfig,
+  getBotLevelConfig,
   type BotLevelConfig,
   type BotPublicStrengthLabel,
 } from './botStrength';
+import {
+  CENTER_BONUS,
+  KING_SAFETY,
+  PAWN_ADVANCE_BLACK as PAWN_ADVANCE_BONUS_BLACK,
+  PAWN_ADVANCE_WHITE as PAWN_ADVANCE_BONUS_WHITE,
+  PIECE_VALUES,
+} from './makrukEval';
+
+export { getBotLevelConfig };
 
 export type BotDifficulty = 'easy' | 'medium' | 'hard';
 
@@ -51,47 +60,8 @@ interface HighLevelSearchPlan {
   validation: SearchBudget;
 }
 
-const PIECE_VALUES: Record<PieceType, number> = {
-  K: 0,
-  R: 500,
-  N: 300,
-  S: 250,
-  M: 200,
-  PM: 200,
-  P: 100,
-};
-
-const CENTER_BONUS: number[][] = [
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 5, 5, 5, 5, 5, 5, 0],
-  [0, 5, 15, 15, 15, 15, 5, 0],
-  [0, 5, 15, 25, 25, 15, 5, 0],
-  [0, 5, 15, 25, 25, 15, 5, 0],
-  [0, 5, 15, 15, 15, 15, 5, 0],
-  [0, 5, 5, 5, 5, 5, 5, 0],
-  [0, 0, 0, 0, 0, 0, 0, 0],
-];
-
-const PAWN_ADVANCE_BONUS_WHITE = [0, 0, 0, 5, 15, 30, 0, 0];
-const PAWN_ADVANCE_BONUS_BLACK = [0, 0, 30, 15, 5, 0, 0, 0];
-
-const KING_SAFETY: number[][] = [
-  [20, 20, 10, 0, 0, 10, 20, 20],
-  [20, 15, 5, 0, 0, 5, 15, 20],
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [20, 15, 5, 0, 0, 5, 15, 20],
-  [20, 20, 10, 0, 0, 10, 20, 20],
-];
-
 const CHECKMATE_SCORE = 100000;
 const IMMEDIATE_MATE_PENALTY = 200000;
-
-export function getBotLevelConfig(level: number): BotLevelConfig {
-  return getStrengthConfig(level);
-}
 
 function evaluateBoard(board: Board, color: PieceColor): number {
   let score = 0;
@@ -139,17 +109,7 @@ function evaluateBoard(board: Board, color: PieceColor): number {
 }
 
 function getAllMovesForColor(board: Board, color: PieceColor): ScoredMove[] {
-  const moves: ScoredMove[] = [];
-  const pieces = getAllPieces(board, color);
-
-  for (const { pos } of pieces) {
-    const legalMoves = getLegalMoves(board, pos);
-    for (const to of legalMoves) {
-      moves.push({ from: pos, to, score: 0 });
-    }
-  }
-
-  return moves;
+  return getAllLegalMoves(board, color).map(({ from, to }) => ({ from, to, score: 0 }));
 }
 
 function isMinorPiece(type: PieceType): boolean {

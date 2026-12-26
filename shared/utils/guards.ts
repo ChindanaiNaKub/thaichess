@@ -1,3 +1,4 @@
+import { findKing as findKingOnBoard } from '../engine';
 import type { Piece, Position, Board, PieceColor } from '../types';
 
 /**
@@ -66,15 +67,7 @@ export function getPieceAt(board: Board, pos: Position): Piece | null {
  * Find king position with null safety.
  */
 export function findKing(board: Board, color: PieceColor): Position | null {
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const piece = board[row][col];
-      if (hasPiece(piece) && piece.type === 'K' && piece.color === color) {
-        return { row, col };
-      }
-    }
-  }
-  return null;
+  return findKingOnBoard(board, color);
 }
 
 /**

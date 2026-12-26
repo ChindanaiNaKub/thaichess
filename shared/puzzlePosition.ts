@@ -1,4 +1,4 @@
-import { posToAlgebraic } from './engine';
+import { createEmptyBoard, posToAlgebraic } from './engine';
 import type { Board, Piece, PieceColor, PieceType, Position } from './types';
 
 export interface PuzzlePiecePlacement {
@@ -16,10 +16,6 @@ export function algebraicToPosition(square: string): Position {
     col: square.charCodeAt(0) - 97,
     row: parseInt(square[1], 10) - 1,
   };
-}
-
-export function createEmptyBoard(): Board {
-  return Array.from({ length: 8 }, () => Array(8).fill(null));
 }
 
 function clonePiece(piece: Piece): Piece {

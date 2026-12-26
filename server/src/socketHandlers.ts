@@ -307,28 +307,23 @@ function tryMatchmakeQueue(deps: SocketHandlerDeps) {
       const blackId = whiteId === entry.socketId ? match.socketId : entry.socketId;
       const whiteEntry = whiteId === entry.socketId ? entryStillQueued : matchStillQueued;
       const blackEntry = blackId === entry.socketId ? entryStillQueued : matchStillQueued;
-      const room = deps.gameManager.createGame(entryStillQueued.timeControl, {
-        gameMode: 'quick_play',
+      const room = deps.gameManager.startMatchedGame(entryStillQueued.timeControl, {
+        white: {
+          socketId: whiteId,
+          playerId: whiteEntry.playerId,
+          userId: whiteEntry.userId,
+          displayName: whiteEntry.displayName,
+          rating: whiteEntry.rating,
+        },
+        black: {
+          socketId: blackId,
+          playerId: blackEntry.playerId,
+          userId: blackEntry.userId,
+          displayName: blackEntry.displayName,
+          rating: blackEntry.rating,
+        },
         rated: Boolean(whiteEntry.ratedEligible && blackEntry.ratedEligible),
       });
-
-      room.white = whiteId;
-      room.black = blackId;
-      room.whitePlayerId = whiteEntry.playerId;
-      room.blackPlayerId = blackEntry.playerId;
-      room.whiteUserId = whiteEntry.userId;
-      room.blackUserId = blackEntry.userId;
-      room.whitePlayerName = whiteEntry.displayName;
-      room.blackPlayerName = blackEntry.displayName;
-      room.whiteRating = whiteEntry.rating;
-      room.blackRating = blackEntry.rating;
-      room.status = 'playing';
-      room.gameState.lastMoveTime = Date.now();
-
-      deps.gameManager.setSocketGame(whiteId, room.id);
-      deps.gameManager.setSocketGame(blackId, room.id);
-      deps.gameManager.setPlayerGame(whiteEntry.playerId, room.id);
-      deps.gameManager.setPlayerGame(blackEntry.playerId, room.id);
       deps.monitoring.increment('matchmakingMatched');
 
       logInfo('match_found', { whiteId, blackId, gameId: room.id });

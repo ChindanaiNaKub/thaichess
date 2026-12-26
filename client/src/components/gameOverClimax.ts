@@ -3,6 +3,23 @@ import type { GameOverOutcome } from './GameOverOutcomeMark';
 
 type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
 
+export function getGameOverReasonText(
+  reason: string,
+  isDraw: boolean,
+  t: TranslateFn,
+): string {
+  switch (reason) {
+    case 'checkmate': return isDraw ? '' : t('gameover.by_checkmate');
+    case 'resignation': return t('gameover.by_resign');
+    case 'timeout': return t('gameover.by_timeout');
+    case 'stalemate': return t('gameover.by_stalemate');
+    case 'draw_agreement': return t('gameover.by_agreement');
+    case 'insufficient_material': return t('gameover.by_material');
+    case 'counting_rule': return t('gameover.by_counting');
+    default: return t('gameover.by_unknown');
+  }
+}
+
 /** Gold wash / title for draw, personal win, or null-seat table victory. */
 export function isGameOverCelebratory(
   winner: PieceColor | null,

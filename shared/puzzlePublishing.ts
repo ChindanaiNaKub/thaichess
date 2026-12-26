@@ -1,13 +1,7 @@
 import { getCanonicalAcceptedMove } from './puzzleSolver';
 import { validatePuzzle, type PuzzleValidationResult } from './puzzleValidation';
 import { validateMakrukPuzzlePosition } from './makrukPositionValidation';
-import type { Puzzle, PuzzlePublishAuditRow } from './puzzles';
-
-function hasPassingReviewChecklist(puzzle: Puzzle): boolean {
-  return puzzle.reviewChecklist.themeClarity === 'pass' &&
-    puzzle.reviewChecklist.teachingValue === 'pass' &&
-    puzzle.reviewChecklist.duplicateRisk === 'clear';
-}
+import { hasPassingReviewChecklist, type Puzzle, type PuzzlePublishAuditRow } from './puzzleTypes';
 
 function getLegalityErrors(puzzle: Puzzle, validationResult: PuzzleValidationResult): string[] {
   const boardErrors = validateMakrukPuzzlePosition(puzzle.board).errors;

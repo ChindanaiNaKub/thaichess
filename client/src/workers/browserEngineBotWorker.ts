@@ -1,5 +1,10 @@
-import { serializeAnalysisPosition, uciToMove } from '@shared/engineAdapter';
+import { normalizeEngineFen, serializeAnalysisPosition, uciToMove } from '@shared/engineAdapter';
 import type { GameState } from '@shared/types';
+import {
+  ensureEngineWorker,
+  getEngineWorker,
+  postEngine,
+} from './fairyStockfishSession';
 
 interface BrowserEngineBotMoveMessage {
   type: 'browser-engine-bot-move';
@@ -22,73 +27,13 @@ interface BrowserEngineBotErrorMessage {
 
 type WorkerResponse = BrowserEngineBotResultMessage | BrowserEngineBotErrorMessage;
 
-const ENGINE_WORKER_URL = '/engines/fairy-stockfish.js';
-const ENGINE_READY_TIMEOUT_MS = 1800;
-
-let engineWorker: Worker | null = null;
-let engineReady: Promise<void> | null = null;
-
-function normalizeEngineFen(position: string): string {
-  const parts = position.trim().split(/\s+/);
-  if (!parts[0]) return position.trim();
-
-  const board = parts[0].replaceAll('F', 'M').replaceAll('f', 'm');
-  if (parts.length >= 4) return [board, ...parts.slice(1)].join(' ');
-  if (parts.length === 2) return `${board} ${parts[1]} - - 0 1`;
-  return [board, ...parts.slice(1)].join(' ');
-}
-
-function postEngine(command: string): void {
-  engineWorker?.postMessage(command);
-}
-
-async function ensureEngineWorker(): Promise<void> {
-  if (engineReady) return engineReady;
-
-  engineReady = new Promise((resolve, reject) => {
-    const worker = new Worker(ENGINE_WORKER_URL);
-    engineWorker = worker;
-    let ready = false;
-    const timer = setTimeout(() => {
-      if (ready) return;
-      worker.terminate();
-      engineWorker = null;
-      engineReady = null;
-      reject(new Error('Browser engine did not become ready in time.'));
-    }, ENGINE_READY_TIMEOUT_MS);
-
-    worker.onerror = () => {
-      clearTimeout(timer);
-      engineWorker = null;
-      engineReady = null;
-      reject(new Error('Browser engine asset is unavailable.'));
-    };
-
-    worker.onmessage = (event: MessageEvent<string>) => {
-      const line = String(event.data);
-      if (line.includes('uciok')) {
-        postEngine('setoption name UCI_Variant value makruk');
-        postEngine('isready');
-      }
-      if (line.includes('readyok')) {
-        ready = true;
-        clearTimeout(timer);
-        resolve();
-      }
-    };
-
-    postEngine('uci');
-  });
-
-  return engineReady;
-}
-
 function runEngineSearch(
   position: string,
   movetimeMs: number,
   skillLevel: number,
 ): Promise<BrowserEngineBotResultMessage> {
   return new Promise((resolve, reject) => {
+    const engineWorker = getEngineWorker();
     if (!engineWorker) {
       reject(new Error('Browser engine is not initialized.'));
       return;

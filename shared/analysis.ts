@@ -1,9 +1,16 @@
-import { Board, Piece, PieceColor, PieceType, Position, Move, GameState } from './types';
+import { Board, Piece, PieceColor, Position, Move, GameState } from './types';
 import {
-  getLegalMoves, makeMove, getAllPieces, isInCheck,
+  getLegalMoves, makeMove, getAllLegalMoves, getAllPieces, isInCheck,
   createInitialBoard, createInitialGameState, getBoardAtMove,
 } from './engine';
 import type { AnalysisPositionSnapshot, EngineStats, PositionAnalysisResult } from './engineAdapter';
+import {
+  CENTER_BONUS,
+  KING_SAFETY,
+  PAWN_ADVANCE_BLACK,
+  PAWN_ADVANCE_WHITE,
+  PIECE_VALUES,
+} from './makrukEval';
 
 export type MoveClassification = 'brilliant' | 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder';
 
@@ -47,40 +54,6 @@ const ACCURACY_DECAY = 0.04354;
 const ACCURACY_OFFSET = 3.1669;
 const WIN_PERCENT_CP_CLAMP = 1000;
 
-const PIECE_VALUES: Record<PieceType, number> = {
-  K: 0,
-  R: 500,
-  N: 300,
-  S: 250,
-  M: 200,
-  PM: 200,
-  P: 100,
-};
-
-const CENTER_BONUS: number[][] = [
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 5, 5, 5, 5, 5, 5, 0],
-  [0, 5, 15, 15, 15, 15, 5, 0],
-  [0, 5, 15, 25, 25, 15, 5, 0],
-  [0, 5, 15, 25, 25, 15, 5, 0],
-  [0, 5, 15, 15, 15, 15, 5, 0],
-  [0, 5, 5, 5, 5, 5, 5, 0],
-  [0, 0, 0, 0, 0, 0, 0, 0],
-];
-
-const PAWN_ADVANCE_WHITE = [0, 0, 0, 5, 15, 30, 0, 0];
-const PAWN_ADVANCE_BLACK = [0, 0, 30, 15, 5, 0, 0, 0];
-
-const KING_SAFETY: number[][] = [
-  [20, 20, 10, 0, 0, 10, 20, 20],
-  [20, 15, 5, 0, 0, 5, 15, 20],
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 0],
-  [20, 15, 5, 0, 0, 5, 15, 20],
-  [20, 20, 10, 0, 0, 10, 20, 20],
-];
 
 function countMobility(board: Board, color: PieceColor): number {
   let mobility = 0;
@@ -184,16 +157,7 @@ interface RankedMove extends ScoredMove {
 }
 
 function getAllMovesForColor(board: Board, color: PieceColor): ScoredMove[] {
-  const moves: ScoredMove[] = [];
-  const pieces = getAllPieces(board, color);
-
-  for (const { pos } of pieces) {
-    const legalMoves = getLegalMoves(board, pos);
-    for (const to of legalMoves) {
-      moves.push({ from: pos, to, score: 0 });
-    }
-  }
-  return moves;
+  return getAllLegalMoves(board, color).map(({ from, to }) => ({ from, to, score: 0 }));
 }
 
 function orderMoves(moves: ScoredMove[], board: Board): ScoredMove[] {

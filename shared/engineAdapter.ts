@@ -1,4 +1,7 @@
+import { cloneBoard, createEmptyBoard } from './engine';
 import type { Board, CountingState, Move, Piece, PieceColor, PieceType, Position } from './types';
+
+export { cloneBoard };
 
 export type AnalysisSource = 'game' | 'local' | 'bot' | 'editor';
 
@@ -75,14 +78,6 @@ const CHAR_TO_PIECE: Record<string, PieceType> = {
   P: 'P',
   F: 'PM',
 };
-
-function createEmptyBoard(): Board {
-  return Array.from({ length: 8 }, () => Array(8).fill(null));
-}
-
-export function cloneBoard(board: Board): Board {
-  return board.map(row => row.map(cell => (cell ? { ...cell } : null)));
-}
 
 export function serializeBoardPosition(board: Board): string {
   const ranks: string[] = [];
@@ -222,6 +217,16 @@ export function uciToMove(uci: string): { from: Position; to: Position } | null 
   if (!from || !to) return null;
 
   return { from, to };
+}
+
+export function normalizeEngineFen(position: string): string {
+  const parts = position.trim().split(/\s+/);
+  if (!parts[0]) return position.trim();
+
+  const board = parts[0].replaceAll('F', 'M').replaceAll('f', 'm');
+  if (parts.length >= 4) return [board, ...parts.slice(1)].join(' ');
+  if (parts.length === 2) return `${board} ${parts[1]} - - 0 1`;
+  return [board, ...parts.slice(1)].join(' ');
 }
 
 export function pieceLabel(piece: Piece): string {

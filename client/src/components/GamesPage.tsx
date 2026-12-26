@@ -5,13 +5,9 @@ import { useTranslation } from '../lib/i18n';
 import { mapGameplayErrorMessage } from '../lib/gameplayErrors';
 import { routes, savedGameAnalysisRoute } from '../lib/routes';
 import { gamesQueryOptions, type GamesFilter, type GameEntry } from '../queries/games';
+import { formatTimeAgo as formatTimeAgoLabel, formatWholeMinuteTimeControl as formatTimeControl } from '../lib/gamePresentation';
 import Header from './Header';
 import Footer from './Footer';
-
-function formatTimeControl(initial: number, increment: number): string {
-  const mins = Math.floor(initial / 60);
-  return increment > 0 ? `${mins}+${increment}` : `${mins}+0`;
-}
 
 function formatResult(result: string, _reason: string): { text: string; color: string } {
   if (result === 'draw') return { text: '½-½', color: 'text-text-dim' };
@@ -79,19 +75,6 @@ function formatReasonLabel(reason: string, t: ReturnType<typeof useTranslation>[
     draw: 'games.reason_draw',
   };
   return keyMap[reason] ? t(keyMap[reason]) : t('games.reason_unknown');
-}
-
-function formatTimeAgoLabel(
-  timestamp: number,
-  t: ReturnType<typeof useTranslation>['t'],
-  lang: ReturnType<typeof useTranslation>['lang'],
-): string {
-  const seconds = Math.floor(Date.now() / 1000 - timestamp);
-  if (seconds < 60) return t('time.just_now');
-  if (seconds < 3600) return t('time.min_ago', { n: Math.floor(seconds / 60) });
-  if (seconds < 86400) return t('time.hour_ago', { n: Math.floor(seconds / 3600) });
-  if (seconds < 604800) return t('time.day_ago', { n: Math.floor(seconds / 86400) });
-  return new Date(timestamp * 1000).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-US');
 }
 
 function isLowSignalGame(game: GameEntry): boolean {

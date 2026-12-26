@@ -10,6 +10,7 @@ import { AccountSecondaryAction } from './AccountSecondaryAction';
 import { DeleteAccountSection } from './DeleteAccountSection';
 import { usePuzzleProgressSummary } from '../lib/puzzleProgress';
 import { puzzleRoute, routes } from '../lib/routes';
+import { getPublicPuzzleTitle } from './PuzzleShared';
 
 const puzzleActivityDateFormatters = {
   th: new Intl.DateTimeFormat('th-TH', { month: 'short', day: 'numeric' }),
@@ -47,13 +48,6 @@ const usernameCooldownDateFormatters = {
     minute: '2-digit',
   }),
 } as const;
-
-function getPublicPuzzleTitle(title: string): string {
-  return title
-    .replace(/\s*\([0-9a-f]{8}\s*@\s*ply\s*\d+\)$/i, '')
-    .replace(/^Real-Game\s+/i, '')
-    .trim();
-}
 
 function formatPuzzleActivityDate(timestamp: number, lang: string): string {
   return (lang === 'th' ? puzzleActivityDateFormatters.th : puzzleActivityDateFormatters.en)

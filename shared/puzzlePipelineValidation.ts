@@ -22,7 +22,7 @@
  */
 
 import { PuzzleSchema } from './validation/puzzle';
-import type { Puzzle } from './puzzles';
+import type { Puzzle } from './puzzleTypes';
 
 export type PuzzleValidationSuccess = {
   success: true;

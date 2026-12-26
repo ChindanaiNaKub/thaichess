@@ -1,7 +1,11 @@
 import {
+  cloneBoard,
   createInitialBoard,
   createInitialGameState,
+  createPositionState,
+  findKing,
   getPromotionRank,
+  isBoardShapeValid,
   isInCheck,
   makeMove,
   shouldPromotePawn,
@@ -16,14 +20,6 @@ const MAX_BASE_COUNTS: Record<Exclude<PieceType, 'PM'>, number> = {
   R: 2,
   P: 8,
 };
-
-function isBoardShapeValid(board: Board): boolean {
-  return board.length === 8 && board.every(row => row.length === 8);
-}
-
-function cloneBoard(board: Board): Board {
-  return board.map(row => row.map(cell => (cell ? { ...cell } : null)));
-}
 
 function boardsEqual(left: Board, right: Board): boolean {
   if (!isBoardShapeValid(left) || !isBoardShapeValid(right)) {
@@ -46,40 +42,6 @@ function boardsEqual(left: Board, right: Board): boolean {
 
 function getOpponent(color: PieceColor): PieceColor {
   return color === 'white' ? 'black' : 'white';
-}
-
-function createState(board: Board, turn: PieceColor): GameState {
-  return {
-    board: cloneBoard(board),
-    turn,
-    moveHistory: [],
-    lastMove: null,
-    isCheck: isInCheck(board, turn),
-    isCheckmate: false,
-    isStalemate: false,
-    isDraw: false,
-    gameOver: false,
-    winner: null,
-    resultReason: null,
-    counting: null,
-    whiteTime: 0,
-    blackTime: 0,
-    lastMoveTime: 0,
-    moveCount: 0,
-  };
-}
-
-function findKing(board: Board, color: PieceColor): Position | null {
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col < 8; col += 1) {
-      const piece = board[row][col];
-      if (piece?.type === 'K' && piece.color === color) {
-        return { row, col };
-      }
-    }
-  }
-
-  return null;
 }
 
 function countPieces(board: Board, color: PieceColor): Record<PieceType, number> {
@@ -297,7 +259,7 @@ export function validateMakrukReplay(options: MakrukReplayValidationOptions): Ma
   }
 
   let state = options.startingBoard || options.startingTurn
-    ? createState(startingBoard, startingTurn)
+    ? createPositionState(startingBoard, startingTurn)
     : createInitialGameState(0, 0);
 
   for (let index = 0; index < options.moves.length; index += 1) {

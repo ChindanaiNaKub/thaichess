@@ -1,12 +1,8 @@
 import type { GameState } from '@shared/types';
 import type { WorkerResponse } from '../workers/browserEngineBotWorker';
+import { hasBrowserEngineAsset } from './browserEngineAsset';
 
 const BROWSER_ENGINE_MIN_LEVEL = 1;
-
-const availabilityCache = {
-  checked: false,
-  available: false,
-};
 
 /** Extra allowance for the first move, which pays module load + engine UCI handshake. */
 const COLD_START_HEADROOM_MS = 1500;
@@ -43,29 +39,6 @@ function getBrowserEngineTierConfig(level: number): BrowserEngineTierConfig {
 
 export function getBrowserEngineDeadlineMs(level: number): number {
   return getBrowserEngineTierConfig(level).movetimeMs + 900;
-}
-
-async function hasBrowserEngineAsset(): Promise<boolean> {
-  if (availabilityCache.checked) return availabilityCache.available;
-
-  availabilityCache.checked = true;
-  try {
-    const response = await fetch('/engines/fairy-stockfish.js', {
-      method: 'HEAD',
-      cache: 'force-cache',
-    });
-    const contentType = response.headers.get('content-type') ?? '';
-    availabilityCache.available = response.ok
-      && (
-        contentType.includes('javascript')
-        || contentType.includes('application/wasm')
-        || contentType.includes('text/plain')
-      );
-  } catch {
-    availabilityCache.available = false;
-  }
-
-  return availabilityCache.available;
 }
 
 // The engine worker is kept alive across moves so only the first move pays the

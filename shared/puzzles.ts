@@ -1,191 +1,47 @@
-import type { Board, CountingState, Piece, PieceColor, PieceType, Position, ResultReason } from './types';
+import { createEmptyBoard } from './engine';
+import { algebraicToPosition } from './puzzlePosition';
+import type { Board, Piece, PieceColor, PieceType } from './types';
 import { IMPORTED_PUZZLE_CANDIDATES } from './puzzleImportQueue';
-import type { PuzzleOrigin } from './puzzleMetadata';
 import { finalizePuzzle, type RawPuzzle } from './puzzleCatalog';
 import { validatePuzzle, type PuzzleValidationResult } from './puzzleValidation';
 import { buildPuzzlePublishAudit, isPuzzlePublishable } from './puzzlePublishing';
-import type { PuzzlePiecePlacement } from './puzzlePosition';
+import {
+  isPuzzleReadyToShip,
+  type Puzzle,
+  type PuzzleMoveReference,
+  type PuzzlePoolBreakdown,
+  type PuzzlePoolDiagnostics,
+  type PuzzlePublishAuditRow,
+  type PuzzleReviewChecklist,
+} from './puzzleTypes';
 
-export interface PuzzleReviewChecklist {
-  themeClarity: 'pass' | 'fail' | 'unreviewed';
-  teachingValue: 'pass' | 'fail' | 'unreviewed';
-  duplicateRisk: 'clear' | 'duplicate' | 'unreviewed';
-  reviewNotes: string;
-}
-
-export type PuzzleGoalResult = 'white-win' | 'black-win' | 'draw';
-export type PuzzleOutcomeReason =
-  | Exclude<ResultReason, null>
-  | 'material_win'
-  | 'promotion'
-  | 'draw_saved'
-  | 'win_before_count';
-
-export interface PuzzleMoveReference {
-  from: Position;
-  to: Position;
-}
-
-export interface PuzzleGoal {
-  kind: 'checkmate' | 'promotion' | 'material-win' | 'draw';
-  result: PuzzleGoalResult;
-  reason: PuzzleOutcomeReason;
-  minMaterialSwing?: number;
-}
-
-export interface PuzzleAcceptedMove {
-  move: PuzzleMoveReference;
-  lineId: string;
-  explanation: string;
-}
-
-export interface PuzzleSolutionLine {
-  id: string;
-  label: string;
-  moves: PuzzleMoveReference[];
-  outcome: {
-    result: PuzzleGoalResult;
-    reason: PuzzleOutcomeReason;
-    explanation: string;
-  };
-}
-
-export interface PuzzleBoardPosition {
-  board: Board;
-  counting: CountingState | null;
-}
-
-export interface PuzzleDifficultyProfile {
-  candidateMoveCount: number;
-  tacticalVisibility: 'obvious' | 'moderate' | 'hidden';
-  countingAwareness: boolean;
-  deceptive: boolean;
-  moveNature: 'forcing' | 'quiet';
-}
-
-export type PuzzleVerificationEngineSource = 'none' | 'local' | 'service' | 'binary';
-export type PuzzleVerificationStatus = 'unverified' | 'solver_verified' | 'engine_verified' | 'ambiguous' | 'count_invalid';
-export type PuzzleCountCriticality = 'none' | 'active' | 'critical';
-
-export interface PuzzleVerification {
-  engineSource: PuzzleVerificationEngineSource;
-  searchDepth: number | null;
-  searchNodes: number | null;
-  multiPvGap: number | null;
-  onlyMoveChainLength: number;
-  countCriticality: PuzzleCountCriticality;
-  verificationStatus: PuzzleVerificationStatus;
-}
-
-export type PuzzlePositionAuthority = 'explicit_piece_list' | 'replay_validated';
-export type PuzzleSolutionAuthority = 'engine_confirmed' | 'authoritative_line';
-export type PuzzleProgressionStage = 'early' | 'mid' | 'late';
-export type PuzzleStreakTier = 'foundation' | 'practical_attack' | 'forcing_conversion' | 'mate_pressure';
-export type PuzzlePool = 'standard' | 'advanced_only';
-export type PuzzleSourcePermissionStatus = 'unknown' | 'position-only' | 'permission-requested' | 'permission-granted';
-
-export interface Puzzle {
-  id: number;
-  title: string;
-  description: string;
-  explanation: string;
-  source: string;
-  origin: PuzzleOrigin;
-  sourceGameId: string | null;
-  sourcePly: number | null;
-  sourceLicense: string | null;
-  sourceGameUrl: string | null;
-  sourceAuthor: string | null;
-  sourcePermissionStatus: PuzzleSourcePermissionStatus;
-  theme: string;
-  motif: string;
-  tags: string[];
-  positionKey: string;
-  verification: PuzzleVerification;
-  duplicateOf: number | null;
-  difficultyScore: number;
-  difficulty: 'beginner' | 'intermediate' | 'advanced';
-  difficultyProfile: PuzzleDifficultyProfile;
-  progressionStage: PuzzleProgressionStage;
-  streakTier: PuzzleStreakTier;
-  pool: PuzzlePool;
-  minimumStreakRequired: number;
-  reviewStatus: 'ship' | 'quarantine';
-  reviewChecklist: PuzzleReviewChecklist;
-  positionAuthority: PuzzlePositionAuthority;
-  solutionAuthority: PuzzleSolutionAuthority;
-  boardOrientation: PieceColor;
-  pieceList: PuzzlePiecePlacement[];
-  objective: string;
-  whyPositionMatters: string;
-  dependsOnCounting: boolean;
-  ruleImpact: string;
-  goal: PuzzleGoal;
-  acceptedMoves: PuzzleAcceptedMove[];
-  solutionLines: PuzzleSolutionLine[];
-  hint1: string;
-  hint2: string;
-  keyIdea: string;
-  commonWrongMove: PuzzleMoveReference | null;
-  wrongMoveExplanation: string;
-  takeaway: string;
-  boardPosition: PuzzleBoardPosition;
-  setupMoves?: PuzzleMoveReference[];
-  sideToMove: PieceColor;
-  toMove: PieceColor;
-  board: Board;
-  counting: CountingState | null;
-  solution: PuzzleMoveReference[];
-}
-
-export interface PuzzlePoolDiagnostics {
-  totalCandidates: number;
-  validCandidates: number;
-  shippedCandidates: number;
-  rejectedCandidates: number;
-  rejectionReasons: Array<{ reason: string; count: number }>;
-  publishableByDifficulty?: Record<Puzzle['difficulty'], number>;
-  publishableBySource?: {
-    curated: number;
-    generated: number;
-  };
-}
-
-export interface PuzzlePublishAuditRow {
-  id: number;
-  title: string;
-  sourceType: 'curated' | 'generated';
-  sourceLicense: string | null;
-  positionKey: string;
-  duplicateOf: number | null;
-  objective: string;
-  motif: string;
-  dependsOnCounting: boolean;
-  verificationStatus: PuzzleVerificationStatus;
-  multiPvGap: number | null;
-  legalityStatus: 'valid' | 'invalid';
-  validationErrors: string[];
-  validationWarnings: string[];
-  bestMove: PuzzleMoveReference | null;
-  acceptedMoves: PuzzleAcceptedMove[];
-  hint1: string;
-  hint2: string;
-  keyIdea: string;
-  commonWrongMove: PuzzleMoveReference | null;
-  wrongMoveExplanation: string;
-  takeaway: string;
-  publishable: boolean;
-  classification: 'Keep' | 'Rewrite' | 'Reject';
-  classificationReasons: string[];
-}
-
-export interface PuzzlePoolBreakdown {
-  publishableByDifficulty: Record<Puzzle['difficulty'], number>;
-  publishableBySource: {
-    curated: number;
-    generated: number;
-  };
-}
+export type {
+  Puzzle,
+  PuzzleAcceptedMove,
+  PuzzleBoardPosition,
+  PuzzleCandidateDraft,
+  PuzzleCountCriticality,
+  PuzzleDifficultyProfile,
+  PuzzleGoal,
+  PuzzleGoalResult,
+  PuzzleMoveReference,
+  PuzzleOutcomeReason,
+  PuzzlePool,
+  PuzzlePoolBreakdown,
+  PuzzlePoolDiagnostics,
+  PuzzlePositionAuthority,
+  PuzzleProgressionStage,
+  PuzzlePublishAuditRow,
+  PuzzleReviewChecklist,
+  PuzzleSolutionAuthority,
+  PuzzleSolutionLine,
+  PuzzleSourcePermissionStatus,
+  PuzzleStreakTier,
+  PuzzleVerification,
+  PuzzleVerificationEngineSource,
+  PuzzleVerificationStatus,
+} from './puzzleTypes';
+export { hasPassingReviewChecklist, isPuzzleReadyToShip } from './puzzleTypes';
 
 type Placement = [square: string, type: PieceType, color: PieceColor];
 
@@ -194,25 +50,14 @@ function p(type: PieceType, color: PieceColor): Piece {
 }
 
 function emptyBoard(): Board {
-  return Array.from({ length: 8 }, () => Array(8).fill(null));
-}
-
-function square(name: string): Position {
-  if (!/^[a-h][1-8]$/.test(name)) {
-    throw new Error(`Invalid square: ${name}`);
-  }
-
-  return {
-    col: name.charCodeAt(0) - 97,
-    row: parseInt(name[1], 10) - 1,
-  };
+  return createEmptyBoard();
 }
 
 function board(...placements: Placement[]): Board {
   const next = emptyBoard();
 
   for (const [name, type, color] of placements) {
-    const { row, col } = square(name);
+    const { row, col } = algebraicToPosition(name);
     next[row][col] = p(type, color);
   }
 
@@ -221,8 +66,8 @@ function board(...placements: Placement[]): Board {
 
 function move(from: string, to: string): PuzzleMoveReference {
   return {
-    from: square(from),
-    to: square(to),
+    from: algebraicToPosition(from),
+    to: algebraicToPosition(to),
   };
 }
 
@@ -244,16 +89,6 @@ function shippedReview(reviewNotes: string): PuzzleReviewChecklist {
     duplicateRisk: 'clear',
     reviewNotes,
   };
-}
-
-export function hasPassingReviewChecklist(puzzle: Puzzle): boolean {
-  return puzzle.reviewChecklist.themeClarity === 'pass' &&
-    puzzle.reviewChecklist.teachingValue === 'pass' &&
-    puzzle.reviewChecklist.duplicateRisk === 'clear';
-}
-
-export function isPuzzleReadyToShip(puzzle: Puzzle): boolean {
-  return puzzle.reviewStatus === 'ship' && hasPassingReviewChecklist(puzzle);
 }
 
 const MAKRUK_NATIVE_SAMPLE_PUZZLES_RAW: RawPuzzle[] = [

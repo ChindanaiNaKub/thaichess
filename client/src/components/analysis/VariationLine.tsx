@@ -1,19 +1,12 @@
 import { forwardRef } from 'react';
 import type { Move } from '@shared/types';
-import { posToAlgebraic } from '@shared/engine';
+import { formatPlayedMove as formatReviewMove } from '@shared/engine';
 
 interface VariationToken {
   label: string;
   moveText: string;
   moveIndex: number;
   isSelected: boolean;
-}
-
-function formatReviewMove(move: Move): string {
-  const from = posToAlgebraic(move.from);
-  const dest = posToAlgebraic(move.to);
-  const promo = move.promoted ? '=M' : '';
-  return `${from}${move.captured ? 'x' : '-'}${dest}${promo}`;
 }
 
 function buildVariationTokens(rootMoveIndex: number | null, analysisLine: Move[], selectedMoveIndex: number): VariationToken[] {

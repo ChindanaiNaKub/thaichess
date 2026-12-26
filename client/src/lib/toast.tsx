@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { useTranslation } from './i18n';
-import { TOAST_CONTAINER_CLASS, TOAST_DURATION_MS, TOAST_LIFT_CLASS } from './toastConstants';
+import { TOAST_CONTAINER_CLASS, TOAST_DURATION_MS, TOAST_LIFT_CLASS, type ToastType } from './toastConstants';
 
-export type ToastType = 'success' | 'error' | 'info';
+export type { ToastType };
 
 export interface Toast {
   id: string;
