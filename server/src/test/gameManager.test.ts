@@ -460,4 +460,13 @@ describe('GameManager', () => {
     expect(latestRoom.gameState.resultReason).toBe('timeout');
     expect(latestRoom.gameState.winner).toBeNull();
   });
+
+  it('rejects new rooms after the process or per-IP cap is reached', () => {
+    const manager = new GameManager();
+    for (let index = 0; index < GameManager.MAX_ROOMS_PER_IP; index += 1) {
+      manager.createGame(timeControl, { ownerIp: '203.0.113.10' });
+    }
+
+    expect(() => manager.createGame(timeControl, { ownerIp: '203.0.113.10' })).toThrow(/capacity/i);
+  });
 });

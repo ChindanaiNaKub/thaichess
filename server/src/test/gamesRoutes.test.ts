@@ -78,6 +78,42 @@ describe('games routes query validation', () => {
     });
   });
 
+  it('rejects oversized JSON bodies', async () => {
+    const app = express();
+    app.use(express.json({ limit: '32kb' }));
+    app.post('/api/echo', (req, res) => {
+      res.json({ size: JSON.stringify(req.body).length });
+    });
+    app.use((error: { status?: number }, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+      if (error.status === 413) {
+        res.status(413).json({ error: 'Payload too large' });
+        return;
+      }
+      next(error);
+    });
+
+    const bodyServer = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
+      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
+    });
+    const address = bodyServer.address();
+    if (!address || typeof address === 'string') {
+      throw new Error('Expected test server to listen on a port');
+    }
+
+    try {
+      const response = await fetch(`http://127.0.0.1:${address.port}/api/echo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ blob: 'x'.repeat(40_000) }),
+      });
+      expect(response.status).toBe(413);
+    } finally {
+      await new Promise<void>((resolve, reject) => {
+        bodyServer.close((error) => (error ? reject(error) : resolve()));
+      });
+    }
+  });
+
   it('rejects unauthenticated bot and local game saves', async () => {
     const botResponse = await fetch(`${baseUrl}/api/games/bot`, {
       method: 'POST',

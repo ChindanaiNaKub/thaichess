@@ -59,4 +59,21 @@ describe('MatchmakingQueue', () => {
     expect(queue.isInQueue('socket-a')).toBe(false);
     expect(queue.removeFromQueue('missing-socket')).toBe(false);
   });
+
+  it('rejects queue joins after the process or per-IP cap is reached', () => {
+    const queue = new MatchmakingQueue();
+    for (let index = 0; index < MatchmakingQueue.MAX_QUEUE_PER_IP; index += 1) {
+      expect(queue.addToQueue(`socket-${index}`, blitz, {
+        playerId: `player-${index}`,
+        displayName: `Player ${index}`,
+        ip: '203.0.113.10',
+      })).toBe(true);
+    }
+
+    expect(queue.addToQueue('socket-overflow', blitz, {
+      playerId: 'player-overflow',
+      displayName: 'Overflow',
+      ip: '203.0.113.10',
+    })).toBe(false);
+  });
 });

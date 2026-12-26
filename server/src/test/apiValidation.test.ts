@@ -111,6 +111,10 @@ describe('API validation schemas', () => {
     }).success).toBe(false);
 
     expect(AnalyzePositionSchema.safeParse({
+      position: 'x'.repeat(201),
+    }).success).toBe(false);
+
+    expect(AnalyzePositionSchema.safeParse({
       position: '8/8/8/8/8/8/8/8 w - - 0 1',
       multipv: 5,
     }).success).toBe(false);

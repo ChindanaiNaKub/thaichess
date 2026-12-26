@@ -341,23 +341,28 @@ function tryMatchmakeQueue(deps: SocketHandlerDeps) {
       const blackId = whiteId === entry.socketId ? match.socketId : entry.socketId;
       const whiteEntry = whiteId === entry.socketId ? entryStillQueued : matchStillQueued;
       const blackEntry = blackId === entry.socketId ? entryStillQueued : matchStillQueued;
-      const room = deps.gameManager.startMatchedGame(entryStillQueued.timeControl, {
-        white: {
-          socketId: whiteId,
-          playerId: whiteEntry.playerId,
-          userId: whiteEntry.userId,
-          displayName: whiteEntry.displayName,
-          rating: whiteEntry.rating,
-        },
-        black: {
-          socketId: blackId,
-          playerId: blackEntry.playerId,
-          userId: blackEntry.userId,
-          displayName: blackEntry.displayName,
-          rating: blackEntry.rating,
-        },
-        rated: Boolean(whiteEntry.ratedEligible && blackEntry.ratedEligible),
-      });
+      let room;
+      try {
+        room = deps.gameManager.startMatchedGame(entryStillQueued.timeControl, {
+          white: {
+            socketId: whiteId,
+            playerId: whiteEntry.playerId,
+            userId: whiteEntry.userId,
+            displayName: whiteEntry.displayName,
+            rating: whiteEntry.rating,
+          },
+          black: {
+            socketId: blackId,
+            playerId: blackEntry.playerId,
+            userId: blackEntry.userId,
+            displayName: blackEntry.displayName,
+            rating: blackEntry.rating,
+          },
+          rated: Boolean(whiteEntry.ratedEligible && blackEntry.ratedEligible),
+        });
+      } catch {
+        continue;
+      }
       deps.monitoring.increment('matchmakingMatched');
 
       logInfo('match_found', { whiteId, blackId, gameId: room.id });
@@ -396,16 +401,28 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
         return;
       }
 
-      const room = deps.gameManager.createGame(timeControl, {
-        ownerSocketId: socket.id,
-        ownerPlayerId: socket.data.playerId,
-        ownerUserId: socket.data.authUser?.id ?? null,
-        ownerDisplayName: getSocketDisplayName(socket),
-        ownerRating: socket.data.authUser?.rating ?? null,
-        ownerColorPreference: colorPreference,
-        gameMode: 'private',
-        rated: false,
-      });
+      let room;
+      try {
+        room = deps.gameManager.createGame(timeControl, {
+          ownerSocketId: socket.id,
+          ownerPlayerId: socket.data.playerId,
+          ownerUserId: socket.data.authUser?.id ?? null,
+          ownerDisplayName: getSocketDisplayName(socket),
+          ownerRating: socket.data.authUser?.rating ?? null,
+          ownerColorPreference: colorPreference,
+          gameMode: 'private',
+          rated: false,
+          ownerIp: socketIp,
+        });
+      } catch (error) {
+        rejectSocketEvent(
+          deps.monitoring,
+          socket,
+          'create_game',
+          error instanceof Error ? error.message : 'Unable to create game.',
+        );
+        return;
+      }
       deps.monitoring.increment('gamesCreated');
       logInfo('game_created', {
         gameId: room.id,
@@ -786,13 +803,18 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       deps.monitoring.increment('matchmakingStarted');
       logInfo('matchmaking_started', { socketId: socket.id, timeControl });
 
-      deps.matchmaking.addToQueue(socket.id, timeControl, {
+      const queued = deps.matchmaking.addToQueue(socket.id, timeControl, {
         playerId: socket.data.playerId,
         userId: socket.data.authUser?.id ?? null,
         ratedEligible: isRatedEligibleUser(socket.data.authUser),
         displayName: getSocketDisplayName(socket),
         rating: socket.data.authUser?.rating ?? null,
+        ip: socketIp,
       });
+      if (!queued) {
+        rejectSocketEvent(deps.monitoring, socket, 'find_game', 'Matchmaking is full. Please try again later.');
+        return;
+      }
       socket.emit('matchmaking_started');
       broadcastQueueStatus(deps.io, deps.matchmaking);
       tryMatchmakeQueue(deps);
