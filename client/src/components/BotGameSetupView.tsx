@@ -93,7 +93,7 @@ function DesktopRosterPanel({
   return (
     <div className="rounded-2xl border border-surface-hover/80 bg-surface/45 p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-sm font-medium text-text-dim">{t('bot.roster')}</h3>
+        <h2 className="text-sm font-medium text-text-dim">{t('bot.roster')}</h2>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -247,6 +247,7 @@ function MobileOpponentStage({
       data-testid="bot-mobile-opponent-stage"
       className="flex min-h-[42vh] flex-col items-center justify-center px-6 pb-4 pt-8 text-center"
     >
+      <h1 className="sr-only">{t('bot.setup_title')}</h1>
       <BotAvatar
         avatar={selectedBot.avatar}
         size={96}
@@ -321,7 +322,7 @@ export function BotGameSetupView({
         <div className="w-full max-w-6xl animate-slideUp">
           <div className="overflow-hidden rounded-2xl border border-surface-hover/80 bg-surface-alt/90">
             <div className="hidden border-b border-surface-hover/70 px-5 py-5 lg:block sm:px-7">
-              <h2 className="text-3xl font-bold tracking-tight text-text-bright">{t('bot.setup_title')}</h2>
+              <h1 className="text-3xl font-bold tracking-tight text-text-bright">{t('bot.setup_title')}</h1>
               <p className="mt-2 max-w-xl text-sm leading-6 text-text-dim">
                 {t('bot.setup_desc')}
               </p>
@@ -359,7 +360,7 @@ export function BotGameSetupView({
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-xl font-bold text-text-bright">{selectedBot.name}</h3>
+                      <h2 className="text-xl font-bold text-text-bright">{selectedBot.name}</h2>
                       <p className="text-xs text-text-dim truncate">{selectedBot.title}</p>
                       <div className="mt-2">
                         <span className="rounded-full border border-surface-hover bg-surface px-2 py-0.5 text-[0.7rem] font-semibold text-text-dim">{levelLabel}</span>

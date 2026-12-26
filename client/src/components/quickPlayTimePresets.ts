@@ -42,7 +42,7 @@ export function groupTimePresetsByPace(presets: readonly QuickPlayTimePreset[]) 
     .filter((group) => group.presets.length > 0);
 }
 
-export const BOT_FALLBACK_SECONDS = 12;
+export const BOT_FALLBACK_SECONDS = 5;
 /** Clear "Sending…" if connect / matchmaking_started never arrives. */
 export const REQUEST_PENDING_TIMEOUT_MS = 12_000;
 

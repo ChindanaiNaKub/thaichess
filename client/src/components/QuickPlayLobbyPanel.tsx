@@ -89,9 +89,9 @@ export default function QuickPlayLobbyPanel({
         >
           <PieceSVG type="K" color="white" size={28} />
         </div>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-text-bright sm:text-3xl">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-text-bright sm:text-3xl">
           {t('quick.title')}
-        </h2>
+        </h1>
         <p className="mt-2 max-w-sm text-sm leading-6 text-text-dim">{t('quick.desc')}</p>
       </div>
 
