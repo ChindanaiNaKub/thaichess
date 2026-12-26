@@ -18,6 +18,7 @@ import {
 } from '../lib/boardSession';
 import { getCapturedSummary } from '../lib/capturedSummary';
 import { GAME_FULL_SPECTATOR_MESSAGE, mapGameplayErrorMessage } from '../lib/gameplayErrors';
+import { REQUEST_PENDING_TIMEOUT_MS } from '../components/quickPlayTimePresets';
 import { useBoardNavKeyboard } from './useBoardNavKeyboard';
 import { useGameInteraction } from './useGameInteraction';
 import { usePostGameReview } from './usePostGameReview';
@@ -272,7 +273,13 @@ export function useGamePageScreen() {
       }
       const mapped = mapGameplayErrorMessage(message, latestTRef.current, 'game.load_failed');
       setRematchState('idle');
-      // Active/waiting games already on screen: sticky in-board banner (not ephemeral toast).
+      if (message === 'Game not found' || latestGameStateRef.current?.status === 'waiting') {
+        setGameState(null);
+        setLiveError(null);
+        setError(mapped);
+        return;
+      }
+      // Active games already on screen: sticky in-board banner (not ephemeral toast).
       if (latestGameStateRef.current) {
         setLiveError(mapped);
         return;
@@ -320,6 +327,14 @@ export function useGamePageScreen() {
       socket.off('error', handleError);
     };
   }, [gameId, navigate, spectatorPath, clearSelection, cancelPremove]);
+
+  useEffect(() => {
+    if (gameState || error) return;
+    const timeoutId = window.setTimeout(() => {
+      setError(t('game.load_failed'));
+    }, REQUEST_PENDING_TIMEOUT_MS);
+    return () => window.clearTimeout(timeoutId);
+  }, [error, gameState, t]);
 
   useEffect(() => {
     return () => {
@@ -521,7 +536,7 @@ export function useGamePageScreen() {
           setError(null);
           joinedRef.current = false;
           connectSocket();
-          if (socket.connected && gameId) {
+          if (gameId) {
             socket.emit('join_game', { gameId });
             joinedRef.current = true;
           }
