@@ -45,6 +45,7 @@ import {
   buildNoMoveGameOverState,
   createBotGameId,
   getBotCountingLabel,
+  getBotTranslation,
   getHighLevelLocalFallbackDelayMs,
   useBotTranslation,
   type SideChoice,
@@ -769,7 +770,7 @@ export function useBotGameScreen() {
     : isPlayerTurn
       ? t('bot.your_turn')
       : t('bot.bot_thinking');
-  const botClockSubtitle = `${selectedBot.title} | ${levelLabel} | ${estimatedEloLabel}`;
+  const botClockSubtitle = `${getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title} | ${levelLabel} | ${estimatedEloLabel}`;
 
   const handleStartCounting = () => {
     const newState = startCounting(gameState);

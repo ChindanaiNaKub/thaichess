@@ -9,6 +9,25 @@ vi.mock('../components/PieceSVG', () => ({
   ),
 }));
 
+vi.mock('../lib/i18n', () => ({
+  useTranslation: () => ({
+    lang: 'en',
+    setLang: vi.fn(),
+    t: (key: string, params?: Record<string, string | number>) => {
+      switch (key) {
+        case 'captured.material':
+          return 'Material';
+        case 'captured.material_even':
+          return 'Material even';
+        case 'captured.captured_by':
+          return `Captured by ${params?.name}`;
+        default:
+          return key;
+      }
+    },
+  }),
+}));
+
 describe('CapturedPiecesPanel', () => {
   it('shows captured pieces by captor and the net material lead', () => {
     const moves: Move[] = [

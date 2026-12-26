@@ -44,7 +44,7 @@ function BotCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold text-text-bright transition-colors group-hover:text-accent">{persona.name}</div>
-          <div className="text-xs text-text-dim truncate">{persona.title}</div>
+          <div className="text-xs text-text-dim truncate">{getBotTranslation(persona.id, 'title') || persona.title}</div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-surface px-2 py-0.5 text-[0.7rem] font-semibold text-text-dim border border-surface-hover">
               {t('bot.level_short', { level: persona.engine.level })}

@@ -459,6 +459,8 @@ vi.mock('../lib/i18n', () => ({
           return `${params?.current}/${params?.total} to the next pulse`;
         case 'puzzle.streak_flow_label':
           return 'Flow';
+        case 'puzzle.streak_pulse_aria':
+          return `Streak pulse: ${params?.message}`;
         case 'puzzle.streak_flow_desc':
           return 'Adaptive pacing';
         case 'puzzle.streak_puzzle_label':

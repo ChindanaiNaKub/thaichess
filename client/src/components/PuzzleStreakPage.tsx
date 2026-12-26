@@ -64,8 +64,8 @@ function usePuzzleStreakPageScreen() {
   const [adaptiveDifficultyScore, setAdaptiveDifficultyScore] = useState(() => createStartingPuzzle().startingDifficultyScore);
   const [feedback, setFeedback] = useState<StreakFeedback>(() => ({
     tone: 'neutral',
-    title: t('puzzle.streak_prompt_title'),
-    detail: t('puzzle.streak_prompt_desc'),
+    titleKey: 'puzzle.streak_prompt_title',
+    detailKey: 'puzzle.streak_prompt_desc',
   }));
   const [scoreFlash, setScoreFlash] = useState<string | null>(null);
   const [milestoneTone, setMilestoneTone] = useState<StreakMilestoneTone>(null);
@@ -118,10 +118,10 @@ function usePuzzleStreakPageScreen() {
     setShowHint(false);
     setFeedback({
       tone: 'neutral',
-      title: t('puzzle.streak_prompt_title'),
-      detail: t('puzzle.streak_prompt_desc'),
+      titleKey: 'puzzle.streak_prompt_title',
+      detailKey: 'puzzle.streak_prompt_desc',
     });
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -204,11 +204,11 @@ function usePuzzleStreakPageScreen() {
     setIsTransitioning(false);
     setFeedback({
       tone: 'failed',
-      title: t('puzzle.wrong'),
-      detail: getPuzzleFailureDetail(currentPuzzle, attemptedMove),
+      titleKey: 'puzzle.wrong',
+      detailText: getPuzzleFailureDetail(currentPuzzle, attemptedMove),
     });
     void recordPuzzleFailed(currentPuzzle.id);
-  }, [adaptiveDifficultyScore, clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed, streak, t]);
+  }, [adaptiveDifficultyScore, clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed, streak]);
 
   const registerWrongStreakAttempt = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
     if (!currentPuzzle) return;
@@ -224,11 +224,11 @@ function usePuzzleStreakPageScreen() {
     setIsStreakPulsing(false);
     setFeedback({
       tone: 'failed',
-      title: t('puzzle.wrong'),
-      detail: getPuzzleFailureDetail(currentPuzzle, attemptedMove),
+      titleKey: 'puzzle.wrong',
+      detailText: getPuzzleFailureDetail(currentPuzzle, attemptedMove),
     });
     void recordPuzzleFailed(currentPuzzle.id);
-  }, [clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed, t]);
+  }, [clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed]);
 
   const finishStreakPuzzle = useCallback(() => {
     if (!currentPuzzle) return;
@@ -256,8 +256,9 @@ function usePuzzleStreakPageScreen() {
     setRecentPuzzleIds(nextRecentPuzzleIds);
     setFeedback({
       tone: 'success',
-      title: t('puzzle.correct'),
-      detail: t('puzzle.streak_points', { points: pointsEarned }),
+      titleKey: 'puzzle.correct',
+      detailKey: 'puzzle.streak_points',
+      detailParams: { points: pointsEarned },
     });
     setIsTransitioning(true);
     showScoreFlash(pointsEarned);
@@ -283,7 +284,6 @@ function usePuzzleStreakPageScreen() {
     showStreakPulse,
     solvedCount,
     streak,
-    t,
   ]);
 
   const queueOpponentReply = useCallback((stateAfterPlayerMove: GameState) => {
@@ -475,12 +475,20 @@ function usePuzzleStreakPageScreen() {
       ? t('puzzle.streak_milestone_improving')
       : null;
   const streakPulseIcon = milestoneTone === 'harder' ? '🔥' : milestoneTone === 'improving' ? '⚡' : null;
-  const streakTitle = currentPuzzle ? getPublicPuzzleTitle(currentPuzzle.title) : feedback.title;
+  const feedbackTitle = t(feedback.titleKey);
+  const feedbackDetail = feedback.detailText !== undefined
+    ? translatePuzzleContent(feedback.detailText, t)
+    : t(feedback.detailKey ?? '', feedback.detailParams);
+  const streakTitle = currentPuzzle
+    ? translatePuzzleContent(getPublicPuzzleTitle(currentPuzzle.title), t)
+    : feedbackTitle;
   const streakIdentityBadges = currentPuzzle ? getCompactPuzzleIdentityBadges(currentPuzzle, t) : [];
-  const streakTask = currentPuzzle?.objective ?? t('puzzle.find_best', { color: currentTurnLabel });
+  const streakTask = currentPuzzle?.objective
+    ? translatePuzzleContent(currentPuzzle.objective, t)
+    : t('puzzle.find_best', { color: currentTurnLabel });
   const activeHint = revealedHints[revealedHints.length - 1]?.text ?? null;
   const streakMessage = feedback.tone === 'failed'
-    ? feedback.detail
+    ? feedbackDetail
     : activeHint ?? streakTask;
   const streakSubMessage = feedback.tone === 'failed' ? streakTask : null;
   return (
@@ -552,7 +560,7 @@ function usePuzzleStreakPageScreen() {
                   <span className="font-semibold text-text-bright">{t('puzzle.streak_label')}: {streak}</span>
                   {streakPulseIcon && (
                     <span
-                      aria-label={`Streak pulse: ${milestoneMessage}`}
+                      aria-label={t('puzzle.streak_pulse_aria', { message: milestoneMessage ?? '' })}
                       className="ml-1 inline-block text-accent"
                     >
                       {streakPulseIcon}
@@ -584,7 +592,7 @@ function usePuzzleStreakPageScreen() {
                     <p className="mt-1 text-sm text-text-dim">
                       {t('puzzle.streak_puzzle_label', { number: currentPuzzle?.id ?? solvedCount + 1 })}
                       {' · '}
-                      {feedback.tone === 'neutral' ? t('puzzle.streak_prompt_title') : feedback.title}
+                      {feedbackTitle}
                       {' · '}
                       {t('puzzle.to_move', { color: currentTurnLabel })}
                     </p>
