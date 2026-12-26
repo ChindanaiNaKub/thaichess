@@ -698,6 +698,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'game.error_leave_before_join': 'ออกจากเกมปัจจุบันก่อนเข้าร่วมเกมอื่น',
   'game.error_game_full': 'เกมนี้เต็มแล้ว คุณสามารถชมในฐานะผู้ชมได้',
   'game.error_not_found': 'ไม่พบเกม',
+  'game.error_seat_replaced': 'ที่นั่งนี้ถูกใช้ในแท็บอื่นแล้ว',
   'game.error_spectate_unavailable': 'ไม่สามารถชมเกมนี้ได้ อาจไม่มีอยู่แล้ว',
   'game.error_leave_before_spectate': 'ออกจากเกมปัจจุบันก่อนชมเกมอื่น',
   'game.error_not_in_game': 'คุณไม่ได้อยู่ในเกม',

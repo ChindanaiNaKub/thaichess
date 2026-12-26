@@ -273,7 +273,11 @@ export function useGamePageScreen() {
       }
       const mapped = mapGameplayErrorMessage(message, latestTRef.current, 'game.load_failed');
       setRematchState('idle');
-      if (message === 'Game not found' || latestGameStateRef.current?.status === 'waiting') {
+      if (
+        message === 'Game not found'
+        || message === 'Seat taken by another tab.'
+        || latestGameStateRef.current?.status === 'waiting'
+      ) {
         setGameState(null);
         setLiveError(null);
         setError(mapped);

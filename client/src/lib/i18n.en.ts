@@ -702,6 +702,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'game.error_leave_before_join': 'Leave your current game before joining another one.',
   'game.error_game_full': 'This game is full. You can watch as a spectator.',
   'game.error_not_found': 'Game not found.',
+  'game.error_seat_replaced': 'This seat was taken by another tab.',
   'game.error_spectate_unavailable': 'Unable to spectate this game. It may no longer exist.',
   'game.error_leave_before_spectate': 'Leave your current game before spectating another one.',
   'game.error_not_in_game': 'You are not in a game.',
