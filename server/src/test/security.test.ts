@@ -12,7 +12,7 @@ import {
 } from '../security';
 
 describe('security utilities', () => {
-  it('extracts the first forwarded IP before falling back to handshake address', () => {
+  it('uses forwarded client IPs only when the immediate peer is a trusted proxy', () => {
     const proxiedSocket = {
       handshake: {
         headers: { 'x-forwarded-for': '203.0.113.10, 10.0.0.5' },
@@ -27,8 +27,16 @@ describe('security utilities', () => {
       },
     };
 
+    const spoofedDirectSocket = {
+      handshake: {
+        headers: { 'x-forwarded-for': '203.0.113.10' },
+        address: '198.51.100.20',
+      },
+    };
+
     expect(getSocketIp(proxiedSocket as never)).toBe('203.0.113.10');
     expect(getSocketIp(directSocket as never)).toBe('198.51.100.20');
+    expect(getSocketIp(spoofedDirectSocket as never)).toBe('198.51.100.20');
   });
 
   it('validates game ids, board positions, booleans, and time controls', () => {
