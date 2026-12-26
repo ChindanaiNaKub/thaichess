@@ -21,6 +21,7 @@ function createDeferredLock(): DeferredLock {
 
 export class GameManager {
   private games: Map<string, GameRoom> = new Map();
+  private roomOwnerIps: Map<string, string> = new Map();
   private playerGames: Map<string, string> = new Map(); // playerId -> gameId
   private socketGames: Map<string, string> = new Map(); // socketId -> gameId
   private rematchOffers: Map<string, PieceColor> = new Map(); // gameId -> offering color
@@ -36,6 +37,8 @@ export class GameManager {
   private static readonly PRESENCE_STALE_MS = 15 * 1000;
   private static readonly MAX_SPECTATORS_PER_GAME = 100;
   private static readonly GAME_ID_ALLOCATION_ATTEMPTS = 8;
+  static readonly MAX_ROOMS = 500;
+  static readonly MAX_ROOMS_PER_IP = 8;
 
   private allocateGameId(): string {
     for (let attempt = 0; attempt < GameManager.GAME_ID_ALLOCATION_ATTEMPTS; attempt += 1) {
@@ -59,8 +62,19 @@ export class GameManager {
       ownerColorPreference?: PrivateGameColorPreference;
       gameMode?: GameMode;
       rated?: boolean;
+      ownerIp?: string;
     } = {},
   ): GameRoom {
+    if (this.games.size >= GameManager.MAX_ROOMS) {
+      throw new Error('Room capacity reached');
+    }
+    if (options.ownerIp) {
+      const roomsForIp = [...this.roomOwnerIps.values()].filter((ip) => ip === options.ownerIp).length;
+      if (roomsForIp >= GameManager.MAX_ROOMS_PER_IP) {
+        throw new Error('Room capacity reached for this network');
+      }
+    }
+
     const id = this.allocateGameId();
     const initialMs = timeControl.initial * 1000;
     const gameState = createInitialGameState(initialMs, initialMs);
@@ -96,6 +110,9 @@ export class GameManager {
     };
 
     this.games.set(id, room);
+    if (options.ownerIp) {
+      this.roomOwnerIps.set(id, options.ownerIp);
+    }
     if (options.ownerSocketId) {
       this.socketGames.set(options.ownerSocketId, id);
       this.setPresence(room, resolvedOwnerColor, {
@@ -1021,6 +1038,7 @@ export class GameManager {
 
   private deleteGame(gameId: string, room: GameRoom): void {
     this.games.delete(gameId);
+    this.roomOwnerIps.delete(gameId);
     this.stopClock(gameId);
     this.rematchOffers.delete(gameId);
     this.roomLastActivity.delete(gameId);

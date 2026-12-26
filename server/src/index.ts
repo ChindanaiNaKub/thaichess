@@ -58,10 +58,11 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string,
   },
   pingTimeout: 20000,
   pingInterval: 10000,
+  maxHttpBufferSize: 1e5,
 });
 
 app.use(cors(corsOptions));
-app.use(express.json());
+app.use(express.json({ limit: '32kb' }));
 
 // Correlation ID middleware for request tracing
 app.use((req, res, next) => {
