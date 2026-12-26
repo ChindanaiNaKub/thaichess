@@ -95,7 +95,7 @@ export function HomeHeroSection({
 
   return (
     <section className="relative overflow-hidden border-b border-surface-hover/50">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-10 lg:pb-20 lg:pt-16">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-10 lg:pb-14 lg:pt-16">
         <div className="lg:col-start-1 lg:row-start-1">
           <p className="ui-eyebrow flex items-center gap-2 text-accent-text">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
@@ -131,7 +131,6 @@ export function HomeHeroSection({
             </button>
           </div>
           <p className="mt-3 max-w-lg text-sm leading-6 text-text">{t('home.quick_play_hint')}</p>
-          <p className="mt-2 text-sm text-text">{t('home.hero_trust')}</p>
 
           {privateExpanded && (
             <HomeFriendPanel

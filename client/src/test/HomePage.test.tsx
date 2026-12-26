@@ -155,6 +155,7 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', { level: 1, name: /play makruk/i })).toBeInTheDocument();
     expect(screen.getByText(/thailand's own chess/i)).toBeInTheDocument();
     expect(screen.getByText(/a bot game starts instantly/i)).toBeInTheDocument();
+    expect(screen.queryByText(/phone or desktop/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/get paired instantly/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/games played/i)).not.toBeInTheDocument();
 
