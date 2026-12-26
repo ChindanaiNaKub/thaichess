@@ -58,6 +58,7 @@ function wrapper({ children }: { children: ReactNode }) {
 describe('Header', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem('thaichess-lang', 'en');
     navigateMock.mockReset();
     authState.user = null;
     authState.loading = false;

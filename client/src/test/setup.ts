@@ -1,6 +1,11 @@
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+
+// Existing component tests assert English copy. Production first visits default to Thai.
+beforeEach(() => {
+  globalThis.localStorage?.setItem('thaichess-lang', 'en');
+});
 
 // Cleanup after each test
 afterEach(() => {

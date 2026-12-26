@@ -66,11 +66,11 @@ describe('shared SEO routes', () => {
     const howTo = getPublicSeoRoute(routes.howToPlayMakruk, 'https://thaichess.dev');
     const playOnline = getPublicSeoRoute(routes.playMakrukOnline, 'https://thaichess.dev');
 
+    expect(whatIs.title).toContain('หมากรุกไทยคืออะไร');
     expect(whatIs.title).toContain('What Is Makruk');
-    expect(whatIs.title).toContain('หมากรุกไทย');
     expect(howTo.title).toContain('How to Play Makruk');
     expect(howTo.title).toContain('หมากรุกไทย');
-    expect(playOnline.title).toContain('Play Makruk Online');
+    expect(playOnline.title).toContain('เล่นหมากรุกไทยออนไลน์');
     expect(whatIs.robots).toBeUndefined();
     expect(howTo.robots).toBeUndefined();
     expect(playOnline.robots).toBeUndefined();
@@ -191,8 +191,10 @@ describe('shared SEO routes', () => {
   it('includes Thai query support in the homepage SEO snapshot', () => {
     const seo = getPublicSeoRoute(routes.home, 'https://thaichess.dev');
 
+    expect(seo.title.startsWith('หมากรุกไทย')).toBe(true);
     expect(seo.keywords).toContain('หมากรุกไทย');
     expect(seo.image).toBe('https://thaichess.dev/og-felt-table.jpg');
+    expect(seo.snapshot?.heading?.text).toContain('หมากรุกไทย');
     expect(seo.snapshot?.paragraphs?.some((paragraph) => paragraph.text.includes('หมากรุกไทย'))).toBe(true);
     expect(seo.snapshot?.links?.some((link) => link.href === '/puzzles')).toBe(true);
     expect(seo.structuredData?.some((entry) => {

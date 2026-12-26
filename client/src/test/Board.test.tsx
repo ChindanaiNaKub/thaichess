@@ -60,7 +60,7 @@ const createProps = (overrides: any = {}): any => ({
 describe('Board Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.localStorage.removeItem('thaichess-lang');
+    window.localStorage.setItem('thaichess-lang', 'en');
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({
       x: 0,
       y: 0,

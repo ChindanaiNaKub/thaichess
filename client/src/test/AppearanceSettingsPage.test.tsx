@@ -31,6 +31,7 @@ function renderPage() {
 describe('AppearanceSettingsPage', () => {
   beforeEach(async () => {
     localStorage.clear();
+    localStorage.setItem('thaichess-lang', 'en');
     await preloadDetectedTranslations();
   });
 
