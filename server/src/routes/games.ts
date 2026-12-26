@@ -13,6 +13,7 @@ import {
 } from '../database';
 import { getAuthenticatedUser } from '../auth';
 import type { GameManager } from '../gameManager';
+import { isValidGameId } from '../security';
 import { logError } from '../logger';
 import { getBotPersonaById } from '../../../shared/botPersonas';
 import type { PieceColor } from '../../../shared/types';
@@ -93,9 +94,19 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
   });
 
   router.get('/api/game/:id', async (req, res) => {
+    if (!isValidGameId(req.params.id)) {
+      res.status(400).json({ error: 'Invalid game ID' });
+      return;
+    }
+
     // Check live games first
     const room = gameManager.getGame(req.params.id);
     if (room) {
+      if (room.status !== 'finished') {
+        res.status(404).json({ error: 'Game not found' });
+        return;
+      }
+
       res.json({
         id: room.id,
         status: room.status,
@@ -108,7 +119,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
         finalBoard: room.gameState.board,
         moveCount: room.gameState.moveCount,
         createdAt: Math.floor(room.createdAt / 1000),
-        finishedAt: room.status === 'finished' ? Math.floor(Date.now() / 1000) : null,
+        finishedAt: Math.floor(Date.now() / 1000),
       });
       return;
     }
