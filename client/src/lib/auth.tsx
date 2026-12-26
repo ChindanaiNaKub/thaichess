@@ -208,6 +208,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await authClient.signOut();
     await fetch('/api/auth/logout', { method: 'POST' });
+    const { resetGuestCredentials } = await import('./socket');
+    resetGuestCredentials();
     setUser(null);
     setAuthError(null);
     writeCachedUser(null);

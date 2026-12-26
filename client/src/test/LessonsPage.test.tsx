@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { LessonPlayerPage } from '../components/LessonsPage';
+import { MAKRUK_LESSONS } from '../lib/lessons';
 
 vi.mock('../components/Header', () => ({
   default: ({ right }: { right?: ReactNode }) => <div data-testid="header">{right}</div>,
@@ -16,9 +17,13 @@ vi.mock('../lib/lessonPuzzles', () => ({
   getRelatedPuzzlesForLesson: () => [],
 }));
 
+const lessonProgressState = vi.hoisted(() => ({
+  completedLessonSet: new Set<string>(),
+}));
+
 vi.mock('../lib/lessonProgress', () => ({
   useLessonProgress: () => ({
-    completedLessonSet: new Set<string>(),
+    completedLessonSet: lessonProgressState.completedLessonSet,
     startedLessonSet: new Set<string>(),
     visitLesson: vi.fn(),
     completeLesson: vi.fn(),
@@ -100,6 +105,7 @@ describe('LessonsPage', () => {
     }
 
     vi.stubGlobal('ResizeObserver', ResizeObserverMock);
+    lessonProgressState.completedLessonSet = new Set(MAKRUK_LESSONS.map((lesson) => lesson.id));
   });
 
   afterEach(() => {
@@ -139,5 +145,35 @@ describe('LessonsPage', () => {
     expect(screen.getByText('Endgame Fundamentals')).toBeInTheDocument();
     expect(screen.queryByText('Counting-aware lesson')).not.toBeInTheDocument();
     expect(screen.getByText(/sak mak starts automatically at count 3/i)).toBeInTheDocument();
+  });
+
+  it('redirects locked lesson URLs back to the course', () => {
+    lessonProgressState.completedLessonSet = new Set();
+
+    render(
+      <MemoryRouter initialEntries={['/lessons/pawn-basics']}>
+        <Routes>
+          <Route path="/lessons/:id" element={<LessonPlayerPage />} />
+          <Route path="/lessons" element={<div>Course home</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Course home')).toBeInTheDocument();
+    expect(screen.queryByText('Pawn Basics')).not.toBeInTheDocument();
+  });
+
+  it('hides Next lesson until the current lesson is complete', () => {
+    lessonProgressState.completedLessonSet = new Set();
+
+    render(
+      <MemoryRouter initialEntries={['/lessons/board-and-battlefield']}>
+        <Routes>
+          <Route path="/lessons/:id" element={<LessonPlayerPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByRole('button', { name: 'Next lesson' })).not.toBeInTheDocument();
   });
 });

@@ -22,7 +22,7 @@ describe('API validation schemas', () => {
       playerColor: 'white',
       level: 4,
       botId: 'phra-suman',
-      moves: [{}],
+      moves: [{ from: { row: 2, col: 0 }, to: { row: 3, col: 0 } }],
       finalBoard: [[null]],
       moveCount: 1,
       timeControl: {
@@ -38,7 +38,7 @@ describe('API validation schemas', () => {
       resultReason: 'agreement',
       whiteName: 'White',
       blackName: 'Black',
-      moves: [{}],
+      moves: [{ from: { row: 2, col: 0 }, to: { row: 3, col: 0 } }],
       finalBoard: [[null]],
       moveCount: 1,
       timeControl: {
@@ -108,6 +108,10 @@ describe('API validation schemas', () => {
     expect(AnalyzePositionSchema.safeParse({
       position: '8/8/8/8/8/8/8/8 w - - 0 1',
       movetimeMs: 30_000,
+    }).success).toBe(false);
+
+    expect(AnalyzePositionSchema.safeParse({
+      position: 'x'.repeat(201),
     }).success).toBe(false);
 
     expect(AnalyzePositionSchema.safeParse({

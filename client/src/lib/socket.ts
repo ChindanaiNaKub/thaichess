@@ -21,32 +21,34 @@ const GUEST_CREDENTIALS_STORAGE_KEY = 'thaichess_guest_player_id';
 interface GuestCredentials {
   playerId: string;
   token: string;
+  expiresAt?: number;
 }
 
 function isGuestCredentials(value: unknown): value is GuestCredentials {
   if (typeof value !== 'object' || value === null) return false;
   const record = value as Record<string, unknown>;
+  const expiresAt = typeof record.expiresAt === 'number' ? record.expiresAt : null;
   return typeof record.playerId === 'string'
     && record.playerId.startsWith('guest_')
-    && typeof record.token === 'string';
+    && typeof record.token === 'string'
+    && record.token.includes('.')
+    && (expiresAt === null || expiresAt > Date.now());
 }
 
 function readStoredGuestCredentials(): GuestCredentials | null {
   if (typeof window === 'undefined') return null;
 
-  const stored = window.localStorage.getItem(GUEST_CREDENTIALS_STORAGE_KEY);
-  if (!stored) return null;
-
   try {
+    const stored = window.localStorage.getItem(GUEST_CREDENTIALS_STORAGE_KEY);
+    if (!stored) return null;
+
     const parsed: unknown = JSON.parse(stored);
     if (isGuestCredentials(parsed)) return parsed;
-  } catch {
     window.localStorage.removeItem(GUEST_CREDENTIALS_STORAGE_KEY);
     return null;
+  } catch {
+    return null;
   }
-
-  window.localStorage.removeItem(GUEST_CREDENTIALS_STORAGE_KEY);
-  return null;
 }
 
 async function requestGuestCredentials(): Promise<GuestCredentials> {
@@ -94,11 +96,30 @@ export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(get
   auth: {},
 });
 
+export function getGuestAuthHeaders(): Record<string, string> {
+  const credentials = readStoredGuestCredentials();
+  if (!credentials) return {};
+  return {
+    'x-guest-player-id': credentials.playerId,
+    'x-guest-token': credentials.token,
+  };
+}
+
+export function resetGuestCredentials() {
+  guestCredentialsPromise = null;
+  try {
+    window.localStorage.removeItem(GUEST_CREDENTIALS_STORAGE_KEY);
+  } catch {
+    // Ignore storage access failures in restricted environments.
+  }
+}
+
 export function connectSocket() {
   void ensureGuestCredentials().then((credentials) => {
-    socket.auth = credentials
-      ? { guestPlayerId: credentials.playerId, guestToken: credentials.token }
-      : {};
+    if (!credentials) {
+      return;
+    }
+    socket.auth = { guestPlayerId: credentials.playerId, guestToken: credentials.token };
     if (!socket.connected) {
       socket.connect();
     }

@@ -1,6 +1,7 @@
 export const EN_TRANSLATIONS: Record<string, string> = {
   // Common
   'app.name': 'ThaiChess',
+  'app.skip_to_content': 'Skip to main content',
   'app.tagline': 'Makruk — play in seconds',
   'nav.play': 'Play',
   'nav.watch': 'Watch',
@@ -281,6 +282,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'bot.you_won': 'You Won!',
   'bot.bot_wins': 'Bot Wins',
   'bot.resign': '⚐ Resign',
+  'bot.save_success': 'Game saved.',
+  'bot.save_failed': 'Could not save this game.',
   'bot.resign_confirm': 'Resign this game? You will lose.',
   'bot.engine_unavailable': 'Fairy-Stockfish is unavailable. Please try again in a moment.',
   'bot.vs_bot': 'vs Bot',
@@ -528,6 +531,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'puzzle.previous': 'Previous',
   'puzzle.all_puzzles': 'All Puzzles',
   'puzzle.back_to_lessons': 'Back to Lessons',
+  'puzzle.back_to_puzzles': 'Back to Puzzles',
   'puzzle.not_found': 'Puzzle not found',
   'puzzle.back': 'Back to Puzzles',
   'puzzle.lesson': 'Lesson',
@@ -710,6 +714,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'game.error_leave_before_join': 'Leave your current game before joining another one.',
   'game.error_game_full': 'This game is full. You can watch as a spectator.',
   'game.error_not_found': 'Game not found.',
+  'game.error_seat_replaced': 'This seat was taken by another tab.',
   'game.error_spectate_unavailable': 'Unable to spectate this game. It may no longer exist.',
   'game.error_leave_before_spectate': 'Leave your current game before spectating another one.',
   'game.error_not_in_game': 'You are not in a game.',

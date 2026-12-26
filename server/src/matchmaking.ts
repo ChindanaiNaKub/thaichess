@@ -9,18 +9,31 @@ export interface QueueEntry {
   rating: number | null;
   timeControl: TimeControl;
   joinedAt: number;
+  ip: string | null;
 }
 
 export class MatchmakingQueue {
   private queue: QueueEntry[] = [];
   private playerInQueue: Map<string, number> = new Map();
+  static readonly MAX_QUEUE_SIZE = 200;
+  static readonly MAX_QUEUE_PER_IP = 4;
 
   addToQueue(
     socketId: string,
     timeControl: TimeControl,
-    options: { playerId: string; userId?: string | null; ratedEligible?: boolean; displayName: string; rating?: number | null },
-  ): void {
+    options: { playerId: string; userId?: string | null; ratedEligible?: boolean; displayName: string; rating?: number | null; ip?: string | null },
+  ): boolean {
     this.removeFromQueue(socketId);
+
+    if (this.queue.length >= MatchmakingQueue.MAX_QUEUE_SIZE) {
+      return false;
+    }
+    if (options.ip) {
+      const queuedForIp = this.queue.filter((entry) => entry.ip === options.ip).length;
+      if (queuedForIp >= MatchmakingQueue.MAX_QUEUE_PER_IP) {
+        return false;
+      }
+    }
 
     this.queue.push({
       socketId,
@@ -31,8 +44,10 @@ export class MatchmakingQueue {
       rating: options.rating ?? null,
       timeControl,
       joinedAt: Date.now(),
+      ip: options.ip ?? null,
     });
     this.playerInQueue.set(socketId, this.queue.length - 1);
+    return true;
   }
 
   removeFromQueue(socketId: string): boolean {

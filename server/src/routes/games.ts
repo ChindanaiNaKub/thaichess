@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import rateLimit from 'express-rate-limit';
 import {
   getGame as getDbGame,
@@ -11,8 +11,10 @@ import {
   saveCompletedGame,
   type RecentGamesFilter,
 } from '../database';
-import { getAuthenticatedUser } from '../auth';
+import { getAuthenticatedPlayer, getAuthenticatedUser } from '../auth';
 import type { GameManager } from '../gameManager';
+import { replaySavedMoves } from '../replaySavedGame';
+import { isValidGameId } from '../security';
 import { logError } from '../logger';
 import { getBotPersonaById } from '../../../shared/botPersonas';
 import type { PieceColor } from '../../../shared/types';
@@ -26,6 +28,7 @@ import {
 
 export interface GamesRouterDeps {
   gameManager: GameManager;
+  requireTrustedWriteOriginMiddleware?: RequestHandler;
 }
 
 /** Dedicated limits for heavy public SQL (on top of the global /api/ 60/min limiter). */
@@ -77,6 +80,8 @@ function getCachedBotPerformanceStats() {
 export function createGamesRouter(deps: GamesRouterDeps): Router {
   const { gameManager } = deps;
   const router = Router();
+  const requireTrustedWriteOriginMiddleware = deps.requireTrustedWriteOriginMiddleware
+    ?? ((_req, _res, next) => next());
 
   const gameSearchLimiter = rateLimit({
     ...GAME_SEARCH_RATE_LIMIT,
@@ -93,9 +98,19 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
   });
 
   router.get('/api/game/:id', async (req, res) => {
+    if (!isValidGameId(req.params.id)) {
+      res.status(400).json({ error: 'Invalid game ID' });
+      return;
+    }
+
     // Check live games first
     const room = gameManager.getGame(req.params.id);
     if (room) {
+      if (room.status !== 'finished') {
+        res.status(404).json({ error: 'Game not found' });
+        return;
+      }
+
       res.json({
         id: room.id,
         status: room.status,
@@ -108,7 +123,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
         finalBoard: room.gameState.board,
         moveCount: room.gameState.moveCount,
         createdAt: Math.floor(room.createdAt / 1000),
-        finishedAt: room.status === 'finished' ? Math.floor(Date.now() / 1000) : null,
+        finishedAt: Math.floor(Date.now() / 1000),
       });
       return;
     }
@@ -139,7 +154,13 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
     res.status(404).json({ error: 'Game not found' });
   });
 
-  router.post('/api/games/bot', async (req, res) => {
+  router.post('/api/games/bot', requireTrustedWriteOriginMiddleware, async (req, res) => {
+    const player = await getAuthenticatedPlayer(req);
+    if (!player) {
+      res.status(401).json({ error: 'Sign in or start a guest session before saving a game.' });
+      return;
+    }
+
     const parseResult = SaveBotGameSchema.safeParse(req.body);
     if (!parseResult.success) {
       const flattened = parseResult.error.flatten();
@@ -166,7 +187,12 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       playerName: rawPlayerName,
     } = parseResult.data;
 
-    const user = await getAuthenticatedUser(req);
+    if (!replaySavedMoves(moves, timeControl)) {
+      res.status(400).json({ error: 'Saved moves must be a legal Makruk game.' });
+      return;
+    }
+
+    const user = player.user ?? await getAuthenticatedUser(req);
     const playerName = normalizeBotGamePlayerName(user, rawPlayerName);
     const botColor: PieceColor = playerColor === 'white' ? 'black' : 'white';
     const botName = buildBotName(level, botId);
@@ -200,7 +226,13 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
     });
   });
 
-  router.post('/api/games/local', async (req, res) => {
+  router.post('/api/games/local', requireTrustedWriteOriginMiddleware, async (req, res) => {
+    const player = await getAuthenticatedPlayer(req);
+    if (!player) {
+      res.status(401).json({ error: 'Sign in or start a guest session before saving a game.' });
+      return;
+    }
+
     const parseResult = SaveLocalGameSchema.safeParse(req.body);
     if (!parseResult.success) {
       const flattened = parseResult.error.flatten();
@@ -223,6 +255,11 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       moveCount,
       timeControl,
     } = parseResult.data;
+
+    if (!replaySavedMoves(moves, timeControl)) {
+      res.status(400).json({ error: 'Saved moves must be a legal Makruk game.' });
+      return;
+    }
 
     await saveCompletedGame({
       id,

@@ -561,6 +561,8 @@ vi.mock('../lib/i18n', () => ({
           return 'Next Puzzle';
         case 'puzzle.previous':
           return 'Previous';
+        case 'puzzle.back_to_puzzles':
+          return 'Back to Puzzles';
         case 'puzzle.back_to_lessons':
           return 'Back to Lessons';
         case 'puzzle.lesson':
@@ -713,13 +715,13 @@ describe('Puzzle surfaces', () => {
   it('shows textual hints in streak mode and highlights the hinted piece source square', () => {
     renderStreakPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hint' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hint' })[0]!);
 
     expect(screen.getAllByText('Hint').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Look for the forcing move first.').length).toBeGreaterThan(0);
     expect(boardPropsMock.mock.calls.at(-1)?.[0]?.selectedSquare).toEqual({ row: 6, col: 3 });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hint' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hint' })[0]!);
     expect(screen.getAllByText('Use the rook check, not the quiet move.').length).toBeGreaterThan(0);
   });
 
@@ -734,18 +736,19 @@ describe('Puzzle surfaces', () => {
     expect(screen.queryByText('Tempting mistake')).not.toBeInTheDocument();
     expect(screen.queryByText('Takeaway')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hint' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hint' })[0]!);
 
     expect(screen.getByText('Look for the forcing move first.')).toBeInTheDocument();
   });
 
-  it('surfaces the imported image candidate directly inside the streak flow instead of a separate review card', () => {
+  it('never opens quarantined photo drafts from the streak flow', () => {
     streakSurfaceFixtures.splice(0, streakSurfaceFixtures.length, quarantinedPuzzleFixture, ...puzzleListFixtures);
     renderStreakPage();
 
-    expect(screen.getByText('Imported Black Mate Candidate: Met Takes Ma, Then Ruea')).toBeInTheDocument();
-    expect(screen.queryByText('Latest draft')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Review draft puzzle' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Imported Black Mate Candidate: Met Takes Ma, Then Ruea')).not.toBeInTheDocument();
+    expect(screen.getByText('Checking Rua')).toBeInTheDocument();
+    expect(recordPuzzleVisitedMock).toHaveBeenCalledWith(77);
+    expect(recordPuzzleVisitedMock).not.toHaveBeenCalledWith(9200);
   });
 
   it('uses the standard game board frame and keeps streak pulses as a compact indicator', async () => {
@@ -938,6 +941,20 @@ describe('Puzzle surfaces', () => {
     expect(screen.getByText('Greedy material wins release the king net and let Black untangle.')).toBeInTheDocument();
     expect(screen.getByText('Takeaway')).toBeInTheDocument();
     expect(screen.getByText('Build the net first, then collect what falls.')).toBeInTheDocument();
+  });
+
+  it('sends missing puzzle ids back to the puzzle hub', () => {
+    render(
+      <MemoryRouter initialEntries={['/puzzle/404']}>
+        <Routes>
+          <Route path="/puzzle/:id" element={<PuzzlePlayer />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('puzzle.not_found')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Puzzles' }));
+    expect(navigateMock).toHaveBeenCalledWith('/puzzles');
   });
 
   it('opens quarantined draft puzzles directly for local review without adding them to the shipped pool', () => {

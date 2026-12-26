@@ -305,7 +305,7 @@ describe('QuickPlay', () => {
     fireEvent.click(screen.getByRole('button', { name: /play bot now/i }));
 
     expect(socketMock.emit).toHaveBeenCalledWith('cancel_matchmaking');
-    expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback');
+    expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback&initial=300&increment=0');
   });
 
   it('keeps matchmaking active when the user chooses to keep searching', () => {

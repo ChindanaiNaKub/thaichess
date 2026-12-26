@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MoveSchema } from './types';
 
 /**
  * API Endpoint Validation Schemas
@@ -112,7 +113,7 @@ export const SaveBotGameSchema = z.object({
     .min(1)
     .max(100)
     .optional(),
-  moves: z.array(z.any()),
+  moves: z.array(MoveSchema).max(240, 'Too many moves for one game'),
   finalBoard: z.array(z.any()).min(1, 'Final board is required'),
   moveCount: z.number().int().min(0).optional(),
   timeControl: z.object({
@@ -141,7 +142,7 @@ export const SaveLocalGameSchema = z.object({
     .max(50, 'Black player name too long')
     .optional()
     .transform((name) => name?.trim()),
-  moves: z.array(z.any()),
+  moves: z.array(MoveSchema).max(240, 'Too many moves for one game'),
   finalBoard: z.array(z.any()).min(1, 'Final board is required'),
   moveCount: z.number().int().min(0).optional(),
   timeControl: z.object({
@@ -169,7 +170,7 @@ export const AnalyzeGameSchema = z.object({
 export type AnalyzeGamePayload = z.infer<typeof AnalyzeGameSchema>;
 
 export const AnalyzePositionSchema = z.object({
-  position: z.string().min(1, 'Position is required'),
+  position: z.string().min(1, 'Position is required').max(200, 'Position is too long'),
   counting: z.string().optional().nullable(),
   depth: z.number().int().min(1).max(8).optional(),
   movetimeMs: z.number().int().min(100).max(1500).optional(),
@@ -179,7 +180,7 @@ export const AnalyzePositionSchema = z.object({
 export type AnalyzePositionPayload = z.infer<typeof AnalyzePositionSchema>;
 
 export const BotMoveSchema = z.object({
-  position: z.string().min(1, 'Position is required'),
+  position: z.string().min(1, 'Position is required').max(200, 'Position is too long'),
   counting: z.string().optional().nullable(),
   level: z.number().int().min(1).max(12).default(5),
   botId: z.string().min(1).max(100).optional(),
@@ -214,8 +215,8 @@ export const PuzzleSyncSchema = z.object({
     attempts: z.number().int().min(0).default(0),
     successes: z.number().int().min(0).default(0),
     failures: z.number().int().min(0).default(0),
-  })).optional(),
-  completedPuzzleIds: z.array(z.number().int().positive()).optional(),
+  })).max(500).optional(),
+  completedPuzzleIds: z.array(z.number().int().positive()).max(500).optional(),
 }).refine(
   (data) => data.progressRecords !== undefined || data.completedPuzzleIds !== undefined,
   { message: 'Either progressRecords or completedPuzzleIds is required', path: ['progressRecords'] }

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { PieceColor, Move, Board } from '@shared/types';
+import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/socket';
 
 export interface BotGameResult {
   id: string;
@@ -17,9 +18,11 @@ export interface BotGameResult {
 
 // API function for saving bot game result
 async function saveBotGame(result: BotGameResult): Promise<void> {
+  await ensureGuestCredentials().catch(() => null);
   const response = await fetch('/api/games/bot', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...getGuestAuthHeaders() },
     body: JSON.stringify(result),
   });
 

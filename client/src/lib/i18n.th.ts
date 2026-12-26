@@ -1,6 +1,7 @@
 export const TH_TRANSLATIONS: Record<string, string> = {
   // Common
   'app.name': 'หมากรุก',
+  'app.skip_to_content': 'ข้ามไปยังเนื้อหาหลัก',
   'app.tagline': 'หมากรุกไทย — เล่นได้ทันที',
   'nav.play': 'เล่น',
   'nav.watch': 'ชมสด',
@@ -277,6 +278,8 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'bot.you_won': 'คุณชนะ!',
   'bot.bot_wins': 'บอทชนะ',
   'bot.resign': '⚐ ยอมแพ้',
+  'bot.save_success': 'บันทึกเกมแล้ว',
+  'bot.save_failed': 'บันทึกเกมนี้ไม่สำเร็จ',
   'bot.resign_confirm': 'ยอมแพ้เกมนี้? คุณจะแพ้',
   'bot.engine_unavailable': 'Fairy-Stockfish ยังไม่พร้อมใช้งาน โปรดลองอีกครั้งในอีกสักครู่',
   'bot.vs_bot': 'กับบอท',
@@ -501,6 +504,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'puzzle.previous': 'ก่อนหน้า',
   'puzzle.all_puzzles': 'ปริศนาทั้งหมด',
   'puzzle.back_to_lessons': 'กลับไปบทเรียน',
+  'puzzle.back_to_puzzles': 'กลับไปปริศนา',
   'puzzle.not_found': 'ไม่พบปริศนา',
   'puzzle.back': 'กลับไปปริศนา',
   'puzzle.lesson': 'บทเรียน',
@@ -706,6 +710,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'game.error_leave_before_join': 'ออกจากเกมปัจจุบันก่อนเข้าร่วมเกมอื่น',
   'game.error_game_full': 'เกมนี้เต็มแล้ว คุณสามารถชมในฐานะผู้ชมได้',
   'game.error_not_found': 'ไม่พบเกม',
+  'game.error_seat_replaced': 'ที่นั่งนี้ถูกใช้ในแท็บอื่นแล้ว',
   'game.error_spectate_unavailable': 'ไม่สามารถชมเกมนี้ได้ อาจไม่มีอยู่แล้ว',
   'game.error_leave_before_spectate': 'ออกจากเกมปัจจุบันก่อนชมเกมอื่น',
   'game.error_not_in_game': 'คุณไม่ได้อยู่ในเกม',

@@ -10,6 +10,7 @@ const STATIC_GAMEPLAY_ERRORS: Record<string, string> = {
   'Leave your current game before joining another one.': 'game.error_leave_before_join',
   [GAME_FULL_SPECTATOR_MESSAGE]: 'game.error_game_full',
   'Game not found': 'game.error_not_found',
+  'Seat taken by another tab.': 'game.error_seat_replaced',
   'Unable to spectate game. Game may not exist.': 'game.error_spectate_unavailable',
   'Leave your current game before spectating another one.': 'game.error_leave_before_spectate',
   'You are not in a game': 'game.error_not_in_game',

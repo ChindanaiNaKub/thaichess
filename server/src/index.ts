@@ -58,10 +58,11 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string,
   },
   pingTimeout: 20000,
   pingInterval: 10000,
+  maxHttpBufferSize: 1e5,
 });
 
 app.use(cors(corsOptions));
-app.use(express.json());
+app.use(express.json({ limit: '32kb' }));
 
 // Correlation ID middleware for request tracing
 app.use((req, res, next) => {
@@ -107,8 +108,21 @@ const apiLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },
+  skip: (req) => req.path === '/auth/guest',
 });
 app.use('/api/', apiLimiter);
+
+// Every fresh browser needs its own guest credentials before it can open a
+// socket, so a shared IP (office, campus, carrier NAT) legitimately mints many
+// of them per minute and must not share the general API budget.
+const guestCredentialLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many guest sessions, please try again later.' },
+});
+app.use('/api/auth/guest', guestCredentialLimiter);
 
 const analysisLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -132,6 +146,14 @@ const positionAnalysisLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many position analysis requests. Please slow down.' },
+});
+
+const botMoveLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 8,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many bot move requests. Please slow down.' },
 });
 
 const gameManager = new GameManager();
@@ -205,6 +227,12 @@ cleanupIntervals.push(setInterval(() => {
           logError('expired_game_persistence_failed', error, { gameId: room.id });
         });
     },
+    onRoomDeleted: (room) => {
+      if (room.status !== 'waiting') return;
+      for (const socketId of [room.white, room.black, ...room.spectators]) {
+        if (socketId) io.to(socketId).emit('error', { message: 'Game not found' });
+      }
+    },
   });
 }, 1800000));
 // Cleanup stale matchmaking entries every minute
@@ -273,8 +301,13 @@ io.use(async (socket, next) => {
       logWarn('guest_identity_rejected', { socketId: socket.id });
     }
 
+    if (!authUser && !guestPlayerId) {
+      next(new Error('Guest credentials required.'));
+      return;
+    }
+
     socket.data.authUser = authUser;
-    socket.data.playerId = authUser?.id ?? guestPlayerId ?? `guest_${socket.id}`;
+    socket.data.playerId = authUser?.id ?? guestPlayerId!;
     next();
   } catch (error) {
     logError('socket_auth_failed', error, { socketId: socket.id });
@@ -298,17 +331,21 @@ io.on('connection', createSocketConnectionHandler({
 }));
 
 // --- REST API (domain routers) ---
-app.use(createGamesRouter({ gameManager }));
+app.use(createGamesRouter({ gameManager, requireTrustedWriteOriginMiddleware }));
 app.use(createAnalysisRouter({
   gameManager,
   analysisLimiter,
   gameReviewLimiter,
   positionAnalysisLimiter,
+  botMoveLimiter,
+  requireTrustedWriteOriginMiddleware,
 }));
 app.use(createLeaderboardRouter({
   monitoring,
   getStartupState: () => startupState,
   getStartupError: () => startupError,
+  gameManager,
+  getActiveSocketCount: () => io.engine.clientsCount,
 }));
 app.use(createAuthRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createFairPlayRouter({ gameManager, requireTrustedWriteOriginMiddleware }));

@@ -12,7 +12,9 @@ import {
 } from '../lib/lessons';
 import { getRelatedPuzzlesForLesson } from '../lib/lessonPuzzles';
 import { useLessonProgress } from '../lib/lessonProgress';
+import { isLessonUnlocked } from '../lib/lessonUnlock';
 import { useTranslation } from '../lib/i18n';
+import { getLocalizedLessonObjective, getLocalizedLessonTitle } from '../lib/lessonCopy';
 import Header from './Header';
 import Board from './Board';
 import { useSquareFitSize } from '../hooks/useSquareFitSize';
@@ -32,7 +34,7 @@ function useStructuredLessonPlayerScreen() {
   const { id = '' } = useParams();
   const lesson = getLessonById(id);
   const { completedLessonSet, visitLesson, completeLesson } = useLessonProgress();
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { ref: boardStageRef, size: boardStageSize } = useSquareFitSize<HTMLDivElement>();
   const [phase, setPhase] = useState<'guided' | 'practice'>('guided');
   const [guidedIndex, setGuidedIndex] = useState(0);
@@ -80,8 +82,16 @@ function useStructuredLessonPlayerScreen() {
   const activeScene = activeStep?.scene ?? lesson?.example ?? null;
   const expectsMove = Boolean(activeStep && 'expectedMove' in activeStep && activeStep.expectedMove);
   const lessonCompleted = lesson ? completedLessonSet.has(lesson.id) : false;
+  const lessonUnlocked = lesson
+    ? isLessonUnlocked(lesson.id, completedLessonSet) || completedLessonSet.has(lesson.id)
+    : false;
   const nextLessonId = lesson ? getNextLessonId(lesson.id) : null;
   const previousLessonId = lesson ? getPreviousLessonId(lesson.id) : null;
+
+  useEffect(() => {
+    if (!lesson || lessonUnlocked) return;
+    navigate(routes.lessons, { replace: true });
+  }, [lesson, lessonUnlocked, navigate]);
   const relatedPuzzles = useMemo(() => (lesson ? getRelatedPuzzlesForLesson(lesson) : []), [lesson]);
 
   useEffect(() => {
@@ -111,6 +121,10 @@ function useStructuredLessonPlayerScreen() {
     setFeedback(null);
     setResolved(false);
   }, [activeScene, phase, guidedIndex, practiceIndex]);
+
+  if (lesson && !lessonUnlocked) {
+    return null;
+  }
 
   if (!lesson) {
     return (
@@ -224,7 +238,7 @@ function useStructuredLessonPlayerScreen() {
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-surface">
       <Header
         active="lessons"
-        subtitle={t('lessons.player.header_subtitle', { title: lesson.title })}
+        subtitle={t('lessons.player.header_subtitle', { title: getLocalizedLessonTitle(lesson, lang) })}
         right={(
           <div className="flex items-center gap-3">
             <button
@@ -250,9 +264,9 @@ function useStructuredLessonPlayerScreen() {
           <section className="flex min-h-0 flex-col overflow-hidden rounded-[0.9rem] border border-surface-hover/70 bg-surface-alt/60 p-3 sm:p-4">
             <header className="shrink-0 border-b border-surface-hover/60 pb-3">
               <h1 className="text-xl font-bold tracking-tight text-text-bright sm:text-2xl">
-                {lesson.title}
+                {getLocalizedLessonTitle(lesson, lang)}
               </h1>
-              <p className="mt-1 max-w-2xl text-sm text-text-dim">{lesson.objective}</p>
+              <p className="mt-1 max-w-2xl text-sm text-text-dim">{getLocalizedLessonObjective(lesson, lang)}</p>
               <p className="mt-2 text-sm text-text-dim">
                 {t(`puzzle.${lesson.level}`)}
                 {' · '}
@@ -369,7 +383,7 @@ function useStructuredLessonPlayerScreen() {
                 </p>
               )}
 
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="sticky bottom-0 z-10 mt-5 flex flex-wrap gap-2 bg-surface-alt/95 py-2 lg:static lg:bg-transparent lg:py-0">
                 {phase === 'guided' && !expectsMove && (
                   <button
                     type="button"
@@ -456,7 +470,7 @@ function useStructuredLessonPlayerScreen() {
                 >
                   {t('lessons.player.course_path')}
                 </button>
-                {nextLessonId && (
+                {nextLessonId && lessonCompleted && (
                   <button
                     type="button"
                     onClick={() => navigate(lessonRoute(nextLessonId))}

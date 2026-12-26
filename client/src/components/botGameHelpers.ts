@@ -72,6 +72,22 @@ export const BOT_GAME_TIME_CONTROL = {
   increment: 0,
 };
 
+export function resolveBotGameTimeControl(searchParams: URLSearchParams): {
+  initial: number;
+  increment: number;
+} {
+  const initial = Number(searchParams.get('initial'));
+  const increment = Number(searchParams.get('increment'));
+  if (
+    Number.isInteger(initial) && initial >= 10 && initial <= 7200
+    && Number.isInteger(increment) && increment >= 0 && increment <= 60
+  ) {
+    return { initial, increment };
+  }
+
+  return BOT_GAME_TIME_CONTROL;
+}
+
 export function createBotGameId() {
   return globalThis.crypto?.randomUUID?.()
     ?? `bot_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;

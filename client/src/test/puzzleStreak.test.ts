@@ -8,6 +8,7 @@ import {
   getStreakPoints,
   STREAK_RECENT_WINDOW,
   selectNextStreakPuzzle,
+  selectStartingStreakPuzzle,
 } from '../lib/puzzleStreak';
 import { IMPORTED_PUZZLE_CANDIDATES } from '@shared/puzzleImportQueue';
 import { PUZZLES, STREAK_SURFACE_PUZZLES } from '@shared/puzzlesRuntime';
@@ -107,11 +108,31 @@ describe('puzzle streak helpers', () => {
     expect(missingIds).toEqual([]);
   });
 
-  it('keeps imported photo candidates available for the puzzle surface without mixing them into the shipped runtime list', () => {
-    const featuredDraft = STREAK_SURFACE_PUZZLES.find((puzzle) => puzzle.id === 9200);
+  it('keeps quarantined photo drafts out of the streak surface and shipped runtime list', () => {
+    const quarantinedIds = IMPORTED_PUZZLE_CANDIDATES
+      .filter((puzzle) => puzzle.reviewStatus !== 'ship' || puzzle.tags.includes('candidate-from-photo'))
+      .map((puzzle) => puzzle.id);
 
-    expect(featuredDraft).toBeDefined();
+    expect(quarantinedIds).toContain(9200);
+    expect(STREAK_SURFACE_PUZZLES.map((puzzle) => puzzle.id)).not.toContain(9200);
     expect(PUZZLES.map((puzzle) => puzzle.id)).not.toContain(9200);
+    expect(STREAK_SURFACE_PUZZLES.every((puzzle) => puzzle.reviewStatus === 'ship')).toBe(true);
+    expect(STREAK_SURFACE_PUZZLES.every((puzzle) => !puzzle.tags.includes('candidate-from-photo'))).toBe(true);
+    expect(quarantinedIds.every((id) => !STREAK_SURFACE_PUZZLES.some((puzzle) => puzzle.id === id))).toBe(true);
+  });
+
+  it('starts a new streak from a shipped beginner-targeted puzzle instead of a quarantined draft', () => {
+    const start = selectStartingStreakPuzzle({
+      recommendedDifficultyScore: 1600,
+      attemptCount: 0,
+    });
+
+    expect(start.startingDifficultyScore).toBe(900);
+    expect(start.puzzle.id).not.toBe(9200);
+    expect(start.puzzle.reviewStatus).toBe('ship');
+    expect(start.puzzle.tags).not.toContain('candidate-from-photo');
+    expect(PUZZLES.map((puzzle) => puzzle.id)).toContain(start.puzzle.id);
+    expect(start.puzzle.streakTier).toBe('foundation');
   });
 
   it('keeps both white-to-move and black-to-move puzzles available in streak rotation', () => {

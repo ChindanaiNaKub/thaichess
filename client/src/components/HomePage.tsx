@@ -8,6 +8,7 @@ import { usePublicLiveGames } from '../hooks/usePublicLiveGames';
 import { usePrefetchQueries } from '../hooks/usePrefetchQueries';
 import type { PrivateGameColorPreference } from '@shared/types';
 import { HomePageView } from './HomePageView';
+import { REQUEST_PENDING_TIMEOUT_MS } from './quickPlayTimePresets';
 
 const TIME_PRESETS = [
   { label: '1+0', nameKey: 'time.bullet', initial: 60, increment: 0 },
@@ -43,6 +44,11 @@ export default function HomePage() {
   const connectHandlerRef = useRef<(() => void) | null>(null);
   const errorHandlerRef = useRef<((payload: { message: string }) => void) | null>(null);
   const deferredContentRef = useRef<HTMLDivElement | null>(null);
+  const latestTRef = useRef(t);
+
+  useEffect(() => {
+    latestTRef.current = t;
+  }, [t]);
 
   const cleanupCreateHandlers = () => {
     if (gameCreatedHandlerRef.current) {
@@ -107,7 +113,14 @@ export default function HomePage() {
       emitCreateGame();
     }
 
+    const timeoutId = window.setTimeout(() => {
+      setIsCreating(false);
+      setCreateError(latestTRef.current('quick.load_failed'));
+      cleanupCreateHandlers();
+    }, REQUEST_PENDING_TIMEOUT_MS);
+
     return () => {
+      window.clearTimeout(timeoutId);
       socket.off('game_created', handleCreated);
       socket.off('error', handleError);
       socket.off('connect', emitCreateGame);

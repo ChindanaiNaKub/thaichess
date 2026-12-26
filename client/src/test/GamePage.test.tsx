@@ -1038,4 +1038,40 @@ describe('GamePage', () => {
       });
     }
   });
+
+  it('leaves the waiting room when the game disappears and lets retry rejoin', async () => {
+    renderGamePage('/game/waiting-room');
+
+    await act(async () => {
+      emitSocketEvent('game_joined', joinPayload({ gameId: 'waiting-room', status: 'waiting' }));
+    });
+
+    await act(async () => {
+      emitSocketEvent('error', { message: 'Game not found' });
+    });
+
+    expect(screen.getByText('game.error_not_found')).toBeInTheDocument();
+    socketMock.connected = true;
+    socketMock.emit.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'game.retry' }));
+    expect(connectSocketMock).toHaveBeenCalled();
+    expect(socketMock.emit).toHaveBeenCalledWith('join_game', { gameId: 'waiting-room' });
+  });
+
+  it('times out a stuck connecting screen and offers retry', async () => {
+    vi.useFakeTimers();
+    try {
+      renderGamePage('/game/slow-room');
+      expect(screen.getByText('game.connecting')).toBeInTheDocument();
+
+      await act(async () => {
+        vi.advanceTimersByTime(12_000);
+      });
+
+      expect(screen.getByText('game.load_failed')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'game.retry' })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

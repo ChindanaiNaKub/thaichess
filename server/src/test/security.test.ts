@@ -12,7 +12,7 @@ import {
 } from '../security';
 
 describe('security utilities', () => {
-  it('extracts the first forwarded IP before falling back to handshake address', () => {
+  it('uses forwarded client IPs only when the immediate peer is a trusted proxy', () => {
     const proxiedSocket = {
       handshake: {
         headers: { 'x-forwarded-for': '203.0.113.10, 10.0.0.5' },
@@ -27,14 +27,24 @@ describe('security utilities', () => {
       },
     };
 
+    const spoofedDirectSocket = {
+      handshake: {
+        headers: { 'x-forwarded-for': '203.0.113.10' },
+        address: '198.51.100.20',
+      },
+    };
+
     expect(getSocketIp(proxiedSocket as never)).toBe('203.0.113.10');
     expect(getSocketIp(directSocket as never)).toBe('198.51.100.20');
+    expect(getSocketIp(spoofedDirectSocket as never)).toBe('198.51.100.20');
   });
 
   it('validates game ids, board positions, booleans, and time controls', () => {
     expect(isValidGameId('abcd-1234')).toBe(true);
+    expect(isValidGameId('efe4bfd9')).toBe(true);
     expect(isValidGameId('54718574-8df5-48cc-97f4-16349bf43402')).toBe(true);
     expect(isValidGameId('bad id')).toBe(false);
+    expect(isValidGameId('x'.repeat(65))).toBe(false);
 
     expect(isValidPosition({ row: 7, col: 0 })).toBe(true);
     expect(isValidPosition({ row: -1, col: 0 })).toBe(false);

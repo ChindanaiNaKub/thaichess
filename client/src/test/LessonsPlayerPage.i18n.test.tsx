@@ -25,7 +25,17 @@ vi.mock('../lib/lessonPuzzles', () => ({
 
 vi.mock('../lib/lessonProgress', () => ({
   useLessonProgress: () => ({
-    completedLessonSet: new Set<string>(),
+    completedLessonSet: new Set([
+      'board-and-battlefield',
+      'pawn-basics',
+      'knight-basics',
+      'rook-basics',
+      'khon-basics',
+      'met-basics',
+      'values-captures-and-safety',
+      'check-and-checkmate',
+      'opening-principles',
+    ]),
     startedLessonSet: new Set<string>(),
     visitLesson: vi.fn(),
     completeLesson: vi.fn(),
@@ -70,7 +80,8 @@ describe('LessonPlayerPage i18n', () => {
       { wrapper },
     );
 
-    expect(screen.getByText('บทเรียน · Opening Principles')).toBeInTheDocument();
+    expect(screen.getByText('บทเรียน · หลักการหมากเปิด')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'หลักการหมากเปิด' })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'เส้นทางคอร์ส' }).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'ปริศนา' })).toBeInTheDocument();
     expect(screen.getByText(/ปานกลาง · บทเรียน 9/)).toBeInTheDocument();

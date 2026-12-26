@@ -75,14 +75,31 @@ export class SocketRateLimiter {
   }
 }
 
-export function getSocketIp(socket: Socket<ClientToServerEvents, ServerToClientEvents>) {
-  const forwardedFor = socket.handshake.headers['x-forwarded-for'];
+function normalizeIp(value: string): string {
+  return value.trim().replace(/^::ffff:/i, '');
+}
 
-  if (typeof forwardedFor === 'string' && forwardedFor.length > 0) {
-    return forwardedFor.split(',')[0].trim();
+export function isTrustedProxyAddress(address: string | undefined): boolean {
+  if (!address) return false;
+  const ip = normalizeIp(address);
+  if (ip === '127.0.0.1' || ip === '::1' || ip === 'localhost') return true;
+  if (ip.startsWith('10.') || ip.startsWith('192.168.') || ip.startsWith('fc') || ip.startsWith('fd')) return true;
+  return /^172\.(1[6-9]|2\d|3[0-1])\./.test(ip);
+}
+
+export function getSocketIp(socket: Socket<ClientToServerEvents, ServerToClientEvents>) {
+  const peerAddress = socket.handshake.address || 'unknown';
+  if (!isTrustedProxyAddress(peerAddress)) {
+    return peerAddress;
   }
 
-  return socket.handshake.address || 'unknown';
+  const forwardedFor = socket.handshake.headers['x-forwarded-for'];
+  if (typeof forwardedFor === 'string' && forwardedFor.length > 0) {
+    const clientHop = forwardedFor.split(',')[0]?.trim();
+    if (clientHop) return clientHop;
+  }
+
+  return peerAddress;
 }
 
 export function isValidGameId(value: unknown): value is string {

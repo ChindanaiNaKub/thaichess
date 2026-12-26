@@ -206,7 +206,7 @@ export default function QuickPlay() {
     setSearching(false);
     setRequestPending(false);
     setFallbackDismissed(false);
-    navigate(`${routes.bot}?source=matchmaking_fallback`);
+    navigate(`${routes.bot}?source=matchmaking_fallback&initial=${selectedTime.initial}&increment=${selectedTime.increment}`);
   };
 
   const ratedEligible = user?.fair_play_status === 'clear';

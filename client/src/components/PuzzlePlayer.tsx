@@ -456,10 +456,10 @@ function usePuzzlePlayerScreen() {
         <div className="text-center">
           <h2 className="text-xl font-bold text-text-bright mb-4">{t('puzzle.not_found')}</h2>
           <button type="button"
-            onClick={() => navigate(routes.lessons)}
+            onClick={() => navigate(routes.puzzles)}
             className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-colors"
           >
-            {t('puzzle.back_to_lessons')}
+            {t('puzzle.back_to_puzzles')}
           </button>
         </div>
       </div>
@@ -499,9 +499,9 @@ function usePuzzlePlayerScreen() {
     })
     .slice(0, 3);
   const revealedHints = [
-    hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: puzzle.hint1 } : null,
-    hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: puzzle.hint2 } : null,
-    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: puzzle.keyIdea } : null,
+    hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: translatePuzzleContent(puzzle.hint1, t) } : null,
+    hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: translatePuzzleContent(puzzle.hint2, t) } : null,
+    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: translatePuzzleContent(puzzle.keyIdea, t) } : null,
   ].filter((entry): entry is { label: string; text: string } => Boolean(entry && (entry.text ?? '').trim().length > 0));
   const lessonIdentityBadges = getPuzzleIdentityBadges(puzzle, t);
   const verificationLabel = getVerificationLabel(puzzle, t);
@@ -534,6 +534,23 @@ function usePuzzlePlayerScreen() {
                 />
               </BoardErrorBoundary>
             )}
+            <div className="flex w-full max-w-[520px] flex-wrap gap-2 px-1 lg:hidden">
+              <button
+                type="button"
+                onClick={handleHint}
+                disabled={status !== 'playing' || isReviewingPosition}
+                className="rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent"
+              >
+                {t('puzzle.hint')}
+              </button>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm font-semibold text-text"
+              >
+                ↺ {t('common.retry')}
+              </button>
+            </div>
             {isRandomMode && (
               <div className="flex w-full max-w-[520px] flex-wrap items-center gap-2 px-1 pt-1">
                 {randomResultHistory.map((entry) => (
@@ -620,7 +637,7 @@ function usePuzzlePlayerScreen() {
               {status === 'playing' ? (
                 <p className="text-xs text-text-dim">{t('puzzle.step', { current: currentStep, total: puzzle.solution.length })}</p>
               ) : (
-                <p className="text-sm leading-6 text-text">{puzzle.takeaway}</p>
+                <p className="text-sm leading-6 text-text">{translatePuzzleContent(puzzle.takeaway, t)}</p>
               )}
             </CoachSection>
 
@@ -699,11 +716,11 @@ function usePuzzlePlayerScreen() {
                 <summary className="cursor-pointer text-sm font-semibold text-text-bright">{t('puzzle.more_details')}</summary>
                 <div className="mt-3 space-y-3">
                   <p className="text-sm font-semibold text-text">{t('puzzle.scene_label')}</p>
-                  <p className="text-sm text-text-dim">{puzzle.whyPositionMatters}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.whyPositionMatters, t)}</p>
                   <p className="text-sm font-semibold text-text">{t('puzzle.task_label')}</p>
-                  <p className="text-sm text-text-dim">{puzzle.objective}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.objective, t)}</p>
                   <p className="text-sm font-semibold text-text">{t('puzzle.coach_eye_label')}</p>
-                  <p className="text-sm text-text-dim">{puzzle.keyIdea}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.keyIdea, t)}</p>
                   {revealedHints.length > 0 && (
                     <div className="space-y-1">
                       {revealedHints.map((entry) => (
@@ -714,9 +731,9 @@ function usePuzzlePlayerScreen() {
                     </div>
                   )}
                   <p className="text-sm font-semibold text-text">{t('puzzle.tempting_mistake_label')}</p>
-                  <p className="text-sm text-text-dim">{puzzle.wrongMoveExplanation}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.wrongMoveExplanation, t)}</p>
                   <p className="text-sm font-semibold text-text">{t('puzzle.takeaway_label')}</p>
-                  <p className="text-sm text-text-dim">{puzzle.takeaway}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.takeaway, t)}</p>
                   <p className="text-sm font-semibold text-text">{t('puzzle.source_evidence_label')}</p>
                   <p className="text-sm text-text-dim">{puzzle.ruleImpact}</p>
                   <p className="text-sm text-text-dim">

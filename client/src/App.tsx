@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import CookieConsent from './components/CookieConsent';
 import PrivacyAnalytics from './components/PrivacyAnalytics';
 import HomePage from './components/HomePage';
@@ -83,6 +83,11 @@ function PerfRouteLogger() {
   return null;
 }
 
+function PuzzleIdRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={puzzleRoute(id || '')} replace />;
+}
+
 function RandomPuzzleRedirect() {
   const [targetId, setTargetId] = useState<number | null>(null);
 
@@ -108,6 +113,7 @@ function RandomPuzzleRedirect() {
 }
 
 export default function App() {
+  const { t } = useTranslation();
   const [showFeedbackWidget, setShowFeedbackWidget] = useState(
     import.meta.env.MODE === 'test' && !isAutomatedBrowser(),
   );
@@ -127,7 +133,7 @@ export default function App() {
     <div className="min-h-screen bg-surface">
       <SeoHeadManager />
       <a href="#main-content" className="skip-to-content">
-        Skip to main content
+        {t('app.skip_to_content')}
       </a>
       <Suspense fallback={<RouteFallback />}>
         <RouteTranslationLoader />
@@ -142,7 +148,8 @@ export default function App() {
           <Route path={routes.puzzles} element={<PuzzleListPage />} />
           <Route path={routes.puzzleRandom} element={<RandomPuzzleRedirect />} />
           <Route path={routes.puzzleStreak} element={<PuzzleStreakPage />} />
-          <Route path={routes.puzzleThemes} element={<LessonCoursePage />} />
+          <Route path={routes.puzzleThemes} element={<Navigate to={routes.puzzles} replace />} />
+          <Route path="/puzzles/:id" element={<PuzzleIdRedirect />} />
           <Route path={routes.lessons} element={<LessonCoursePage />} />
           <Route path={routes.course} element={<LessonCoursePage />} />
           <Route path={routes.coursePath} element={<LessonCoursePage />} />

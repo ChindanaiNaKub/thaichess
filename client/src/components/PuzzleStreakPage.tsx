@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Position, Move, GameState } from '@shared/types';
 import { getLastMoveForView, getLegalMoves, makeMove } from '@shared/engine';
-import { STREAK_SURFACE_PUZZLES, type Puzzle } from '@shared/puzzlesRuntime';
+import type { Puzzle } from '@shared/puzzlesRuntime';
 import { createGameStateFromPuzzle, getForcingMoves, getPliesRemaining, isThemeSatisfied } from '@shared/puzzleSolver';
 import {
   getCheckpointFeedbackTone,
-  getInitialStreakDifficultyScore,
   getNextStreakDifficultyScore,
   getStreakPoints,
   selectNextStreakPuzzle,
+  selectStartingStreakPuzzle,
   STREAK_CHECKPOINT_INTERVAL,
 } from '../lib/puzzleStreak';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
@@ -25,6 +25,7 @@ import {
   getPublicPuzzleTitle,
   getPuzzleOriginLabel,
   getPuzzleSourceLabel,
+  translatePuzzleContent,
   type PuzzleStatus,
   type StreakFeedback,
   type StreakMilestoneTone,
@@ -44,24 +45,12 @@ function usePuzzleStreakPageScreen() {
   const milestoneTimeoutRef = useRef<number | null>(null);
   const streakPulseTimeoutRef = useRef<number | null>(null);
 
-  const createStartingPuzzle = useCallback(() => {
-    const startingDifficultyScore = getInitialStreakDifficultyScore(
+  const createStartingPuzzle = useCallback(() => (
+    selectStartingStreakPuzzle({
       recommendedDifficultyScore,
       attemptCount,
-    );
-    const featuredDraft = STREAK_SURFACE_PUZZLES.find((candidate) =>
-      candidate.reviewStatus !== 'ship' && candidate.tags.includes('candidate-from-photo'),
-    );
-
-    return {
-      startingDifficultyScore,
-      puzzle: featuredDraft ?? selectNextStreakPuzzle({
-        adaptiveDifficultyScore: startingDifficultyScore,
-        solvedCount: 0,
-        recentPuzzleIds: [],
-      }),
-    };
-  }, [attemptCount, recommendedDifficultyScore]);
+    })
+  ), [attemptCount, recommendedDifficultyScore]);
 
   const [currentPuzzle, setCurrentPuzzle] = useState<Puzzle | null>(() => createStartingPuzzle().puzzle);
   const [gameState, setGameState] = useState<GameState | null>(() => (
@@ -476,9 +465,9 @@ function usePuzzleStreakPageScreen() {
     : undefined;
   const hintSquare = showHint && hintMove ? hintMove.from : null;
   const revealedHints = currentPuzzle ? [
-    hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: currentPuzzle.hint1 } : null,
-    hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: currentPuzzle.hint2 } : null,
-    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: currentPuzzle.keyIdea } : null,
+    hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: translatePuzzleContent(currentPuzzle.hint1, t) } : null,
+    hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: translatePuzzleContent(currentPuzzle.hint2, t) } : null,
+    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: translatePuzzleContent(currentPuzzle.keyIdea, t) } : null,
   ].filter((entry): entry is { label: string; text: string } => Boolean(entry && (entry.text ?? '').trim().length > 0)) : [];
   const checkpointProgress = ((solvedCount % STREAK_CHECKPOINT_INTERVAL) / STREAK_CHECKPOINT_INTERVAL) * 100;
   const adaptiveProgress = Math.max(10, Math.min(100, ((adaptiveDifficultyScore - 780) / (2200 - 780)) * 100));
@@ -533,6 +522,16 @@ function usePuzzleStreakPageScreen() {
                   </BoardErrorBoundary>
                 </div>
               )}
+              <div className="mt-2 flex w-full max-w-[520px] flex-wrap gap-2 lg:hidden">
+                <button
+                  type="button"
+                  onClick={handleStreakHint}
+                  disabled={status !== 'playing' || !currentPuzzle}
+                  className="button-accent-contrast rounded-[0.6rem] px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {t('puzzle.hint')}
+                </button>
+              </div>
             </div>
 
             <aside

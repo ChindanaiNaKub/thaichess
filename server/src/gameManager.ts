@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import {
   GameRoom, TimeControl, PieceColor, PrivateGameColorPreference, GameMode,
   Position, ClientGameState, Move, PublicLiveGameSummary, PlayerPresence, PlayerPresenceStatus,
@@ -21,6 +21,7 @@ function createDeferredLock(): DeferredLock {
 
 export class GameManager {
   private games: Map<string, GameRoom> = new Map();
+  private roomOwnerIps: Map<string, string> = new Map();
   private playerGames: Map<string, string> = new Map(); // playerId -> gameId
   private socketGames: Map<string, string> = new Map(); // socketId -> gameId
   private rematchOffers: Map<string, PieceColor> = new Map(); // gameId -> offering color
@@ -35,6 +36,20 @@ export class GameManager {
   private static readonly DISCONNECTED_GAME_TTL_MS = 10 * 60 * 1000;
   private static readonly PRESENCE_STALE_MS = 15 * 1000;
   private static readonly MAX_SPECTATORS_PER_GAME = 100;
+  private static readonly GAME_ID_ALLOCATION_ATTEMPTS = 8;
+  static readonly MAX_ROOMS = 500;
+  static readonly MAX_ROOMS_PER_IP = 8;
+
+  private allocateGameId(): string {
+    for (let attempt = 0; attempt < GameManager.GAME_ID_ALLOCATION_ATTEMPTS; attempt += 1) {
+      const id = randomUUID();
+      if (!this.games.has(id)) {
+        return id;
+      }
+    }
+
+    throw new Error('Unable to allocate a unique game id');
+  }
 
   createGame(
     timeControl: TimeControl,
@@ -47,9 +62,20 @@ export class GameManager {
       ownerColorPreference?: PrivateGameColorPreference;
       gameMode?: GameMode;
       rated?: boolean;
+      ownerIp?: string;
     } = {},
   ): GameRoom {
-    const id = uuidv4().slice(0, 8);
+    if (this.games.size >= GameManager.MAX_ROOMS) {
+      throw new Error('Room capacity reached');
+    }
+    if (options.ownerIp) {
+      const roomsForIp = [...this.roomOwnerIps.values()].filter((ip) => ip === options.ownerIp).length;
+      if (roomsForIp >= GameManager.MAX_ROOMS_PER_IP) {
+        throw new Error('Room capacity reached for this network');
+      }
+    }
+
+    const id = this.allocateGameId();
     const initialMs = timeControl.initial * 1000;
     const gameState = createInitialGameState(initialMs, initialMs);
     const ownerColorPreference = options.ownerColorPreference ?? 'random';
@@ -84,6 +110,9 @@ export class GameManager {
     };
 
     this.games.set(id, room);
+    if (options.ownerIp) {
+      this.roomOwnerIps.set(id, options.ownerIp);
+    }
     if (options.ownerSocketId) {
       this.socketGames.set(options.ownerSocketId, id);
       this.setPresence(room, resolvedOwnerColor, {
@@ -148,7 +177,7 @@ export class GameManager {
     gameId: string,
     socketId: string,
     options: { playerId?: string; userId?: string | null; displayName?: string | null; rating?: number | null } = {},
-  ): Promise<{ room: GameRoom; color: PieceColor; reconnected: boolean } | null> {
+  ): Promise<{ room: GameRoom; color: PieceColor; reconnected: boolean; displacedSocketId?: string | null } | null> {
     const previousLock = this.joinGameLocks.get(gameId);
     const waitForPreviousLock = previousLock?.catch(() => undefined) ?? Promise.resolve();
     const currentLock = createDeferredLock();
@@ -175,8 +204,9 @@ export class GameManager {
 
       // Reconnection: restore the player's seat using the durable player id.
       if (room.whitePlayerId === playerId) {
-        if (room.white && room.white !== socketId) {
-          this.socketGames.delete(room.white);
+        const displacedSocketId = room.white && room.white !== socketId ? room.white : null;
+        if (displacedSocketId) {
+          this.socketGames.delete(displacedSocketId);
         }
         room.white = socketId;
         room.whiteUserId = options.userId ?? room.whiteUserId;
@@ -190,12 +220,13 @@ export class GameManager {
           lastSeenAt: Date.now(),
         });
         this.touchGame(gameId);
-        return { room, color: 'white', reconnected: true };
+        return { room, color: 'white', reconnected: true, displacedSocketId };
       }
 
       if (room.blackPlayerId === playerId) {
-        if (room.black && room.black !== socketId) {
-          this.socketGames.delete(room.black);
+        const displacedSocketId = room.black && room.black !== socketId ? room.black : null;
+        if (displacedSocketId) {
+          this.socketGames.delete(displacedSocketId);
         }
         room.black = socketId;
         room.blackUserId = options.userId ?? room.blackUserId;
@@ -209,7 +240,7 @@ export class GameManager {
           lastSeenAt: Date.now(),
         });
         this.touchGame(gameId);
-        return { room, color: 'black', reconnected: true };
+        return { room, color: 'black', reconnected: true, displacedSocketId };
       }
 
       // Atomic: Try to join as white (now protected by lock)
@@ -952,7 +983,10 @@ export class GameManager {
     }
   }
 
-  cleanupOldGames(hooks: { onDisconnectedExpired?: (room: GameRoom) => void } = {}): void {
+  cleanupOldGames(hooks: {
+    onDisconnectedExpired?: (room: GameRoom) => void;
+    onRoomDeleted?: (room: GameRoom) => void;
+  } = {}): void {
     const now = Date.now();
     for (const [id, room] of this.games) {
       const lastActivity = this.roomLastActivity.get(id) ?? room.createdAt;
@@ -969,6 +1003,7 @@ export class GameManager {
           this.finalizeAbandonedGame(room, id, whiteDisconnectedAt, blackDisconnectedAt);
           hooks.onDisconnectedExpired?.(room);
         }
+        hooks.onRoomDeleted?.(room);
         this.deleteGame(id, room);
       }
     }
@@ -1009,6 +1044,7 @@ export class GameManager {
 
   private deleteGame(gameId: string, room: GameRoom): void {
     this.games.delete(gameId);
+    this.roomOwnerIps.delete(gameId);
     this.stopClock(gameId);
     this.rematchOffers.delete(gameId);
     this.roomLastActivity.delete(gameId);

@@ -188,6 +188,7 @@ describe('AccountPage', () => {
     enableTwoFactorMock.mockResolvedValue({
       error: null,
       data: {
+        method: 'totp',
         totpURI: 'otpauth://totp/ThaiChess:admin@example.com',
         backupCodes: ['backup-1', 'backup-2'],
       },
