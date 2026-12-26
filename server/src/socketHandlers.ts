@@ -204,6 +204,30 @@ function broadcastQueueStatus(io: IoLike, matchmaking: MatchmakingQueue) {
   matchmaking.getEntries().forEach((entry) => emitQueueStatusForEntry(io, matchmaking, entry));
 }
 
+function leaveMatchmakingIfQueued(deps: SocketHandlerDeps, socket: ServerSocket): boolean {
+  const removed = deps.matchmaking.removeFromQueue(socket.id);
+  if (!removed) return false;
+
+  logInfo('matchmaking_cancelled', { socketId: socket.id, reason: 'left_queue_for_game' });
+  socket.emit('matchmaking_cancelled');
+  broadcastQueueStatus(deps.io, deps.matchmaking);
+  return true;
+}
+
+function dropQueuedPlayersAlreadyInGame(deps: SocketHandlerDeps): void {
+  let dropped = false;
+  for (const entry of deps.matchmaking.getEntries()) {
+    if (!deps.gameManager.getBlockingPlayerGame(entry.playerId)) continue;
+    if (deps.matchmaking.removeFromQueue(entry.socketId)) {
+      dropped = true;
+      deps.io.to(entry.socketId).emit('matchmaking_cancelled');
+    }
+  }
+  if (dropped) {
+    broadcastQueueStatus(deps.io, deps.matchmaking);
+  }
+}
+
 function rejectSocketEvent(
   monitoring: MonitoringStore,
   socket: ServerSocket,
@@ -287,14 +311,24 @@ function enforceFindGameRateLimit(socket: ServerSocket, deps: SocketHandlerDeps)
 }
 
 function tryMatchmakeQueue(deps: SocketHandlerDeps) {
+  dropQueuedPlayersAlreadyInGame(deps);
   let foundMatch = true;
 
   while (foundMatch) {
     foundMatch = false;
 
     for (const entry of deps.matchmaking.getEntries()) {
+      if (deps.gameManager.getBlockingPlayerGame(entry.playerId)) {
+        deps.matchmaking.removeFromQueue(entry.socketId);
+        continue;
+      }
+
       const match = deps.matchmaking.findMatch(entry.socketId);
       if (!match) continue;
+      if (deps.gameManager.getBlockingPlayerGame(match.playerId)) {
+        deps.matchmaking.removeFromQueue(match.socketId);
+        continue;
+      }
 
       const entryStillQueued = deps.matchmaking.getEntry(entry.socketId);
       const matchStillQueued = deps.matchmaking.getEntry(match.socketId);
@@ -410,6 +444,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       }
 
       const { gameId } = parseResult.data;
+      leaveMatchmakingIfQueued(deps, socket);
       const currentGameId = deps.gameManager.getBlockingPlayerGame(socket.data.playerId);
       if (currentGameId && currentGameId !== gameId) {
         rejectSocketEvent(deps.monitoring, socket, 'join_game', 'Leave your current game before joining another one.');
@@ -515,6 +550,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       }
       
       const { gameId } = parseResult.data;
+      leaveMatchmakingIfQueued(deps, socket);
 
       const currentGameId = deps.gameManager.getBlockingPlayerGame(socket.data.playerId);
       if (currentGameId && currentGameId !== gameId) {

@@ -422,6 +422,34 @@ describe('socket entry handlers', () => {
     });
   });
 
+  it('leaves matchmaking when joining a friend room so a later queue cannot seat the same player twice', async () => {
+    const queuedSocket = connectSocket('queued-socket', null, 'player-queued');
+    const friendHost = connectSocket('friend-host', null, 'player-host');
+    const laterOpponent = connectSocket('later-opponent', null, 'player-later');
+
+    queuedSocket.trigger('find_game', { timeControl });
+    expect(matchmaking.isInQueue('queued-socket')).toBe(true);
+
+    friendHost.trigger('create_game', { timeControl, colorPreference: 'white' });
+    const friendGameId = friendHost.emit.mock.calls.find((call: any[]) => call[0] === 'game_created')?.[1]?.gameId as string;
+    expect(friendGameId).toBeTypeOf('string');
+
+    queuedSocket.emit.mockClear();
+    await queuedSocket.trigger('join_game', { gameId: friendGameId });
+
+    expect(matchmaking.isInQueue('queued-socket')).toBe(false);
+    expect(queuedSocket.emit).toHaveBeenCalledWith('matchmaking_cancelled');
+    expect(gameManager.getBlockingPlayerGame('player-queued')).toBe(friendGameId);
+
+    laterOpponent.trigger('find_game', { timeControl });
+
+    expect(matchmaking.isInQueue('later-opponent')).toBe(true);
+    expect(gameManager.getBlockingPlayerGame('player-queued')).toBe(friendGameId);
+    expect(gameManager.getPlayerGame('player-later')).toBeNull();
+    expect(ioMock.to('queued-socket').emitMock.mock.calls.some((call: any[]) => call[0] === 'matchmaking_found')).toBe(false);
+    expect(ioMock.to('later-opponent').emitMock.mock.calls.some((call: any[]) => call[0] === 'matchmaking_found')).toBe(false);
+  });
+
   it('prevents an active player from spectating a different live game on the same session', async () => {
     const roomA = gameManager.createGame(timeControl);
     await gameManager.joinGame(roomA.id, 'white-socket', { playerId: 'player-1' });
