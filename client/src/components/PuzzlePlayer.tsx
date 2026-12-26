@@ -456,10 +456,10 @@ function usePuzzlePlayerScreen() {
         <div className="text-center">
           <h2 className="text-xl font-bold text-text-bright mb-4">{t('puzzle.not_found')}</h2>
           <button type="button"
-            onClick={() => navigate(routes.lessons)}
+            onClick={() => navigate(routes.puzzles)}
             className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-colors"
           >
-            {t('puzzle.back_to_lessons')}
+            {t('puzzle.back_to_puzzles')}
           </button>
         </div>
       </div>

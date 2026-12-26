@@ -561,6 +561,8 @@ vi.mock('../lib/i18n', () => ({
           return 'Next Puzzle';
         case 'puzzle.previous':
           return 'Previous';
+        case 'puzzle.back_to_puzzles':
+          return 'Back to Puzzles';
         case 'puzzle.back_to_lessons':
           return 'Back to Lessons';
         case 'puzzle.lesson':
@@ -939,6 +941,20 @@ describe('Puzzle surfaces', () => {
     expect(screen.getByText('Greedy material wins release the king net and let Black untangle.')).toBeInTheDocument();
     expect(screen.getByText('Takeaway')).toBeInTheDocument();
     expect(screen.getByText('Build the net first, then collect what falls.')).toBeInTheDocument();
+  });
+
+  it('sends missing puzzle ids back to the puzzle hub', () => {
+    render(
+      <MemoryRouter initialEntries={['/puzzle/404']}>
+        <Routes>
+          <Route path="/puzzle/:id" element={<PuzzlePlayer />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('puzzle.not_found')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Puzzles' }));
+    expect(navigateMock).toHaveBeenCalledWith('/puzzles');
   });
 
   it('opens quarantined draft puzzles directly for local review without adding them to the shipped pool', () => {
