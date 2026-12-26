@@ -24,7 +24,7 @@
     "@better-auth/drizzle-adapter": "^1.6.25",
     "@better-auth/utils": "0.4.2",
     "@libsql/client": "^0.17.2",
-    "better-auth": "^1.6.25",
+    "better-auth": "^1.7.32",
     "cors": "^2.8.5",
     "drizzle-orm": "^0.45.2",
     "express": "^4.22.3",
