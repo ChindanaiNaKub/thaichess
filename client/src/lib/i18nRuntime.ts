@@ -325,15 +325,14 @@ let thaiTranslationsPromise: Promise<TranslationCatalog> | null = null;
 export const shouldEagerlyLoadEnglish = import.meta.env.MODE === 'test';
 
 export function detectLanguage(): Language {
-  if (typeof window === 'undefined') return 'en';
+  if (typeof window === 'undefined') return 'th';
 
   const saved = localStorage.getItem('thaichess-lang');
   if (saved === 'th' || saved === 'en') return saved;
 
-  const browserLang = navigator.language || (navigator as Navigator & { userLanguage?: string }).userLanguage || '';
-  if (browserLang.startsWith('th')) return 'th';
-
-  return 'en';
+  // Thai-primary site. First visits stay Thai so Googlebot sees the same
+  // language as the HTML titles. English remains a saved header choice.
+  return 'th';
 }
 
 async function loadEnglishTranslations(): Promise<TranslationCatalog> {

@@ -127,6 +127,7 @@ function createWrapper() {
 describe('HomePage', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem('thaichess-lang', 'en');
     navigateMock.mockReset();
     connectSocketMock.mockReset();
     socketMock.connected = false;
