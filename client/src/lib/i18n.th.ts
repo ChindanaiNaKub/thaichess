@@ -72,8 +72,16 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'appearance.comparison_after': 'หมากรุกไทยตอนนี้',
 
   // Home Page
-  'home.hero_title': 'เล่นหมากรุกไทยได้ทุกเวลา',
-  'home.hero_desc': 'ไม่ต้องสมัคร มีผู้เล่นจริงเมื่อโต๊ะไม่ว่าง — หรือบอทเมื่อช่วงนั้นเงียบ',
+  'home.hero_title': 'เล่นหมากรุกไทยได้ทันที',
+  'home.hero_desc': 'หมากรุกไทย กระดาน 8×8 เหมือนหมากรุกสากล แต่หมากเดินสั้นกว่าและปิดท้ายเกมด้วยการนับ',
+  'home.hero_eyebrow': 'หมากรุกไทย · Makruk',
+  'home.quick_play_hint': 'ไม่ต้องสมัคร — ถ้าไม่มีใครว่าง บอทจะเริ่มเล่นให้ทันที',
+  'home.hero_demo_caption': 'เดโมเล่นเอง · ทุกการเดินตรวจโดยเอนจินหมากรุกไทย',
+  'home.ways_title': 'วิธีเล่นอื่น ๆ',
+  'home.glance_title': 'หมากทั้งหกของหมากรุกไทย',
+  'home.glance_desc': 'ชื่อหมากและการเดินของแต่ละตัว ไม่ต้องลืมของเดิมถ้าเคยเล่นหมากรุกสากล',
+  'home.glance_cta': 'ดูคู่มือหมากทั้งหมด',
+  'home.challenge_tertiary': 'เรียนรู้กติกา',
   'home.quick_play': 'เล่นเลย',
   'home.quick_play_time': '5 นาที',
   'home.quick_play_desc': '5 นาที · เริ่มเกม',

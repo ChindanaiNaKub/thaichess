@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -148,14 +148,39 @@ describe('HomePage', () => {
     vi.stubGlobal('fetch', fetchMock);
   });
 
-  it('sets mobile-first Play now expectations without promising instant pairing', () => {
+  it('leads with one clear Play now action and shows every main way to play', () => {
     const Wrapper = createWrapper();
     render(<HomePage />, { wrapper: Wrapper });
 
-    expect(screen.getByText('No signup. A human when the table is busy — a bot when it is quiet.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /play now 5 min/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /play makruk/i })).toBeInTheDocument();
+    expect(screen.getByText(/thailand's own chess/i)).toBeInTheDocument();
+    expect(screen.getByText(/a bot game starts instantly/i)).toBeInTheDocument();
+    expect(screen.queryByText(/phone or desktop/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/get paired instantly/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/0 games played/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/games played/i)).not.toBeInTheDocument();
+
+    const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
+    expect(ctaQueries.getByRole('button', { name: /^play now$/i })).toBeInTheDocument();
+    expect(ctaQueries.getByRole('button', { name: /play vs bot/i })).toBeInTheDocument();
+
+    const ways = document.getElementById('home-ways');
+    expect(ways).not.toBeNull();
+    const waysQueries = within(ways as HTMLElement);
+    expect(waysQueries.getByRole('button', { name: /play a friend/i })).toBeInTheDocument();
+    expect(waysQueries.getByRole('button', { name: /puzzles/i })).toBeInTheDocument();
+    expect(waysQueries.getByRole('button', { name: /lessons/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /play locally/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /more ways to play/i })).not.toBeInTheDocument();
+  });
+
+  it('renders the self-playing hero board as a decorative, still-at-first-paint figure', () => {
+    const Wrapper = createWrapper();
+    render(<HomePage />, { wrapper: Wrapper });
+
+    const board = screen.getByTestId('home-hero-board');
+    expect(board).toHaveAttribute('aria-hidden', 'true');
+    expect(board).toHaveAttribute('data-animating', 'false');
+    expect(board.querySelectorAll('.home-demo-piece')).toHaveLength(32);
   });
 
   it('renders the learn section and footer guide links in Thai', async () => {
@@ -334,21 +359,22 @@ describe('HomePage', () => {
     expect(navigateMock).not.toHaveBeenCalled();
     expect(screen.getByText('Have a game code?')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /play now 5 min/i }));
-    expect(navigateMock).toHaveBeenCalledWith('/quick-play?autostart=1');
+    fireEvent.click(screen.getByRole('button', { name: /^play now$/i }));
+    expect(navigateMock).toHaveBeenCalledWith('/quick-play');
 
-    fireEvent.click(screen.getByRole('button', { name: /more ways to play/i }));
+    const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
+    const waysQueries = within(document.getElementById('home-ways') as HTMLElement);
 
-    fireEvent.click(screen.getByRole('button', { name: /play vs bot/i }));
+    fireEvent.click(ctaQueries.getByRole('button', { name: /play vs bot/i }));
     expect(navigateMock).toHaveBeenCalledWith('/bot');
 
-    fireEvent.click(await screen.findByRole('button', { name: /puzzles tactical training/i }));
+    fireEvent.click(waysQueries.getByRole('button', { name: /puzzles/i }));
     expect(navigateMock).toHaveBeenCalledWith('/puzzles/streak');
 
-    fireEvent.click(screen.getAllByText(/^lessons$/i)[0]!.closest('button')!);
+    fireEvent.click(waysQueries.getByRole('button', { name: /lessons/i }));
     expect(navigateMock).toHaveBeenCalledWith('/lessons');
 
-    fireEvent.click(screen.getByRole('button', { name: /play local/i }));
+    fireEvent.click(screen.getByRole('button', { name: /play locally/i }));
     expect(navigateMock).toHaveBeenCalledWith('/local');
   });
 
@@ -356,18 +382,34 @@ describe('HomePage', () => {
     const Wrapper = createWrapper();
     render(<HomePage />, { wrapper: Wrapper });
 
-    expect(await screen.findByText('Play a bot while you wait')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /^play vs bot$/i }));
+    const emptyLive = (await screen.findByText('Play a bot while you wait')).closest('section') as HTMLElement;
+    fireEvent.click(within(emptyLive).getByRole('button', { name: /^play vs bot$/i }));
     expect(navigateMock).toHaveBeenCalledWith('/bot');
   });
 
-  it('offers puzzle streak as a secondary empty-live action', async () => {
+  it('offers puzzle streak and the rules guide as empty-live actions', async () => {
     const Wrapper = createWrapper();
     render(<HomePage />, { wrapper: Wrapper });
 
     expect(await screen.findByText('Play a bot while you wait')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /try a puzzle streak/i }));
     expect(navigateMock).toHaveBeenCalledWith('/puzzles/streak');
+
+    fireEvent.click(screen.getByRole('button', { name: /learn the rules/i }));
+    expect(navigateMock).toHaveBeenCalledWith('/how-to-play-makruk');
+  });
+
+  it('shows the Makruk piece glance in the learn section', async () => {
+    const Wrapper = createWrapper();
+    render(<HomePage />, { wrapper: Wrapper });
+
+    expect(screen.getByRole('heading', { name: 'The six Makruk pieces' })).toBeInTheDocument();
+    expect(screen.getByText('Khun (King)')).toBeInTheDocument();
+    expect(screen.getByText('1 square in any direction')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /see the full piece guide/i })).toHaveAttribute(
+      'href',
+      '/how-to-play-makruk',
+    );
   });
 
   it('closes the friend panel from Close', () => {
@@ -424,15 +466,13 @@ describe('HomePage', () => {
     expect(navigateMock).toHaveBeenCalledWith('/watch');
   });
 
-  it('shows a quiet puzzles entry that routes to puzzle streak', async () => {
+  it('opens the friend setup from the hero ways grid', () => {
     const Wrapper = createWrapper();
     render(<HomePage />, { wrapper: Wrapper });
 
-    fireEvent.click(screen.getByRole('button', { name: /more ways to play/i }));
-    const streakLink = await screen.findByRole('button', { name: /puzzles tactical training/i });
-    expect(streakLink).toBeInTheDocument();
+    const waysQueries = within(document.getElementById('home-ways') as HTMLElement);
+    fireEvent.click(waysQueries.getByRole('button', { name: /play a friend/i }));
 
-    fireEvent.click(streakLink);
-    expect(navigateMock).toHaveBeenCalledWith('/puzzles/streak');
+    expect(screen.getByRole('button', { name: /play with a friend/i })).toBeInTheDocument();
   });
 });

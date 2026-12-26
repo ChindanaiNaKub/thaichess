@@ -17,7 +17,6 @@ type TimePreset = {
 
 export interface HomePageViewProps {
   navigate: NavigateFunction;
-  stats: { totalGames: number } | undefined;
   liveGames: HomeLiveSectionProps['liveGames'];
   liveGamesLoading: boolean;
   showDeferredContent: boolean;
@@ -44,7 +43,6 @@ export interface HomePageViewProps {
 
 export function HomePageView({
   navigate,
-  stats,
   liveGames,
   liveGamesLoading,
   showDeferredContent,
@@ -75,7 +73,6 @@ export function HomePageView({
       <main id="main-content" className="relative flex-1">
         <HomeHeroSection
           navigate={navigate}
-          stats={stats}
           selectedTime={selectedTime}
           setSelectedTime={setSelectedTime}
           selectedColor={selectedColor}
@@ -95,7 +92,7 @@ export function HomePageView({
           handleJoinGame={handleJoinGame}
         />
 
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-10 sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 py-12 sm:px-6 sm:py-12">
           <HomeLiveSection
             navigate={navigate}
             liveGames={liveGames}

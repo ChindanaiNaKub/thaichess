@@ -294,14 +294,14 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                     <button type="button"
                       onClick={() => handleNavigate('/feedback')}
                       onMouseEnter={prefetchFeedback}
-                      className="ui-btn-secondary h-7 px-2.5 text-xs text-text-dim hover:text-text-bright"
+                      className="ui-btn-secondary inline-flex h-7 items-center justify-center px-2.5 text-xs text-text-dim hover:text-text-bright"
                     >
                       {t('header.admin')}
                     </button>
                   )}
                   <button type="button"
                     onClick={() => handleNavigate('/account')}
-                    className="ui-btn-secondary h-7 px-2.5 text-xs text-text-dim hover:text-text-bright"
+                    className="ui-btn-secondary inline-flex h-7 items-center justify-center px-2.5 text-xs text-text-dim hover:text-text-bright"
                   >
                     {user.username || user.email.split('@')[0]}
                   </button>
@@ -309,7 +309,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
               ) : (
                 <button type="button"
                   onClick={() => handleNavigate(routes.login)}
-                  className="ui-btn-secondary h-7 px-2.5 text-xs font-semibold tracking-wide text-text-dim hover:text-text-bright"
+                  className="ui-btn-secondary inline-flex h-7 items-center justify-center px-2.5 text-xs font-semibold tracking-wide text-text-dim hover:text-text-bright"
                 >
                   {t('header.sign_in')}
                 </button>
@@ -320,7 +320,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
 
             <button type="button"
               onClick={() => setLang(lang === 'en' ? 'th' : 'en')}
-              className="ui-btn-secondary inline-flex h-7 px-2.5 text-xs tracking-wide text-text-dim hover:text-text-bright"
+              className="ui-btn-secondary inline-flex h-7 items-center justify-center px-2.5 text-xs tracking-wide text-text-dim hover:text-text-bright"
               title={lang === 'en' ? t('header.switch_to_th') : t('header.switch_to_en')}
             >
               {t('lang.switch')}

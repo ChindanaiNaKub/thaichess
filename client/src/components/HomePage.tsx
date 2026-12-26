@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { captureProductEvent } from '../lib/analytics';
 import { liveGameRoute, routes } from '../lib/routes';
-import { homeStatsQueryOptions } from '../queries/stats';
 import { connectSocket, socket } from '../lib/socket';
 import { useTranslation } from '../lib/i18n';
 import { usePublicLiveGames } from '../hooks/usePublicLiveGames';
@@ -41,12 +39,6 @@ export default function HomePage() {
   const [deferredContentReady, setDeferredContentReady] = useState(import.meta.env.MODE === 'test');
   const [showDeferredContent, setShowDeferredContent] = useState(false);
   const { games: liveGames, loading: liveGamesLoading } = usePublicLiveGames({ status: 'live', limit: 4, enabled: showDeferredContent });
-  
-  // Use TanStack Query for stats
-  const { data: stats } = useQuery({
-    ...homeStatsQueryOptions(),
-    enabled: showDeferredContent,
-  });
   
   const gameCreatedHandlerRef = useRef<((payload: { gameId: string }) => void) | null>(null);
   const connectHandlerRef = useRef<(() => void) | null>(null);
@@ -253,7 +245,6 @@ export default function HomePage() {
   return (
     <HomePageView
       navigate={navigate}
-      stats={stats}
       liveGames={liveGames}
       liveGamesLoading={liveGamesLoading}
       showDeferredContent={showDeferredContent}

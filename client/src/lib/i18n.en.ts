@@ -76,8 +76,16 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'appearance.comparison_after': 'Makruk now',
 
   // Home Page
-  'home.hero_title': 'Play Makruk anytime',
-  'home.hero_desc': 'No signup. A human when the table is busy — a bot when it is quiet.',
+  'home.hero_title': 'Play Makruk — Thai chess, right now',
+  'home.hero_desc': "Thailand's own chess: same 8×8 board, shorter steps, and a counting race to finish.",
+  'home.hero_eyebrow': 'Makruk · Thai chess',
+  'home.quick_play_hint': 'No signup — if nobody is waiting, a bot game starts instantly.',
+  'home.hero_demo_caption': 'Self-playing demo · every move checked by the Makruk engine',
+  'home.ways_title': 'More ways to play',
+  'home.glance_title': 'The six Makruk pieces',
+  'home.glance_desc': 'Names and how each piece steps — nothing to unlearn if you already know chess.',
+  'home.glance_cta': 'See the full piece guide',
+  'home.challenge_tertiary': 'Learn the rules',
   'home.quick_play': 'Play now',
   'home.quick_play_time': '5 min',
   'home.quick_play_desc': '5 minutes · starts a game',
