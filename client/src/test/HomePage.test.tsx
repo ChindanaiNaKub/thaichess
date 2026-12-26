@@ -160,7 +160,7 @@ describe('HomePage', () => {
     expect(screen.queryByText(/games played/i)).not.toBeInTheDocument();
 
     const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
-    expect(ctaQueries.getByRole('button', { name: /play now 5 min/i })).toBeInTheDocument();
+    expect(ctaQueries.getByRole('button', { name: /^play now$/i })).toBeInTheDocument();
     expect(ctaQueries.getByRole('button', { name: /play vs bot/i })).toBeInTheDocument();
 
     const ways = document.getElementById('home-ways');
@@ -359,8 +359,8 @@ describe('HomePage', () => {
     expect(navigateMock).not.toHaveBeenCalled();
     expect(screen.getByText('Have a game code?')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /play now 5 min/i }));
-    expect(navigateMock).toHaveBeenCalledWith('/quick-play?autostart=1');
+    fireEvent.click(screen.getByRole('button', { name: /^play now$/i }));
+    expect(navigateMock).toHaveBeenCalledWith('/quick-play');
 
     const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
     const waysQueries = within(document.getElementById('home-ways') as HTMLElement);

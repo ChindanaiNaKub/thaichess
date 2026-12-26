@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 async function gotoHome(page: Page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#main-content')).toBeVisible();
-  await expect(page.locator('#main-content').getByRole('button', { name: /play now 5 min/i })).toBeVisible();
+  await expect(page.locator('#main-content').getByRole('button', { name: /^play now$/i })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: /play makruk/i })).toBeVisible();
 }
 
@@ -80,13 +80,11 @@ test.describe('Homepage', () => {
   test('navigates to quick play', async ({ page }) => {
     await gotoHome(page);
 
-    await page.locator('#main-content').getByRole('button', { name: /play now 5 min/i }).click();
-    await expect(page).toHaveURL(/\/quick-play/);
-    // Autostart may still be on Sending… or already in Finding opponent… once the socket connects.
-    await expect(page.getByText(/5\+0\s+blitz/i)).toBeVisible({ timeout: 30000 });
-    await expect(
-      page.getByRole('button', { name: /sending/i }).or(page.getByRole('button', { name: /cancel/i })),
-    ).toBeVisible({ timeout: 30000 });
+    await page.locator('#main-content').getByRole('button', { name: /^play now$/i }).click();
+    await expect(page).toHaveURL(/\/quick-play$/);
+    // The hero CTA opens the time-control lobby instead of auto-starting one preset.
+    await expect(page.getByTestId('quick-play-lobby')).toBeVisible({ timeout: 30000 });
+    await expect(page.getByRole('heading', { name: /quick play/i })).toBeVisible();
   });
 
   test('navigates to puzzle streak', async ({ page }) => {

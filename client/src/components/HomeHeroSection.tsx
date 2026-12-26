@@ -18,8 +18,6 @@ type TimePreset = {
   increment: number;
 };
 
-const QUICK_PLAY_AUTOSTART = `${routes.quickPlay}?autostart=1`;
-
 export interface HomeHeroSectionProps {
   navigate: NavigateFunction;
   selectedTime: TimePreset;
@@ -108,24 +106,22 @@ export function HomeHeroSection({
             {t('home.hero_desc')}
           </p>
 
-          <div id="home-cta" className="mt-8 flex flex-wrap items-center gap-3">
+          <div id="home-cta" className="mt-8 flex w-full max-w-[23rem] flex-col gap-2.5">
             <button
               type="button"
-              onClick={() => navigate(QUICK_PLAY_AUTOSTART)}
+              onClick={() => navigate(routes.quickPlay)}
               onMouseEnter={() => void loadQuickPlayRoute()}
               onFocus={() => void loadQuickPlayRoute()}
-              aria-label={`${t('home.quick_play')} ${t('home.quick_play_time')}`}
-              className="button-accent-contrast inline-flex min-h-12 items-baseline gap-2 rounded-md px-8 py-3.5 text-base font-bold"
+              className="button-accent-contrast inline-flex min-h-14 w-full items-center justify-center rounded-md px-7 py-4 text-lg font-bold"
             >
-              <span>{t('home.quick_play')}</span>
-              <span className="text-sm font-semibold opacity-80">{t('home.quick_play_time')}</span>
+              {t('home.quick_play')}
             </button>
             <button
               type="button"
               onClick={() => navigate(routes.bot)}
               onMouseEnter={() => void loadBotGameRoute()}
               onFocus={() => void loadBotGameRoute()}
-              className="ui-btn-secondary inline-flex min-h-12 items-center rounded-md px-6 py-3.5 text-base"
+              className="ui-btn-secondary inline-flex min-h-12 w-full items-center justify-center rounded-md px-6 py-3 text-base"
             >
               {t('home.play_bot')}
             </button>
