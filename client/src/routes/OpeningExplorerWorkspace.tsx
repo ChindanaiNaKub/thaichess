@@ -200,7 +200,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                             {move.moveUci}
                           </span>
                           <span className="text-xs text-text-dim">
-                            {move.totalGames.toLocaleString()} games
+                            {t('openings.games_count', { count: move.totalGames.toLocaleString() })}
                           </span>
                         </div>
 

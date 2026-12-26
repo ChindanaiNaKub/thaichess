@@ -3,6 +3,7 @@ import type { BotPersona } from '@shared/botPersonas';
 import type { PieceColor } from '@shared/types';
 import BotAvatar from './BotAvatar';
 import PieceSVG from './PieceSVG';
+import { getBotTranslation } from './botGameHelpers';
 
 interface MobileBottomSheetProps {
   bot: BotPersona;
@@ -107,7 +108,7 @@ export default function MobileBottomSheet({
             />
             <div className="min-w-0 flex-1">
               <h3 className="text-xl font-bold text-text-bright">{bot.name}</h3>
-              <p className="truncate text-sm text-text-dim">{bot.title}</p>
+              <p className="truncate text-sm text-text-dim">{getBotTranslation(t, bot.id, 'title') || bot.title}</p>
               <div className="mt-1">
                 <span className="rounded-full border border-surface-hover bg-surface px-2 py-0.5 text-xs font-semibold text-text-dim">{levelLabel}</span>
               </div>

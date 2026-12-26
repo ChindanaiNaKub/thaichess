@@ -73,7 +73,7 @@ export function CompactEnginePanel({
           )}
           {reviewIsProvisional && (
             <span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">
-              Local
+              {t('analysis.engine_local')}
             </span>
           )}
         </div>
@@ -86,7 +86,7 @@ export function CompactEnginePanel({
             onClick={() => setExpanded((value) => !value)}
             className="rounded-lg border border-surface-hover bg-surface-alt px-2.5 py-1 text-[11px] font-semibold text-text transition-colors hover:bg-surface-hover"
           >
-            {expanded ? 'Less' : 'More'}
+            {expanded ? t('common.less') : t('common.more')}
           </button>
         </div>
       </div>

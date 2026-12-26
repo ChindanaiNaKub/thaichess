@@ -199,7 +199,7 @@ function RatingHero({
             <div className="mt-2 text-[28px] leading-none">{data.ratingChange.before}</div>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-[#a89686]">Delta</div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-[#a89686]">{t('sharecard.delta')}</div>
             <div className="mt-2 text-[32px] font-semibold leading-none">
               {data.ratingChange.delta >= 0 ? '+' : ''}{data.ratingChange.delta}
             </div>

@@ -610,7 +610,7 @@ function usePuzzlePlayerScreen() {
               label={status === 'playing' ? t('puzzle.move_now_label') : status === 'success' ? t('puzzle.solved_label') : t('puzzle.try_again_label')}
               title={status === 'success' ? t('puzzle.correct') : status === 'failed' ? t('puzzle.wrong') : null}
               body={status === 'failed'
-                ? (failureDetail ?? t('puzzle.wrong_desc'))
+                ? (failureDetail ? translatePuzzleContent(failureDetail, t) : t('puzzle.wrong_desc'))
                 : status === 'success'
                   ? (hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'))
                   : (isSolverTurn

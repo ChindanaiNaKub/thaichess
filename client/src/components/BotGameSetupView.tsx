@@ -256,7 +256,7 @@ function MobileOpponentStage({
       <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-text-bright">
         {selectedBot.name}
       </h2>
-      <p className="mt-1 max-w-xs text-sm text-text-dim">{selectedBot.title}</p>
+      <p className="mt-1 max-w-xs text-sm text-text-dim">{getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title}</p>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
         <span className="rounded-full border border-surface-hover bg-surface px-2.5 py-0.5 text-xs font-semibold text-text-dim">
           {levelLabel}
@@ -361,7 +361,7 @@ export function BotGameSetupView({
                     </div>
                     <div className="min-w-0 flex-1">
                       <h2 className="text-xl font-bold text-text-bright">{selectedBot.name}</h2>
-                      <p className="text-xs text-text-dim truncate">{selectedBot.title}</p>
+                      <p className="text-xs text-text-dim truncate">{getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title}</p>
                       <div className="mt-2">
                         <span className="rounded-full border border-surface-hover bg-surface px-2 py-0.5 text-[0.7rem] font-semibold text-text-dim">{levelLabel}</span>
                       </div>

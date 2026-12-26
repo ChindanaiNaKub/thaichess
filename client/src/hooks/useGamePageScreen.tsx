@@ -634,10 +634,10 @@ export function useGamePageScreen() {
       ? t('gameover.rematch_waiting')
       : null;
   const reportLabel = reportMutation.isPending
-    ? t('fair_play.report_sending')
+    ? t('common.sending')
     : reportMutation.isSuccess
       ? t('fair_play.report_sent')
-      : t('fair_play.report_opponent');
+      : t('fair_play.report_action');
   const modalReportLabel = reportMutation.isPending
     ? t('common.sending')
     : reportMutation.isSuccess

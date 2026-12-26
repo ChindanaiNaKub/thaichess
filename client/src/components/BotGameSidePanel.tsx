@@ -21,6 +21,7 @@ import PostGameSharePanel from './PostGameSharePanel';
 import ResignConfirmControls from './ResignConfirmControls';
 import {
   BOT_GAME_TIME_CONTROL,
+  getBotTranslation,
   type BotTranslationFields,
   type TranslateFn,
 } from './botGameHelpers';
@@ -269,7 +270,7 @@ export function BotGameSidePanel({
             <div className={`font-semibold text-text-bright ${playing ? 'truncate text-sm' : 'text-lg'}`}>
               {selectedBot.name}
             </div>
-            <div className="truncate text-xs text-text-dim sm:text-sm">{selectedBot.title}</div>
+            <div className="truncate text-xs text-text-dim sm:text-sm">{getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title}</div>
             {!playing && (
               <div className="mt-2 flex flex-wrap gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">
                 <span className="rounded-full border border-surface-hover bg-surface px-2 py-1">{levelLabel}</span>
