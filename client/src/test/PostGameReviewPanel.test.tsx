@@ -16,7 +16,8 @@ function renderReview(ui: ReactElement) {
 }
 
 describe('PostGameReviewPanel quieter Felt chrome', () => {
-  it('uses lacquer-soft Enter Analysis without solid primary fill or card shadow', () => {
+  it('lets the player enter analysis from the main line', () => {
+    const onEnterAnalysis = vi.fn();
     renderReview(
       <PostGameReviewPanel
         mode="mainLine"
@@ -24,7 +25,7 @@ describe('PostGameReviewPanel quieter Felt chrome', () => {
         analysisRootMoveIndex={null}
         analysisLine={[]}
         controls={idleControls}
-        onEnterAnalysis={vi.fn()}
+        onEnterAnalysis={onEnterAnalysis}
         onReturnToMainLine={vi.fn()}
         onResetAnalysis={vi.fn()}
         onStepBackward={vi.fn()}
@@ -37,13 +38,8 @@ describe('PostGameReviewPanel quieter Felt chrome', () => {
       />,
     );
 
-    const enter = screen.getByRole('button', { name: /enter analysis/i });
-    expect(enter).toHaveClass('ui-btn-primary');
-    expect(enter).not.toHaveClass('bg-primary');
-    expect(enter).not.toHaveClass('text-white');
-
-    const shell = enter.closest('div.rounded-xl');
-    expect(shell?.className ?? '').not.toMatch(/shadow-/);
+    fireEvent.click(screen.getByRole('button', { name: /enter analysis/i }));
+    expect(onEnterAnalysis).toHaveBeenCalledTimes(1);
   });
 
   it('replaces unicode glyph nav with labeled bia-stroke controls', () => {

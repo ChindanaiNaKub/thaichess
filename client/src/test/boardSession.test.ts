@@ -93,7 +93,8 @@ describe('boardSession helpers', () => {
     const selection = selectBoardSquare(board, { row: 2, col: 0 });
     expect(selection.selectedSquare).toEqual({ row: 2, col: 0 });
     expect(selection.legalMoves.length).toBeGreaterThan(0);
-    expect(includesPosition(selection.legalMoves, selection.legalMoves[0])).toBe(true);
+    expect(includesPosition(selection.legalMoves, { row: 2, col: 0 })).toBe(false);
+    expect(includesPosition(selection.legalMoves, selection.legalMoves[0]!)).toBe(true);
     expect(emptyBoardSelection()).toEqual({ selectedSquare: null, legalMoves: [] });
   });
 

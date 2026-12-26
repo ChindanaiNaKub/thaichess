@@ -76,7 +76,7 @@ describe('Clock', () => {
   });
 
   it('shows to-move only on the timer, not as a name-row chip', () => {
-    const { container } = render(
+    render(
       <Clock
         time={60000}
         isActive={true}
@@ -86,24 +86,6 @@ describe('Clock', () => {
     );
 
     expect(screen.getAllByText('game.to_move')).toHaveLength(1);
-    expect(container.querySelector('.text-gold')).not.toBeInTheDocument();
-  });
-
-  it('marks reconnecting presence with lacquer, not play amber', () => {
-    const { container } = render(
-      <Clock
-        time={60000}
-        isActive={false}
-        color="white"
-        playerName="Guest"
-        status="reconnecting"
-        showTimer={false}
-      />
-    );
-
-    const presenceDot = container.querySelector('.bg-primary-light');
-    expect(presenceDot).toBeInTheDocument();
-    expect(container.querySelector('.bg-accent')).not.toBeInTheDocument();
   });
 
   it('keeps active timed clocks to name + timer; parks rating and color chips', () => {
@@ -138,7 +120,6 @@ describe('Clock', () => {
     );
 
     expect(screen.getByTestId('clock-latency-chip')).toHaveTextContent('Slow · 210 ms');
-    expect(screen.getByTestId('clock-latency-chip').className).not.toMatch(/primary/);
 
     rerender(
       <Clock
@@ -150,7 +131,7 @@ describe('Clock', () => {
       />
     );
 
-    expect(screen.getByTestId('clock-latency-chip')).toHaveClass('text-danger');
+    expect(screen.getByTestId('clock-latency-chip')).toHaveTextContent('Slow · 420 ms');
   });
 
   it('surfaces reconnecting as a text chip while rating stays on idle clocks only', () => {

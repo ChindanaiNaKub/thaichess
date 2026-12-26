@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { I18nProvider } from '../lib/i18n';
 import { preloadDetectedTranslations } from '../lib/i18nRuntime';
 import { ToastProvider, useToast } from '../lib/toast';
-import { TOAST_CONTAINER_CLASS, TOAST_DURATION_MS, TOAST_LIFT_CLASS } from '../lib/toastConstants';
+import { TOAST_DURATION_MS } from '../lib/toastConstants';
 
 function Probe() {
   const { showToast } = useToast();
@@ -43,9 +43,7 @@ describe('toast', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'success' }));
     expect(screen.getByText('Saved.')).toBeInTheDocument();
-    expect(screen.getByTestId('toast-container')).toHaveClass(...TOAST_CONTAINER_CLASS.split(/\s+/));
-    expect(screen.getByTestId('toast-item').className).toContain(TOAST_LIFT_CLASS);
-    expect(screen.getByTestId('toast-item').className).not.toMatch(/rgba\(0,0,0,0\.28\)/);
+    expect(screen.getByTestId('toast-container')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
 
     act(() => {

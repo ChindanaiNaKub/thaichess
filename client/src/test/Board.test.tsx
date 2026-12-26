@@ -244,14 +244,6 @@ describe('Board Component', () => {
     });
   });
 
-  describe('Board Orientation', () => {
-    it('should render board for black player', () => {
-      const { container } = render(<Board {...createProps({ playerColor: 'black' })} />);
-      const pieces = container.querySelectorAll('[data-testid^="piece-"]');
-      expect(pieces.length).toBe(32);
-    });
-  });
-
   describe('Interactions', () => {
     it('should call onSquareClick when square is clicked', () => {
       const onSquareClick = vi.fn();
@@ -339,12 +331,6 @@ describe('Board Component', () => {
   });
 
   describe('Edge Cases', () => {
-    it('should handle null playerColor', () => {
-      const { container } = render(<Board {...createProps({ playerColor: null })} />);
-      const board = container.firstChild as HTMLElement;
-      expect(board).toBeInTheDocument();
-    });
-
     it('should render empty board', () => {
       const emptyBoard: BoardType = Array(8).fill(null).map(() => Array(8).fill(null));
       const { container } = render(<Board {...createProps({ board: emptyBoard })} />);

@@ -11,12 +11,6 @@ let hasLoggedPoolDiagnostics = false;
 let hasWarnedAboutSmallPool = false;
 let hasWarnedAboutLockedPool = false;
 
-export function resetPuzzleStreakDiagnosticsForTest(): void {
-  hasLoggedPoolDiagnostics = false;
-  hasWarnedAboutSmallPool = false;
-  hasWarnedAboutLockedPool = false;
-}
-
 function logPuzzlePoolDiagnosticsOnce(): void {
   if (hasLoggedPoolDiagnostics) return;
 

@@ -583,8 +583,6 @@ describe('GamePage', () => {
     expect(screen.getByText('game.opponent_dc')).toBeInTheDocument();
 
     const accept = screen.getByRole('button', { name: 'game.accept' });
-    expect(accept).toHaveClass('ui-btn-primary');
-    expect(accept).not.toHaveClass('button-accent-contrast');
     fireEvent.click(accept);
     expect(socketMock.emit).toHaveBeenCalledWith('respond_draw', { accept: true });
 

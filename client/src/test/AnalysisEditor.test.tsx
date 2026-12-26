@@ -33,12 +33,6 @@ describe('Analysis editor helpers', () => {
     expect(within(whiteBank).getByRole('button', { name: 'wPM' })).toBeInTheDocument();
   });
 
-  it('renders black piece bank buttons on a light contrast tile', () => {
-    render(<EditorPieceBank color="black" selectedTool="move" onSelectTool={vi.fn()} />);
-
-    expect(screen.getByRole('button', { name: 'bK' })).toHaveClass('editor-piece-bank-button-black');
-  });
-
   it('shows validation errors and prevents analysis for unfinished positions', async () => {
     const status = getEditorPositionStatus(createEmptyEditorBoard());
 

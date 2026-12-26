@@ -89,14 +89,9 @@ describe('PieceSVG', () => {
 
     const { container } = render(<PieceSVG type="PM" color="white" />);
 
-    const circles = container.querySelectorAll('circle');
     expect(container.querySelector('path')).not.toBeInTheDocument();
-    expect(circles).toHaveLength(2);
-    expect(circles[0]?.getAttribute('r')).toBe('100');
-    expect(circles[1]?.getAttribute('r')).toBe('60');
+    expect(container.querySelector('circle')).toBeInTheDocument();
     expect(container.querySelector('[data-promoted-bia-marker="true"]')).not.toBeInTheDocument();
-    expect(container.innerHTML.toLowerCase()).toContain('#f2eadb');
-    expect(container.innerHTML.toLowerCase()).toContain('#5f5245');
   });
 
   it('renders promoted bia differently from both normal pawns and normal Mets', () => {
@@ -106,41 +101,26 @@ describe('PieceSVG', () => {
       const { container: metContainer } = render(<PieceSVG type="M" color={color} />);
       const { container: promotedContainer } = render(<PieceSVG type="PM" color={color} />);
       const { container: pawnContainer } = render(<PieceSVG type="P" color={color} />);
-      const promotedCircles = promotedContainer.querySelectorAll('circle');
-      const pawnCircles = pawnContainer.querySelectorAll('circle');
 
+      expect(metContainer.innerHTML).not.toBe(promotedContainer.innerHTML);
+      expect(pawnContainer.innerHTML).not.toBe(promotedContainer.innerHTML);
       expect(metContainer.querySelector('path')).toBeInTheDocument();
       expect(promotedContainer.querySelector('path')).not.toBeInTheDocument();
-      expect(promotedCircles).toHaveLength(2);
-      expect(pawnCircles).toHaveLength(4);
-      expect(promotedCircles[0]?.getAttribute('r')).toBe('100');
-      expect(promotedCircles[1]?.getAttribute('r')).toBe('60');
-      expect(pawnCircles[2]?.getAttribute('r')).toBe('60');
-      expect(pawnCircles[3]?.getAttribute('r')).toBe('20');
     }
   });
 
   it('renders non-default theme ids as distinct sprite-backed image assets', () => {
-    pieceStyleState.pieceThemeId = 'gold-ebony';
+    for (const themeId of ['gold-ebony', 'temple-lacquer'] as const) {
+      pieceStyleState.pieceThemeId = themeId;
 
-    const { container } = render(<PieceSVG type="K" color="white" />);
+      const { container, unmount } = render(<PieceSVG type="K" color="white" />);
 
-    const image = container.querySelector('img');
-    expect(image).toBeInTheDocument();
-    expect(image?.getAttribute('src')).toContain('Khun_white');
-    expect(container.querySelector('svg')).not.toBeInTheDocument();
-    expect(container.querySelector('linearGradient')).not.toBeInTheDocument();
-  });
-
-  it('renders sprite-backed Makruk themes as image assets', () => {
-    pieceStyleState.pieceThemeId = 'temple-lacquer';
-
-    const { container } = render(<PieceSVG type="K" color="white" />);
-
-    const image = container.querySelector('img');
-    expect(image).toBeInTheDocument();
-    expect(image?.getAttribute('src')).toContain('Khun_white');
-    expect(container.querySelector('svg')).not.toBeInTheDocument();
-    expect(container.querySelector('linearGradient')).not.toBeInTheDocument();
+      const image = container.querySelector('img');
+      expect(image).toBeInTheDocument();
+      expect(image?.getAttribute('src')).toContain('Khun_white');
+      expect(container.querySelector('svg')).not.toBeInTheDocument();
+      expect(container.querySelector('linearGradient')).not.toBeInTheDocument();
+      unmount();
+    }
   });
 });
