@@ -3,6 +3,7 @@ import type { NavigateFunction } from 'react-router-dom';
 import { routes } from '../lib/routes';
 import { loadBotGameRoute } from '../lib/routePrefetch';
 import { useTranslation } from '../lib/i18n';
+import PieceSVG from './PieceSVG';
 
 const DeferredLiveGamesPanel = lazy(() => import('./LiveGamesPanel'));
 
@@ -51,14 +52,25 @@ export function HomeLiveSection({
             />
           </Suspense>
         ) : showEmptyChallenge ? (
-          <section className="rounded-xl border border-surface-hover/60 bg-surface-alt/60 p-5 sm:p-6">
-            <h2 className="ui-title text-lg text-text-bright sm:text-xl">
-              {t('home.challenge_title')}
-            </h2>
-            <p className="ui-body mt-2 max-w-xl text-sm sm:text-base">
-              {t('home.challenge_desc')}
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <section className="ui-card overflow-hidden p-0">
+            <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:p-6">
+              <div className="max-w-xl">
+                <p className="ui-eyebrow text-accent-text">{t('home.challenge_eyebrow')}</p>
+                <h2 className="ui-title mt-2 font-display text-xl sm:text-2xl">
+                  {t('home.challenge_title')}
+                </h2>
+                <p className="ui-body mt-2 text-sm sm:text-base">{t('home.challenge_desc')}</p>
+              </div>
+              <div className="hidden shrink-0 items-center gap-2 sm:flex" aria-hidden="true">
+                <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-surface-hover/60 bg-surface">
+                  <PieceSVG type="S" color="white" size={44} />
+                </span>
+                <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-surface-hover/60 bg-surface">
+                  <PieceSVG type="M" color="black" size={44} />
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-col gap-3 border-t border-surface-hover/60 bg-surface/40 p-4 sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-4">
               <button
                 type="button"
                 onClick={() => navigate(routes.bot)}
@@ -71,9 +83,16 @@ export function HomeLiveSection({
               <button
                 type="button"
                 onClick={() => navigate(routes.puzzleStreak)}
-                className="text-sm font-semibold text-text-dim underline-offset-4 hover:text-text-bright hover:underline"
+                className="text-sm font-semibold text-text underline-offset-4 hover:text-text-bright hover:underline"
               >
                 {t('home.challenge_secondary')}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(routes.howToPlayMakruk)}
+                className="text-sm font-semibold text-text underline-offset-4 hover:text-text-bright hover:underline"
+              >
+                {t('home.challenge_tertiary')}
               </button>
             </div>
           </section>

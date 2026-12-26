@@ -1,7 +1,5 @@
 import type { NavigateFunction } from 'react-router-dom';
-import type { PrivateGameColorPreference } from '@shared/types';
-import { createInitialBoard } from '@shared/engine';
-import { useMemo, useState } from 'react';
+import type { PrivateGameColorPreference, PieceType } from '@shared/types';
 import { routes } from '../lib/routes';
 import {
   loadBotGameRoute,
@@ -9,8 +7,9 @@ import {
   loadQuickPlayRoute,
 } from '../lib/routePrefetch';
 import { useTranslation } from '../lib/i18n';
-import BoardSnapshot from './BoardSnapshot';
+import HomeHeroBoard from './HomeHeroBoard';
 import { HomeFriendPanel } from './HomeFriendPanel';
+import PieceSVG from './PieceSVG';
 
 type TimePreset = {
   label: string;
@@ -23,7 +22,6 @@ const QUICK_PLAY_AUTOSTART = `${routes.quickPlay}?autostart=1`;
 
 export interface HomeHeroSectionProps {
   navigate: NavigateFunction;
-  stats: { totalGames: number } | undefined;
   selectedTime: TimePreset;
   setSelectedTime: (preset: TimePreset) => void;
   selectedColor: PrivateGameColorPreference;
@@ -45,7 +43,6 @@ export interface HomeHeroSectionProps {
 
 export function HomeHeroSection({
   navigate,
-  stats,
   selectedTime,
   setSelectedTime,
   selectedColor,
@@ -65,45 +62,53 @@ export function HomeHeroSection({
   handleJoinGame,
 }: HomeHeroSectionProps) {
   const { t } = useTranslation();
-  const heroBoard = useMemo(() => createInitialBoard(), []);
-  const showGamesPlayed = Boolean(stats && stats.totalGames > 0);
-  const [moreWaysOpen, setMoreWaysOpen] = useState(false);
 
-  const boardClassName =
-    'w-full rotate-[-1.5deg] shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.45)] brightness-[1.02] contrast-[1.02] sm:brightness-[1.06] sm:contrast-[1.04]';
+  const ways: Array<{
+    key: string;
+    title: string;
+    desc: string;
+    piece: PieceType;
+    onClick: () => void;
+  }> = [
+    {
+      key: 'friend',
+      title: t('home.play_friend'),
+      desc: t('home.play_friend_desc'),
+      piece: 'M',
+      onClick: openCreatePanel,
+    },
+    {
+      key: 'puzzles',
+      title: t('home.puzzles'),
+      desc: t('home.puzzles_desc'),
+      piece: 'N',
+      onClick: () => navigate(routes.puzzleStreak),
+    },
+    {
+      key: 'lessons',
+      title: t('home.lessons'),
+      desc: t('home.lessons_desc'),
+      piece: 'R',
+      onClick: () => navigate(routes.lessons),
+    },
+  ];
 
   return (
-    <section className="relative min-h-[min(92vh,58rem)] overflow-hidden">
-      {/* Desktop / tablet: board as right-side light source under a left-to-right veil */}
-      <div className="pointer-events-none absolute inset-0 hidden sm:block" aria-hidden>
-        <div className="absolute inset-y-0 right-0 flex w-[min(72%,46rem)] items-center justify-end pr-6 lg:right-[2%] lg:w-[min(62%,42rem)] xl:right-[6%]">
-          <div className="home-hero-board w-full max-w-[40rem]">
-            <BoardSnapshot
-              board={heroBoard}
-              playerColor="white"
-              lastMove={null}
-              className={boardClassName}
-            />
-          </div>
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-surface from-0% via-surface/70 via-30% to-transparent to-65% lg:from-surface/95 lg:via-surface/40 lg:via-28% lg:to-transparent lg:to-55%" />
-      </div>
-
-      <div className="relative z-10 mx-auto flex min-h-[min(92vh,58rem)] w-full max-w-6xl flex-col items-stretch px-4 pb-16 pt-16 sm:items-center sm:px-6 sm:py-20 sm:pb-20">
-        <div className="w-full max-w-lg sm:self-start">
-          <h1 className="ui-title font-display text-4xl font-bold leading-[1.1] tracking-tight text-text-bright sm:text-5xl lg:text-[3.25rem]">
+    <section className="relative overflow-hidden border-b border-surface-hover/50">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-10 lg:pb-20 lg:pt-16">
+        <div className="lg:col-start-1 lg:row-start-1">
+          <p className="ui-eyebrow flex items-center gap-2 text-accent-text">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            {t('home.hero_eyebrow')}
+          </p>
+          <h1 className="home-hero-title ui-title mt-4 font-display text-4xl font-bold tracking-tight text-text-bright sm:text-5xl lg:text-[3.4rem]">
             {t('home.hero_title')}
           </h1>
-          <p className="ui-body mt-5 max-w-md text-base sm:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-7 text-text sm:text-lg sm:leading-8">
             {t('home.hero_desc')}
           </p>
-          {showGamesPlayed && (
-            <p className="mt-3 text-sm text-text-dim">
-              {t('home.games_played', { count: stats!.totalGames })}
-            </p>
-          )}
 
-          <div className="mt-8">
+          <div id="home-cta" className="mt-8 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(QUICK_PLAY_AUTOSTART)}
@@ -115,67 +120,18 @@ export function HomeHeroSection({
               <span>{t('home.quick_play')}</span>
               <span className="text-sm font-semibold opacity-80">{t('home.quick_play_time')}</span>
             </button>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <button
               type="button"
-              onClick={openCreatePanel}
-              className="font-semibold text-text-bright underline-offset-4 hover:text-accent hover:underline"
+              onClick={() => navigate(routes.bot)}
+              onMouseEnter={() => void loadBotGameRoute()}
+              onFocus={() => void loadBotGameRoute()}
+              className="ui-btn-secondary inline-flex min-h-12 items-center rounded-md px-6 py-3.5 text-base"
             >
-              {t('home.play_friend')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMoreWaysOpen((open) => !open)}
-              aria-expanded={moreWaysOpen}
-              aria-controls="home-more-ways"
-              className="font-semibold text-text-dim underline-offset-4 hover:text-text-bright hover:underline"
-            >
-              {t('home.more_ways')}
+              {t('home.play_bot')}
             </button>
           </div>
-
-          {moreWaysOpen && (
-            <div
-              id="home-more-ways"
-              className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
-            >
-              <button
-                type="button"
-                onClick={() => navigate(routes.bot)}
-                onMouseEnter={() => void loadBotGameRoute()}
-                onFocus={() => void loadBotGameRoute()}
-                className="text-text-dim underline-offset-4 hover:text-text-bright hover:underline"
-              >
-                {t('home.play_bot')}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate(routes.puzzleStreak)}
-                aria-label={`${t('home.puzzles')} ${t('home.puzzles_desc')}`}
-                className="text-text-dim underline-offset-4 hover:text-text-bright hover:underline"
-              >
-                {t('home.puzzles')}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate(routes.local)}
-                onMouseEnter={() => void loadLocalGameRoute()}
-                onFocus={() => void loadLocalGameRoute()}
-                className="text-text-dim underline-offset-4 hover:text-text-bright hover:underline"
-              >
-                {t('home.play_local')}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate(routes.lessons)}
-                className="text-text-dim underline-offset-4 hover:text-text-bright hover:underline"
-              >
-                {t('home.lessons')}
-              </button>
-            </div>
-          )}
+          <p className="mt-3 max-w-lg text-sm leading-6 text-text">{t('home.quick_play_hint')}</p>
+          <p className="mt-2 text-sm text-text">{t('home.hero_trust')}</p>
 
           {privateExpanded && (
             <HomeFriendPanel
@@ -199,17 +155,48 @@ export function HomeHeroSection({
           )}
         </div>
 
-        {/* Mobile: board below the play path — never under type (veil hacks removed) */}
-        <div
-          className="home-hero-board mx-auto mt-12 w-full max-w-[22rem] opacity-90 sm:hidden"
-          aria-hidden
-        >
-          <BoardSnapshot
-            board={heroBoard}
-            playerColor="white"
-            lastMove={null}
-            className={boardClassName}
-          />
+        <figure className="home-hero-board mx-auto w-full max-w-[25rem] self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[30rem] lg:justify-self-end">
+          <div className="home-demo-frame rounded-[22px] border border-surface-hover/70 bg-surface-alt/70 p-2.5 shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.35)] sm:p-3">
+            <HomeHeroBoard />
+          </div>
+          <figcaption className="mt-3 px-1 text-xs text-text">
+            {t('home.hero_demo_caption')}
+          </figcaption>
+        </figure>
+
+        <div id="home-ways" className="lg:col-start-1 lg:row-start-2">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-text">
+            {t('home.ways_title')}
+          </h2>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+            {ways.map((way) => (
+              <button
+                key={way.key}
+                type="button"
+                onClick={way.onClick}
+                className="group flex items-center gap-3 rounded-xl border border-surface-hover/70 bg-surface-alt/70 px-4 py-3 text-left transition-colors hover:border-accent/40 hover:bg-surface-hover/40"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface">
+                  <PieceSVG type={way.piece} color="white" size={32} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-text-bright">{way.title}</span>
+                  <span className="mt-0.5 block text-xs leading-5 text-text">{way.desc}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <button
+              type="button"
+              onClick={() => navigate(routes.local)}
+              onMouseEnter={() => void loadLocalGameRoute()}
+              onFocus={() => void loadLocalGameRoute()}
+              className="font-semibold text-text underline-offset-4 hover:text-text-bright hover:underline"
+            >
+              {t('home.play_local')}
+            </button>
+          </div>
         </div>
       </div>
     </section>

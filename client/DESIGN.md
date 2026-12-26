@@ -6,6 +6,7 @@ colors:
   cloth-deeper: "oklch(0.19 0.015 65)"
   cloth-lift: "oklch(0.26 0.015 65)"
   play-amber: "oklch(0.70 0.14 70)"
+  play-amber-text: "oklch(0.78 0.13 75)"
   state-gold: "oklch(0.74 0.09 85)"
   state-gold-soft: "oklch(0.74 0.09 85 / 0.55)"
   lacquer-green: "oklch(0.58 0.16 135)"
@@ -118,6 +119,7 @@ Warm, low-chroma dusk neutrals with a single amber play voice and a deliberately
 
 ### Primary
 - **Play Amber** (`oklch(0.70 0.14 70)` / `--color-accent` / `--accent-action`): Primary play CTAs and “start now” actions. Not gold. Not nav fill.
+- **Play Amber Text** (`oklch(0.78 0.13 75)` / `--color-accent-text`): The same amber lifted for small copy on cloth (4.87:1 on Cloth Dusk); use it for eyebrows and amber labels instead of `--color-accent`.
 
 ### Secondary
 - **Lacquer Green** (`oklch(0.58 0.16 135)` / `--color-primary`): Legacy chrome — active nav underline, soft `.ui-btn-primary` washes, focus outline base. Keep subordinate to Play Amber on marketing/home play paths.
@@ -163,7 +165,7 @@ Warm, low-chroma dusk neutrals with a single amber play voice and a deliberately
 **The Clock Tabular Rule.** In-game clocks use documented UI Small / Tabular Digit steps — never one-off `px`/`rem` literals outside this ramp.
 ## Layout
 
-Operate density with a calm max width: sticky header content and most marketing/app chrome sit in `max-w-6xl` with `px-4 sm:px-6`. Home hero aims for board-bleed presence (ADR Variant A) rather than an inset card as the first viewport. In-game shells prioritize board real estate; side panels and move lists use compact rhythm (`gap` 2–3, soft cards). Mobile: hamburger + stacked `ui-btn-secondary` items; board coordinates shrink under 640px width. Short viewports (`max-height: 700px`) compress tall scroll regions.
+Operate density with a calm max width: sticky header content and most marketing/app chrome sit in `max-w-6xl` with `px-4 sm:px-6`. Home hero is a deliberate two-column composition: copy plus one Play Amber quick-play CTA on the left, a framed self-playing Makruk board on the right, and a 2×2 grid of other ways to play (bot, puzzles, lessons, friend) beneath the copy — no rotated board behind a veil, no disclosure hiding play modes. On mobile the board follows the CTA at full opacity and the ways grid closes the hero. In-game shells prioritize board real estate; side panels and move lists use compact rhythm (`gap` 2–3, soft cards). Mobile: hamburger + stacked `ui-btn-secondary` items; board coordinates shrink under 640px width. Short viewports (`max-height: 700px`) compress tall scroll regions.
 
 Spacing rhythm follows Tailwind-style 4/8/16/24/32 steps; cards commonly use `p-5`–`p-8`.
 
@@ -186,6 +188,17 @@ Gently rounded, never pill-primary. Buttons and controls ≈ `0.6rem` (`.ui-btn-
 
 ### Named Rules
 **The Soft-Corner Rule.** Prefer 0.6–0.9rem radii for chrome; reserve sharp 4px only for dense in-game chips (e.g. active move highlight).
+
+## Motion
+
+Motion on the homepage is limited to one showpiece: the self-playing hero board.
+
+- **Hero board slide** (`420ms cubic-bezier(0.22, 0.61, 0.36, 1)`, `transform` only): pieces travel between squares; captured pieces fade out over `240ms` (`opacity` only); last-move squares appear as a blended overlay at `0.55` opacity.
+- **Ambient light** (`home-demo-ambient`, `7s ease-in-out infinite`, `opacity` only): a single warm wash over the demo board at 0.15–0.7 opacity. One layer, no gradients blobs elsewhere.
+- **Pacing**: the board paints still, then starts after idle (~0.9s); one ply every `1s`. Playback pauses when the board leaves the viewport or the tab is hidden, and resets with a `340ms` fade between loops.
+- **Play Amber stays on CTAs**; the hero board is decoration (`aria-hidden`) and never introduces focusable controls.
+
+**The One Showpiece Rule.** No other marketing surface adds looping motion, parallax, or scroll-jacking. Anything non-essential is disabled under `prefers-reduced-motion: reduce` (the hero board renders static).
 
 ## Components
 
