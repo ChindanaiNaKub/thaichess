@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest';
+import { describe, test } from 'vitest';
 import {
   createInitialBoard,
   createInitialGameState,
@@ -10,74 +10,79 @@ import {
   moveToNotation,
 } from '@shared/engine';
 
+const measure = (name: string, fn: () => void) =>
+  test(name, async ({ bench }) => {
+    await bench(name, fn).run();
+  });
+
 describe('Engine Performance Benchmarks', () => {
   const board = createInitialBoard();
   const gameState = createInitialGameState(300000, 300000);
 
   describe('Board Creation', () => {
-    bench('createInitialBoard', () => {
+    measure('createInitialBoard', () => {
       createInitialBoard();
     });
 
-    bench('createInitialGameState', () => {
+    measure('createInitialGameState', () => {
       createInitialGameState(300000, 300000);
     });
   });
 
   describe('Move Generation', () => {
-    bench('getLegalMoves for pawn (center)', () => {
+    measure('getLegalMoves for pawn (center)', () => {
       getLegalMoves(board, { row: 2, col: 4 });
     });
 
-    bench('getLegalMoves for rook (corner)', () => {
+    measure('getLegalMoves for rook (corner)', () => {
       getLegalMoves(board, { row: 0, col: 0 });
     });
 
-    bench('getLegalMoves for knight (near center)', () => {
+    measure('getLegalMoves for knight (near center)', () => {
       getLegalMoves(board, { row: 0, col: 1 });
     });
 
-    bench('getLegalMoves for king (center)', () => {
+    measure('getLegalMoves for king (center)', () => {
       getLegalMoves(board, { row: 0, col: 4 });
     });
 
-    bench('getLegalMoves for Met (Queen)', () => {
+    measure('getLegalMoves for Met (Queen)', () => {
       getLegalMoves(board, { row: 0, col: 3 });
     });
 
-    bench('getLegalMoves for Khon (Silver)', () => {
+    measure('getLegalMoves for Khon (Silver)', () => {
       getLegalMoves(board, { row: 0, col: 2 });
     });
   });
 
   describe('Game State Queries', () => {
-    bench('isInCheck (white)', () => {
+    measure('isInCheck (white)', () => {
       isInCheck(board, 'white');
     });
 
-    bench('isInCheck (black)', () => {
+    measure('isInCheck (black)', () => {
       isInCheck(board, 'black');
     });
 
-    bench('hasAnyLegalMoves (white)', () => {
+    measure('hasAnyLegalMoves (white)', () => {
       hasAnyLegalMoves(board, 'white');
     });
 
-    bench('getAllPieces (white)', () => {
+    measure('getAllPieces (white)', () => {
       getAllPieces(board, 'white');
     });
 
-    bench('getAllPieces (black)', () => {
+    measure('getAllPieces (black)', () => {
       getAllPieces(board, 'black');
     });
   });
 
   describe('Move Execution', () => {
-    bench('makeMove (pawn push)', () => {
+    measure('makeMove (pawn push)', () => {
       makeMove(gameState, { row: 2, col: 4 }, { row: 3, col: 4 });
     });
 
-    bench('moveToNotation', () => {
+    measure('moveToNotation', () => {
       const piece = { type: 'R' as const, color: 'white' as const };
       const move = {
         from: { row: 0, col: 0 },
@@ -89,7 +94,7 @@ describe('Engine Performance Benchmarks', () => {
   });
 
   describe('Bulk Operations', () => {
-    bench('generate all legal moves for initial position', () => {
+    measure('generate all legal moves for initial position', () => {
       for (let row = 0; row < 8; row++) {
         for (let col = 0; col < 8; col++) {
           const piece = board[row][col];
@@ -100,7 +105,7 @@ describe('Engine Performance Benchmarks', () => {
       }
     });
 
-    bench('check all pieces for both colors', () => {
+    measure('check all pieces for both colors', () => {
       getAllPieces(board, 'white');
       getAllPieces(board, 'black');
     });

@@ -8,9 +8,16 @@ export default defineConfig({
     },
   },
   test: {
+    dir: './src',
     environment: 'node',
     globals: true,
-    include: ['src/test/**/*.test.ts'],
+    include: ['test/**/*.test.ts'],
+    forceRerunTriggers: [
+      '**/package.json',
+      '**/{vitest,vite}.config.*',
+      '../client/public/engines/**',
+      '../scripts/**',
+    ],
     restoreMocks: true,
     clearMocks: true,
   },
