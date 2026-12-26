@@ -444,6 +444,11 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       }
 
       const { gameId } = parseResult.data;
+      if (!isValidGameId(gameId)) {
+        deps.monitoring.increment('socket.invalidPayload');
+        rejectSocketEvent(deps.monitoring, socket, 'join_game', 'Invalid game ID.');
+        return;
+      }
       leaveMatchmakingIfQueued(deps, socket);
       const currentGameId = deps.gameManager.getBlockingPlayerGame(socket.data.playerId);
       if (currentGameId && currentGameId !== gameId) {
@@ -550,6 +555,11 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       }
       
       const { gameId } = parseResult.data;
+      if (!isValidGameId(gameId)) {
+        deps.monitoring.increment('socket.invalidPayload');
+        rejectSocketEvent(deps.monitoring, socket, 'spectate_game', 'Invalid game ID.');
+        return;
+      }
       leaveMatchmakingIfQueued(deps, socket);
 
       const currentGameId = deps.gameManager.getBlockingPlayerGame(socket.data.playerId);
@@ -580,6 +590,11 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       }
       
       const { gameId, sentAt, clientStatus, latencyMs } = parseResult.data;
+      if (!isValidGameId(gameId)) {
+        deps.monitoring.increment('socket.invalidPayload');
+        rejectSocketEvent(deps.monitoring, socket, 'presence_heartbeat', 'Invalid game ID.');
+        return;
+      }
 
       const playerGameId = deps.gameManager.getPlayerGame(socket.data.playerId);
       if (!playerGameId || playerGameId !== gameId) {

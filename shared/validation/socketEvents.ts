@@ -22,18 +22,20 @@ export const CreateGamePayloadSchema = z.object({
 });
 export type CreateGamePayload = z.infer<typeof CreateGamePayloadSchema>;
 
+const GameIdSchema = z.string().min(4).max(64).regex(/^[A-Za-z0-9-]+$/);
+
 export const JoinGamePayloadSchema = z.object({
-  gameId: z.string().min(1),
+  gameId: GameIdSchema,
 });
 export type JoinGamePayload = z.infer<typeof JoinGamePayloadSchema>;
 
 export const SpectateGamePayloadSchema = z.object({
-  gameId: z.string().min(1),
+  gameId: GameIdSchema,
 });
 export type SpectateGamePayload = z.infer<typeof SpectateGamePayloadSchema>;
 
 export const PresenceHeartbeatPayloadSchema = z.object({
-  gameId: z.string().min(1),
+  gameId: GameIdSchema,
   sentAt: z.number().int(),
   clientStatus: z.enum(['active', 'idle', 'away']),
   latencyMs: z.number().int().nullable().optional(),
@@ -41,7 +43,7 @@ export const PresenceHeartbeatPayloadSchema = z.object({
 export type PresenceHeartbeatPayload = z.infer<typeof PresenceHeartbeatPayloadSchema>;
 
 export const LeaveGamePayloadSchema = z.object({
-  gameId: z.string().min(1).optional(),
+  gameId: GameIdSchema.optional(),
 });
 export type LeaveGamePayload = z.infer<typeof LeaveGamePayloadSchema>;
 

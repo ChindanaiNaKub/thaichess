@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import {
   GameRoom, TimeControl, PieceColor, PrivateGameColorPreference, GameMode,
   Position, ClientGameState, Move, PublicLiveGameSummary, PlayerPresence, PlayerPresenceStatus,
@@ -35,6 +35,18 @@ export class GameManager {
   private static readonly DISCONNECTED_GAME_TTL_MS = 10 * 60 * 1000;
   private static readonly PRESENCE_STALE_MS = 15 * 1000;
   private static readonly MAX_SPECTATORS_PER_GAME = 100;
+  private static readonly GAME_ID_ALLOCATION_ATTEMPTS = 8;
+
+  private allocateGameId(): string {
+    for (let attempt = 0; attempt < GameManager.GAME_ID_ALLOCATION_ATTEMPTS; attempt += 1) {
+      const id = randomUUID();
+      if (!this.games.has(id)) {
+        return id;
+      }
+    }
+
+    throw new Error('Unable to allocate a unique game id');
+  }
 
   createGame(
     timeControl: TimeControl,
@@ -49,7 +61,7 @@ export class GameManager {
       rated?: boolean;
     } = {},
   ): GameRoom {
-    const id = uuidv4().slice(0, 8);
+    const id = this.allocateGameId();
     const initialMs = timeControl.initial * 1000;
     const gameState = createInitialGameState(initialMs, initialMs);
     const ownerColorPreference = options.ownerColorPreference ?? 'random';

@@ -1,6 +1,7 @@
 import express from 'express';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createGamesRouter } from '../routes/games';
+import { GameManager } from '../gameManager';
 
 interface ValidationErrorResponse {
   error: string;
@@ -93,6 +94,36 @@ describe('games routes query validation', () => {
     const gamesResponse = await fetch(`${baseUrl}/api/openings/games?position=hash-123&move=e2e4&page=1&limit=5`);
     expect(gamesResponse.status).toBe(200);
     expect(databaseMocks.getPositionGames).toHaveBeenCalledWith('hash-123', 'e2e4', 5, 5);
+  });
+
+  it('hides live private rooms from unauthenticated GET /api/game/:id', async () => {
+    const gameManager = new GameManager();
+    const room = gameManager.createGame({ initial: 300, increment: 0 }, { gameMode: 'private' });
+
+    const app = express();
+    app.use(createGamesRouter({ gameManager }));
+    const liveServer = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
+      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
+    });
+    const address = liveServer.address();
+    if (!address || typeof address === 'string') {
+      throw new Error('Expected test server to listen on a port');
+    }
+
+    try {
+      const liveResponse = await fetch(`http://127.0.0.1:${address.port}/api/game/${room.id}`);
+      expect(liveResponse.status).toBe(404);
+
+      room.status = 'finished';
+      const finishedResponse = await fetch(`http://127.0.0.1:${address.port}/api/game/${room.id}`);
+      const finishedPayload = await finishedResponse.json() as { id: string; status: string; moves: unknown[] };
+      expect(finishedResponse.status).toBe(200);
+      expect(finishedPayload).toMatchObject({ id: room.id, status: 'finished' });
+    } finally {
+      await new Promise<void>((resolve, reject) => {
+        liveServer.close((error) => (error ? reject(error) : resolve()));
+      });
+    }
   });
 
   it('rejects one-character player searches before querying the database', async () => {

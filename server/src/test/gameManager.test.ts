@@ -14,6 +14,21 @@ describe('GameManager', () => {
     vi.useRealTimers();
   });
 
+  it('allocates unguessable 128-bit room ids and still joins legacy short ids', async () => {
+    const manager = new GameManager();
+    const room = manager.createGame(timeControl);
+
+    expect(room.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+
+    const legacyRoom = manager.createGame(timeControl);
+    manager['games'].delete(legacyRoom.id);
+    legacyRoom.id = 'efe4bfd9';
+    manager['games'].set(legacyRoom.id, legacyRoom);
+
+    const joined = await manager.joinGame('efe4bfd9', 'legacy-socket');
+    expect(joined?.room.id).toBe('efe4bfd9');
+  });
+
   it('starts a game when the second player joins and tracks both players', async () => {
     const manager = new GameManager();
     const room = manager.createGame(timeControl);
