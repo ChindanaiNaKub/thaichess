@@ -552,12 +552,12 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
               </div>
             </div>
 
-            <div className="hidden justify-self-end lg:block" aria-hidden>
+            <div className="justify-self-center lg:justify-self-end" aria-hidden>
               <BoardSnapshot
                 board={heroBoard}
                 playerColor="white"
                 lastMove={null}
-                className="home-hero-board w-[21rem] rotate-[-1.5deg] shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.45)] brightness-[1.02] contrast-[1.02]"
+                className="home-hero-board w-[min(100%,16rem)] lg:w-[21rem] lg:rotate-[-1.5deg] shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.45)] brightness-[1.02] contrast-[1.02]"
               />
             </div>
           </div>

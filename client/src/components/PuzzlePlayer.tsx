@@ -534,6 +534,23 @@ function usePuzzlePlayerScreen() {
                 />
               </BoardErrorBoundary>
             )}
+            <div className="flex w-full max-w-[520px] flex-wrap gap-2 px-1 lg:hidden">
+              <button
+                type="button"
+                onClick={handleHint}
+                disabled={status !== 'playing' || isReviewingPosition}
+                className="rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent"
+              >
+                {t('puzzle.hint')}
+              </button>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm font-semibold text-text"
+              >
+                ↺ {t('common.retry')}
+              </button>
+            </div>
             {isRandomMode && (
               <div className="flex w-full max-w-[520px] flex-wrap items-center gap-2 px-1 pt-1">
                 {randomResultHistory.map((entry) => (

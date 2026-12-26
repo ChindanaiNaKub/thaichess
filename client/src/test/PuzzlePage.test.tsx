@@ -715,13 +715,13 @@ describe('Puzzle surfaces', () => {
   it('shows textual hints in streak mode and highlights the hinted piece source square', () => {
     renderStreakPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hint' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hint' })[0]!);
 
     expect(screen.getAllByText('Hint').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Look for the forcing move first.').length).toBeGreaterThan(0);
     expect(boardPropsMock.mock.calls.at(-1)?.[0]?.selectedSquare).toEqual({ row: 6, col: 3 });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hint' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hint' })[0]!);
     expect(screen.getAllByText('Use the rook check, not the quiet move.').length).toBeGreaterThan(0);
   });
 
@@ -736,7 +736,7 @@ describe('Puzzle surfaces', () => {
     expect(screen.queryByText('Tempting mistake')).not.toBeInTheDocument();
     expect(screen.queryByText('Takeaway')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hint' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hint' })[0]!);
 
     expect(screen.getByText('Look for the forcing move first.')).toBeInTheDocument();
   });

@@ -522,6 +522,16 @@ function usePuzzleStreakPageScreen() {
                   </BoardErrorBoundary>
                 </div>
               )}
+              <div className="mt-2 flex w-full max-w-[520px] flex-wrap gap-2 lg:hidden">
+                <button
+                  type="button"
+                  onClick={handleStreakHint}
+                  disabled={status !== 'playing' || !currentPuzzle}
+                  className="button-accent-contrast rounded-[0.6rem] px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {t('puzzle.hint')}
+                </button>
+              </div>
             </div>
 
             <aside

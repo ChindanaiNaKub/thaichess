@@ -383,7 +383,7 @@ function useStructuredLessonPlayerScreen() {
                 </p>
               )}
 
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="sticky bottom-0 z-10 mt-5 flex flex-wrap gap-2 bg-surface-alt/95 py-2 lg:static lg:bg-transparent lg:py-0">
                 {phase === 'guided' && !expectsMove && (
                   <button
                     type="button"
