@@ -739,13 +739,14 @@ describe('Puzzle surfaces', () => {
     expect(screen.getByText('Look for the forcing move first.')).toBeInTheDocument();
   });
 
-  it('surfaces the imported image candidate directly inside the streak flow instead of a separate review card', () => {
+  it('never opens quarantined photo drafts from the streak flow', () => {
     streakSurfaceFixtures.splice(0, streakSurfaceFixtures.length, quarantinedPuzzleFixture, ...puzzleListFixtures);
     renderStreakPage();
 
-    expect(screen.getByText('Imported Black Mate Candidate: Met Takes Ma, Then Ruea')).toBeInTheDocument();
-    expect(screen.queryByText('Latest draft')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Review draft puzzle' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Imported Black Mate Candidate: Met Takes Ma, Then Ruea')).not.toBeInTheDocument();
+    expect(screen.getByText('Checking Rua')).toBeInTheDocument();
+    expect(recordPuzzleVisitedMock).toHaveBeenCalledWith(77);
+    expect(recordPuzzleVisitedMock).not.toHaveBeenCalledWith(9200);
   });
 
   it('uses the standard game board frame and keeps streak pulses as a compact indicator', async () => {

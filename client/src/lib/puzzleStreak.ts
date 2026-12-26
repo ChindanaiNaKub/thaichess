@@ -198,6 +198,32 @@ export function getCheckpointFeedbackTone(
   return nextDifficultyScore > previousDifficultyScore + 55 ? 'harder' : 'improving';
 }
 
+export function isShippedStreakPuzzle(puzzle: Puzzle): boolean {
+  return puzzle.reviewStatus === 'ship' && !puzzle.tags.includes('candidate-from-photo');
+}
+
+export function selectStartingStreakPuzzle({
+  recommendedDifficultyScore,
+  attemptCount,
+}: {
+  recommendedDifficultyScore: number;
+  attemptCount: number;
+}): { startingDifficultyScore: number; puzzle: Puzzle } {
+  const startingDifficultyScore = getInitialStreakDifficultyScore(
+    recommendedDifficultyScore,
+    attemptCount,
+  );
+
+  return {
+    startingDifficultyScore,
+    puzzle: selectNextStreakPuzzle({
+      adaptiveDifficultyScore: startingDifficultyScore,
+      solvedCount: 0,
+      recentPuzzleIds: [],
+    }),
+  };
+}
+
 export function selectNextStreakPuzzle({
   currentPuzzleId = null,
   adaptiveDifficultyScore,
@@ -207,17 +233,18 @@ export function selectNextStreakPuzzle({
   logPuzzlePoolDiagnosticsOnce();
   warnIfPoolIsTooSmall();
 
-  const unlockedPool = PUZZLES.filter(candidate => isPuzzleUnlockedForStreak(candidate, solvedCount));
+  const shippedPool = PUZZLES.filter(isShippedStreakPuzzle);
+  const unlockedPool = shippedPool.filter(candidate => isPuzzleUnlockedForStreak(candidate, solvedCount));
   const streakPool = getPreferredPerspectivePool(unlockedPool);
   if (streakPool.length === 0) {
     if (!hasWarnedAboutLockedPool) {
       hasWarnedAboutLockedPool = true;
       console.warn('[puzzle-streak] no puzzles are unlocked for the current progression state', {
         solvedCount,
-        livePoolSize: PUZZLES.length,
+        livePoolSize: shippedPool.length,
       });
     }
-    const nonAdvancedFallback = getPreferredPerspectivePool(PUZZLES.filter(candidate => candidate.pool !== 'advanced_only'));
+    const nonAdvancedFallback = getPreferredPerspectivePool(shippedPool.filter(candidate => candidate.pool !== 'advanced_only'));
     return getFallbackPuzzle(currentPuzzleId, nonAdvancedFallback);
   }
 
