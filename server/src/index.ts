@@ -108,8 +108,21 @@ const apiLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },
+  skip: (req) => req.path === '/auth/guest',
 });
 app.use('/api/', apiLimiter);
+
+// Every fresh browser needs its own guest credentials before it can open a
+// socket, so a shared IP (office, campus, carrier NAT) legitimately mints many
+// of them per minute and must not share the general API budget.
+const guestCredentialLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many guest sessions, please try again later.' },
+});
+app.use('/api/auth/guest', guestCredentialLimiter);
 
 const analysisLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -282,8 +295,13 @@ io.use(async (socket, next) => {
       logWarn('guest_identity_rejected', { socketId: socket.id });
     }
 
+    if (!authUser && !guestPlayerId) {
+      next(new Error('Guest credentials required.'));
+      return;
+    }
+
     socket.data.authUser = authUser;
-    socket.data.playerId = authUser?.id ?? guestPlayerId ?? `guest_${socket.id}`;
+    socket.data.playerId = authUser?.id ?? guestPlayerId!;
     next();
   } catch (error) {
     logError('socket_auth_failed', error, { socketId: socket.id });

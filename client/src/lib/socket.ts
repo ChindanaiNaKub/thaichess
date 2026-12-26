@@ -21,14 +21,18 @@ const GUEST_CREDENTIALS_STORAGE_KEY = 'thaichess_guest_player_id';
 interface GuestCredentials {
   playerId: string;
   token: string;
+  expiresAt?: number;
 }
 
 function isGuestCredentials(value: unknown): value is GuestCredentials {
   if (typeof value !== 'object' || value === null) return false;
   const record = value as Record<string, unknown>;
+  const expiresAt = typeof record.expiresAt === 'number' ? record.expiresAt : null;
   return typeof record.playerId === 'string'
     && record.playerId.startsWith('guest_')
-    && typeof record.token === 'string';
+    && typeof record.token === 'string'
+    && record.token.includes('.')
+    && (expiresAt === null || expiresAt > Date.now());
 }
 
 function readStoredGuestCredentials(): GuestCredentials | null {
@@ -101,11 +105,21 @@ export function getGuestAuthHeaders(): Record<string, string> {
   };
 }
 
+export function resetGuestCredentials() {
+  guestCredentialsPromise = null;
+  try {
+    window.localStorage.removeItem(GUEST_CREDENTIALS_STORAGE_KEY);
+  } catch {
+    // Ignore storage access failures in restricted environments.
+  }
+}
+
 export function connectSocket() {
   void ensureGuestCredentials().then((credentials) => {
-    socket.auth = credentials
-      ? { guestPlayerId: credentials.playerId, guestToken: credentials.token }
-      : {};
+    if (!credentials) {
+      return;
+    }
+    socket.auth = { guestPlayerId: credentials.playerId, guestToken: credentials.token };
     if (!socket.connected) {
       socket.connect();
     }

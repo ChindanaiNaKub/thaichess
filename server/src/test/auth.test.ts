@@ -158,7 +158,9 @@ describe('auth hardening', () => {
 
     const credentials = auth.createGuestCredentials();
     expect(credentials.playerId).toMatch(/^guest_[A-Za-z0-9_-]{16,128}$/);
+    expect(credentials.expiresAt).toBeGreaterThan(Date.now());
     expect(auth.verifyGuestCredentials(credentials.playerId, credentials.token)).toBe(true);
+    expect(auth.verifyGuestCredentials(credentials.playerId, credentials.token, credentials.expiresAt + 1)).toBe(false);
     expect(auth.normalizeGuestPlayerId(credentials.playerId)).toBe(credentials.playerId);
 
     const tamperedToken = `${credentials.token.slice(0, -2)}00`;
