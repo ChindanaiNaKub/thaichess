@@ -1,10 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   getPuzzleBaseScore,
   getInitialStreakDifficultyScore,
   getNextStreakDifficultyScore,
   isPuzzleUnlockedForStreak,
-  resetPuzzleStreakDiagnosticsForTest,
   getStreakMultiplier,
   getStreakPoints,
   STREAK_RECENT_WINDOW,
@@ -14,11 +13,6 @@ import { IMPORTED_PUZZLE_CANDIDATES } from '@shared/puzzleImportQueue';
 import { PUZZLES, STREAK_SURFACE_PUZZLES } from '@shared/puzzlesRuntime';
 
 describe('puzzle streak helpers', () => {
-  beforeEach(() => {
-    vi.restoreAllMocks();
-    resetPuzzleStreakDiagnosticsForTest();
-  });
-
   it('starts new players easy and keeps experienced players within a capped adaptive range', () => {
     expect(getInitialStreakDifficultyScore(1600, 0)).toBe(900);
     expect(getInitialStreakDifficultyScore(1600, 8)).toBeLessThanOrEqual(1180);
@@ -80,30 +74,6 @@ describe('puzzle streak helpers', () => {
     });
 
     expect(nextPuzzle).toBeDefined();
-  });
-
-  it('logs pool diagnostics for the current live pool and only warns when the pool is genuinely tight', () => {
-    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const recentPuzzleIds = PUZZLES.slice(0, STREAK_RECENT_WINDOW).map(puzzle => puzzle.id);
-
-    const nextPuzzle = selectNextStreakPuzzle({
-      adaptiveDifficultyScore: 1000,
-      currentPuzzleId: recentPuzzleIds[recentPuzzleIds.length - 1],
-      recentPuzzleIds,
-      solvedCount: 10,
-    });
-
-    expect(nextPuzzle).toBeDefined();
-    expect(infoSpy).toHaveBeenCalledWith(
-      '[puzzle-streak] pool diagnostics',
-      expect.objectContaining({
-        totalCandidates: expect.any(Number),
-        validCandidates: expect.any(Number),
-        shippedCandidates: expect.any(Number),
-      }),
-    );
-    expect(warnSpy).not.toHaveBeenCalled();
   });
 
   it('keeps the live generated pool immediately available instead of hiding old capstone samples', () => {

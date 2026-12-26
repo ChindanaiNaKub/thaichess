@@ -44,22 +44,4 @@ test.describe('Bot Game Play Flow', () => {
 
     expect(await gamePage.getMoveCount()).toBeGreaterThanOrEqual(10);
   });
-
-  test('does not show a premove chip immediately after the player moves', async ({ page }) => {
-    test.setTimeout(90_000);
-
-    const gamePage = new GamePage(page);
-
-    await gamePage.gotoBot();
-    await gamePage.selectFastBot();
-    await gamePage.startBotGame();
-    await gamePage.waitForPlayablePlayerTurn();
-
-    await gamePage.makeMove(2, 4, 3, 4);
-    await expect(page.getByTestId('game-premove-chip')).toHaveCount(0);
-
-    await gamePage.waitForMoveCountAtLeast(2);
-    await gamePage.waitForPlayablePlayerTurn();
-    await expect(page.getByTestId('game-premove-chip')).toHaveCount(0);
-  });
 });

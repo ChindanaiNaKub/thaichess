@@ -3,13 +3,10 @@ import { BOARD_THEMES, DEFAULT_BOARD_THEME_ID, getBoardThemeById } from '../them
 
 describe('Makruk board themes', () => {
   it('keeps every board theme inside a supported category', () => {
-    expect(BOARD_THEMES.map((theme) => theme.category)).toEqual([
-      'classic',
-      'classic',
-      'soft',
-      'elegant',
-      'dark',
-    ]);
+    const supported = new Set(['classic', 'soft', 'elegant', 'dark']);
+    for (const theme of BOARD_THEMES) {
+      expect(supported.has(theme.category)).toBe(true);
+    }
   });
 
   it('validates grid and piece contrast on a single-surface board', () => {

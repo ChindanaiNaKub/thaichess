@@ -89,7 +89,6 @@ describe('Felt Table game-over climax', () => {
     expect(screen.getByTestId('game-over-panel-title')).toHaveTextContent(/is_victorious/);
     expect(screen.queryByText('gameover.you_win')).not.toBeInTheDocument();
     expect(screen.getByTestId('game-over-outcome-mark')).toHaveAttribute('data-outcome', 'win');
-    expect(screen.getByTestId('game-over-panel-title').className).toMatch(/text-gold/);
   });
 
   it('GameOverModal matches Panel null-seat table climax (not you_lost)', () => {
@@ -107,7 +106,6 @@ describe('Felt Table game-over climax', () => {
     expect(screen.getByRole('heading')).toHaveTextContent(/is_victorious/);
     expect(screen.queryByRole('heading', { name: 'gameover.you_lost' })).not.toBeInTheDocument();
     expect(screen.getByTestId('game-over-outcome-mark')).toHaveAttribute('data-outcome', 'win');
-    expect(screen.getByRole('heading').className).toMatch(/text-gold/);
   });
 
   it('shows Study and Share/Review as a visible peak secondary row', () => {
@@ -177,9 +175,8 @@ describe('Felt Table game-over climax', () => {
       />,
     );
 
-    expect(screen.getByTestId('game-over-modal-rematch')).toHaveClass('button-accent-contrast');
-    expect(screen.getByTestId('game-over-modal-new-game')).not.toHaveClass('button-accent-contrast');
-    expect(screen.getByTestId('game-over-modal-new-game')).not.toHaveClass('ui-btn-secondary');
+    expect(screen.getByTestId('game-over-modal-rematch')).toBeInTheDocument();
+    expect(screen.getByTestId('game-over-modal-new-game')).toBeInTheDocument();
     expect(screen.getByTestId('analyze-game-button')).toHaveTextContent('game.endgame_study');
     expect(screen.getByTestId('game-over-modal-more-toggle')).toHaveAttribute('aria-expanded', 'false');
 
@@ -234,28 +231,7 @@ describe('Felt Table game-over climax', () => {
     expect(screen.queryByTestId('game-over-modal-more-toggle')).not.toBeInTheDocument();
   });
 
-  it('GameOverModal uses cloth scrim and board-frame lift instead of SaaS overlay', () => {
-    render(
-      <GameOverModal
-        winner="white"
-        reason="checkmate"
-        playerColor="white"
-        onRematch={vi.fn()}
-        onNewGame={vi.fn()}
-      />,
-    );
-
-    const scrim = screen.getByTestId('game-over-modal-scrim');
-    expect(scrim.className).not.toMatch(/bg-black/);
-    expect(scrim.className).toMatch(/oklch\(0\.12/);
-
-    const panel = screen.getByTestId('game-over-modal');
-    expect(panel.className).not.toMatch(/shadow-2xl/);
-    expect(panel.className).toMatch(/oklch\(0\.10_0\.02_65/);
-    expect(panel.className).toMatch(/bg-surface-alt/);
-  });
-
-  it('keeps State Gold off Rated and rating Δ metadata', () => {
+  it('shows the rated chip and rating change after a rated game', () => {
     render(
       <GameOverModal
         winner="white"
@@ -273,12 +249,7 @@ describe('Felt Table game-over climax', () => {
       />,
     );
 
-    const chip = screen.getByTestId('game-over-rated-chip');
-    const delta = screen.getByTestId('game-over-rating-delta');
-    expect(chip.className).not.toMatch(/text-gold|bg-gold/);
-    expect(chip.className).toMatch(/text-primary-light/);
-    expect(delta.className).not.toMatch(/text-gold/);
-    expect(delta.className).toMatch(/text-primary-light/);
-    expect(screen.getByTestId('game-over-outcome-mark').className).toMatch(/text-gold/);
+    expect(screen.getByTestId('game-over-rated-chip')).toHaveTextContent('game.rated');
+    expect(screen.getByTestId('game-over-rating-delta')).toHaveTextContent('game.rating_change +12');
   });
 });

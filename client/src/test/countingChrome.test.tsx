@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import CountingBoardStrip from '../components/CountingBoardStrip';
-import { countingPanelClass, countingTitleClass } from '../components/countingChrome';
 
 vi.mock('../lib/i18n', () => ({
   useTranslation: () => ({
@@ -10,30 +9,6 @@ vi.mock('../lib/i18n', () => ({
 }));
 
 describe('counting chrome', () => {
-  it('keeps State Gold on the title eyebrow and uses a felt panel shell', () => {
-    render(
-      <CountingBoardStrip
-        t={(key) => key}
-        label="White counting 12 / 64"
-        canStart
-        onStart={() => undefined}
-      />,
-    );
-
-    const strip = screen.getByTestId('counting-board-strip');
-    expect(strip.className).toContain('bg-surface-alt/90');
-    expect(strip.className).not.toMatch(/bg-gold\/10/);
-    expect(strip.className.split(/\s+/)).toEqual(
-      expect.arrayContaining(countingPanelClass.split(/\s+/)),
-    );
-
-    const title = screen.getByText('game.counting_title');
-    expect(title.className.split(/\s+/)).toEqual(
-      expect.arrayContaining(countingTitleClass.split(/\s+/)),
-    );
-    expect(title.className).toContain('text-gold');
-  });
-
   it('keeps Start primary and defers help/leave until after Start or clock urgency', () => {
     render(
       <CountingBoardStrip

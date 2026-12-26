@@ -178,11 +178,9 @@ describe('auth hardening', () => {
     expect(auth.verifyGuestCredentials(undefined, undefined)).toBe(false);
   });
 
-  it('logs session termination on logout', async () => {
-    const logger = await import('../logger');
+  it('ends the session and clears the cookie on logout', async () => {
     const database = await import('../database');
     const auth = await import('../auth');
-    const logInfoSpy = vi.spyOn(logger, 'logInfo').mockImplementation(() => {});
 
     await database.initDatabase();
     await database.upsertUserByEmail({
@@ -214,12 +212,16 @@ describe('auth hardening', () => {
       setHeader: vi.fn(),
     } as unknown as Response;
 
+    expect(await database.getUserBySessionTokenHash(tokenHash)).toMatchObject({
+      id: 'logout-user',
+    });
+
     await auth.logoutRequest(request, logoutResponse);
 
-    expect(logInfoSpy).toHaveBeenCalledWith('auth_session_terminated', expect.objectContaining({
-      userId: 'logout-user',
-      email: 'logout@example.com',
-      result: 'logout',
-    }));
+    expect(await database.getUserBySessionTokenHash(tokenHash)).toBeNull();
+    expect(logoutResponse.setHeader).toHaveBeenCalledWith(
+      'Set-Cookie',
+      expect.stringContaining('thaichess_session='),
+    );
   });
 });

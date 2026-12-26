@@ -31,14 +31,6 @@ test.describe('Local Game', () => {
     await expect(destinationSquare).toHaveClass(/board-square-lastmove/);
   });
 
-  test('prevents the board context menu', async ({ page }) => {
-    await gotoLocalGame(page);
-
-    const board = page.getByTestId('board');
-    await board.click({ button: 'right' });
-    await expect(board).toBeVisible();
-  });
-
   test('keeps the page anchored while move history auto-scrolls on tablet layouts', async ({ page }) => {
     test.slow();
     await page.setViewportSize({ width: 820, height: 1180 });

@@ -1,9 +1,12 @@
-import fs from 'node:fs';
 import express from 'express';
 import { Readable } from 'node:stream';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { createAuthRouter } from '../routes/auth';
+import { createFairPlayRouter } from '../routes/fairPlay';
+import { createFeedbackRouter } from '../routes/feedback';
+import { createPuzzlesRouter } from '../routes/puzzles';
 import { getAllowedCorsOrigins, requireTrustedWriteOrigin } from '../security';
+import type { GameManager } from '../gameManager';
 
 type MockResponse = {
   statusCode: number;
@@ -34,7 +37,11 @@ function createApp() {
   return app;
 }
 
-function createRequest(method: string, headers: Record<string, string | undefined> = {}) {
+function createRequest(
+  method: string,
+  headers: Record<string, string | undefined> = {},
+  url = '/write',
+) {
   const req = new Readable({
     read() {
       this.push(null);
@@ -48,8 +55,8 @@ function createRequest(method: string, headers: Record<string, string | undefine
   };
 
   req.method = method;
-  req.url = '/write';
-  req.originalUrl = '/write';
+  req.url = url;
+  req.originalUrl = url;
   req.headers = headers;
   req.get = (name: string) => req.headers[name.toLowerCase()];
 
@@ -103,8 +110,9 @@ async function dispatch(
   app: express.Express & { handle: (req: unknown, res: unknown) => void },
   method: string,
   headers: Record<string, string | undefined> = {},
+  url = '/write',
 ) {
-  const req = createRequest(method, headers);
+  const req = createRequest(method, headers, url);
   const { response, done } = createResponse();
 
   app.handle(req as never, response as never);
@@ -196,30 +204,41 @@ describe('trusted write origin middleware', () => {
     expect(response.body).toEqual({ ok: true });
   });
 
-  it('pins the accepted trusted-write route scope in route modules', () => {
-    const routesDir = path.resolve(__dirname, '../routes');
-    const routeSources = fs.readdirSync(routesDir)
-      .filter((name) => name.endsWith('.ts'))
-      .sort()
-      .map((name) => fs.readFileSync(path.join(routesDir, name), 'utf8'))
-      .join('\n');
-    const protectedRoutes = [...routeSources.matchAll(
-      /(?:app|router)\.(post|patch|delete)\('([^']+)',\s*requireTrustedWriteOriginMiddleware/g,
-    )].map(([, method, routePath]) => `${method.toUpperCase()} ${routePath}`);
+  it('rejects untrusted writes on every protected route', async () => {
+    const writeOrigin = requireTrustedWriteOrigin(['https://good.example']);
+    const routeApp = express() as express.Express & {
+      handle: (req: unknown, res: unknown) => void;
+    };
+    routeApp.use(createAuthRouter({ requireTrustedWriteOriginMiddleware: writeOrigin }));
+    routeApp.use(createFairPlayRouter({
+      gameManager: {} as GameManager,
+      requireTrustedWriteOriginMiddleware: writeOrigin,
+    }));
+    routeApp.use(createPuzzlesRouter({ requireTrustedWriteOriginMiddleware: writeOrigin }));
+    routeApp.use(createFeedbackRouter({ requireTrustedWriteOriginMiddleware: writeOrigin }));
 
-    expect(protectedRoutes.sort()).toEqual([
-      'DELETE /api/auth/user',
-      'DELETE /api/feedback/:id',
-      'PATCH /api/auth/profile',
-      'POST /api/auth/logout',
-      'POST /api/fair-play/cases/:id/dismiss',
-      'POST /api/fair-play/cases/:id/restrict',
-      'POST /api/fair-play/report',
-      'POST /api/fair-play/users/:id/clear',
-      'POST /api/puzzle-progress/attempt',
-      'POST /api/puzzle-progress/complete',
-      'POST /api/puzzle-progress/sync',
-      'POST /api/puzzle-progress/visit',
-    ]);
+    const protectedWrites: Array<[string, string]> = [
+      ['DELETE', '/api/auth/user'],
+      ['DELETE', '/api/feedback/feedback-1'],
+      ['PATCH', '/api/auth/profile'],
+      ['POST', '/api/auth/logout'],
+      ['POST', '/api/fair-play/cases/case-1/dismiss'],
+      ['POST', '/api/fair-play/cases/case-1/restrict'],
+      ['POST', '/api/fair-play/report'],
+      ['POST', '/api/fair-play/users/user-1/clear'],
+      ['POST', '/api/puzzle-progress/attempt'],
+      ['POST', '/api/puzzle-progress/complete'],
+      ['POST', '/api/puzzle-progress/sync'],
+      ['POST', '/api/puzzle-progress/visit'],
+    ];
+
+    for (const [method, url] of protectedWrites) {
+      const response = await dispatch(routeApp, method, {
+        origin: 'https://evil.example',
+      }, url);
+
+      expect(response.statusCode, `${method} ${url}`).toBe(403);
+      expect(response.body).toEqual({ error: 'Untrusted origin.' });
+    }
   });
 });

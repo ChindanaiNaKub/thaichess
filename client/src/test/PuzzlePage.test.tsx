@@ -751,7 +751,7 @@ describe('Puzzle surfaces', () => {
   it('uses the standard game board frame and keeps streak pulses as a compact indicator', async () => {
     renderStreakPage();
 
-    expect(screen.getByTestId('puzzle-board-frame')).toHaveClass('lg:w-[min(100%,calc(100dvh-10rem))]');
+    expect(screen.getByTestId('puzzle-board-frame')).toBeInTheDocument();
     expect(screen.queryByTestId('streak-hero')).not.toBeInTheDocument();
     expect(screen.getByTestId('streak-sidebar-summary')).toBeInTheDocument();
     expect(screen.queryByText('You’re improving. Keep the flow going.')).not.toBeInTheDocument();

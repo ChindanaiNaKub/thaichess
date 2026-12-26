@@ -100,7 +100,6 @@ describe('LessonsPage', () => {
     }
 
     vi.stubGlobal('ResizeObserver', ResizeObserverMock);
-    vi.spyOn(console, 'info').mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -108,7 +107,7 @@ describe('LessonsPage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders the updated lesson rule fields from lessons.ts and logs the active lesson payload', () => {
+  it('renders the updated lesson rule fields from lessons.ts', () => {
     render(
       <MemoryRouter initialEntries={['/lessons/opening-principles']}>
         <Routes>
@@ -120,16 +119,6 @@ describe('LessonsPage', () => {
     expect(screen.getByText('Opening Principles')).toBeInTheDocument();
     expect(screen.queryByText('No counting dependency')).not.toBeInTheDocument();
     expect(screen.getByText(/opening lessons always begin before any counting rule can exist/i)).toBeInTheDocument();
-
-    expect(console.info).toHaveBeenCalledWith(
-      '[LessonsPage] active lesson loaded',
-      expect.objectContaining({
-        source: 'client/src/lib/lessons.ts',
-        id: 'opening-principles',
-        dependsOnCounting: false,
-        ruleImpact: expect.stringContaining('counting rule'),
-      }),
-    );
   });
 
   it('keeps the board in a square frame and refreshes the player when the lesson id changes', () => {

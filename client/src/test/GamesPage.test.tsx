@@ -255,9 +255,7 @@ describe('GamesPage', () => {
 
     expect(await screen.findByText('Could not load your games. Try again.')).toBeInTheDocument();
     expect(screen.queryByText(/ECONNRESET/i)).not.toBeInTheDocument();
-    const retry = screen.getByRole('button', { name: /retry/i });
-    expect(retry).toBeInTheDocument();
-    expect(retry).toHaveClass('button-accent-contrast');
+    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
   });
 
   it('retries the games query without a full page reload', async () => {

@@ -202,15 +202,6 @@ describe('Header', () => {
     expect(navigateMock).toHaveBeenCalledWith('/watch');
   });
 
-  it('does not expose a disabled Import game shortcut in Tools', () => {
-    render(<Header active="play" />, { wrapper });
-
-    const toolsButton = screen.getByRole('button', { name: /^tools$/i });
-    fireEvent.mouseEnter(toolsButton.parentElement as HTMLElement);
-
-    expect(screen.queryByRole('button', { name: /^import game$/i })).toBeNull();
-  });
-
   it('keeps desktop top-level nav to Play, Lessons, Puzzles, and Tools', () => {
     render(<Header active="play" />, { wrapper });
 

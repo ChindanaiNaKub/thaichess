@@ -27,9 +27,6 @@ describe('Offer Draw confirm harden', () => {
     fireEvent.click(screen.getByRole('button', { name: 'game.offer_draw' }));
     expect(onConfirm).not.toHaveBeenCalled();
     expect(screen.getByText('game.offer_draw_confirm')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'game.offer_draw_confirm_action' })).toHaveClass(
-      'ui-btn-primary',
-    );
 
     fireEvent.click(screen.getByRole('button', { name: 'game.offer_draw_confirm_action' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);

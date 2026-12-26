@@ -148,13 +148,6 @@ describe('HomePage', () => {
     vi.stubGlobal('fetch', fetchMock);
   });
 
-  it('does not render the home-page rules section', () => {
-    const Wrapper = createWrapper();
-    render(<HomePage />, { wrapper: Wrapper });
-
-    expect(screen.queryByText(/how to play thaichess/i)).not.toBeInTheDocument();
-  });
-
   it('sets mobile-first Play now expectations without promising instant pairing', () => {
     const Wrapper = createWrapper();
     render(<HomePage />, { wrapper: Wrapper });

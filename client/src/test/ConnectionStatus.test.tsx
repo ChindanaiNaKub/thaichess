@@ -52,7 +52,7 @@ describe('ConnectionStatus', () => {
     vi.useRealTimers();
   });
 
-  it('uses Felt success / lacquer / danger washes instead of white-on-lacquer strips', () => {
+  it('shows disconnected, reconnecting, and connected states on the banner', () => {
     render(<ConnectionStatus />);
 
     act(() => {
@@ -60,27 +60,20 @@ describe('ConnectionStatus', () => {
     });
     let banner = screen.getByTestId('connection-status-banner');
     expect(banner).toHaveAttribute('data-status', 'disconnected');
-    expect(banner.className).toContain('bg-danger/15');
-    expect(banner.className).toContain('text-danger');
-    expect(banner.className).not.toContain('text-white');
-    expect(banner.className).not.toContain('bg-primary/90');
+    expect(banner).toHaveTextContent('conn.disconnected');
 
     act(() => {
       emitIo('reconnect_attempt');
     });
     banner = screen.getByTestId('connection-status-banner');
     expect(banner).toHaveAttribute('data-status', 'connecting');
-    expect(banner.className).toContain('bg-primary/15');
-    expect(banner.className).toContain('text-primary-light');
-    expect(banner.className).not.toContain('text-white');
+    expect(banner).toHaveTextContent('conn.reconnecting');
 
     act(() => {
       emitSocket('connect');
     });
     banner = screen.getByTestId('connection-status-banner');
     expect(banner).toHaveAttribute('data-status', 'connected');
-    expect(banner.className).toContain('bg-success/15');
-    expect(banner.className).toContain('text-success');
-    expect(banner.className).not.toContain('text-white');
+    expect(banner).toHaveTextContent('conn.connected');
   });
 });

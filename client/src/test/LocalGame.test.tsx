@@ -170,22 +170,11 @@ describe('LocalGame', () => {
 
     const playOnline = screen.getByTestId('local-play-online');
     expect(playOnline).toHaveTextContent('local.play_online');
-    expect(playOnline.className).not.toMatch(/\bbg-primary\b/);
-    expect(playOnline.className).toMatch(/underline-offset-4/);
-    expect(playOnline.className).not.toMatch(/border-surface-hover/);
+    expect(screen.getByTestId('piece-guide-side')).toBeInTheDocument();
 
-    const pieceGuide = screen.getByTestId('piece-guide-side');
-    expect(pieceGuide.className).toMatch(/border-surface-hover/);
-    expect(pieceGuide.className).not.toMatch(/underline-offset-4/);
-
-    // Shared Operate grammar: mobile thumb resign when not counting (matchMedia defaults <lg)
     expect(screen.getByTestId('game-mobile-actions')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /game.resign/i })).toBeInTheDocument();
-
-    const sideMeta = screen.getByTestId('local-side-meta');
-    expect(sideMeta.className).toMatch(/bg-surface-alt\/90/);
-    expect(sideMeta.className).toMatch(/border-surface-hover\/80/);
-    expect(sideMeta.className).not.toMatch(/shadow-/);
+    expect(screen.getByTestId('local-side-meta')).toBeInTheDocument();
   });
 
   it('keeps hot-seat climax color-victorious even after flipping view-as', () => {

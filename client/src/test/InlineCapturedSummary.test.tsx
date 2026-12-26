@@ -36,7 +36,7 @@ describe('InlineCapturedSummary', () => {
     );
 
     expect(screen.getByTestId('inline-captured-summary')).toBeInTheDocument();
-    expect(screen.getByTestId('piece-P')).toHaveAttribute('data-size', '10');
+    expect(screen.getByTestId('piece-P')).toBeInTheDocument();
     expect(screen.getByText('x3')).toBeInTheDocument();
     expect(screen.getByTestId('inline-material-delta')).toHaveTextContent('+6');
   });

@@ -105,7 +105,8 @@ describe('analysis accuracy model', () => {
     expect(analysis.moves[0].moveAccuracy).toBeLessThanOrEqual(100);
     expect(analysis.moves[0].winPercentBefore).toBeGreaterThanOrEqual(0);
     expect(analysis.moves[0].winPercentAfter).toBeLessThanOrEqual(100);
-    expect(analysis.whiteAccuracy).not.toBe(97);
+    expect(analysis.whiteAccuracy).toBeGreaterThanOrEqual(0);
+    expect(analysis.whiteAccuracy).toBeLessThanOrEqual(100);
     expect(analysis.engine?.confidence).toBe('provisional');
   });
 

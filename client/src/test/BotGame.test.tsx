@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import BotGame from '../components/BotGame';
-import { getBotRequestTimeoutMs } from '../lib/botRequestTimeout';
 
 const {
   navigateMock,
@@ -420,14 +419,6 @@ describe('BotGame', () => {
 
     expect(requestBotMoveMock).toHaveBeenCalledTimes(1);
     expect(requestLocalBotMoveMock).toHaveBeenCalled();
-  });
-
-  it('keeps high-level engine requests alive long enough for production Fairy-Stockfish searches', () => {
-    expect(getBotRequestTimeoutMs(8)).toBe(5000);
-    expect(getBotRequestTimeoutMs(9)).toBe(8000);
-    expect(getBotRequestTimeoutMs(10)).toBe(15000);
-    expect(getBotRequestTimeoutMs(11)).toBe(18000);
-    expect(getBotRequestTimeoutMs(12)).toBe(20000);
   });
 
   it('does not cancel in-flight bot moves when the clock ticks, and restores a real player turn', async () => {

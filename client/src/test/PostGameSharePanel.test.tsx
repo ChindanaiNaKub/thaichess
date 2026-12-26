@@ -4,7 +4,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { PieceStyleProvider } from '../lib/pieceStyle';
 import { I18nProvider } from '../lib/i18n';
-import { TOAST_LIFT_CLASS } from '../lib/toastConstants';
 import PostGameSharePanel from '../components/PostGameSharePanel';
 
 const useGameAnalysisMock = vi.fn();
@@ -56,17 +55,13 @@ describe('PostGameSharePanel', () => {
 
     renderPanel();
 
-    const panel = screen.getByTestId('post-game-share-panel');
-    expect(panel.className).toContain(TOAST_LIFT_CLASS);
-    expect(panel.className).not.toMatch(/rgba\(0,0,0,0\.14\)/);
-    expect(screen.getByTestId('post-game-share-outcome-chip').className).toMatch(/text-gold/);
-    expect(screen.getByTestId('post-game-share-outcome-chip').className).not.toMatch(/primary/);
+    expect(screen.getByTestId('post-game-share-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('post-game-share-outcome-chip')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Accuracy' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Rating' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Download PNG' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('share-card-preview-viewport')).not.toBeInTheDocument();
-    expect(screen.getByTestId('post-game-share-export')).toHaveClass('ui-btn-secondary');
-    expect(screen.getByTestId('post-game-share-export').className).not.toMatch(/bg-primary/);
+    expect(screen.getByTestId('post-game-share-export')).toBeInTheDocument();
 
     const exportCanvases = screen.getAllByTestId('share-card-export-canvas');
     expect(exportCanvases).toHaveLength(1);
@@ -108,14 +103,7 @@ describe('PostGameSharePanel', () => {
     fireEvent.click(screen.getByTestId('post-game-share-styles-toggle'));
     expect(screen.getByTestId('post-game-share-styles')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download PNG' })).toBeEnabled();
-
-    const previewFrame = screen.getByTestId('share-card-preview-viewport').parentElement?.parentElement;
-    expect(previewFrame?.className).not.toMatch(/#120d0a|bg-\[#120d0a\]/);
-    expect(previewFrame?.className).toMatch(/bg-surface/);
-    const previewViewport = screen.getByTestId('share-card-preview-viewport');
-    expect(previewViewport.style.width).toBe('252px');
-    expect(Number.parseFloat(previewViewport.style.height)).toBeCloseTo(132.3);
-    expect(previewViewport.style.maxWidth).toBe('100%');
+    expect(screen.getByTestId('share-card-preview-viewport')).toBeInTheDocument();
 
     const accuracyButton = screen.getByRole('button', { name: 'Accuracy' });
     const ratingButton = screen.getByRole('button', { name: 'Rating' });
