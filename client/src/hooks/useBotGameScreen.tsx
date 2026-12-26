@@ -665,6 +665,17 @@ export function useBotGameScreen() {
     queueIntro();
   };
 
+  // `/bot?start=1` skips the setup screen so the fallback from quick play lands on a board.
+  const autoStartRef = useRef(false);
+  useEffect(() => {
+    if (autoStartRef.current) return;
+    if (searchParams.get('start') !== '1') return;
+    autoStartRef.current = true;
+    handleStartGame();
+    // One-shot on the query flag; handleStartGame is stable for this purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   const handleReset = () => {
     clearPendingBotRequest();
     resetBotChat();

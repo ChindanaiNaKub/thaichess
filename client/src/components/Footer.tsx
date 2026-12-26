@@ -58,7 +58,7 @@ export default function Footer() {
           </a>
         </nav>
 
-        <p className="mt-6 text-center text-xs text-text-dim/80">{t('footer.tagline')}</p>
+        <p className="mt-6 text-center text-xs text-text-dim">{t('footer.tagline')}</p>
       </div>
     </footer>
   );

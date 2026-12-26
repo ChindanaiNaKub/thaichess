@@ -245,7 +245,7 @@ describe('QuickPlay', () => {
     });
 
     expect(screen.getByText('Finding opponent...')).toBeInTheDocument();
-    expect(screen.getByText('7 player(s) in queue')).toBeInTheDocument();
+    expect(screen.getByText('6 more waiting for a game')).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(3000);
@@ -262,7 +262,7 @@ describe('QuickPlay', () => {
     expect(screen.queryByText('Finding opponent...')).not.toBeInTheDocument();
   });
 
-  it('offers an honest bot fallback after 12 seconds of searching', () => {
+  it('offers an honest bot fallback after 5 seconds of searching', () => {
     socketMock.connected = true;
 
     render(<QuickPlay />, { wrapper });
@@ -277,7 +277,12 @@ describe('QuickPlay', () => {
     expect(screen.queryByRole('button', { name: /play bot now/i })).not.toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(12_000);
+      vi.advanceTimersByTime(4_000);
+    });
+    expect(screen.queryByRole('button', { name: /play bot now/i })).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(1_000);
     });
 
     expect(screen.getByText('No opponent yet')).toBeInTheDocument();
@@ -305,7 +310,7 @@ describe('QuickPlay', () => {
     fireEvent.click(screen.getByRole('button', { name: /play bot now/i }));
 
     expect(socketMock.emit).toHaveBeenCalledWith('cancel_matchmaking');
-    expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback&initial=300&increment=0');
+    expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback&start=1&initial=300&increment=0');
   });
 
   it('keeps matchmaking active when the user chooses to keep searching', () => {

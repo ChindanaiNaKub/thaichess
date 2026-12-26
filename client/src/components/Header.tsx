@@ -35,7 +35,7 @@ function MobileMenuSection({
       key={key}
       onClick={() => onNavigate(path)}
       className={`
-        ui-btn-secondary px-3 py-2 text-left text-sm
+        ui-btn-secondary min-h-11 px-3 py-2 text-left text-sm
         ${active === key
           ? 'border-primary/40 bg-primary/12 text-primary-light'
           : ''
@@ -186,7 +186,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
       onClick={() => handleNavigate(path)}
       onMouseEnter={onHover}
       className={`
-        relative px-1 py-0.5 text-sm transition-colors duration-150
+        relative inline-flex min-h-11 items-center px-1 text-sm transition-colors duration-150
         ${isActive
           ? 'text-primary font-semibold'
           : 'text-text-dim hover:text-text-bright'
@@ -208,7 +208,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
         if (!disabled) handleNavigate(path);
       }}
       disabled={disabled}
-      className={`block w-full px-3 py-2 text-left text-sm transition-colors ${
+      className={`flex min-h-11 w-full items-center px-3 text-left text-sm transition-colors ${
         disabled
           ? 'cursor-not-allowed text-text-dim/60'
           : 'text-text-bright hover:bg-surface-hover'

@@ -23,8 +23,6 @@ import {
   getFeedbackClasses,
   getPuzzleFailureDetail,
   getPublicPuzzleTitle,
-  getPuzzleOriginLabel,
-  getPuzzleSourceLabel,
   translatePuzzleContent,
   type PuzzleStatus,
   type StreakFeedback,
@@ -484,9 +482,7 @@ function usePuzzleStreakPageScreen() {
   const streakMessage = feedback.tone === 'failed'
     ? feedback.detail
     : activeHint ?? streakTask;
-  const streakSubMessage = feedback.tone === 'failed'
-    ? streakTask
-    : currentPuzzle?.whyPositionMatters ?? null;
+  const streakSubMessage = feedback.tone === 'failed' ? streakTask : null;
   return (
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
       <Header
@@ -542,7 +538,7 @@ function usePuzzleStreakPageScreen() {
                 data-testid="streak-sidebar-summary"
                 className="ui-card p-4"
               >
-                <h2 className="text-lg font-bold tracking-tight text-text-bright">{t('puzzle.streak_title')}</h2>
+                <h1 className="text-lg font-bold tracking-tight text-text-bright">{t('puzzle.streak_title')}</h1>
                 <p className="mt-1 text-sm leading-relaxed text-text-dim">{t('puzzle.streak_desc')}</p>
 
                 <p className={`relative mt-4 text-sm text-text-dim ${isStreakPulsing ? 'animate-streakPulse' : ''}`}>
@@ -584,11 +580,11 @@ function usePuzzleStreakPageScreen() {
                 <div className={`ui-card p-4 ${getFeedbackClasses(feedback.tone)}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="text-lg font-semibold text-text-bright">{streakTitle}</h3>
+                    <h2 className="text-lg font-semibold text-text-bright">{streakTitle}</h2>
                     <p className="mt-1 text-sm text-text-dim">
                       {t('puzzle.streak_puzzle_label', { number: currentPuzzle?.id ?? solvedCount + 1 })}
                       {' · '}
-                      {feedback.title}
+                      {feedback.tone === 'neutral' ? t('puzzle.streak_prompt_title') : feedback.title}
                       {' · '}
                       {t('puzzle.to_move', { color: currentTurnLabel })}
                     </p>
@@ -609,27 +605,6 @@ function usePuzzleStreakPageScreen() {
                         {': '}
                       </span>
                       {streakSubMessage}
-                    </p>
-                  )}
-
-                  {currentPuzzle && (
-                    <p className="mt-3 text-xs text-text-dim">
-                      {getPuzzleOriginLabel(currentPuzzle, t)}
-                      {' · '}
-                      {getPuzzleSourceLabel(currentPuzzle.source, t)}
-                      {currentPuzzle.sourceGameUrl && (
-                        <>
-                          {' · '}
-                          <a
-                            href={currentPuzzle.sourceGameUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-text hover:text-text-bright underline underline-offset-2"
-                          >
-                            {t('puzzle.source_game_link')}
-                          </a>
-                        </>
-                      )}
                     </p>
                   )}
 
