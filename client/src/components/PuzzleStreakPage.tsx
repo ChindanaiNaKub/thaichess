@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Position, Move, GameState } from '@shared/types';
 import { getLastMoveForView, getLegalMoves, makeMove } from '@shared/engine';
-import { STREAK_SURFACE_PUZZLES, type Puzzle } from '@shared/puzzlesRuntime';
+import type { Puzzle } from '@shared/puzzlesRuntime';
 import { createGameStateFromPuzzle, getForcingMoves, getPliesRemaining, isThemeSatisfied } from '@shared/puzzleSolver';
 import {
   getCheckpointFeedbackTone,
-  getInitialStreakDifficultyScore,
   getNextStreakDifficultyScore,
   getStreakPoints,
   selectNextStreakPuzzle,
+  selectStartingStreakPuzzle,
   STREAK_CHECKPOINT_INTERVAL,
 } from '../lib/puzzleStreak';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
@@ -44,24 +44,12 @@ function usePuzzleStreakPageScreen() {
   const milestoneTimeoutRef = useRef<number | null>(null);
   const streakPulseTimeoutRef = useRef<number | null>(null);
 
-  const createStartingPuzzle = useCallback(() => {
-    const startingDifficultyScore = getInitialStreakDifficultyScore(
+  const createStartingPuzzle = useCallback(() => (
+    selectStartingStreakPuzzle({
       recommendedDifficultyScore,
       attemptCount,
-    );
-    const featuredDraft = STREAK_SURFACE_PUZZLES.find((candidate) =>
-      candidate.reviewStatus !== 'ship' && candidate.tags.includes('candidate-from-photo'),
-    );
-
-    return {
-      startingDifficultyScore,
-      puzzle: featuredDraft ?? selectNextStreakPuzzle({
-        adaptiveDifficultyScore: startingDifficultyScore,
-        solvedCount: 0,
-        recentPuzzleIds: [],
-      }),
-    };
-  }, [attemptCount, recommendedDifficultyScore]);
+    })
+  ), [attemptCount, recommendedDifficultyScore]);
 
   const [currentPuzzle, setCurrentPuzzle] = useState<Puzzle | null>(() => createStartingPuzzle().puzzle);
   const [gameState, setGameState] = useState<GameState | null>(() => (
