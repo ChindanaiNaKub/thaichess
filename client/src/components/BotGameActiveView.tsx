@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { BotChatMessage } from '../lib/botDialogue';
 import { useLgUp } from '../hooks/useLgUp';
 import { useAuth } from '../lib/auth';
+import { getGuestProfile } from '../lib/guestProfile';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
@@ -144,6 +145,7 @@ export function BotGameActiveView({
   const lgUp = useLgUp();
   const { user, loading: authLoading } = useAuth();
   const [peakShareOpen, setPeakShareOpen] = useState(false);
+  const playerAvatarSeed = user?.id ?? getGuestProfile().seed;
   const isPersonalWin = Boolean(
     modalGameOverInfo && modalGameOverInfo.winner && modalGameOverInfo.winner === playerColor,
   );
@@ -173,7 +175,7 @@ export function BotGameActiveView({
             color={botColor}
             playerName={botName}
             botAvatar={selectedBot.avatar}
-            subtitle={botClockSubtitle}
+            detail={botClockSubtitle}
             capturedPieces={botCaptureSummary.pieces}
             materialDelta={botCaptureSummary.material}
           />
@@ -204,8 +206,10 @@ export function BotGameActiveView({
             time={playerColor === 'white' ? gameState.whiteTime : gameState.blackTime}
             isActive={turnStatus.playerToMove && !turnStatus.botThinking && !gameState.gameOver}
             color={playerColor}
-            playerName={`${t('common.you')} (${t(playerColor === 'white' ? 'common.white' : 'common.black')})`}
+            playerName={`${playerDisplayName} (${t(playerColor === 'white' ? 'common.white' : 'common.black')})`}
             subtitle={t(playerColor === 'white' ? 'common.white' : 'common.black')}
+            avatarUrl={user?.image ?? null}
+            avatarSeed={playerAvatarSeed}
             capturedPieces={playerCaptureSummary.pieces}
             materialDelta={playerCaptureSummary.material}
           />
