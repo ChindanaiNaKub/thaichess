@@ -3,6 +3,7 @@ import type { Move, Board, TimeControl, RatingChangeSummary, PieceColor } from '
 import { logError } from '../logger';
 import { db, isSqliteBusyError } from './connection';
 import { getUserByIdFromExecutor } from './auth';
+import { BOT_PERSONAS } from '../../../shared/botPersonas';
 
 export interface SavedGame {
   id: string;
@@ -99,6 +100,7 @@ export async function saveCompletedGame(data: {
   opponentName?: string | null;
   botLevel?: number | null;
   botColor?: PieceColor | null;
+  botId?: string | null;
   whiteRatingBefore?: number | null;
   blackRatingBefore?: number | null;
   whiteRatingAfter?: number | null;
@@ -201,10 +203,10 @@ export async function saveCompletedGame(data: {
         sql: `
           INSERT OR REPLACE INTO games (
             id, white_name, black_name, white_user_id, black_user_id, result, result_reason, rated, game_mode, game_type,
-            opponent_type, opponent_name, bot_level, bot_color, white_rating_before, black_rating_before,
+            opponent_type, opponent_name, bot_level, bot_color, bot_id, white_rating_before, black_rating_before,
             white_rating_after, black_rating_after, time_control_initial, time_control_increment, moves, final_board, move_count, finished_at
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, unixepoch())
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, unixepoch())
         `,
         args: [
           data.id,
@@ -221,6 +223,7 @@ export async function saveCompletedGame(data: {
           data.opponentName?.trim() || null,
           data.botLevel ?? null,
           data.botColor ?? null,
+          data.botId ?? null,
           whiteRatingBefore,
           blackRatingBefore,
           whiteRatingAfter,
@@ -655,15 +658,35 @@ export async function getGameCount(filter: RecentGamesFilter = 'all'): Promise<n
   }
 }
 
+export interface BotRecordStats {
+  botId: string;
+  gamesCount: number;
+  botWins: number;
+  botLosses: number;
+  draws: number;
+  botWinRate: number;
+  playersWhoBeatBot: number;
+}
+
 export interface BotPerformanceStats {
   gamesCount: number;
   winRate: number;
   highestBotLevelDefeated: number | null;
+  bots: BotRecordStats[];
 }
+
+const BOT_PERSONA_ID_BY_NAME = new Map(BOT_PERSONAS.map(persona => [persona.name.toLowerCase(), persona.id]));
+const BOT_PERSONA_ID_BY_LEVEL = new Map(BOT_PERSONAS.map(persona => [persona.engine.level, persona.id]));
 
 function isHumanWinAgainstBot(result: string, botColor: PieceColor | null) {
   if (botColor === 'white') return result === 'black';
   if (botColor === 'black') return result === 'white';
+  return false;
+}
+
+function isBotWinAgainstBot(result: string, botColor: PieceColor | null) {
+  if (botColor === 'white') return result === 'white';
+  if (botColor === 'black') return result === 'black';
   return false;
 }
 
@@ -673,12 +696,41 @@ function parseBotLevel(opponentName: string | null | undefined) {
   return match ? Number(match[1]) : null;
 }
 
+function resolveBotPersonaId(row: {
+  botId: string | null;
+  opponentName: string | null;
+  botLevel: number | null;
+}) {
+  if (row.botId && BOT_PERSONAS.some(persona => persona.id === row.botId)) {
+    return row.botId;
+  }
+  if (row.opponentName) {
+    const matchedByName = BOT_PERSONA_ID_BY_NAME.get(row.opponentName.toLowerCase());
+    if (matchedByName) return matchedByName;
+  }
+  const level = row.botLevel ?? parseBotLevel(row.opponentName);
+  return level === null ? null : BOT_PERSONA_ID_BY_LEVEL.get(level) ?? null;
+}
+
+function createEmptyBotRecord(botId: string): BotRecordStats {
+  return {
+    botId,
+    gamesCount: 0,
+    botWins: 0,
+    botLosses: 0,
+    draws: 0,
+    botWinRate: 0,
+    playersWhoBeatBot: 0,
+  };
+}
+
 export async function getBotPerformanceStats(): Promise<BotPerformanceStats> {
   try {
     const normalizedGameTypeSql = getNormalizedGameTypeSql();
     const result = await db.execute({
       sql: `
-        SELECT result, opponent_name, bot_level, bot_color
+        SELECT result, opponent_name, bot_level, bot_color, bot_id,
+               white_user_id, black_user_id, white_name, black_name
         FROM games
         WHERE finished_at IS NOT NULL AND (${normalizedGameTypeSql}) = 'bot'
       `,
@@ -689,6 +741,11 @@ export async function getBotPerformanceStats(): Promise<BotPerformanceStats> {
       opponentName: row.opponent_name === null || row.opponent_name === undefined ? null : String(row.opponent_name),
       botLevel: row.bot_level === null || row.bot_level === undefined ? null : Number(row.bot_level),
       botColor: row.bot_color === 'black' ? 'black' as const : row.bot_color === 'white' ? 'white' as const : null,
+      botId: row.bot_id === null || row.bot_id === undefined ? null : String(row.bot_id),
+      whiteUserId: row.white_user_id === null || row.white_user_id === undefined ? null : String(row.white_user_id),
+      blackUserId: row.black_user_id === null || row.black_user_id === undefined ? null : String(row.black_user_id),
+      whiteName: row.white_name === null || row.white_name === undefined ? null : String(row.white_name),
+      blackName: row.black_name === null || row.black_name === undefined ? null : String(row.black_name),
     }));
 
     const wins = rows.filter(row => isHumanWinAgainstBot(row.result, row.botColor)).length;
@@ -699,10 +756,45 @@ export async function getBotPerformanceStats(): Promise<BotPerformanceStats> {
       return highest === null ? level : Math.max(highest, level);
     }, null);
 
+    const records = new Map<string, { stats: BotRecordStats; winners: Set<string> }>();
+    for (const persona of BOT_PERSONAS) {
+      records.set(persona.id, {
+        stats: createEmptyBotRecord(persona.id),
+        winners: new Set(),
+      });
+    }
+
+    for (const row of rows) {
+      const botId = resolveBotPersonaId(row);
+      if (!botId) continue;
+      const record = records.get(botId);
+      if (!record) continue;
+
+      record.stats.gamesCount += 1;
+      if (row.result === 'draw') {
+        record.stats.draws += 1;
+      } else if (isBotWinAgainstBot(row.result, row.botColor)) {
+        record.stats.botWins += 1;
+      } else if (isHumanWinAgainstBot(row.result, row.botColor)) {
+        record.stats.botLosses += 1;
+        const winnerKey = row.botColor === 'white'
+          ? row.blackUserId ?? row.blackName
+          : row.whiteUserId ?? row.whiteName;
+        if (winnerKey) record.winners.add(winnerKey);
+      }
+    }
+
+    const bots = [...records.values()].map(({ stats, winners }) => ({
+      ...stats,
+      botWinRate: stats.gamesCount > 0 ? Number(((stats.botWins / stats.gamesCount) * 100).toFixed(1)) : 0,
+      playersWhoBeatBot: winners.size,
+    }));
+
     return {
       gamesCount: rows.length,
       winRate: rows.length > 0 ? Number(((wins / rows.length) * 100).toFixed(1)) : 0,
       highestBotLevelDefeated,
+      bots,
     };
   } catch (err) {
     logError('database_get_bot_performance_stats_failed', err);
@@ -710,6 +802,7 @@ export async function getBotPerformanceStats(): Promise<BotPerformanceStats> {
       gamesCount: 0,
       winRate: 0,
       highestBotLevelDefeated: null,
+      bots: BOT_PERSONAS.map(persona => createEmptyBotRecord(persona.id)),
     };
   }
 }
