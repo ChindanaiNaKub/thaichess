@@ -201,6 +201,18 @@ app.use(express.static(clientDist, {
     }
 
     if (/\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|js|wasm)$/.test(filePath)) {
+      const normalizedPath = filePath.replace(/\\/g, '/');
+      if (normalizedPath.includes('/engines/')) {
+        if (normalizedPath.endsWith('.wasm')) {
+          // The WASM URL is requested with ?v=<package version>, so the bytes at
+          // a given URL never change and can be cached indefinitely.
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else {
+          res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        }
+        return;
+      }
+
       res.setHeader('Cache-Control', 'public, max-age=3600');
     }
   },

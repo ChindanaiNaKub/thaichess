@@ -17,7 +17,7 @@ import {
   type PositionAnalysisResult,
 } from '@shared/engineAdapter';
 import { buildEditorAnalysisRoute, readInlineAnalysisPayload, requestPositionAnalysis } from '../lib/analysis';
-import { requestBrowserPositionAnalysis } from '../lib/browserEngineAnalysis';
+import { requestBrowserPositionAnalysis, warmBrowserEngine } from '../lib/browserEngineAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { resolveAnalysisRouteMode } from '../lib/analysisMode';
@@ -91,6 +91,10 @@ export function useAnalysisPageScreen() {
   const activeMoveRef = useRef<HTMLElement | null>(null);
   const setActiveMoveElement = useCallback((node: HTMLElement | null) => {
     activeMoveRef.current = node;
+  }, []);
+
+  useEffect(() => {
+    warmBrowserEngine();
   }, []);
 
   // Load game from URL params (local) or API
