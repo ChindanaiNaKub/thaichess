@@ -76,10 +76,15 @@ export function SeoHeadManager() {
 
     let cancelled = false;
 
-    void import('@shared/seo').then(({ getPublicSeoRoute, getSeoImageUrl, getOgLocale }) => {
+    const needsPuzzles = location.pathname.startsWith('/puzzle/');
+    void (async () => {
+      const [{ getPublicSeoRoute, getSeoImageUrl, getOgLocale }, puzzleSource] = await Promise.all([
+        import('@shared/seo'),
+        needsPuzzles ? import('@shared/seoPuzzleSource') : Promise.resolve(undefined),
+      ]);
       if (cancelled) return;
 
-      const seo = getPublicSeoRoute(location.pathname, baseUrl);
+      const seo = getPublicSeoRoute(location.pathname, baseUrl, puzzleSource?.seoPuzzleSource);
       const canonicalUrl = new URL(seo.path, `${baseUrl}/`).toString();
       const imageUrl = seo.image ?? getSeoImageUrl(baseUrl);
 
@@ -119,7 +124,7 @@ export function SeoHeadManager() {
       for (const node of existing) {
         node.remove();
       }
-    });
+    })();
 
     return () => {
       cancelled = true;
