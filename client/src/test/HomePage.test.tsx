@@ -335,16 +335,32 @@ describe('HomePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /join a game/i }));
 
     const input = screen.getByPlaceholderText(/enter game code/i);
-    fireEvent.change(input, { target: { value: '  room-abc  ' } });
+    fireEvent.change(input, { target: { value: '  efe4bfd9  ' } });
     fireEvent.click(screen.getByRole('button', { name: /^join$/i }));
 
-    expect(navigateMock).toHaveBeenCalledWith('/game/room-abc');
+    expect(navigateMock).toHaveBeenCalledWith('/game/efe4bfd9');
 
     navigateMock.mockClear();
-    fireEvent.change(input, { target: { value: '  room-enter  ' } });
+    fireEvent.change(input, { target: { value: '  a1b2c3d4-e5f6-4a7b-8c9d-e0f1a2b3c4d5  ' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
-    expect(navigateMock).toHaveBeenCalledWith('/game/room-enter');
+    expect(navigateMock).toHaveBeenCalledWith('/game/a1b2c3d4-e5f6-4a7b-8c9d-e0f1a2b3c4d5');
+  });
+
+  it('shows an inline error instead of navigating for an invalid join code', () => {
+    const Wrapper = createWrapper();
+    render(<HomePage />, { wrapper: Wrapper });
+
+    openCreatePanel();
+    fireEvent.click(screen.getByRole('button', { name: /join a game/i }));
+
+    const input = screen.getByPlaceholderText(/enter game code/i);
+    fireEvent.change(input, { target: { value: 'zzzzzzzz' } });
+    fireEvent.click(screen.getByRole('button', { name: /^join$/i }));
+
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('That game code does not look right. Check it and try again.');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('ignores blank join ids and routes the other main actions', async () => {

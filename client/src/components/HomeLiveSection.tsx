@@ -23,14 +23,23 @@ export function HomeLiveSection({
   deferredContentRef,
 }: HomeLiveSectionProps) {
   const { t } = useTranslation();
-  const showLiveGames = liveGamesLoading || liveGames.length > 0;
+  const showLiveGames = liveGames.length > 0;
+  const showLiveGamesSkeleton = showDeferredContent && liveGamesLoading && liveGames.length === 0;
   const showEmptyChallenge =
     showDeferredContent && !liveGamesLoading && liveGames.length === 0;
 
   return (
     <div ref={deferredContentRef}>
       {showDeferredContent ? (
-        showLiveGames ? (
+        showLiveGamesSkeleton ? (
+          <section
+            aria-hidden="true"
+            data-testid="home-live-games-skeleton"
+            className="deferred-section min-h-[8rem] animate-pulse rounded-xl border border-surface-hover/60 bg-surface-alt/60 p-5"
+          >
+            <div className="h-10 w-40 rounded-lg bg-surface" />
+          </section>
+        ) : showLiveGames ? (
           <Suspense
             fallback={
               <section className="deferred-section min-h-[8rem] rounded-xl border border-surface-hover/60 bg-surface-alt/60 p-5">

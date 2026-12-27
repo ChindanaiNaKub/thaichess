@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { captureProductEvent } from '../lib/analytics';
-import { liveGameRoute, routes } from '../lib/routes';
+import { isValidGameCode, liveGameRoute, routes } from '../lib/routes';
 import { connectSocket, socket } from '../lib/socket';
 import { useTranslation } from '../lib/i18n';
 import { usePublicLiveGames } from '../hooks/usePublicLiveGames';
@@ -197,13 +197,18 @@ export default function HomePage() {
   };
 
   const handleJoinGame = () => {
-    if (!joinId.trim()) {
+    const trimmedJoinId = joinId.trim();
+    if (!trimmedJoinId) {
       setJoinError(t('home.join_prompt'));
+      return;
+    }
+    if (!isValidGameCode(trimmedJoinId)) {
+      setJoinError(t('home.join_invalid'));
       return;
     }
     setJoinError(null);
     captureProductEvent('game_start', { source: 'join' });
-    navigate(liveGameRoute(joinId.trim()));
+    navigate(liveGameRoute(trimmedJoinId));
   };
 
   const openCreatePanel = () => {
