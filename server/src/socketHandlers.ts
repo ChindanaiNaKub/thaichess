@@ -4,6 +4,7 @@ import { logInfo, logWarn } from './logger';
 import type { ServerToClientEvents, ClientToServerEvents, GameRoom, RatingChangeSummary, ClientGameState, ClientMoveGameState } from '../../shared/types';
 import type { GameManager } from './gameManager';
 import type { MatchmakingQueue, QueueEntry } from './matchmaking';
+import { buildLobbyStatus, type OnlinePresence } from './presence';
 import type { MonitoringStore } from './monitoring';
 import type { AuthUser } from './database';
 import {
@@ -194,6 +195,7 @@ interface SocketHandlerDeps {
   io: IoLike;
   gameManager: GameManager;
   matchmaking: MatchmakingQueue;
+  onlinePresence: OnlinePresence;
   socketRateLimiter: SocketRateLimiter;
   ipRateLimiter: SocketRateLimiter;
   monitoring: MonitoringStore;
@@ -389,6 +391,9 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
     const socketIp = getSocketIp(socket);
     deps.monitoring.increment('socket.connected');
     logInfo('socket_connected', { socketId: socket.id, ip: socketIp });
+
+    deps.onlinePresence.connect(socket.data.playerId, socket.id);
+    socket.emit('lobby_status', buildLobbyStatus(deps.onlinePresence, deps.matchmaking));
 
     socket.on('create_game', (payload) => {
       if (!enforceSocketRateLimit(socket, 'create_game', deps, ['socket', 'ip'])) return;
@@ -859,6 +864,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       deps.socketRateLimiter.clearPrefix(`socket:${socket.id}:`);
       deps.monitoring.increment('socket.disconnected');
       logInfo('socket_disconnected', { socketId: socket.id, ip: socketIp });
+      deps.onlinePresence.disconnect(socket.id);
 
       const removedFromQueue = deps.matchmaking.removeFromQueue(socket.id);
       if (removedFromQueue) {

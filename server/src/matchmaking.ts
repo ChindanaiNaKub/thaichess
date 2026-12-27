@@ -1,4 +1,4 @@
-import { TimeControl } from '../../shared/types';
+import { LobbyQueueCount, TimeControl } from '../../shared/types';
 
 export interface QueueEntry {
   socketId: string;
@@ -108,6 +108,24 @@ export class MatchmakingQueue {
       e.timeControl.initial === timeControl.initial &&
       e.timeControl.increment === timeControl.increment
     ).length;
+  }
+
+  getQueueCounts(): LobbyQueueCount[] {
+    const counts = new Map<string, LobbyQueueCount>();
+    for (const entry of this.queue) {
+      const key = `${entry.timeControl.initial}:${entry.timeControl.increment}`;
+      const existing = counts.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        counts.set(key, {
+          initial: entry.timeControl.initial,
+          increment: entry.timeControl.increment,
+          count: 1,
+        });
+      }
+    }
+    return [...counts.values()].sort((a, b) => a.initial - b.initial || a.increment - b.increment);
   }
 
   getEntry(socketId: string): QueueEntry | null {

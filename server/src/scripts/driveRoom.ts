@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { GameManager } from '../gameManager';
 import { MatchmakingQueue } from '../matchmaking';
+import { OnlinePresence } from '../presence';
 import { SocketRateLimiter } from '../security';
 import { MonitoringStore } from '../monitoring';
 import { createSocketConnectionHandler, type IoLike } from '../socketHandlers';
@@ -93,6 +94,7 @@ async function runScenario(scenario: Scenario): Promise<number> {
 
   const gameManager = new GameManager();
   const matchmaking = new MatchmakingQueue();
+  const onlinePresence = new OnlinePresence();
   const socketRateLimiter = new SocketRateLimiter();
   const ipRateLimiter = new SocketRateLimiter();
   const monitoring = new MonitoringStore();
@@ -117,6 +119,7 @@ async function runScenario(scenario: Scenario): Promise<number> {
     io,
     gameManager,
     matchmaking,
+    onlinePresence,
     socketRateLimiter,
     ipRateLimiter,
     monitoring,

@@ -262,6 +262,33 @@ describe('QuickPlay', () => {
     expect(screen.queryByText('Finding opponent...')).not.toBeInTheDocument();
   });
 
+  it('shows live online count and waiting players per time control in the lobby', () => {
+    render(<QuickPlay />, { wrapper });
+
+    const lobbyStatusHandler = socketMock.on.mock.calls.find((call) => call[0] === 'lobby_status')?.[1];
+
+    expect(screen.queryByTestId('lobby-online-status')).not.toBeInTheDocument();
+
+    act(() => {
+      lobbyStatusHandler({
+        onlinePlayers: 4,
+        waiting: [{ initial: 300, increment: 0, count: 2 }],
+      });
+    });
+
+    expect(screen.getByTestId('lobby-online-status')).toHaveTextContent('4 online');
+    expect(screen.getByText('2 waiting')).toBeInTheDocument();
+
+    act(() => {
+      lobbyStatusHandler({ onlinePlayers: 1, waiting: [] });
+    });
+
+    expect(screen.getByTestId('lobby-online-status')).toHaveTextContent(
+      'No one else online yet — start a game',
+    );
+    expect(screen.queryByText('2 waiting')).not.toBeInTheDocument();
+  });
+
   it('offers an honest bot fallback after 5 seconds of searching', () => {
     socketMock.connected = true;
 

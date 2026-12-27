@@ -29,6 +29,19 @@ describe('MatchmakingQueue', () => {
     expect(queue.findMatch('socket-a')?.socketId).toBe('socket-b');
   });
 
+  it('groups waiting players by time control for lobby status', () => {
+    const queue = new MatchmakingQueue();
+
+    queue.addToQueue('socket-a', blitz, { playerId: 'player-a', displayName: 'Player A' });
+    queue.addToQueue('socket-b', blitz, { playerId: 'player-b', displayName: 'Player B' });
+    queue.addToQueue('socket-c', rapid, { playerId: 'player-c', displayName: 'Player C' });
+
+    expect(queue.getQueueCounts()).toEqual([
+      { initial: 300, increment: 0, count: 2 },
+      { initial: 600, increment: 5, count: 1 },
+    ]);
+  });
+
   it('falls back to flexible matching after enough wait time has passed', () => {
     const queue = new MatchmakingQueue();
 
