@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import type { Position, PieceColor, ClientGameState, Move, PlayerPresence, RatingChangeSummary, TimeControl } from '@shared/types';
+import type { Position, PieceColor, ClientGameState, ClientMoveGameState, Move, PlayerPresence, RatingChangeSummary, TimeControl } from '@shared/types';
+import { applyMoveUpdate } from '../lib/liveGameState';
 import { getLastMoveForView, getLegalMoves } from '@shared/engine';
 import { socket, connectSocket } from '../lib/socket';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound, playGameStartSound } from '../lib/sounds';
@@ -174,9 +175,9 @@ export function useGamePageScreen() {
       });
     };
 
-    const handleMoveMade = ({ move, gameState: gs }: { move: Move; gameState: ClientGameState }) => {
+    const handleMoveMade = ({ move, gameState: gs }: { move: Move; gameState: ClientMoveGameState }) => {
       setConnectionState('connected');
-      setGameState(gs);
+      setGameState(prev => applyMoveUpdate(prev, gs, move));
       setLiveError(null);
       clearSelection();
       setArrows([]);

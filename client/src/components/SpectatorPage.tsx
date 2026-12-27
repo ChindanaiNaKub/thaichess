@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import type { Position, PieceColor, ClientGameState, Move } from '@shared/types';
+import type { Position, PieceColor, ClientGameState, ClientMoveGameState, Move } from '@shared/types';
+import { applyMoveUpdate } from '../lib/liveGameState';
 import { getLastMoveForView } from '@shared/engine';
 import { socket, connectSocket } from '../lib/socket';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
@@ -66,8 +67,8 @@ export default function SpectatorPage() {
       setGameState(gs);
     };
 
-    const handleMoveMade = ({ move, gameState: gs }: { move: Move; gameState: ClientGameState }) => {
-      setGameState(gs);
+    const handleMoveMade = ({ move, gameState: gs }: { move: Move; gameState: ClientMoveGameState }) => {
+      setGameState(prev => applyMoveUpdate(prev, gs, move));
       setArrows([]);
       if (gs.isCheck) {
         playCheckSound();
