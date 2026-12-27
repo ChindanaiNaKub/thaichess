@@ -42,6 +42,12 @@ export const routes = {
   openingExplorer: '/openings',
 } as const;
 
+const GAME_CODE_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|[0-9a-f]{8})$/i;
+
+export function isValidGameCode(value: string): boolean {
+  return GAME_CODE_PATTERN.test(value.trim());
+}
+
 export function liveGameRoute(gameId: string): string {
   return `/game/${gameId}`;
 }

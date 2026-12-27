@@ -138,6 +138,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'home.join_desc': 'Open a shared game with a code from a friend.',
   'home.join_placeholder': 'Enter game code...',
   'home.join': 'Join',
+  'home.join_invalid': 'That game code does not look right. Check it and try again.',
   'home.training_start': 'Start puzzle track',
   'home.training_continue': 'Continue training',
   'home.training_progress': '{done}/{total} puzzles completed',

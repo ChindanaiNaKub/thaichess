@@ -134,6 +134,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'home.join_desc': 'เปิดเกมที่เพื่อนแชร์มาด้วยรหัสเกม',
   'home.join_placeholder': 'ใส่รหัสเกม...',
   'home.join': 'เข้าร่วม',
+  'home.join_invalid': 'รหัสเกมไม่ถูกต้อง ตรวจสอบแล้วลองอีกครั้ง',
   'home.training_start': 'เริ่มชุดปริศนา',
   'home.training_continue': 'ฝึกต่อ',
   'home.training_progress': 'สำเร็จแล้ว {done}/{total} ปริศนา',
