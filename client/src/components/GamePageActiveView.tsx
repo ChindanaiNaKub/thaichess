@@ -4,6 +4,9 @@ import type { ClientGameState, Move, PieceColor, Position, TimeControl } from '@
 import { useLgUp } from '../hooks/useLgUp';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
+import BoardActionCaption from './BoardActionCaption';
+import { useBoardActionCaption } from '../hooks/useBoardActionCaption';
+import { formatTimeControl } from '../lib/gamePresentation';
 import type { Arrow } from './Board';
 import Clock from './Clock';
 import ConnectionStatus from './ConnectionStatus';
@@ -438,6 +441,14 @@ export function GamePageActiveView({
   const opponentAvatarSeed = opponentDisplayName;
   const isPersonalWin = Boolean(gameOverInfo && playerColor && gameOverInfo.winner === playerColor);
   const offerGuestConversion = shouldOfferGuestWinConversion(Boolean(user), authLoading);
+  const showCheck = reviewSession.active
+    ? reviewSession.controls.currentState.isCheck
+    : gameState.isCheck;
+  const actionCaption = useBoardActionCaption({
+    t,
+    isCheck: showCheck && !turnState.isViewingHistory,
+    counting: reviewSession.active ? null : gameState.counting,
+  });
 
   return (
     <div ref={containerRef}>
@@ -519,7 +530,16 @@ export function GamePageActiveView({
         statusText={statusText}
         moveCount={moveCount}
         isViewingHistory={turnState.isViewingHistory}
-        showCheckBadge={reviewSession.active ? reviewSession.controls.currentState.isCheck : gameState.isCheck}
+        showCheckBadge={showCheck}
+        tableMeta={
+          <>
+            {timeControl
+              ? `${formatTimeControl(timeControl.initial, timeControl.increment)} · `
+              : null}
+            {gameState.rated ? t('game.rated') : t('game.casual')}
+          </>
+        }
+        boardCaption={<BoardActionCaption caption={actionCaption} />}
         statusHelp={
           !reviewSession.active
           && shouldOfferPieceGuideStatusHelp(

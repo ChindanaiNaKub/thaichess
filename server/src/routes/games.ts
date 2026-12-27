@@ -212,6 +212,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       opponentName: botName,
       botLevel: level,
       botColor,
+      botId: botId ?? null,
       timeControl,
       moves,
       finalBoard,
@@ -285,6 +286,11 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       id,
       gameType: 'local',
     });
+  });
+
+  router.get('/api/bots/stats', async (_req, res) => {
+    const stats = await getCachedBotPerformanceStats();
+    res.json({ bots: stats.bots });
   });
 
   router.get('/api/games/recent', async (_req, res) => {
