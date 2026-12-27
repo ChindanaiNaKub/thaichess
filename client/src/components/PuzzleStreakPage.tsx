@@ -15,6 +15,7 @@ import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } fr
 import { useTranslation } from '../lib/i18n';
 import { usePuzzleProgress, usePuzzleProgressSummary } from '../lib/puzzleProgress';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
+import BoardActionCaption, { type BoardActionCaptionData } from './BoardActionCaption';
 import Header from './Header';
 import Board from './Board';
 import MoveHistory from './MoveHistory';
@@ -74,6 +75,33 @@ function usePuzzleStreakPageScreen() {
   const [hintStage, setHintStage] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [pendingNextPuzzle, setPendingNextPuzzle] = useState<Puzzle | null>(null);
+  const [boardCaption, setBoardCaption] = useState<BoardActionCaptionData | null>(null);
+  const captionCounterRef = useRef(0);
+  const previousStatusRef = useRef<PuzzleStatus>('playing');
+
+  useEffect(() => {
+    const previous = previousStatusRef.current;
+    previousStatusRef.current = status;
+    if (status === previous) return;
+    if (status === 'success') {
+      captionCounterRef.current += 1;
+      const points = feedback.detailParams?.points;
+      setBoardCaption({
+        id: captionCounterRef.current,
+        title: t('puzzle.caption_solved'),
+        detail: typeof points === 'number' ? t('puzzle.streak_points', { points }) : null,
+        tone: 'state',
+      });
+    } else if (status === 'failed') {
+      captionCounterRef.current += 1;
+      setBoardCaption({
+        id: captionCounterRef.current,
+        title: t('puzzle.caption_failed'),
+        detail: feedback.detailText ? translatePuzzleContent(feedback.detailText, t) : null,
+        tone: 'neutral',
+      });
+    }
+  }, [status, t, feedback]);
 
   const clearAutoReplyTimeout = useCallback(() => {
     if (autoReplyTimeoutRef.current !== null) {
@@ -534,7 +562,7 @@ function usePuzzleStreakPageScreen() {
               {currentPuzzle && gameState && (
                 <div
                   data-testid="puzzle-board-frame"
-                  className="w-full lg:w-[min(100%,calc(100dvh-10rem))] xl:w-[min(100%,calc(100dvh-9.25rem))]"
+                  className="relative w-full lg:w-[min(100%,calc(100dvh-10rem))] xl:w-[min(100%,calc(100dvh-9.25rem))]"
                 >
                   <BoardErrorBoundary onRetry={handleRestartStreak}>
                     <Board
@@ -553,6 +581,7 @@ function usePuzzleStreakPageScreen() {
                       disabled={status !== 'playing' || gameState.turn !== currentPuzzle.sideToMove}
                     />
                   </BoardErrorBoundary>
+                  <BoardActionCaption caption={boardCaption} />
                 </div>
               )}
               <div className="mt-2 flex w-full max-w-[520px] flex-wrap gap-2 lg:hidden">

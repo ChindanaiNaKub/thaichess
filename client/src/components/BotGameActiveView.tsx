@@ -8,6 +8,9 @@ import { getGuestProfile } from '../lib/guestProfile';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
+import BoardActionCaption from './BoardActionCaption';
+import { useBoardActionCaption } from '../hooks/useBoardActionCaption';
+import { formatTimeControl } from '../lib/gamePresentation';
 import type { Arrow } from './Board';
 import Clock from './Clock';
 import CountingBoardStrip from './CountingBoardStrip';
@@ -154,6 +157,12 @@ export function BotGameActiveView({
     playerColor === 'white' ? gameState.whiteTime : gameState.blackTime
   ) < CLOCK_CRITICAL_MS;
   const showCounting = Boolean(!gameState.gameOver && counting.label);
+  const showCheck = reviewActive ? review.currentState.isCheck : gameState.isCheck;
+  const actionCaption = useBoardActionCaption({
+    t,
+    isCheck: showCheck && !viewingHistory,
+    counting: reviewActive ? null : gameState.counting,
+  });
 
   return (
     <>
@@ -217,7 +226,9 @@ export function BotGameActiveView({
         statusText={statusText}
         moveCount={moveCount}
         isViewingHistory={viewingHistory}
-        showCheckBadge={reviewActive ? review.currentState.isCheck : gameState.isCheck}
+        showCheckBadge={showCheck}
+        tableMeta={`${formatTimeControl(BOT_GAME_TIME_CONTROL.initial, BOT_GAME_TIME_CONTROL.increment)} · ${levelLabel}`}
+        boardCaption={<BoardActionCaption caption={actionCaption} />}
         statusHelp={
           !reviewActive
           && shouldOfferPieceGuideStatusHelp(moveCount, gameState.isCheck, gameState.gameOver)

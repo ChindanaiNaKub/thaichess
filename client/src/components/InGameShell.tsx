@@ -18,6 +18,9 @@ interface InGameShellProps {
   boardNotice?: ReactNode;
   boardActions?: ReactNode;
   statusHelp?: ReactNode;
+  tableTitle?: ReactNode;
+  tableMeta?: ReactNode;
+  boardCaption?: ReactNode;
 }
 
 export default function InGameShell({
@@ -36,6 +39,9 @@ export default function InGameShell({
   boardNotice = null,
   boardActions = null,
   statusHelp = null,
+  tableTitle = null,
+  tableMeta = null,
+  boardCaption = null,
 }: InGameShellProps) {
   return (
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden" tabIndex={-1}>
@@ -60,6 +66,9 @@ export default function InGameShell({
         boardNotice={boardNotice}
         boardActions={boardActions}
         statusHelp={statusHelp}
+        tableTitle={tableTitle}
+        tableMeta={tableMeta}
+        boardCaption={boardCaption}
       />
     </div>
   );
