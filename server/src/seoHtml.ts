@@ -1,4 +1,5 @@
 import { getOgLocale, getPublicSeoRoute, getSeoImageUrl, type SeoRouteData, type SeoSnapshotBoard, type SeoSnapshotLink, type SeoTextBlock } from '../../shared/seo';
+import { seoPuzzleSource } from '../../shared/seoPuzzleSource';
 
 function escapeHtml(value: string): string {
   return value
@@ -88,7 +89,7 @@ function renderSnapshotHtml(seo: SeoRouteData, baseUrl: string, pageLang: 'en' |
 }
 
 export function renderSeoHtml(template: string, pathname: string, baseUrl: string): string {
-  const seo = getPublicSeoRoute(pathname, baseUrl);
+  const seo = getPublicSeoRoute(pathname, baseUrl, seoPuzzleSource);
   const canonicalUrl = new URL(seo.path, `${baseUrl}/`).toString();
   const imageUrl = seo.image ?? getSeoImageUrl(baseUrl);
   const robots = seo.robots ?? 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
