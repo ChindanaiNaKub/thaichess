@@ -1,9 +1,14 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import GameScreenLayout from '../components/GameScreenLayout';
 import { I18nProvider } from '../lib/i18n';
+import { preloadDetectedTranslations } from '../lib/i18nRuntime';
 
 describe('GameScreenLayout status row', () => {
+  beforeEach(async () => {
+    await preloadDetectedTranslations();
+  });
+
   it('keeps status, check, and move count on one non-wrapping lane without pill chips', () => {
     render(
       <I18nProvider>
@@ -22,9 +27,9 @@ describe('GameScreenLayout status row', () => {
 
     const row = screen.getByTestId('game-status-row');
     expect(row).toContainElement(screen.getByText('White to move'));
-    expect(row).toContainElement(screen.getByText('game.check_status'));
+    expect(row).toContainElement(screen.getByText('Check on board'));
     expect(row).toContainElement(screen.getByTestId('game-move-count'));
-    expect(screen.getByTestId('game-move-count')).toHaveTextContent(/moves\.title\s+12/);
+    expect(screen.getByTestId('game-move-count')).toHaveTextContent(/Moves\s+12/);
     expect(screen.getByRole('button', { name: 'Cancel premove' })).toBeInTheDocument();
   });
 
@@ -46,6 +51,6 @@ describe('GameScreenLayout status row', () => {
 
     const row = screen.getByTestId('game-status-row');
     expect(row).toContainElement(screen.getByTestId('piece-guide-status-help'));
-    expect(screen.getByText('game.check_status')).toBeInTheDocument();
+    expect(screen.getByText('Check on board')).toBeInTheDocument();
   });
 });
