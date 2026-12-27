@@ -23,6 +23,8 @@ const STATIC_APP_PATHS = new Set([
   '/leaderboard',
   '/what-is-makruk',
   '/how-to-play-makruk',
+  '/chess-to-makruk',
+  '/makruk-strategy',
   '/play-makruk-online',
   '/feedback',
   '/fair-play',

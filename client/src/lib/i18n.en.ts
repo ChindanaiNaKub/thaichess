@@ -1452,6 +1452,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'footer.links_label': 'Footer Links',
   'footer.what_is_makruk': 'What Is Makruk?',
   'footer.how_to_play_makruk': 'How to Play Makruk',
+  'footer.makruk_strategy': 'Makruk Strategy Guide',
   'footer.support_desc': 'ThaiChess stays free and ad-free — if you want to help cover costs,',
   'footer.donate': 'Donate',
   'donate.title': 'Support this site',
