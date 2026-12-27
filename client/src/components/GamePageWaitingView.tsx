@@ -29,7 +29,7 @@ export function GamePageWaitingView({
 }: GamePageWaitingViewProps) {
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      <Header />
+      <Header active="play" />
 
       <main id="main-content" className="flex-1 flex items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-md animate-slideUp rounded-xl border border-surface-hover bg-surface-alt p-6 text-center sm:p-8">

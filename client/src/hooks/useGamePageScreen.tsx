@@ -67,7 +67,7 @@ export function useGamePageScreen() {
   const [liveError, setLiveError] = useState<string | null>(null);
   const [showGuide, setShowGuide] = useState(false);
   const [showGameOverModal, setShowGameOverModal] = useState(false);
-  const [rematchState, setRematchState] = useState<'idle' | 'sent' | 'received'>('idle');
+  const [rematchState, setRematchState] = useState<'idle' | 'sent' | 'received' | 'unavailable'>('idle');
   const [connectionState, setConnectionState] = useState<LocalConnectionState>(socket.connected ? 'connected' : 'reconnecting');
   const [localLatencyMs, setLocalLatencyMs] = useState<number | null>(null);
   const [initialInteractionAt] = useState(() => Date.now());
@@ -156,9 +156,14 @@ export function useGamePageScreen() {
       setConnectionState('reconnecting');
     };
 
+    const syncDrawOfferFromState = (gs: Pick<ClientGameState, 'drawOffer' | 'playerColor'>) => {
+      setDrawOffered(Boolean(gs.drawOffer && gs.drawOffer !== gs.playerColor));
+    };
+
     const handleJoined = ({ color, gameState: gs }: { color: PieceColor | null; gameState: ClientGameState }) => {
       setPlayerColor(color);
       setGameState(gs);
+      syncDrawOfferFromState(gs);
       setConnectionState('connected');
       setError(null);
       setLiveError(null);
@@ -167,6 +172,7 @@ export function useGamePageScreen() {
 
     const handleGameState = (gs: ClientGameState) => {
       setConnectionState('connected');
+      syncDrawOfferFromState(gs);
       setGameState(prev => {
         if (prev?.status === 'waiting' && gs.status === 'playing') {
           playGameStartSound();
@@ -178,6 +184,7 @@ export function useGamePageScreen() {
     const handleMoveMade = ({ move, gameState: gs }: { move: Move; gameState: ClientMoveGameState }) => {
       setConnectionState('connected');
       setGameState(prev => applyMoveUpdate(prev, gs, move));
+      syncDrawOfferFromState(gs);
       setLiveError(null);
       clearSelection();
       setArrows([]);
@@ -218,6 +225,7 @@ export function useGamePageScreen() {
 
     const handleOpponentDisconnected = () => {
       setGameState((prev) => updateOpponentPresenceStatus(prev, 'disconnected'));
+      setRematchState((current) => (current === 'sent' || current === 'received' ? 'unavailable' : current));
     };
 
     const handleOpponentReconnected = () => {
@@ -274,7 +282,9 @@ export function useGamePageScreen() {
         return;
       }
       const mapped = mapGameplayErrorMessage(message, latestTRef.current, 'game.load_failed');
-      setRematchState('idle');
+      setRematchState(
+        message === 'Your opponent already left the finished game.' ? 'unavailable' : 'idle',
+      );
       if (
         message === 'Game not found'
         || message === 'Seat taken by another tab.'
@@ -646,7 +656,9 @@ export function useGamePageScreen() {
     ? t('gameover.rematch_incoming')
     : rematchState === 'sent'
       ? t('gameover.rematch_waiting')
-      : null;
+      : rematchState === 'unavailable'
+        ? t('gameover.rematch_opponent_left')
+        : null;
   const reportLabel = reportMutation.isPending
     ? t('common.sending')
     : reportMutation.isSuccess
@@ -695,7 +707,7 @@ export function useGamePageScreen() {
       rematch={{
         label: rematchLabel,
         notice: rematchNotice,
-        disabled: rematchState === 'sent',
+        disabled: rematchState === 'sent' || rematchState === 'unavailable',
       }}
       reporting={{
         allowed: canReportOpponent,
