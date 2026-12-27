@@ -12,6 +12,7 @@
     "audit:puzzle-candidates": "nub src/scripts/auditPuzzleCandidates.ts",
     "export:puzzle-sources": "nub src/scripts/exportPuzzleSources.ts",
     "generate:puzzle-candidates": "nub src/scripts/generatePuzzleCandidates.ts",
+    "generate:game-puzzles": "nub src/scripts/generateGamePuzzles.ts",
     "generate:selfplay": "nub src/scripts/generateSelfPlayGames.ts",
     "generate:puzzle-loop": "nub src/scripts/runPuzzleLoop.ts",
     "validate:puzzles": "nub src/scripts/validatePuzzles.ts",
