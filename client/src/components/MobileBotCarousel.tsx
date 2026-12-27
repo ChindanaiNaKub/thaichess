@@ -1,7 +1,9 @@
 import React, { useRef, useState, useEffect } from 'react';
 import type { BotPersona } from '@shared/botPersonas';
 import { getBotPublicStrengthLabel } from '@shared/botEngine';
+import type { BotRecordStats } from '../queries/games';
 import BotAvatar from './BotAvatar';
+import { BotRecordLine } from './BotRecordSummary';
 
 interface MobileBotCarouselProps {
   personas: readonly BotPersona[];
@@ -11,6 +13,7 @@ interface MobileBotCarouselProps {
   getBotTranslation: (_botId: string, _field: string) => string;
   /** Carousel for featured (≤5); list for the full roster. */
   layout?: 'carousel' | 'list';
+  botRecords?: Record<string, BotRecordStats>;
 }
 
 export default function MobileBotCarousel({
@@ -20,6 +23,7 @@ export default function MobileBotCarousel({
   t,
   getBotTranslation,
   layout = 'carousel',
+  botRecords,
 }: MobileBotCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
@@ -161,6 +165,9 @@ export default function MobileBotCarousel({
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold text-text-bright">{persona.name}</div>
                   <div className="truncate text-xs text-text-dim">{getBotTranslation(persona.id, 'title') || persona.title}</div>
+                  <div className="mt-0.5 truncate">
+                    <BotRecordLine stats={botRecords?.[persona.id]} t={t} />
+                  </div>
                 </div>
                 <div className="shrink-0 text-right">
                   <div className="text-[0.7rem] font-semibold text-text-dim">
@@ -235,6 +242,9 @@ export default function MobileBotCarousel({
               <p className="mt-4 line-clamp-2 text-base font-medium italic text-text">
                 "{hook}"
               </p>
+              <div className="mt-2">
+                <BotRecordLine stats={botRecords?.[persona.id]} t={t} />
+              </div>
             </button>
           );
         })}

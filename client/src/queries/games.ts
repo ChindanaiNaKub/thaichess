@@ -23,10 +23,21 @@ export interface GameEntry {
   finished_at: number;
 }
 
+export interface BotRecordStats {
+  botId: string;
+  gamesCount: number;
+  botWins: number;
+  botLosses: number;
+  draws: number;
+  botWinRate: number;
+  playersWhoBeatBot: number;
+}
+
 export interface BotPerformanceStats {
   gamesCount: number;
   winRate: number;
   highestBotLevelDefeated: number | null;
+  bots: BotRecordStats[];
 }
 
 export interface GamesResponse {
@@ -65,6 +76,28 @@ export function gamesQueryOptions(
     queryFn: () => fetchGames(page, limit, filter),
     placeholderData: keepPreviousData, // Keep showing old data while fetching new page
     staleTime: 1000 * 60, // Games list stays fresh for 1 minute
+  });
+}
+
+export interface BotStatsResponse {
+  bots: BotRecordStats[];
+}
+
+async function fetchBotStats(): Promise<BotStatsResponse> {
+  const response = await fetch('/api/bots/stats');
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch bot stats: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export function botStatsQueryOptions() {
+  return queryOptions({
+    queryKey: ['bots', 'stats'],
+    queryFn: fetchBotStats,
+    staleTime: 1000 * 60,
   });
 }
 
