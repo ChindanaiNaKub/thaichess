@@ -33,6 +33,29 @@ describe('GameScreenLayout status row', () => {
     expect(screen.getByRole('button', { name: 'Cancel premove' })).toBeInTheDocument();
   });
 
+  it('frames the board as a table with a plaque and an overlaid action caption', () => {
+    render(
+      <I18nProvider>
+        <GameScreenLayout
+          topPanel={<div>top</div>}
+          board={<div>board</div>}
+          bottomPanel={<div>bottom</div>}
+          sidePanel={<div>side</div>}
+          statusText="White to move"
+          moveCount={3}
+          tableMeta="10+0 · Rated"
+          boardCaption={<div data-testid="caption-slot">Check</div>}
+        />
+      </I18nProvider>,
+    );
+
+    const table = screen.getByTestId('game-table');
+    expect(table).toContainElement(screen.getByTestId('game-table-plaque'));
+    expect(table).toContainElement(screen.getByTestId('game-board-frame'));
+    expect(screen.getByTestId('game-table-plaque')).toHaveTextContent('10+0 · Rated');
+    expect(screen.getByTestId('game-board-frame')).toContainElement(screen.getByTestId('caption-slot'));
+  });
+
   it('surfaces Piece Guide in the status lane when statusHelp is provided', () => {
     render(
       <I18nProvider>

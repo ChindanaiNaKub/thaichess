@@ -401,6 +401,10 @@
     animation: streakPulse 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  .board-action-caption {
+    animation: boardActionCaption 1.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   /* Eval bar */
   .eval-bar {
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -530,6 +534,18 @@
     background: color-mix(in oklab, var(--color-surface) 88%, transparent);
   }
 
+  /* Felt table under the board, clocks, and status lane — a rimmed surface, not a SaaS card. */
+  .game-table {
+    border: 1px solid oklch(0.42 0.02 65 / 0.5);
+    background:
+      radial-gradient(ellipse at 50% 42%, oklch(0.27 0.018 65 / 0.7), transparent 72%),
+      linear-gradient(180deg, oklch(0.235 0.015 65 / 0.92), oklch(0.2 0.014 65 / 0.95));
+    box-shadow:
+      inset 0 0 0 1px oklch(0.5 0.025 70 / 0.16),
+      inset 0 1px 0 oklch(0.68 0.03 70 / 0.08),
+      0 16px 36px oklch(0.08 0.02 65 / 0.32);
+  }
+
   .ui-eyebrow {
     font-size: 0.7rem;
     font-weight: 700;
@@ -653,6 +669,19 @@
     100% {
       transform: scale(1);
       box-shadow: 0 0 0 rgba(92, 160, 26, 0);
+    }
+  }
+
+  @keyframes boardActionCaption {
+    0% { opacity: 0; transform: translateY(6px) scale(0.96); }
+    12% { opacity: 1; transform: translateY(0) scale(1); }
+    78% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-4px) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .board-action-caption {
+      animation: none;
     }
   }
 
