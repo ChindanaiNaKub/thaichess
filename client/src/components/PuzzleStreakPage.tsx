@@ -38,7 +38,6 @@ function usePuzzleStreakPageScreen() {
   const { recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted } = usePuzzleProgress();
   const { recommendedDifficultyScore, attemptCount } = usePuzzleProgressSummary();
   const autoReplyTimeoutRef = useRef<number | null>(null);
-  const advanceTimeoutRef = useRef<number | null>(null);
   const scoreFlashTimeoutRef = useRef<number | null>(null);
   const milestoneTimeoutRef = useRef<number | null>(null);
   const streakPulseTimeoutRef = useRef<number | null>(null);
@@ -74,18 +73,12 @@ function usePuzzleStreakPageScreen() {
   const [_hintUsed, setHintUsed] = useState(false);
   const [hintStage, setHintStage] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [pendingNextPuzzle, setPendingNextPuzzle] = useState<Puzzle | null>(null);
 
   const clearAutoReplyTimeout = useCallback(() => {
     if (autoReplyTimeoutRef.current !== null) {
       window.clearTimeout(autoReplyTimeoutRef.current);
       autoReplyTimeoutRef.current = null;
-    }
-  }, []);
-
-  const clearAdvanceTimeout = useCallback(() => {
-    if (advanceTimeoutRef.current !== null) {
-      window.clearTimeout(advanceTimeoutRef.current);
-      advanceTimeoutRef.current = null;
     }
   }, []);
 
@@ -116,6 +109,7 @@ function usePuzzleStreakPageScreen() {
     setHintUsed(false);
     setHintStage(0);
     setShowHint(false);
+    setPendingNextPuzzle(null);
     setFeedback({
       tone: 'neutral',
       titleKey: 'puzzle.streak_prompt_title',
@@ -126,10 +120,9 @@ function usePuzzleStreakPageScreen() {
   useEffect(() => {
     return () => {
       clearAutoReplyTimeout();
-      clearAdvanceTimeout();
       clearTransientTimeouts();
     };
-  }, [clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts]);
+  }, [clearAutoReplyTimeout, clearTransientTimeouts]);
 
   useEffect(() => {
     if (!currentPuzzle) return;
@@ -176,7 +169,6 @@ function usePuzzleStreakPageScreen() {
 
   const restartStreakState = useCallback(() => {
     clearAutoReplyTimeout();
-    clearAdvanceTimeout();
     clearTransientTimeouts();
 
     const nextStart = createStartingPuzzle();
@@ -188,14 +180,14 @@ function usePuzzleStreakPageScreen() {
     setScoreFlash(null);
     setMilestoneTone(null);
     setIsStreakPulsing(false);
+    setPendingNextPuzzle(null);
     loadPuzzle(nextStart.puzzle);
-  }, [clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, createStartingPuzzle, loadPuzzle]);
+  }, [clearAutoReplyTimeout, clearTransientTimeouts, createStartingPuzzle, loadPuzzle]);
 
   const endStreak = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
     if (!currentPuzzle) return;
 
     clearAutoReplyTimeout();
-    clearAdvanceTimeout();
     clearTransientTimeouts();
 
     const nextDifficultyScore = getNextStreakDifficultyScore(adaptiveDifficultyScore, 'failed', streak);
@@ -208,13 +200,12 @@ function usePuzzleStreakPageScreen() {
       detailText: getPuzzleFailureDetail(currentPuzzle, attemptedMove),
     });
     void recordPuzzleFailed(currentPuzzle.id);
-  }, [adaptiveDifficultyScore, clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed, streak]);
+  }, [adaptiveDifficultyScore, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed, streak]);
 
   const registerWrongStreakAttempt = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
     if (!currentPuzzle) return;
 
     clearAutoReplyTimeout();
-    clearAdvanceTimeout();
     clearTransientTimeouts();
 
     setStatus('playing');
@@ -228,12 +219,10 @@ function usePuzzleStreakPageScreen() {
       detailText: getPuzzleFailureDetail(currentPuzzle, attemptedMove),
     });
     void recordPuzzleFailed(currentPuzzle.id);
-  }, [clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed]);
+  }, [clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed]);
 
   const finishStreakPuzzle = useCallback(() => {
     if (!currentPuzzle) return;
-
-    clearAdvanceTimeout();
 
     const nextStreak = streak + 1;
     const pointsEarned = getStreakPoints(currentPuzzle, nextStreak);
@@ -266,16 +255,10 @@ function usePuzzleStreakPageScreen() {
     showMilestone(getCheckpointFeedbackTone(nextSolvedCount, adaptiveDifficultyScore, nextDifficultyScore));
     playGameOverSound();
     void markPuzzleCompleted(currentPuzzle.id);
-
-    advanceTimeoutRef.current = window.setTimeout(() => {
-      loadPuzzle(nextPuzzle);
-      advanceTimeoutRef.current = null;
-    }, 420);
+    setPendingNextPuzzle(nextPuzzle);
   }, [
     adaptiveDifficultyScore,
-    clearAdvanceTimeout,
     currentPuzzle,
-    loadPuzzle,
     markPuzzleCompleted,
     recentPuzzleIds,
     score,
@@ -362,6 +345,7 @@ function usePuzzleStreakPageScreen() {
             setGameState(newState);
             setSelectedSquare(null);
             setLegalMoves([]);
+            setShowHint(false);
 
             const lastMove = newState.moveHistory[newState.moveHistory.length - 1];
             if (newState.isCheck) playCheckSound();
@@ -411,6 +395,7 @@ function usePuzzleStreakPageScreen() {
         setGameState(newState);
         setSelectedSquare(null);
         setLegalMoves([]);
+        setShowHint(false);
 
         const lastMove = newState.moveHistory[newState.moveHistory.length - 1];
         if (newState.isCheck) playCheckSound();
@@ -430,6 +415,11 @@ function usePuzzleStreakPageScreen() {
     restartStreakState();
   }, [restartStreakState]);
 
+  const handleAdvanceStreak = useCallback(() => {
+    if (!pendingNextPuzzle) return;
+    loadPuzzle(pendingNextPuzzle);
+  }, [loadPuzzle, pendingNextPuzzle]);
+
   const handleStreakHint = useCallback(() => {
     if (!currentPuzzle || status !== 'playing') return;
 
@@ -437,7 +427,6 @@ function usePuzzleStreakPageScreen() {
     setHintUsed(true);
     setHintStage(nextHintStage);
     setShowHint(true);
-    window.setTimeout(() => setShowHint(false), 3000);
   }, [currentPuzzle, hintStage, status]);
 
   const getLastMove = (): Move | null => {
@@ -640,6 +629,15 @@ function usePuzzleStreakPageScreen() {
                     >
                       ↺ {t('common.new_game')}
                     </button>
+                    {status === 'success' && pendingNextPuzzle && (
+                      <button
+                        type="button"
+                        onClick={handleAdvanceStreak}
+                        className="button-accent-contrast rounded-[0.6rem] px-3 py-2 text-sm font-bold"
+                      >
+                        {t('puzzle.next')} →
+                      </button>
+                    )}
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-text-dim">
                     {activeHint ? `${t('puzzle.hint')} ${hintStage}` : t('puzzle.hint_nudge')}

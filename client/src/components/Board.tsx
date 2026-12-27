@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, memo, type CSSProperties, type MouseEvent, type TouchEvent } from 'react';
 import type { Board as BoardType, Position, PieceColor, Move, Piece } from '@shared/types';
 import { getBoardFileLabel, getBoardRankLabel } from '../lib/boardNotation';
+import { getPieceColorKey, getPieceNameKey } from '../lib/pieceLabels';
 import { translate, type Language } from '../lib/i18nRuntime';
 import { useCurrentLanguage } from '../lib/i18n';
 import { useBoardAppearance } from '../lib/pieceStyle';
@@ -86,12 +87,16 @@ const BoardSquare = memo(function BoardSquare({
 
   const hasCapture = legal && piece !== null;
   const animationClass = animationState ? `piece-${animationState}ing` : '';
+  const coordinateLabel = `${getBoardFileLabel(boardCol, lang)}${getBoardRankLabel(boardRow)}`;
+  const squareLabel = piece
+    ? `${coordinateLabel}, ${translate(getPieceNameKey(piece.type), undefined, lang)}, ${translate(getPieceColorKey(piece.color), undefined, lang)}`
+    : coordinateLabel;
 
   return (
     <div
       role="button"
       tabIndex={0}
-      aria-label={`${getBoardFileLabel(boardCol, lang)}${getBoardRankLabel(boardRow)}`}
+      aria-label={squareLabel}
       className={`absolute ${classes.join(' ')} select-none`}
       data-testid={`board-square-${boardRow}-${boardCol}`}
       style={{

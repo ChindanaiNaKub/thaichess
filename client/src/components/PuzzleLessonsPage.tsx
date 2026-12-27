@@ -147,6 +147,7 @@ function usePuzzleLessonsPageScreen() {
               type="button"
               key={f}
               onClick={() => setFilter(f)}
+              aria-pressed={filter === f}
               className={`rounded-[0.6rem] px-3 py-2 text-sm font-medium transition-colors ${
                 filter === f
                   ? 'border border-accent/40 bg-accent/15 text-text-bright'
@@ -164,6 +165,7 @@ function usePuzzleLessonsPageScreen() {
             <button
               type="button"
               onClick={() => setThemeFilter('all')}
+              aria-pressed={themeFilter === 'all'}
               className={`rounded-[0.6rem] px-3 py-1.5 text-sm transition-colors ${
                 themeFilter === 'all'
                   ? 'border border-accent/40 bg-accent/15 text-text-bright'
@@ -177,6 +179,7 @@ function usePuzzleLessonsPageScreen() {
                 type="button"
                 key={theme}
                 onClick={() => setThemeFilter(theme)}
+                aria-pressed={themeFilter === theme}
                 className={`rounded-[0.6rem] px-3 py-1.5 text-sm transition-colors ${
                   themeFilter === theme
                     ? 'border border-accent/40 bg-accent/15 text-text-bright'
