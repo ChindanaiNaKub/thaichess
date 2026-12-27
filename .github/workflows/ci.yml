@@ -39,8 +39,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -52,9 +50,7 @@ jobs:
         run: npm ci
 
       - name: Run client unit and integration tests
-        env:
-          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
-        run: node scripts/run-affected-tests.mjs client
+        run: npm run test:run --workspace=client
 
   test-server:
     name: Unit Tests - Server
@@ -63,8 +59,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -76,9 +70,7 @@ jobs:
         run: npm ci
 
       - name: Run server unit and integration tests
-        env:
-          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
-        run: node scripts/run-affected-tests.mjs server
+        run: npm run test --workspace=server
 
       - name: Validate server puzzle data
         run: npm run validate:puzzles --workspace=server
