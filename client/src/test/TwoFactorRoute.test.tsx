@@ -64,10 +64,6 @@ vi.mock('../lib/perfDebug', () => ({
   logClientPerfEvent: vi.fn(),
 }));
 
-vi.mock('../components/FeedbackWidget', () => ({
-  default: () => null,
-}));
-
 describe('TwoFactorRoute', () => {
   beforeEach(() => {
     navigateMock.mockReset();
