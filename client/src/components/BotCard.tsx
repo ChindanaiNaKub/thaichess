@@ -1,7 +1,9 @@
 import { memo } from 'react';
 import { DEFAULT_BOT_PERSONA_ID, type BotPersona } from '@shared/botPersonas';
 import { getBotPublicStrengthLabel } from '@shared/botEngine';
+import type { BotRecordStats } from '../queries/games';
 import BotAvatar from './BotAvatar';
+import { BotRecordLine } from './BotRecordSummary';
 
 interface BotCardProps {
   persona: BotPersona;
@@ -11,6 +13,7 @@ interface BotCardProps {
   getBotTranslation: (_botId: string, _field: string) => string;
   index?: number;
   recommended?: boolean;
+  stats?: BotRecordStats;
 }
 
 function BotCard({
@@ -21,6 +24,7 @@ function BotCard({
   getBotTranslation,
   index = 0,
   recommended = persona.id === DEFAULT_BOT_PERSONA_ID,
+  stats,
 }: BotCardProps) {
   const hook = getBotTranslation(persona.id, 'hook') || persona.personalityHook;
   const difficultyLabel = getBotPublicStrengthLabel(persona.engine.level);
@@ -57,6 +61,9 @@ function BotCard({
                 {t('bot.recommended')}
               </span>
             )}
+          </div>
+          <div className="mt-1.5">
+            <BotRecordLine stats={stats} t={t} />
           </div>
         </div>
       </div>

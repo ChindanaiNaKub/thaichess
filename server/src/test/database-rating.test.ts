@@ -383,10 +383,167 @@ describe('database rated game persistence', () => {
     expect(ratedCount).toBe(1);
     expect(casualCount).toBe(1);
     expect(botCount).toBe(1);
-    expect(botStats).toEqual({
+    expect(botStats).toMatchObject({
       gamesCount: 1,
       winRate: 100,
       highestBotLevelDefeated: 3,
+    });
+    expect(botStats.bots.find(bot => bot.botId === 'krailert')).toEqual({
+      botId: 'krailert',
+      gamesCount: 1,
+      botWins: 0,
+      botLosses: 1,
+      draws: 0,
+      botWinRate: 0,
+      playersWhoBeatBot: 1,
+    });
+  });
+
+  it('aggregates per-bot wins, losses, draws, and distinct players who beat each bot', async () => {
+    const database = await import('../database');
+
+    await database.initDatabase();
+
+    await database.upsertUserByEmail({
+      id: 'player-one',
+      email: 'player-one@example.com',
+      role: 'user',
+    });
+    await database.upsertUserByEmail({
+      id: 'player-two',
+      email: 'player-two@example.com',
+      role: 'user',
+    });
+
+    await database.saveCompletedGame({
+      id: 'bot-record-loss-1',
+      result: 'white',
+      resultReason: 'checkmate',
+      whiteName: 'Player One',
+      blackName: 'Ajarn Krailert',
+      whiteUserId: 'player-one',
+      blackUserId: null,
+      rated: false,
+      gameMode: 'bot',
+      gameType: 'bot',
+      opponentType: 'bot',
+      opponentName: 'Ajarn Krailert',
+      botLevel: 12,
+      botColor: 'black',
+      botId: 'ajarn-krailert',
+      timeControl: { initial: 600, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 30,
+    });
+
+    await database.saveCompletedGame({
+      id: 'bot-record-loss-2',
+      result: 'black',
+      resultReason: 'resignation',
+      whiteName: 'Ajarn Krailert',
+      blackName: 'Player Two',
+      whiteUserId: null,
+      blackUserId: 'player-two',
+      rated: false,
+      gameMode: 'bot',
+      gameType: 'bot',
+      opponentType: 'bot',
+      opponentName: 'Ajarn Krailert',
+      botLevel: 12,
+      botColor: 'white',
+      botId: 'ajarn-krailert',
+      timeControl: { initial: 600, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 26,
+    });
+
+    await database.saveCompletedGame({
+      id: 'bot-record-loss-repeat',
+      result: 'white',
+      resultReason: 'checkmate',
+      whiteName: 'Player One',
+      blackName: 'Ajarn Krailert',
+      whiteUserId: 'player-one',
+      blackUserId: null,
+      rated: false,
+      gameMode: 'bot',
+      gameType: 'bot',
+      opponentType: 'bot',
+      opponentName: 'Ajarn Krailert',
+      botLevel: 12,
+      botColor: 'black',
+      botId: 'ajarn-krailert',
+      timeControl: { initial: 600, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 34,
+    });
+
+    await database.saveCompletedGame({
+      id: 'bot-record-bot-win',
+      result: 'black',
+      resultReason: 'checkmate',
+      whiteName: 'Player One',
+      blackName: 'Saman Noi',
+      whiteUserId: 'player-one',
+      blackUserId: null,
+      rated: false,
+      gameMode: 'bot',
+      gameType: 'bot',
+      opponentType: 'bot',
+      opponentName: 'Saman Noi',
+      botLevel: 1,
+      botColor: 'black',
+      botId: 'saman-noi',
+      timeControl: { initial: 600, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 20,
+    });
+
+    await database.saveCompletedGame({
+      id: 'bot-record-draw',
+      result: 'draw',
+      resultReason: 'draw_agreement',
+      whiteName: 'Saman Noi',
+      blackName: 'Player Two',
+      whiteUserId: null,
+      blackUserId: 'player-two',
+      rated: false,
+      gameMode: 'bot',
+      gameType: 'bot',
+      opponentType: 'bot',
+      opponentName: 'Saman Noi',
+      botLevel: 1,
+      botColor: 'white',
+      botId: 'saman-noi',
+      timeControl: { initial: 600, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 40,
+    });
+
+    const botStats = await database.getBotPerformanceStats();
+
+    expect(botStats.bots.find(bot => bot.botId === 'ajarn-krailert')).toEqual({
+      botId: 'ajarn-krailert',
+      gamesCount: 3,
+      botWins: 0,
+      botLosses: 3,
+      draws: 0,
+      botWinRate: 0,
+      playersWhoBeatBot: 2,
+    });
+    expect(botStats.bots.find(bot => bot.botId === 'saman-noi')).toEqual({
+      botId: 'saman-noi',
+      gamesCount: 2,
+      botWins: 1,
+      botLosses: 0,
+      draws: 1,
+      botWinRate: 50,
+      playersWhoBeatBot: 0,
     });
   });
 

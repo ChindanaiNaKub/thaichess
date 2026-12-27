@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DEFAULT_BOT_PERSONA_ID, getBotPersonaById } from '@shared/botPersonas';
 import { getBotPublicStrengthLabel } from '@shared/botEngine';
@@ -38,6 +39,7 @@ import { useReviewCopy } from '../lib/reviewCopy';
 import { useToast } from '../lib/toast';
 import { getCapturedSummary } from '../lib/capturedSummary';
 import { useSaveBotGameMutation } from '../queries/botGames';
+import { botStatsQueryOptions } from '../queries/games';
 import type { Arrow } from '../components/Board';
 import { BotGameActiveView } from '../components/BotGameActiveView';
 import { BotGameSetupView } from '../components/BotGameSetupView';
@@ -67,6 +69,17 @@ export function useBotGameScreen() {
   const [sideChoice, setSideChoice] = useState<SideChoice>('white');
   const [gameState, setGameState] = useState<GameState>(() => createInitialGameState(playTimeMs, playTimeMs));
   const [showDetails, setShowDetails] = useState(false);
+  const { data: botStatsData } = useQuery({
+    ...botStatsQueryOptions(),
+    enabled: !gameStarted,
+  });
+  const botRecords = useMemo(() => {
+    const records: Record<string, NonNullable<typeof botStatsData>['bots'][number]> = {};
+    for (const record of botStatsData?.bots ?? []) {
+      records[record.botId] = record;
+    }
+    return records;
+  }, [botStatsData]);
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [legalMoves, setLegalMoves] = useState<Position[]>([]);
   const [gameOverInfo, setGameOverInfo] = useState<{ reason: string; winner: PieceColor | null } | null>(null);
@@ -745,6 +758,7 @@ export function useBotGameScreen() {
         difficultyLabel={difficultyLabel}
         estimatedEloLabel={estimatedEloLabel}
         setupIntroPreview={setupIntroPreview}
+        botRecords={botRecords}
         onSelectBot={setSelectedBotId}
         onSideChange={setSideChoice}
         onToggleDetails={() => setShowDetails(!showDetails)}

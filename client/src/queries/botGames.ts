@@ -40,6 +40,7 @@ export function useSaveBotGameMutation() {
     onSuccess: () => {
       // Bot games are persisted into the shared history/stats surfaces.
       void queryClient.invalidateQueries({ queryKey: ['games'] });
+      void queryClient.invalidateQueries({ queryKey: ['bots'] });
       void queryClient.invalidateQueries({ queryKey: ['stats'] });
       void queryClient.invalidateQueries({ queryKey: ['openings'] });
     },

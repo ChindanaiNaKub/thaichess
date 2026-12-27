@@ -10,6 +10,7 @@ import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
 import { puzzleRoute, routes } from '../lib/routes';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
+import BoardActionCaption, { type BoardActionCaptionData } from './BoardActionCaption';
 import Header from './Header';
 import Board from './Board';
 import MoveHistory from './MoveHistory';
@@ -57,6 +58,9 @@ function usePuzzlePlayerScreen() {
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [legalMoves, setLegalMoves] = useState<Position[]>([]);
   const [status, setStatus] = useState<PuzzleStatus>('playing');
+  const [boardCaption, setBoardCaption] = useState<BoardActionCaptionData | null>(null);
+  const captionCounterRef = useRef(0);
+  const previousStatusRef = useRef<PuzzleStatus>('playing');
   const [hintUsed, setHintUsed] = useState(false);
   const [hintStage, setHintStage] = useState(0);
   const [showHint, setShowHint] = useState(false);
@@ -120,6 +124,29 @@ function usePuzzlePlayerScreen() {
     markCompleted();
     playGameOverSound();
   }, [markCompleted, puzzleId]);
+
+  useEffect(() => {
+    const previous = previousStatusRef.current;
+    previousStatusRef.current = status;
+    if (status === previous) return;
+    if (status === 'success') {
+      captionCounterRef.current += 1;
+      setBoardCaption({
+        id: captionCounterRef.current,
+        title: t('puzzle.caption_solved'),
+        detail: hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'),
+        tone: 'state',
+      });
+    } else if (status === 'failed') {
+      captionCounterRef.current += 1;
+      setBoardCaption({
+        id: captionCounterRef.current,
+        title: t('puzzle.caption_failed'),
+        detail: failureDetail ? translatePuzzleContent(failureDetail, t) : null,
+        tone: 'neutral',
+      });
+    }
+  }, [status, t, hintUsed, failureDetail]);
 
   const failPuzzle = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
     if (!puzzle) return;
@@ -495,22 +522,25 @@ function usePuzzlePlayerScreen() {
         <div className="mx-auto flex h-full min-h-0 w-full max-w-[1280px] flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-stretch">
           <div className="flex min-h-0 flex-col items-center justify-center gap-3 lg:overflow-hidden">
             {activeGameState && (
-              <BoardErrorBoundary onRetry={handleRetry}>
-                <Board
-                  board={activeGameState.board}
-                  className="max-w-full lg:h-full lg:w-auto lg:max-h-[calc(100dvh-9.5rem)]"
-                  playerColor={puzzle.sideToMove}
-                  isMyTurn={status === 'playing' && !isReviewingPosition && activeGameState.turn === puzzle.sideToMove}
-                  legalMoves={legalMoves}
-                  selectedSquare={selectedSquare || hintSquare}
-                  lastMove={getLastMove(activeGameState)}
-                  isCheck={activeGameState.isCheck}
-                  checkSquare={getCheckSquare(activeGameState)}
-                  onSquareClick={handleSquareClick}
-                  onPieceDrop={handlePieceDrop}
-                  disabled={status !== 'playing' || isReviewingPosition || activeGameState.turn !== puzzle.sideToMove}
-                />
-              </BoardErrorBoundary>
+              <div className="relative flex min-h-0 min-w-0 max-w-full items-center justify-center">
+                <BoardErrorBoundary onRetry={handleRetry}>
+                  <Board
+                    board={activeGameState.board}
+                    className="max-w-full lg:h-full lg:w-auto lg:max-h-[calc(100dvh-9.5rem)]"
+                    playerColor={puzzle.sideToMove}
+                    isMyTurn={status === 'playing' && !isReviewingPosition && activeGameState.turn === puzzle.sideToMove}
+                    legalMoves={legalMoves}
+                    selectedSquare={selectedSquare || hintSquare}
+                    lastMove={getLastMove(activeGameState)}
+                    isCheck={activeGameState.isCheck}
+                    checkSquare={getCheckSquare(activeGameState)}
+                    onSquareClick={handleSquareClick}
+                    onPieceDrop={handlePieceDrop}
+                    disabled={status !== 'playing' || isReviewingPosition || activeGameState.turn !== puzzle.sideToMove}
+                  />
+                </BoardErrorBoundary>
+                <BoardActionCaption caption={boardCaption} />
+              </div>
             )}
             <div className="flex w-full max-w-[520px] flex-wrap gap-2 px-1 lg:hidden">
               <button

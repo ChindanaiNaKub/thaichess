@@ -621,6 +621,65 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string, puzzles?: S
     };
   }
 
+  if (cleanPath === '/makruk-strategy') {
+    return {
+      title: 'กลยุทธ์หมากรุกไทย | เปิดเกม กลางเกม ท้ายเกม | Makruk Strategy Guide',
+      description: 'คู่มือกลยุทธ์หมากรุกไทยสำหรับคนเล่นหมากรุกสากล: สร้างรูปหมาก เปิดเกมด้วยม้า ดันเบี้ยสูงในกลางเกม และคิดกฎการนับในท้ายเกม Makruk strategy principles for opening, middlegame, and endgame.',
+      path: '/makruk-strategy',
+      lang: 'th',
+      keywords: [...defaultKeywords, 'กลยุทธ์หมากรุกไทย', 'การเปิดเกมหมากรุกไทย', 'เกมกลางหมากรุกไทย', 'กฎการนับ', 'Makruk strategy', 'Makruk opening principles', 'Makruk endgame'],
+      type: 'article',
+      image: defaultImage,
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: 'กลยุทธ์หมากรุกไทย: เปิดเกม กลางเกม ท้ายเกม',
+          about: ['Makruk', 'Thai chess', 'หมากรุกไทย'],
+          url: `${baseUrl}/makruk-strategy`,
+          description: 'หลักการเล่นหมากรุกไทยในแต่ละช่วงเกม พร้อมแผนภาพกระดานและตารางกฎการนับ',
+          inLanguage: ['en', 'th'],
+          image: defaultImage,
+        },
+        buildFaqSchema([
+          {
+            question: 'หมากรุกไทยมีเป้าหมายอย่างไรในเปิดเกม?',
+            answer: 'เป้าหมายคือการสร้างรูปหมากที่ดี: แผงเบี้ยติดกัน ขึ้นม้าไปช่องที่ได้เปรียบ และวางโคนกับเม็ดค้ำไว้กับแผงเบี้ย ไม่ใช่การบุกทันที',
+          },
+          {
+            question: 'เบี้ยสูงในหมากรุกไทยคืออะไร?',
+            answer: 'เบี้ยสูงคือเบี้ยที่ขึ้นไปอยู่แถว 5 และกดพื้นที่ตัวหมากอีกฝ่าย คุณค่าสูงสุดเมื่ออยู่หน้าโคน รองลงมาคือหน้าเม็ด หน้าขุน หน้าม้า และหน้าเรือ',
+          },
+          {
+            question: 'กฎการนับในท้ายเกมหมากรุกไทยคืออะไร?',
+            answer: 'เมื่อไม่มีเบี้ยที่ยังไม่หงาย ฝ่ายเสียเปรียบเริ่มนับได้ 64 ตา หรือเมื่อเหลือขุนเดี่ยวจะเริ่มนับใหม่ตามตัวหมากของฝ่ายที่เป็นต่อ เช่น เรือหนึ่งตัวได้ 16 ตา สองเรือได้ 8 ตา',
+          },
+        ]),
+      ],
+      snapshot: {
+        heading: { text: 'กลยุทธ์หมากรุกไทย', lang: 'th' },
+        paragraphs: [
+          { text: 'หมากรุกไทยเป็นเกมที่ชนะด้วยรูปหมากและจังหวะ ไม่ใช่การบุกเร็ว เป้าหมายในเปิดเกมคือแผงเบี้ยติดกันและตำแหน่งม้าที่ดี', lang: 'th' },
+          { text: 'ในกลางเกมใช้เบี้ยสูงกดพื้นที่และตีโคนที่ติดกับง่าย ส่วนท้ายเกมให้คิดเรื่องกฎการนับก่อนถอดหมากทุกครั้ง' },
+          { text: 'A chess player’s guide to Makruk: build a formation, cramp with a high pawn, and count before trading in the endgame.' },
+        ],
+        bullets: [
+          { text: 'รูปเปิดยอดนิยม: ม้าโยงขวา ม้าเทียม ม้าซ้าย ม้ามังกร', lang: 'th' },
+          { text: 'แผนภาพกระดาน: เบี้ยคู่ เบี้ยลอย เบี้ยซ้อน และเบี้ยสูง', lang: 'th' },
+          { text: 'ตารางกฎการนับตัวหมาก: สองเรือ 8 ตา หนึ่งเรือ 16 ตา หนึ่งโคน 44 ตา', lang: 'th' },
+          { text: 'Chess-to-Makruk concept translation table.' },
+        ],
+        links: [
+          { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
+          { href: '/chess-to-makruk', label: 'หมากรุกสากลสู่หมากรุกไทย', lang: 'th' },
+          { href: '/lessons', label: 'บทเรียนหมากรุกไทย', lang: 'th' },
+          { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
+          { href: '/bot', label: 'เล่นกับบอท', lang: 'th' },
+        ],
+      },
+    };
+  }
+
   if (cleanPath === '/puzzles') {
     return {
       title: 'ThaiChess Puzzles | Practice Makruk Tactics Online',
@@ -992,6 +1051,7 @@ export function getIndexablePaths(puzzles?: SeoPuzzleSource): string[] {
     '/what-is-makruk',
     '/how-to-play-makruk',
     '/play-makruk-online',
+    '/makruk-strategy',
     '/lessons',
     '/puzzles',
     '/quick-play',

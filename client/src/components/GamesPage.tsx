@@ -188,6 +188,7 @@ export default function GamesPage() {
     gamesCount: 0,
     winRate: 0,
     highestBotLevelDefeated: null,
+    bots: [],
   };
 
   const totalPages = Math.ceil(total / limit);

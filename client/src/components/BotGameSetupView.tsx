@@ -13,6 +13,8 @@ import Header from './Header';
 import MobileBotCarousel from './MobileBotCarousel';
 import MobileBottomSheet from './MobileBottomSheet';
 import PieceSVG from './PieceSVG';
+import type { BotRecordStats } from '../queries/games';
+import { BotRecordLine, BotRecordPanel } from './BotRecordSummary';
 import {
   getBotTranslation,
   type BotTranslationFields,
@@ -30,6 +32,7 @@ export type BotGameSetupViewProps = {
   difficultyLabel: string;
   estimatedEloLabel: string;
   setupIntroPreview: string;
+  botRecords?: Record<string, BotRecordStats>;
   onSelectBot: (botId: string) => void;
   onSideChange: (side: SideChoice) => void;
   onToggleDetails: () => void;
@@ -75,6 +78,7 @@ function DesktopRosterPanel({
   visiblePersonas,
   selectedBotId,
   strengthBand,
+  botRecords,
   onSelectStrengthBand,
   onShowAllBots,
   onHideRoster,
@@ -85,6 +89,7 @@ function DesktopRosterPanel({
   visiblePersonas: readonly BotPersona[];
   selectedBotId: string;
   strengthBand: BotStrengthBand;
+  botRecords?: Record<string, BotRecordStats>;
   onSelectStrengthBand: (band: BotStrengthBand) => void;
   onShowAllBots: () => void;
   onHideRoster: () => void;
@@ -130,6 +135,7 @@ function DesktopRosterPanel({
               t={t}
               getBotTranslation={(botId, field) => getBotTranslation(t, botId, field)}
               index={index}
+              stats={botRecords?.[persona.id]}
             />
           ))}
         </div>
@@ -233,6 +239,7 @@ function MobileOpponentStage({
   selectedBotTranslation,
   levelLabel,
   difficultyLabel,
+  stats,
   onChangeOpponent,
 }: {
   t: TranslateFn;
@@ -240,6 +247,7 @@ function MobileOpponentStage({
   selectedBotTranslation: BotTranslationFields;
   levelLabel: string;
   difficultyLabel: string;
+  stats?: BotRecordStats;
   onChangeOpponent: () => void;
 }) {
   return (
@@ -268,6 +276,9 @@ function MobileOpponentStage({
       <p className="mt-4 max-w-sm text-sm italic leading-6 text-text">
         “{selectedBotTranslation.hook || selectedBot.personalityHook}”
       </p>
+      <div className="mt-2 w-full max-w-xs">
+        <BotRecordLine stats={stats} t={t} />
+      </div>
       <button
         type="button"
         onClick={onChangeOpponent}
@@ -289,6 +300,7 @@ export function BotGameSetupView({
   difficultyLabel,
   estimatedEloLabel,
   setupIntroPreview,
+  botRecords,
   onSelectBot,
   onSideChange,
   onToggleDetails,
@@ -341,6 +353,7 @@ export function BotGameSetupView({
                   visiblePersonas={visiblePersonas}
                   selectedBotId={selectedBot.id}
                   strengthBand={strengthBand}
+                  botRecords={botRecords}
                   onSelectStrengthBand={setStrengthBand}
                   onShowAllBots={openAllBots}
                   onHideRoster={() => setRosterMode('closed')}
@@ -367,6 +380,8 @@ export function BotGameSetupView({
                       </div>
                     </div>
                   </div>
+
+                  <BotRecordPanel stats={botRecords?.[selectedBot.id]} t={t} />
 
                   <div className="mt-4">
                     <fieldset className="min-w-0 border-0 p-0">
@@ -477,6 +492,7 @@ export function BotGameSetupView({
                       t={t}
                       getBotTranslation={(botId, field) => getBotTranslation(t, botId, field)}
                       layout={showAllBots ? 'list' : 'carousel'}
+                      botRecords={botRecords}
                     />
                   </div>
                 </>
@@ -487,6 +503,7 @@ export function BotGameSetupView({
                   selectedBotTranslation={selectedBotTranslation}
                   levelLabel={levelLabel}
                   difficultyLabel={difficultyLabel}
+                  stats={botRecords?.[selectedBot.id]}
                   onChangeOpponent={() => setRosterMode('featured')}
                 />
               )}

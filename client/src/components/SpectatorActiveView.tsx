@@ -5,6 +5,8 @@ import { useTranslation } from '../lib/i18n';
 import { getCapturedSummary } from '../lib/capturedSummary';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
+import BoardActionCaption from './BoardActionCaption';
+import { useBoardActionCaption } from '../hooks/useBoardActionCaption';
 import type { Arrow } from './Board';
 import Clock from './Clock';
 import MoveHistory from './MoveHistory';
@@ -71,6 +73,12 @@ export function SpectatorActiveView({
     : gameState.gameOver
       ? t('game.reviewing_position')
       : t('game.spectator_turn', { color: t(gameState.turn === 'white' ? 'common.white' : 'common.black') });
+  const showCheck = isViewingHistory ? false : gameState.isCheck;
+  const actionCaption = useBoardActionCaption({
+    t,
+    isCheck: showCheck,
+    counting: isViewingHistory ? null : gameState.counting,
+  });
 
   return (
     <div>
@@ -160,7 +168,9 @@ export function SpectatorActiveView({
         statusText={statusText}
         moveCount={gameState.moveHistory.length}
         isViewingHistory={isViewingHistory}
-        showCheckBadge={gameState.isCheck}
+        showCheckBadge={showCheck}
+        tableMeta={gameState.rated ? t('game.rated') : t('game.casual')}
+        boardCaption={<BoardActionCaption caption={actionCaption} />}
         toolbar={
           <>
             <span className="rounded-full border border-surface-hover bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal">

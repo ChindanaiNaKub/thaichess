@@ -30,6 +30,9 @@ import { useSaveLocalGameMutation } from '../queries/localGames';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
+import BoardActionCaption from './BoardActionCaption';
+import { useBoardActionCaption } from '../hooks/useBoardActionCaption';
+import { formatTimeControl } from '../lib/gamePresentation';
 import type { Arrow } from './Board';
 import CountingHelpDisclosure from './CountingHelpDisclosure';
 import CountingLeaveDisclosure from './CountingLeaveDisclosure';
@@ -403,6 +406,12 @@ function useLocalGameScreen() {
       ? reviewT('review.analysis_status')
       : reviewT('review.main_status')
     : t('local.turn', { color: colorName(gameState.turn) });
+  const showCheck = reviewActive ? review.currentState.isCheck : isViewingHistory ? false : gameState.isCheck;
+  const actionCaption = useBoardActionCaption({
+    t,
+    isCheck: showCheck,
+    counting: reviewActive ? null : gameState.counting,
+  });
 
   const handleStartCounting = () => {
     const newState = startCounting(gameState);
@@ -471,7 +480,9 @@ function useLocalGameScreen() {
         statusText={statusText}
         moveCount={moveCount}
         isViewingHistory={isViewingHistory}
-        showCheckBadge={gameState.isCheck}
+        showCheckBadge={showCheck}
+        tableMeta={`${formatTimeControl(LOCAL_GAME_TIME_CONTROL.initial, LOCAL_GAME_TIME_CONTROL.increment)} · ${t('local.title')}`}
+        boardCaption={<BoardActionCaption caption={actionCaption} />}
         statusHelp={
           shouldOfferPieceGuideStatusHelp(moveCount, gameState.isCheck, gameState.gameOver)
             ? <PieceGuideStatusHelp t={t} onShowGuide={() => setShowGuide(true)} />

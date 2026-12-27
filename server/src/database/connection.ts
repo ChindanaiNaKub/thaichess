@@ -41,7 +41,7 @@ const VALID_MIGRATION_COLUMNS: Record<string, Set<string>> = {
   ]),
   games: new Set([
     'white_user_id', 'black_user_id', 'rated', 'game_mode', 'game_type',
-    'opponent_type', 'opponent_name', 'bot_level', 'bot_color',
+    'opponent_type', 'opponent_name', 'bot_level', 'bot_color', 'bot_id',
     'white_rating_before', 'black_rating_before', 'white_rating_after', 'black_rating_after'
   ]),
   puzzle_progress: new Set(['last_played_at', 'attempts', 'successes', 'failures']),
@@ -520,6 +520,7 @@ async function runSchemaMigration() {
   await ensureColumn('games', 'opponent_name', 'TEXT');
   await ensureColumn('games', 'bot_level', 'INTEGER');
   await ensureColumn('games', 'bot_color', 'TEXT');
+  await ensureColumn('games', 'bot_id', 'TEXT');
   await ensureColumn('games', 'white_rating_before', 'INTEGER');
   await ensureColumn('games', 'black_rating_before', 'INTEGER');
   await ensureColumn('games', 'white_rating_after', 'INTEGER');

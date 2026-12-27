@@ -28,6 +28,9 @@ export default function Footer() {
           <a href={routes.howToPlayMakruk} className="footer-link hover:text-text-bright transition-colors">
             {t('footer.how_to_play_makruk')}
           </a>
+          <a href={routes.makrukStrategy} className="footer-link hover:text-text-bright transition-colors">
+            {t('footer.makruk_strategy')}
+          </a>
           <a
             href="https://discord.gg/hgaxAWRtcD"
             target="_blank"

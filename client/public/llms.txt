@@ -28,6 +28,7 @@ A distinctive counting rule applies in the endgame: once all pawns are gone, the
 - [Play Makruk Online](https://thaichess.dev/play-makruk-online) - start playing ThaiChess in your browser against a bot or other players.
 - [What Is Makruk?](https://thaichess.dev/what-is-makruk) - what Makruk is, its history, and how it differs from Western chess.
 - [How to Play Makruk (วิธีเล่นหมากรุกไทย)](https://thaichess.dev/how-to-play-makruk) - rules, piece moves, and the counting rule for beginners.
+- [Makruk Strategy Guide](https://thaichess.dev/makruk-strategy) - opening formations, middlegame plans, and the counting-rule endgame, with board diagrams.
 - [Lessons](https://thaichess.dev/lessons) - guided lessons for learning Thai chess.
 - [Puzzles](https://thaichess.dev/puzzles) - solving puzzles.
 - [Bot](https://thaichess.dev/bot) - play against the ThaiChess bot.
