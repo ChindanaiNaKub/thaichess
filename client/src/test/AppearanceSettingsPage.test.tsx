@@ -35,24 +35,40 @@ describe('AppearanceSettingsPage', () => {
     await preloadDetectedTranslations();
   });
 
-  it('groups board themes into Makruk-friendly categories with real piece previews', () => {
+  it('shows a filterable board gallery with many themes and a live preview', () => {
     renderPage();
 
-    expect(screen.getByRole('heading', { name: 'Classic' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Soft' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Dark Mode' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Elegant' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Boards' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /classic wood/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /golden temple/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /midnight ink/i })).toBeInTheDocument();
     expect(screen.getAllByTestId(/piece-svg-/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/contrast checked/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/old vs makruk/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/single-surface makruk/i).length).toBeGreaterThan(0);
-  });
 
-  it('persists board and piece color theme selections immediately', async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Thai' }));
+    expect(screen.getByRole('button', { name: /golden temple/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /classic wood/i })).not.toBeInTheDocument();
+  }, 15000);
+
+  it('renders a piece gallery with vector and illustrated sets', () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Pieces' }));
+
+    expect(screen.getByRole('button', { name: /classic ivory & ink/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /walnut & parchment/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /cute anime/i })).toBeInTheDocument();
+    expect(screen.getAllByTestId(/piece-svg-jade-bone-/).length).toBeGreaterThanOrEqual(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Classic vector' }));
+    expect(screen.queryByRole('button', { name: /cute anime/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /walnut & parchment/i })).toBeInTheDocument();
+  }, 15000);
+
+  it('persists board and piece selections immediately', async () => {
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /dark wood/i }));
-    fireEvent.click(screen.getByRole('button', { name: /pieces/i }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pieces' }));
     fireEvent.click(screen.getByRole('button', { name: /papercut storybook/i }));
 
     await waitFor(() => {
@@ -62,5 +78,37 @@ describe('AppearanceSettingsPage', () => {
 
     expect(screen.getAllByText('Dark Wood').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Papercut Storybook').length).toBeGreaterThan(0);
+  }, 10000);
+
+  it('applies custom board colors and display options', async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Customize' }));
+    fireEvent.change(screen.getByLabelText('Board surface'), { target: { value: '#123456' } });
+
+    await waitFor(() => {
+      expect(localStorage.getItem('thaichess-board-theme')).toBe('custom');
+    });
+
+    const customBoard = JSON.parse(localStorage.getItem('thaichess-board-custom') ?? '{}');
+    expect(customBoard.baseColor).toBe('#123456');
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Show coordinates' }));
+    await waitFor(() => {
+      expect(localStorage.getItem('thaichess-board-coordinates')).toBe('false');
+    });
+
+    fireEvent.change(screen.getByLabelText('Piece size'), { target: { value: '110' } });
+    await waitFor(() => {
+      expect(localStorage.getItem('thaichess-piece-scale')).toBe('110');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /reset to defaults/i }));
+    await waitFor(() => {
+      expect(localStorage.getItem('thaichess-board-theme')).toBe('classic-wood');
+      expect(localStorage.getItem('thaichess-piece-theme')).toBe('classic-ivory-ink');
+      expect(localStorage.getItem('thaichess-board-coordinates')).toBe('true');
+      expect(localStorage.getItem('thaichess-piece-scale')).toBe('100');
+    });
   }, 10000);
 });

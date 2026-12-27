@@ -149,7 +149,7 @@ const BoardSquare = memo(function BoardSquare({
 
       {piece && !isDragging && (
         <div
-          className={`absolute inset-[4.5%] z-[2] flex items-center justify-center piece ${selected ? 'piece-selected' : ''} ${animationClass}`}
+          className={`absolute board-piece z-[2] flex items-center justify-center piece ${selected ? 'piece-selected' : ''} ${animationClass}`}
           data-testid={`board-piece-${boardRow}-${boardCol}`}
         >
           <PieceSVG type={piece.type} color={piece.color} className="w-full h-full" />
@@ -223,7 +223,7 @@ export default memo(function Board({
   allowAnyPieceDrag = false,
   className,
 }: BoardProps) {
-  const { boardTheme } = useBoardAppearance();
+  const { boardTheme, showCoordinates = true, pieceScale = 100 } = useBoardAppearance();
   const lang = useCurrentLanguage();
   const [dragPiece, setDragPiece] = useState<Position | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
@@ -468,6 +468,8 @@ export default memo(function Board({
     '--board-legal-dot': boardTheme.legalDot,
     '--board-legal-capture': boardTheme.legalCapture,
     '--board-check-overlay': boardTheme.checkOverlay,
+    '--board-coordinates-display': showCoordinates ? 'block' : 'none',
+    '--piece-inset': `${(4.5 + (100 - pieceScale) * 0.32).toFixed(2)}%`,
   } as CSSProperties;
 
   const renderArrowSvg = () => {
@@ -621,7 +623,7 @@ export default memo(function Board({
               height: '12.5%',
             }}
           >
-            <div className="absolute inset-[4.5%]">
+            <div className="absolute board-piece">
               <PieceSVG
                 type={draggedPiece.type}
                 color={draggedPiece.color}

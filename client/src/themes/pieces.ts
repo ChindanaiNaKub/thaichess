@@ -87,12 +87,19 @@ import type { PieceType } from '@shared/types';
 
 export type PieceThemeId =
   | 'classic-ivory-ink'
+  | 'walnut-parchment'
+  | 'jade-celadon'
+  | 'royal-sapphire'
+  | 'rose-quartz'
+  | 'midnight-neon'
+  | 'mono-ink'
   | 'obsidian-pearl'
   | 'gold-ebony'
   | 'jade-bone'
   | 'crimson-sand'
   | 'temple-lacquer'
-  | 'stone-relief';
+  | 'stone-relief'
+  | 'custom';
 
 export type PieceThemeRendering = 'vector' | 'sprite';
 
@@ -180,30 +187,97 @@ const TOY_CAPSULE_SPRITES: PieceSpriteSet = {
   black: { K: toyKhunBlack, M: toyMetBlack, S: toyKhonBlack, R: toyRueaBlack, N: toyMaBlack, P: toyBiaBlack, PM: toyBiangaiBlack },
 };
 
+function buildSidePalette(
+  top: string,
+  base: string,
+  bottom: string,
+  stroke: string,
+  shadow: string,
+  promotedDot: string,
+): TraditionalPiecePalette {
+  return { fillTop: top, fillBase: base, fillBottom: bottom, stroke, shadow, promotedDot };
+}
+
+function vectorPalette(
+  white: [string, string, string, string],
+  black: [string, string, string, string],
+): Record<PieceColor, TraditionalPiecePalette> {
+  return {
+    white: buildSidePalette(white[0], white[1], white[2], white[3], 'rgba(79, 61, 41, 0.16)', '#cc3333'),
+    black: buildSidePalette(black[0], black[1], black[2], black[3], 'rgba(0, 0, 0, 0.18)', '#cc6666'),
+  };
+}
+
 export const PIECE_THEMES: PieceThemeConfig[] = [
   {
     id: 'classic-ivory-ink',
     label: 'Classic Ivory & Ink',
     description: 'The clearest traditional Makruk look with warm ivory against charcoal ink.',
     rendering: 'vector',
-    colors: {
-      white: {
-        fillTop: '#faf2e4',
-        fillBase: '#f2eadb',
-        fillBottom: '#ddccb1',
-        stroke: '#5f5245',
-        shadow: 'rgba(79, 61, 41, 0.16)',
-        promotedDot: '#cc3333',
-      },
-      black: {
-        fillTop: '#393d45',
-        fillBase: '#22252a',
-        fillBottom: '#191b20',
-        stroke: '#111111',
-        shadow: 'rgba(0, 0, 0, 0.18)',
-        promotedDot: '#cc6666',
-      },
-    },
+    colors: vectorPalette(
+      ['#faf2e4', '#f2eadb', '#ddccb1', '#5f5245'],
+      ['#393d45', '#22252a', '#191b20', '#111111'],
+    ),
+  },
+  {
+    id: 'walnut-parchment',
+    label: 'Walnut & Parchment',
+    description: 'Warm parchment pieces paired with deep carved walnut.',
+    rendering: 'vector',
+    colors: vectorPalette(
+      ['#fbf3e2', '#f0e1c2', '#dcc49a', '#6b4b2c'],
+      ['#5c4632', '#402f22', '#2b1f16', '#1a120c'],
+    ),
+  },
+  {
+    id: 'jade-celadon',
+    label: 'Jade & Celadon',
+    description: 'Cool celadon ivory with deep jade-green opponents.',
+    rendering: 'vector',
+    colors: vectorPalette(
+      ['#f5f8ec', '#e6efd8', '#cbdbb3', '#4a6147'],
+      ['#335044', '#233e33', '#16291f', '#0c1a14'],
+    ),
+  },
+  {
+    id: 'royal-sapphire',
+    label: 'Royal Sapphire',
+    description: 'Bright porcelain whites against rich sapphire blue.',
+    rendering: 'vector',
+    colors: vectorPalette(
+      ['#f4f7ff', '#e7edfd', '#c9d7f5', '#2f3f6b'],
+      ['#2c3f6c', '#1e2c4b', '#131d33', '#080e1c'],
+    ),
+  },
+  {
+    id: 'rose-quartz',
+    label: 'Rose Quartz',
+    description: 'Blush quartz and plum for a softer, friendlier board.',
+    rendering: 'vector',
+    colors: vectorPalette(
+      ['#fdf2f4', '#f8e1e7', '#edc8d2', '#7a4354'],
+      ['#5f2e40', '#452132', '#301523', '#1b0a13'],
+    ),
+  },
+  {
+    id: 'midnight-neon',
+    label: 'Midnight Neon',
+    description: 'Glowing cyan-lit glass against deep midnight steel.',
+    rendering: 'vector',
+    colors: vectorPalette(
+      ['#ecfdff', '#ccf3ff', '#94d9ee', '#2f6f85'],
+      ['#172b3a', '#0e1d28', '#081219', '#3fb6d0'],
+    ),
+  },
+  {
+    id: 'mono-ink',
+    label: 'Ink & Paper',
+    description: 'Crisp editorial black and white with a traditional brush feel.',
+    rendering: 'vector',
+    colors: vectorPalette(
+      ['#fdfbf5', '#f2ede1', '#ddd4c2', '#2b2b2b'],
+      ['#404040', '#252525', '#151515', '#000000'],
+    ),
   },
   {
     id: 'obsidian-pearl',
@@ -251,6 +325,73 @@ export const PIECE_THEMES: PieceThemeConfig[] = [
 
 export const DEFAULT_PIECE_THEME_ID: PieceThemeId = 'classic-ivory-ink';
 
+export interface CustomPieceColors {
+  light: string;
+  dark: string;
+}
+
+export const DEFAULT_CUSTOM_PIECE_COLORS: CustomPieceColors = {
+  light: '#f2eadb',
+  dark: '#22252a',
+};
+
+const PIECE_HEX_PATTERN = /^#[0-9a-f]{6}$/i;
+
+function sanitizePieceHex(value: string | null | undefined, fallback: string): string {
+  if (!value) return fallback;
+  const trimmed = value.trim();
+  if (PIECE_HEX_PATTERN.test(trimmed)) return trimmed.toLowerCase();
+  if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
+    return `#${trimmed.slice(1).split('').map((part) => `${part}${part}`).join('')}`.toLowerCase();
+  }
+  return fallback;
+}
+
+function mixHex(colorA: string, colorB: string, ratio: number): string {
+  const parse = (hex: string) => ({
+    r: Number.parseInt(hex.slice(1, 3), 16),
+    g: Number.parseInt(hex.slice(3, 5), 16),
+    b: Number.parseInt(hex.slice(5, 7), 16),
+  });
+  const a = parse(colorA);
+  const b = parse(colorB);
+  const blend = (channelA: number, channelB: number) =>
+    Math.round(channelA + (channelB - channelA) * ratio).toString(16).padStart(2, '0');
+  return `#${blend(a.r, b.r)}${blend(a.g, b.g)}${blend(a.b, b.b)}`;
+}
+
+function buildCustomSidePalette(base: string, side: PieceColor): TraditionalPiecePalette {
+  const upperBase = side === 'white' ? mixHex(base, '#ffffff', 0.1) : mixHex(base, '#ffffff', 0.08);
+  const lowerBase = side === 'white' ? mixHex(base, '#6a5335', 0.16) : mixHex(base, '#000000', 0.16);
+  return {
+    fillTop: side === 'white' ? mixHex(base, '#ffffff', 0.16) : upperBase,
+    fillBase: base,
+    fillBottom: lowerBase,
+    stroke: side === 'white' ? mixHex(base, '#3b2c1c', 0.62) : mixHex(base, '#000000', 0.55),
+    shadow: side === 'white' ? 'rgba(79, 61, 41, 0.16)' : 'rgba(0, 0, 0, 0.18)',
+    promotedDot: side === 'white' ? '#cc3333' : '#cc6666',
+  };
+}
+
+export function buildCustomPieceTheme(colors: CustomPieceColors): PieceThemeConfig {
+  const light = sanitizePieceHex(colors.light, DEFAULT_CUSTOM_PIECE_COLORS.light);
+  const dark = sanitizePieceHex(colors.dark, DEFAULT_CUSTOM_PIECE_COLORS.dark);
+
+  return {
+    id: 'custom',
+    label: 'Custom',
+    description: 'Your own piece colors.',
+    rendering: 'vector',
+    colors: {
+      white: buildCustomSidePalette(light, 'white'),
+      black: buildCustomSidePalette(dark, 'black'),
+    },
+  };
+}
+
 export function getPieceThemeById(id: string | null | undefined): PieceThemeConfig {
+  if (id === 'custom') {
+    return buildCustomPieceTheme(DEFAULT_CUSTOM_PIECE_COLORS);
+  }
   return PIECE_THEMES.find((theme) => theme.id === id) ?? PIECE_THEMES[0];
 }
