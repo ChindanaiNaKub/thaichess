@@ -6,7 +6,7 @@ import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { mapGameplayErrorMessage } from '../lib/gameplayErrors';
 import { liveGameRoute, routes } from '../lib/routes';
-import type { PieceColor } from '@shared/types';
+import type { LobbyStatus, PieceColor } from '@shared/types';
 import Header from './Header';
 import QuickPlayLobbyPanel from './QuickPlayLobbyPanel';
 import QuickPlaySearchingPanel from './QuickPlaySearchingPanel';
@@ -27,6 +27,7 @@ export default function QuickPlay() {
   const [requestPending, setRequestPending] = useState(false);
   const [searchTime, setSearchTime] = useState(0);
   const [queueSize, setQueueSize] = useState(0);
+  const [lobbyStatus, setLobbyStatus] = useState<LobbyStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fallbackDismissed, setFallbackDismissed] = useState(false);
   const [showAllTimes, setShowAllTimes] = useState(false);
@@ -112,6 +113,10 @@ export default function QuickPlay() {
       setQueueSize(playersInQueue);
     };
 
+    const handleLobbyStatus = (status: LobbyStatus) => {
+      setLobbyStatus(status);
+    };
+
     // Persistent connect handler: survives StrictMode remounts, so a search
     // started while disconnected still emits once the socket connects.
     const handleConnect = () => {
@@ -129,6 +134,7 @@ export default function QuickPlay() {
     socket.on('error', handleError);
     socket.on('connect_error', handleConnectError);
     socket.on('queue_status', handleQueueStatus);
+    socket.on('lobby_status', handleLobbyStatus);
     socket.on('connect', handleConnect);
 
     return () => {
@@ -138,6 +144,7 @@ export default function QuickPlay() {
       socket.off('error', handleError);
       socket.off('connect_error', handleConnectError);
       socket.off('queue_status', handleQueueStatus);
+      socket.off('lobby_status', handleLobbyStatus);
       socket.off('connect', handleConnect);
       if (socket.connected && (searchingRef.current || requestPendingRef.current)) {
         socket.emit('cancel_matchmaking');
@@ -242,6 +249,7 @@ export default function QuickPlay() {
             user={user}
             ratedEligible={Boolean(ratedEligible)}
             selectedTime={selectedTime}
+            lobbyStatus={lobbyStatus}
             visiblePresets={visiblePresets}
             hasHiddenPresets={hasHiddenPresets}
             showAllTimes={showAllTimes}

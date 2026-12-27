@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSocketConnectionHandler } from '../socketHandlers';
 import { GameManager } from '../gameManager';
 import { MatchmakingQueue } from '../matchmaking';
+import { OnlinePresence } from '../presence';
 import { SocketRateLimiter } from '../security';
 import { MonitoringStore } from '../monitoring';
 import type { TimeControl } from '../../../shared/types';
@@ -94,10 +95,12 @@ describe('socket entry handlers', () => {
   let ipRateLimiter: SocketRateLimiter;
   let monitoring: MonitoringStore;
   let ioMock: ReturnType<typeof createIoMock>;
+  let onlinePresence: OnlinePresence;
 
   beforeEach(() => {
     gameManager = new GameManager();
     matchmaking = new MatchmakingQueue();
+    onlinePresence = new OnlinePresence();
     socketRateLimiter = new SocketRateLimiter();
     ipRateLimiter = new SocketRateLimiter();
     monitoring = new MonitoringStore();
@@ -110,6 +113,7 @@ describe('socket entry handlers', () => {
       io: ioMock,
       gameManager,
       matchmaking,
+      onlinePresence,
       socketRateLimiter,
       ipRateLimiter,
       monitoring,
@@ -119,6 +123,39 @@ describe('socket entry handlers', () => {
     handler(socket as never);
     return socket;
   }
+
+  it('sends lobby presence and waiting queue counts to each connecting socket', () => {
+    const first = connectSocket('socket-lobby-1');
+
+    expect(first.emit).toHaveBeenCalledWith('lobby_status', {
+      onlinePlayers: 1,
+      waiting: [],
+    });
+
+    const second = connectSocket('socket-lobby-2');
+    expect(second.emit).toHaveBeenCalledWith('lobby_status', {
+      onlinePlayers: 2,
+      waiting: [],
+    });
+
+    void second.trigger('find_game', { timeControl });
+
+    const third = connectSocket('socket-lobby-3');
+    expect(third.emit).toHaveBeenCalledWith('lobby_status', {
+      onlinePlayers: 3,
+      waiting: [{ initial: 300, increment: 0, count: 1 }],
+    });
+  });
+
+  it('counts a player with multiple open tabs once', () => {
+    connectSocket('socket-tab-1', null, 'player-multi-tab');
+    const secondTab = connectSocket('socket-tab-2', null, 'player-multi-tab');
+
+    expect(secondTab.emit).toHaveBeenCalledWith('lobby_status', {
+      onlinePlayers: 1,
+      waiting: [],
+    });
+  });
 
   it('rejects invalid find_game payloads through the live socket handler', async () => {
     const socket = connectSocket('socket-invalid-find');

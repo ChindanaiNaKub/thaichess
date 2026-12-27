@@ -9,6 +9,11 @@ import { randomUUID } from 'crypto';
 import { GameManager } from './gameManager';
 import { MatchmakingQueue } from './matchmaking';
 import {
+  OnlinePresence,
+  buildLobbyStatus,
+  LOBBY_STATUS_BROADCAST_INTERVAL_MS,
+} from './presence';
+import {
   initDatabase,
   saveCompletedGame,
   runAllCleanupJobs,
@@ -158,6 +163,7 @@ const botMoveLimiter = rateLimit({
 
 const gameManager = new GameManager();
 const matchmaking = new MatchmakingQueue();
+const onlinePresence = new OnlinePresence();
 const socketRateLimiter = new SocketRateLimiter();
 const ipRateLimiter = new SocketRateLimiter();
 const monitoring = new MonitoringStore();
@@ -261,6 +267,15 @@ cleanupIntervals.push(setInterval(() => {
     });
   }
 }, 60000));
+// Broadcast lobby presence only when the snapshot actually changed.
+let lastLobbyStatusSignature = '';
+cleanupIntervals.push(setInterval(() => {
+  const status = buildLobbyStatus(onlinePresence, matchmaking);
+  const signature = JSON.stringify(status);
+  if (signature === lastLobbyStatusSignature) return;
+  lastLobbyStatusSignature = signature;
+  io.emit('lobby_status', status);
+}, LOBBY_STATUS_BROADCAST_INTERVAL_MS));
 // Cleanup rate limiter buckets every minute
 cleanupIntervals.push(setInterval(() => {
   socketRateLimiter.cleanup();
@@ -348,6 +363,7 @@ io.on('connection', createSocketConnectionHandler({
   io,
   gameManager,
   matchmaking,
+  onlinePresence,
   socketRateLimiter,
   ipRateLimiter,
   monitoring,
