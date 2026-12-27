@@ -259,85 +259,74 @@ export function BotGameSidePanel({
   // Mid-play: only long-think status — banter waits until the game ends (same spirit as lore gating).
   const showBotChat =
     Boolean(botChat) && (!playing || botChat?.category === 'thinking');
-  const quietThinkingChat = playing && botChat?.category === 'thinking';
 
   return (
     <>
-      <div className={`rounded-2xl border border-surface-hover/80 bg-surface-alt/90 ${playing ? 'px-3 py-2.5' : 'p-4'}`}>
-        <div className={`flex gap-3 ${playing ? 'items-center' : 'items-start'}`}>
-          <BotAvatar avatar={selectedBot.avatar} size={playing ? 40 : 56} className="shrink-0" />
-          <div className="min-w-0 flex-1">
-            <div className={`font-semibold text-text-bright ${playing ? 'truncate text-sm' : 'text-lg'}`}>
-              {selectedBot.name}
-            </div>
-            <div className="truncate text-xs text-text-dim sm:text-sm">{getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title}</div>
-            {!playing && (
+      {playing ? (
+        showBotChat && botChat ? (
+          <div
+            data-testid="bot-chat-toast"
+            data-quiet="true"
+            className={`px-1 text-xs leading-4 text-text-dim transition-opacity duration-300 ${botChatFading ? 'opacity-0' : 'opacity-100'}`}
+          >
+            <span className="sr-only">{t('bot.chat_thinking')}</span>
+            {botChat.text}
+          </div>
+        ) : null
+      ) : (
+        <div className="rounded-2xl border border-surface-hover/80 bg-surface-alt/90 p-4">
+          <div className="flex items-start gap-3">
+            <BotAvatar avatar={selectedBot.avatar} size={56} className="shrink-0" />
+            <div className="min-w-0 flex-1">
+              <div className="text-lg font-semibold text-text-bright">{selectedBot.name}</div>
+              <div className="truncate text-xs text-text-dim sm:text-sm">{getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title}</div>
               <div className="mt-2 flex flex-wrap gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">
                 <span className="rounded-full border border-surface-hover bg-surface px-2 py-1">{levelLabel}</span>
                 <span className="rounded-full border border-surface-hover bg-surface px-2 py-1">{difficultyLabel}</span>
               </div>
-            )}
+            </div>
           </div>
-        </div>
 
-        {/* Mid-play stays Level-on-header quiet — lore only after the game ends. */}
-        {!playing ? (
-          <>
-            <p className="mt-3 text-sm font-medium italic text-text">
-              "{hook}"
-            </p>
+          <p className="mt-3 text-sm font-medium italic text-text">
+            "{hook}"
+          </p>
 
-            <button
-              type="button"
-              onClick={() => setShowLore((current) => !current)}
-              className="mt-2 text-xs font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
-              aria-expanded={showLore}
-            >
-              {showLore ? t('bot.hide_details') : t('bot.learn_more')} {selectedBot.name}
-            </button>
-
-            {showLore ? (
-              <div className="mt-3 border-t border-surface-hover/60 pt-3">
-                <div className="text-xs leading-6 text-text-dim">{selectedBotTranslation.backstory || selectedBot.shortBackstory}</div>
-                <div className="mt-2 text-xs text-text-dim">{estimatedEloLabel}</div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {selectedBot.personalityTraits.map((trait) => (
-                    <span key={trait} className="rounded-full border border-surface-hover bg-surface px-2 py-1 text-xs text-text-dim">
-                      {t(`bot.trait.${trait}`) || trait}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-          </>
-        ) : null}
-
-        {showBotChat && botChat ? (
-          <div
-            data-testid="bot-chat-toast"
-            data-quiet={quietThinkingChat ? 'true' : undefined}
-            className={
-              quietThinkingChat
-                ? `mt-1.5 text-xs leading-4 text-text-dim transition-opacity duration-300 ${botChatFading ? 'opacity-0' : 'opacity-100'}`
-                : `mt-2 rounded-xl border border-surface-hover/70 bg-surface/70 px-3 py-2 text-sm leading-5 text-text transition-opacity duration-300 ${botChatFading ? 'opacity-0' : 'opacity-100'}`
-            }
+          <button
+            type="button"
+            onClick={() => setShowLore((current) => !current)}
+            className="mt-2 text-xs font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
+            aria-expanded={showLore}
           >
-            {quietThinkingChat ? (
-              <>
-                <span className="sr-only">{t('bot.chat_thinking')}</span>
-                {botChat.text}
-              </>
-            ) : (
-              <>
-                <div className="mb-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-text-dim">
-                  {botChat.category === 'thinking' ? t('bot.chat_thinking') : selectedBot.name}
-                </div>
-                <div className="text-text-bright">{botChat.text}</div>
-              </>
-            )}
-          </div>
-        ) : null}
-      </div>
+            {showLore ? t('bot.hide_details') : t('bot.learn_more')} {selectedBot.name}
+          </button>
+
+          {showLore ? (
+            <div className="mt-3 border-t border-surface-hover/60 pt-3">
+              <div className="text-xs leading-6 text-text-dim">{selectedBotTranslation.backstory || selectedBot.shortBackstory}</div>
+              <div className="mt-2 text-xs text-text-dim">{estimatedEloLabel}</div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {selectedBot.personalityTraits.map((trait) => (
+                  <span key={trait} className="rounded-full border border-surface-hover bg-surface px-2 py-1 text-xs text-text-dim">
+                    {t(`bot.trait.${trait}`) || trait}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {showBotChat && botChat ? (
+            <div
+              data-testid="bot-chat-toast"
+              className={`mt-2 rounded-xl border border-surface-hover/70 bg-surface/70 px-3 py-2 text-sm leading-5 text-text transition-opacity duration-300 ${botChatFading ? 'opacity-0' : 'opacity-100'}`}
+            >
+              <div className="mb-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-text-dim">
+                {botChat.category === 'thinking' ? t('bot.chat_thinking') : selectedBot.name}
+              </div>
+              <div className="text-text-bright">{botChat.text}</div>
+            </div>
+          ) : null}
+        </div>
+      )}
 
       {!gameState.gameOver && counting.label && (
         <div className={`${countingPanelClass} px-4 py-3`}>

@@ -25,6 +25,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'common.draw': 'Draw',
   'common.you': 'You',
   'common.guest': 'Guest',
+  'common.guest_player': 'Guest {number}',
   'common.anonymous': 'Anonymous',
   'common.cancel': 'Cancel',
   'common.send': 'Send',
