@@ -23,6 +23,7 @@ import type { ReviewControls, ReviewEngineControls } from './GamePageSidePanel';
 import type { GameOverInfo, TranslateFn } from './gamePageHelpers';
 import { CLOCK_CRITICAL_MS, gameMetaChipClass, shouldOfferPieceGuideStatusHelp } from './gamePageHelpers';
 import { useAuth } from '../lib/auth';
+import { getGuestProfile } from '../lib/guestProfile';
 import PieceGuideStatusHelp from './PieceGuideStatusHelp';
 
 type CaptureSummary = {
@@ -433,6 +434,8 @@ export function GamePageActiveView({
   const showCounting = Boolean(!gameState.gameOver && counting.label);
   const canPeakShare = Boolean(gameOverInfo && playerColor);
   const { user, loading: authLoading } = useAuth();
+  const playerAvatarSeed = user?.id ?? getGuestProfile().seed;
+  const opponentAvatarSeed = opponentDisplayName;
   const isPersonalWin = Boolean(gameOverInfo && playerColor && gameOverInfo.winner === playerColor);
   const offerGuestConversion = shouldOfferGuestWinConversion(Boolean(user), authLoading);
 
@@ -467,6 +470,7 @@ export function GamePageActiveView({
             isActive={gameState.turn === opponentColor && gameState.status === 'playing'}
             color={opponentColor}
             playerName={opponentDisplayName}
+            avatarSeed={opponentAvatarSeed}
             rating={opponentRating}
             status={opponentStatus}
             latencyMs={opponentLatency}
@@ -502,6 +506,8 @@ export function GamePageActiveView({
             isActive={gameState.turn === playerColor && gameState.status === 'playing'}
             color={playerColor || 'white'}
             playerName={myDisplayName}
+            avatarUrl={user?.image ?? null}
+            avatarSeed={playerAvatarSeed}
             rating={playerRating}
             status={playerStatus}
             latencyMs={playerLatency}

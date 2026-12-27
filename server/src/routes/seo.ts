@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { getIndexablePaths, SEO_SITEMAP_LASTMOD } from '../../../shared/seo';
+import { seoPuzzleSource } from '../../../shared/seoPuzzleSource';
 import { getSiteUrl } from './siteUrl';
 
 export function createSeoRouter(): Router {
@@ -34,7 +35,7 @@ export function createSeoRouter(): Router {
   router.get('/sitemap.xml', (req, res) => {
     const siteUrl = getSiteUrl(req);
     const lastmod = SEO_SITEMAP_LASTMOD;
-    const urls = getIndexablePaths()
+    const urls = getIndexablePaths(seoPuzzleSource)
       .map((pathname) => [
         '  <url>',
         `    <loc>${siteUrl}${pathname}</loc>`,
