@@ -129,7 +129,7 @@ export default function PostGameSharePanel({
     if (!analysis) return [];
 
     const summary = playerColor === 'white' ? analysis.summary.white : analysis.summary.black;
-    const preferred: MoveClassification[] = ['brilliant', 'best', 'excellent', 'good', 'inaccuracy'];
+    const preferred: MoveClassification[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'inaccuracy'];
 
     const stats: ShareCardSummaryStat[] = [];
     for (const classification of preferred) {

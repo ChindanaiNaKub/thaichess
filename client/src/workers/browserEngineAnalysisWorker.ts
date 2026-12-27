@@ -47,6 +47,16 @@ function runEngineSearch(position: string, movetimeMs: number): Promise<Position
 }
 
 self.onmessage = async (event: MessageEvent<WorkerIncomingMessage>) => {
+  if (event.data.type === 'browser-engine-warmup') {
+    await ensureEngineWorker().catch(() => {});
+    return;
+  }
+
+  if (event.data.type === 'browser-position-analysis-cancel') {
+    postEngine('stop');
+    return;
+  }
+
   try {
     if (event.data.type === 'browser-position-analysis') {
       await ensureEngineWorker();

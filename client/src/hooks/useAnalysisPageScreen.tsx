@@ -17,7 +17,7 @@ import {
   type PositionAnalysisResult,
 } from '@shared/engineAdapter';
 import { buildEditorAnalysisRoute, readInlineAnalysisPayload, requestPositionAnalysis } from '../lib/analysis';
-import { requestBrowserPositionAnalysis } from '../lib/browserEngineAnalysis';
+import { requestBrowserPositionAnalysis, warmBrowserEngine } from '../lib/browserEngineAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { resolveAnalysisRouteMode } from '../lib/analysisMode';
@@ -91,6 +91,10 @@ export function useAnalysisPageScreen() {
   const activeMoveRef = useRef<HTMLElement | null>(null);
   const setActiveMoveElement = useCallback((node: HTMLElement | null) => {
     activeMoveRef.current = node;
+  }, []);
+
+  useEffect(() => {
+    warmBrowserEngine();
   }, []);
 
   // Load game from URL params (local) or API
@@ -232,18 +236,6 @@ export function useAnalysisPageScreen() {
   useEffect(() => {
     if (mode !== 'game' || !gameData || analysis) return;
     if (authLoading) return;
-
-    if (!user) {
-      workerRef.current?.terminate();
-      workerRef.current = null;
-      analysisRunKeyRef.current = null;
-      setAnalyzing(false);
-      setGameAnalysisError(t('analysis.sign_in_required'));
-      setProgress(null);
-      setAnalysisStartedAt(null);
-      setAnalysisElapsedMs(0);
-      return;
-    }
 
     const cacheKey = getAnalysisCacheKey(gameData, REVIEW_MOVETIME_MS);
 

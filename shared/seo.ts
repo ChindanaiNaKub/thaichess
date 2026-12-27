@@ -1,6 +1,14 @@
-import { SEO_PUZZLES, findSeoPuzzleById, getSeoPuzzlePaths, isIndexableSeoPuzzle } from './seoPuzzleManifest';
+import type { SeoPuzzleEntry } from './seoPuzzleManifest';
 import type { PuzzlePiecePlacement } from './puzzlePosition';
 import type { PieceColor, PieceType } from './types';
+
+/** Puzzle data is injected so the client loads the puzzle catalogue only on puzzle routes. */
+export interface SeoPuzzleSource {
+  entries: SeoPuzzleEntry[];
+  findById(id: number): SeoPuzzleEntry | undefined;
+  isIndexable(id: number): boolean;
+  paths(): string[];
+}
 
 export const DEFAULT_SEO_IMAGE_PATH = '/og-felt-table.jpg';
 
@@ -241,7 +249,7 @@ function normalizeSeoPath(pathname: string): string {
   return pathOnly.replace(/\/+$/, '') || '/';
 }
 
-export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteData {
+export function getPublicSeoRoute(pathname: string, baseUrl: string, puzzles?: SeoPuzzleSource): SeoRouteData {
   const cleanPath = normalizeSeoPath(pathname);
   const defaultImage = getSeoImageUrl(baseUrl);
 
@@ -641,7 +649,7 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
           { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
           { href: '/bot', label: 'Play vs Bot' },
           { href: '/play-makruk-online', label: 'Play Makruk online' },
-          ...SEO_PUZZLES.map((puzzle) => ({
+          ...(puzzles?.entries ?? []).map((puzzle) => ({
             href: `/puzzle/${puzzle.id}`,
             label: getPublicPuzzleSeoTitle(puzzle.title),
           })),
@@ -721,8 +729,8 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
 
   if (cleanPath.startsWith('/puzzle/')) {
     const id = Number(cleanPath.split('/')[2]);
-    const puzzle = Number.isFinite(id) ? findSeoPuzzleById(id) : undefined;
-    const indexable = Number.isFinite(id) && isIndexableSeoPuzzle(id);
+    const puzzle = Number.isFinite(id) ? puzzles?.findById(id) : undefined;
+    const indexable = Number.isFinite(id) && Boolean(puzzles?.isIndexable(id));
     const puzzleTitle = puzzle ? getPublicPuzzleSeoTitle(puzzle.title) : `Puzzle ${id}`;
     const puzzleDescription = puzzle?.description ?? 'Interactive ThaiChess puzzle.';
 
@@ -849,7 +857,79 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
     };
   }
 
-  if (cleanPath.startsWith('/game/') || cleanPath.startsWith('/analysis/') || cleanPath === '/feedback' || cleanPath === '/login' || cleanPath === '/account' || cleanPath === '/donate') {
+  if (cleanPath === '/watch') {
+    return {
+      title: 'Watch Live Makruk Games | ThaiChess',
+      description: 'Watch live ThaiChess games in progress and follow Makruk players as they compete online.',
+      path: '/watch',
+      lang: 'en',
+      keywords: [...defaultKeywords, 'watch Makruk live', 'live Thai chess'],
+      image: defaultImage,
+      robots: 'noindex, follow',
+    };
+  }
+
+  if (cleanPath.startsWith('/spectate/')) {
+    return {
+      title: 'Spectate Makruk Game | ThaiChess',
+      description: 'Watch a live ThaiChess game in spectator mode.',
+      path: cleanPath,
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/puzzles/streak') {
+    return {
+      title: 'Makruk Puzzle Streak | ThaiChess',
+      description: 'Solve a streak of ThaiChess puzzles and keep your Makruk tactics run going.',
+      path: '/puzzles/streak',
+      lang: 'en',
+      robots: 'noindex, follow',
+    };
+  }
+
+  if (cleanPath === '/puzzles/random' || cleanPath === '/puzzles/themes') {
+    return {
+      title: 'Makruk Puzzles | ThaiChess',
+      description: 'Practice Makruk tactics with interactive ThaiChess puzzles.',
+      path: cleanPath,
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/analysis' || cleanPath.startsWith('/analysis/')) {
+    return {
+      title: 'ThaiChess Analysis | Review Games and Positions',
+      description: 'Analyze ThaiChess games and positions with engine evaluation, best moves, and move-by-move review.',
+      path: cleanPath,
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/2fa') {
+    return {
+      title: 'Two-Factor Authentication | ThaiChess',
+      description: 'Verify your ThaiChess account with two-factor authentication.',
+      path: '/2fa',
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/settings/board-pieces') {
+    return {
+      title: 'Board and Piece Appearance | ThaiChess',
+      description: 'Customize how the ThaiChess board and Makruk pieces look.',
+      path: '/settings/board-pieces',
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath.startsWith('/game/') || cleanPath === '/feedback' || cleanPath === '/login' || cleanPath === '/account' || cleanPath === '/donate') {
     return {
       title: 'ThaiChess',
       description: 'Play ThaiChess online.',
@@ -901,7 +981,7 @@ export function getNotFoundSeoRoute(pathname: string): SeoRouteData {
   };
 }
 
-export function getIndexablePaths(): string[] {
+export function getIndexablePaths(puzzles?: SeoPuzzleSource): string[] {
   return [
     '/',
     '/about',
@@ -917,6 +997,6 @@ export function getIndexablePaths(): string[] {
     '/quick-play',
     '/bot',
     '/local',
-    ...getSeoPuzzlePaths(),
+    ...(puzzles?.paths() ?? []),
   ];
 }

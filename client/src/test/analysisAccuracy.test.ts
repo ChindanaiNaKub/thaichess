@@ -9,6 +9,7 @@ import {
   formatEval,
   getMoveQualityWinPercents,
   moveAccuracyFromWinPercent,
+  refineMoveClassification,
   type AnalyzedMove,
 } from '@shared/analysis';
 
@@ -69,6 +70,40 @@ describe('analysis accuracy model', () => {
     expect(classifyMove(80, false)).toBe('inaccuracy');
     expect(classifyMove(60, false)).toBe('mistake');
     expect(classifyMove(10, false)).toBe('blunder');
+  });
+
+  it('promotes only game-changing best moves to Great and missed wins to Miss', () => {
+    expect(refineMoveClassification('best', {
+      isExactBestMove: true,
+      winPercentBefore: 42,
+      winPercentAfter: 80,
+      bestWinPercent: 80,
+      playedWinPercent: 80,
+    })).toBe('great');
+
+    expect(refineMoveClassification('best', {
+      isExactBestMove: true,
+      winPercentBefore: 62,
+      winPercentAfter: 80,
+      bestWinPercent: 80,
+      playedWinPercent: 80,
+    })).toBe('best');
+
+    expect(refineMoveClassification('blunder', {
+      isExactBestMove: false,
+      winPercentBefore: 78,
+      winPercentAfter: 38,
+      bestWinPercent: 82,
+      playedWinPercent: 38,
+    })).toBe('miss');
+
+    expect(refineMoveClassification('mistake', {
+      isExactBestMove: false,
+      winPercentBefore: 82,
+      winPercentAfter: 68,
+      bestWinPercent: 82,
+      playedWinPercent: 68,
+    })).toBe('mistake');
   });
 
   it('formats forced mate distances with M notation', () => {
