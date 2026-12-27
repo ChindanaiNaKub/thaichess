@@ -561,6 +561,59 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
     };
   }
 
+  if (cleanPath === '/chess-to-makruk') {
+    return {
+      title: 'From Chess to Makruk | Interactive Guide for Chess Players | ThaiChess',
+      description: 'Already play chess? Learn Thai chess in minutes with an interactive guide to the Met, Khon, pawn promotion, and the counting rule.',
+      path: '/chess-to-makruk',
+      lang: 'en',
+      keywords: [...defaultKeywords, 'chess to Makruk', 'Makruk for chess players', 'Thai chess vs chess', 'learn Makruk', 'หมากรุกไทยกับหมากรุกสากล'],
+      type: 'article',
+      image: defaultImage,
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'HowTo',
+          name: 'From Chess to Makruk',
+          url: `${baseUrl}/chess-to-makruk`,
+          description: 'An interactive guide that teaches chess players how Thai chess differs from western chess.',
+          inLanguage: ['en', 'th'],
+          image: defaultImage,
+        },
+        buildFaqSchema([
+          {
+            question: 'What changes from chess to Makruk?',
+            answer: 'The Met moves one square diagonally, the Khon moves one square diagonally or one square forward, and pawns start on the third rank and promote to a Met on the sixth rank.',
+          },
+          {
+            question: 'Does Makruk have castling or en passant?',
+            answer: 'No. Makruk has no castling, no en passant, and no two-square first pawn move.',
+          },
+          {
+            question: 'What is the Makruk counting rule?',
+            answer: 'When no pawns remain, the stronger side has a limited number of moves to force checkmate or win more material, or the game is drawn.',
+          },
+        ]),
+      ],
+      snapshot: {
+        heading: { text: 'From Chess to Makruk' },
+        paragraphs: [
+          { text: 'An interactive guide for chess players: try the Met, Khon, and pawn promotion on a real board, then learn the counting rule in about six minutes.' },
+        ],
+        bullets: [
+          { text: 'Met moves one square diagonally.' },
+          { text: 'Khon moves one square diagonally or one square forward.' },
+          { text: 'Pawns start on rank 3 and promote to Met on rank 6.' },
+          { text: 'No castling, en passant, or double-square pawn move.' },
+        ],
+        links: [
+          { href: '/how-to-play-makruk', label: 'How to play Makruk' },
+          { href: '/lessons', label: 'Makruk lessons' },
+        ],
+      },
+    };
+  }
+
   if (cleanPath === '/play-makruk-online') {
     return {
       title: 'เล่นหมากรุกไทยออนไลน์ | หมากรุกไทยในเบราว์เซอร์ | ThaiChess',
@@ -911,6 +964,7 @@ export function getIndexablePaths(): string[] {
     '/leaderboard',
     '/what-is-makruk',
     '/how-to-play-makruk',
+    '/chess-to-makruk',
     '/play-makruk-online',
     '/lessons',
     '/puzzles',

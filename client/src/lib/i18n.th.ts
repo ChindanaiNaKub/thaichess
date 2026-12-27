@@ -151,6 +151,8 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'home.learn_desc': 'สามหน้าสั้น ๆ จากรู้จักเกม ไปจนถึงเริ่มเล่นได้จริง',
   'home.learn_card.what_is_title': 'หมากรุกไทยคืออะไร',
   'home.learn_card.what_is_desc': 'ดูภาพรวมของเกมก่อน ว่าทำไมหมากรุกไทยถึงต่างจากหมากรุกสากล',
+  'home.learn_card.from_chess_title': 'จากหมากรุกสากลสู่หมากรุกไทย',
+  'home.learn_card.from_chess_desc': 'คู่มือโต้ตอบ 6 นาทีสำหรับคนเล่นหมากรุกสากล ลองเดินสามตัวที่กฎเปลี่ยนบนกระดานจริง',
   'home.learn_card.how_to_title': 'วิธีเล่นหมากรุกไทย',
   'home.learn_card.how_to_desc': 'เรียนการเดินหมาก การหงาย และกฎการนับแบบเข้าใจง่าย',
   'home.learn_card.play_online_title': 'เล่นหมากรุกไทยออนไลน์',

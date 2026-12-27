@@ -231,6 +231,11 @@ export default function HomePage() {
       desc: t('home.learn_card.what_is_desc'),
     },
     {
+      href: routes.chessToMakruk,
+      title: t('home.learn_card.from_chess_title'),
+      desc: t('home.learn_card.from_chess_desc'),
+    },
+    {
       href: routes.howToPlayMakruk,
       title: t('home.learn_card.how_to_title'),
       desc: t('home.learn_card.how_to_desc'),
