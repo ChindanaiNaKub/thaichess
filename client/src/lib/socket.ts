@@ -87,7 +87,7 @@ export function ensureGuestCredentials(): Promise<GuestCredentials | null> {
 
 export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(getSocketUrl(), {
   autoConnect: false,
-  transports: ['websocket', 'polling'],
+  transports: ['websocket'],
   reconnection: true,
   reconnectionAttempts: 10,
   reconnectionDelay: 1000,

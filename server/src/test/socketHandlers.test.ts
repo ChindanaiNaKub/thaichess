@@ -406,6 +406,10 @@ describe('socket entry handlers', () => {
       }),
     );
 
+    const spectatorMovePayload = ioMock.to('spectator-socket').emitMock.mock.calls
+      .find((call: any[]) => call[0] === 'move_made')?.[1]?.gameState;
+    expect(spectatorMovePayload).not.toHaveProperty('moveHistory');
+
     spectatorSocket.emit.mockClear();
     spectatorSocket.trigger('make_move', {
       from: { row: 2, col: 1 },

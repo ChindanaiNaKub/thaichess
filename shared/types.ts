@@ -144,6 +144,10 @@ export interface ClientGameState {
   blackPresence: PlayerPresence;
 }
 
+// Per-move payload omits moveHistory: the client already holds it and appends
+// the single new Move, which keeps the payload small as games get longer.
+export type ClientMoveGameState = Omit<ClientGameState, 'moveHistory'>;
+
 export interface RatingChangeSummary {
   whiteBefore: number;
   blackBefore: number;
@@ -174,7 +178,7 @@ export interface ServerToClientEvents {
   game_state: (data: ClientGameState) => void;
   presence_update: (data: { gameId: string; whitePresence: PlayerPresence; blackPresence: PlayerPresence }) => void;
   heartbeat_ack: (data: { sentAt: number }) => void;
-  move_made: (data: { move: Move; gameState: ClientGameState }) => void;
+  move_made: (data: { move: Move; gameState: ClientMoveGameState }) => void;
   game_over: (data: { reason: string; winner: PieceColor | null; gameState: ClientGameState; ratingChange: RatingChangeSummary | null }) => void;
   clock_update: (data: { whiteTime: number; blackTime: number }) => void;
   draw_offered: (data: { by: PieceColor }) => void;

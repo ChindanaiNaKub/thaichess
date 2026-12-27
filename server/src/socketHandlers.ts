@@ -1,7 +1,7 @@
 import type { Socket } from 'socket.io';
 import type { ZodError } from 'zod';
 import { logInfo, logWarn } from './logger';
-import type { ServerToClientEvents, ClientToServerEvents, GameRoom, RatingChangeSummary } from '../../shared/types';
+import type { ServerToClientEvents, ClientToServerEvents, GameRoom, RatingChangeSummary, ClientGameState, ClientMoveGameState } from '../../shared/types';
 import type { GameManager } from './gameManager';
 import type { MatchmakingQueue, QueueEntry } from './matchmaking';
 import type { MonitoringStore } from './monitoring';
@@ -126,16 +126,22 @@ function emitGameStateToParticipants(io: IoLike, gameManager: GameManager, room:
   }
 }
 
+function toMoveGameState(state: ClientGameState): ClientMoveGameState {
+  const moveState: ClientMoveGameState & { moveHistory?: ClientGameState['moveHistory'] } = { ...state };
+  delete moveState.moveHistory;
+  return moveState;
+}
+
 function emitMoveToParticipants(io: IoLike, gameManager: GameManager, room: GameRoom, move: GameRoom['gameState']['moveHistory'][number]) {
   for (const playerSocketId of getPlayerSocketIds(room)) {
     io.to(playerSocketId).emit('move_made', {
       move,
-      gameState: gameManager.getClientGameState(room, playerSocketId),
+      gameState: toMoveGameState(gameManager.getClientGameState(room, playerSocketId)),
     });
   }
 
   if (room.spectators.length > 0) {
-    const spectatorPayload = { move, gameState: gameManager.getClientGameState(room, room.spectators[0]!) };
+    const spectatorPayload = { move, gameState: toMoveGameState(gameManager.getClientGameState(room, room.spectators[0]!)) };
     for (const spectatorSocketId of room.spectators) {
       io.to(spectatorSocketId).emit('move_made', spectatorPayload);
     }
