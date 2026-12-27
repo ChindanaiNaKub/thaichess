@@ -434,6 +434,7 @@ export function hasAnyLegalMoves(board: Board, color: PieceColor): boolean {
 }
 
 export function makeMove(state: GameState, from: Position, to: Position): GameState | null {
+  if (state.gameOver) return null;
   const piece = state.board[from.row][from.col];
   if (!piece) return null;
   if (piece.color !== state.turn) return null;
