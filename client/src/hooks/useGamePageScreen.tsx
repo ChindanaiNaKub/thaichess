@@ -273,12 +273,12 @@ export function useGamePageScreen() {
       cancelPremove();
       setArrows([]);
       setViewMoveIndex(null);
-      navigate(liveGameRoute(newGameId));
+      void navigate(liveGameRoute(newGameId));
     };
 
     const handleError = ({ message }: { message: string }) => {
       if (message === GAME_FULL_SPECTATOR_MESSAGE && gameId) {
-        navigate(spectatorPath, { replace: true });
+        void navigate(spectatorPath, { replace: true });
         return;
       }
       const mapped = mapGameplayErrorMessage(message, latestTRef.current, 'game.load_failed');
@@ -469,14 +469,14 @@ export function useGamePageScreen() {
     if (gameState?.status === 'waiting') {
       socket.emit('leave_game', { gameId: gameState.gameId });
     }
-    navigate(routes.home);
+    void navigate(routes.home);
   };
 
   const handlePlayBotWhileWaiting = () => {
     if (gameState?.status === 'waiting') {
       socket.emit('leave_game', { gameId: gameState.gameId });
     }
-    navigate(routes.bot);
+    void navigate(routes.bot);
   };
 
   const handleReportOpponent = async () => {
@@ -494,7 +494,7 @@ export function useGamePageScreen() {
 
   const copyGameLink = () => {
     const link = window.location.href;
-    navigator.clipboard.writeText(link).then(() => {
+    void navigator.clipboard.writeText(link).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });

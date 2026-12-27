@@ -123,7 +123,7 @@ vi.mock('../components/BoardErrorBoundary', () => ({
 }));
 
 vi.mock('../components/Board', () => ({
-  default: (props: any) => {
+  default: (props: Record<string, unknown>) => {
     boardPropsMock(props);
     return <div data-testid="board" />;
   },
@@ -134,7 +134,7 @@ vi.mock('../components/Header', () => ({
 }));
 
 vi.mock('../components/Clock', () => ({
-  default: (props: any) => {
+  default: (props: { showTimer?: boolean; playerName?: string }) => {
     clockPropsMock(props);
     return (
       <div data-testid="clock" data-show-timer={String(props.showTimer !== false)}>

@@ -303,7 +303,7 @@ export function PuzzleProgressProvider({ children }: { children: ReactNode }) {
 
     const nextRecords = recordPuzzleCompletion(progressRecordsRef.current, normalizedPuzzleId);
     applyRecords(nextRecords);
-    captureProductEvent('puzzle_complete', { puzzle_id: normalizedPuzzleId });
+    void captureProductEvent('puzzle_complete', { puzzle_id: normalizedPuzzleId });
 
     if (!user) {
       writeGuestPuzzleProgressRecords(nextRecords);

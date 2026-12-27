@@ -130,7 +130,7 @@ function useAccountPageScreen() {
 
   useEffect(() => {
     if (!loading && !user && !authError) {
-      navigate('/login', { replace: true });
+      void navigate('/login', { replace: true });
     }
   }, [authError, loading, navigate, user]);
 
@@ -382,7 +382,7 @@ function useAccountPageScreen() {
                   danger
                   onClick={async () => {
                     await logout();
-                    navigate(routes.home, { replace: true });
+                    void navigate(routes.home, { replace: true });
                   }}
                 >
                   {t('account.sign_out')}
@@ -470,7 +470,7 @@ function useAccountPageScreen() {
                 danger
                 onClick={async () => {
                   await logout();
-                  navigate(routes.home, { replace: true });
+                  void navigate(routes.home, { replace: true });
                 }}
               >
                 {t('account.sign_out')}
@@ -523,7 +523,7 @@ function useAccountPageScreen() {
                     type="button"
                     onClick={() => {
                       if (!continuePuzzle) return;
-                      navigate(puzzleRoute(String(continuePuzzle.id)));
+                      void navigate(puzzleRoute(String(continuePuzzle.id)));
                     }}
                     className="ui-btn-secondary mt-4 w-full rounded-xl py-3.5 text-sm font-semibold sm:w-auto sm:px-8"
                   >

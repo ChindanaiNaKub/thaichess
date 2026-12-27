@@ -136,7 +136,7 @@ describe('QuickPlay', () => {
 
     const { unmount } = render(<QuickPlay />, { wrapper });
 
-    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'matchmaking_started')?.[1];
+    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call) => call[0] === 'matchmaking_started')?.[1];
     expect(matchmakingStartedHandler).toBeTypeOf('function');
 
     act(() => {
@@ -159,8 +159,8 @@ describe('QuickPlay', () => {
     );
 
     const connectHandlers = socketMock.on.mock.calls
-      .filter((call: any[]) => call[0] === 'connect')
-      .map((call: any[]) => call[1]);
+      .filter((call) => call[0] === 'connect')
+      .map((call) => call[1]);
     expect(connectHandlers.length).toBeGreaterThan(0);
     const connectHandler = connectHandlers[connectHandlers.length - 1];
 
@@ -179,7 +179,7 @@ describe('QuickPlay', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
 
-    const connectHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'connect')?.[1];
+    const connectHandler = socketMock.on.mock.calls.find((call) => call[0] === 'connect')?.[1];
     expect(connectSocketMock).toHaveBeenCalled();
     expect(connectHandler).toBeTypeOf('function');
 
@@ -191,7 +191,7 @@ describe('QuickPlay', () => {
       timeControl: { initial: 300, increment: 0 },
     });
 
-    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'matchmaking_started')?.[1];
+    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call) => call[0] === 'matchmaking_started')?.[1];
     act(() => {
       matchmakingStartedHandler();
     });
@@ -235,9 +235,9 @@ describe('QuickPlay', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
 
-    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'matchmaking_started')?.[1];
-    const queueStatusHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'queue_status')?.[1];
-    const matchFoundHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'matchmaking_found')?.[1];
+    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call) => call[0] === 'matchmaking_started')?.[1];
+    const queueStatusHandler = socketMock.on.mock.calls.find((call) => call[0] === 'queue_status')?.[1];
+    const matchFoundHandler = socketMock.on.mock.calls.find((call) => call[0] === 'matchmaking_found')?.[1];
 
     act(() => {
       matchmakingStartedHandler();
@@ -269,7 +269,7 @@ describe('QuickPlay', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
 
-    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'matchmaking_started')?.[1];
+    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call) => call[0] === 'matchmaking_started')?.[1];
     act(() => {
       matchmakingStartedHandler();
     });
@@ -298,7 +298,7 @@ describe('QuickPlay', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
 
-    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'matchmaking_started')?.[1];
+    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call) => call[0] === 'matchmaking_started')?.[1];
     act(() => {
       matchmakingStartedHandler();
     });
@@ -320,7 +320,7 @@ describe('QuickPlay', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
 
-    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'matchmaking_started')?.[1];
+    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call) => call[0] === 'matchmaking_started')?.[1];
     act(() => {
       matchmakingStartedHandler();
     });
@@ -356,7 +356,7 @@ describe('QuickPlay', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
 
-    const errorHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'error')?.[1];
+    const errorHandler = socketMock.on.mock.calls.find((call) => call[0] === 'error')?.[1];
 
     act(() => {
       errorHandler({ message: 'No servers available.' });
@@ -376,7 +376,7 @@ describe('QuickPlay', () => {
     fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
     expect(screen.getByRole('button', { name: /sending/i })).toBeDisabled();
 
-    const connectErrorHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'connect_error')?.[1];
+    const connectErrorHandler = socketMock.on.mock.calls.find((call) => call[0] === 'connect_error')?.[1];
     expect(connectErrorHandler).toBeTypeOf('function');
 
     act(() => {

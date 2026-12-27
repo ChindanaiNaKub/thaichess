@@ -163,7 +163,7 @@ export function useBotGameScreen() {
   // Helper to save bot game and navigate to analysis
   const handleAnalyzeGame = useCallback(() => {
     if (!currentGameId || gameState.moveHistory.length === 0) {
-      navigate('/analysis');
+      void navigate('/analysis');
       return;
     }
 
@@ -184,11 +184,11 @@ export function useBotGameScreen() {
     // Save to database first, then navigate to analysis with real game ID
     saveBotGameMutation.mutate(gameResult, {
       onSuccess: () => {
-        navigate(`/analysis/${currentGameId}`);
+        void navigate(`/analysis/${currentGameId}`);
       },
       onError: () => {
         // Fallback: navigate to inline analysis if save fails
-        navigate(buildInlineAnalysisRoute({
+        void navigate(buildInlineAnalysisRoute({
           source: 'bot',
           moves: gameState.moveHistory,
           result: gameState.winner || 'draw',
@@ -643,7 +643,7 @@ export function useBotGameScreen() {
     }
   }, [isPlayerTurn, botThinking, playerColor]);
 
-  const handleStartGame = () => {
+  const handleStartGame = useCallback(() => {
     clearPendingBotRequest();
     const resolvedColor: PieceColor = sideChoice === 'random'
       ? (Math.random() < 0.5 ? 'white' : 'black')
@@ -666,7 +666,7 @@ export function useBotGameScreen() {
     setPremove(null);
     resetBotChat(freshState);
     queueIntro();
-  };
+  }, [sideChoice, playTimeMs, clearPendingBotRequest, resetBotChat, queueIntro]);
 
   // `/bot?start=1` skips the setup screen so the fallback from quick play lands on a board.
   const autoStartRef = useRef(false);
@@ -675,9 +675,7 @@ export function useBotGameScreen() {
     if (searchParams.get('start') !== '1') return;
     autoStartRef.current = true;
     handleStartGame();
-    // One-shot on the query flag; handleStartGame is stable for this purpose.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, handleStartGame]);
 
   const handleReset = () => {
     clearPendingBotRequest();

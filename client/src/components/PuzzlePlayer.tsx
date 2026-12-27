@@ -340,7 +340,7 @@ function usePuzzlePlayerScreen() {
 
   const openRandomResultPuzzle = useCallback((targetPuzzleId: number) => {
     if (!isRandomMode || targetPuzzleId === puzzleId) return;
-    navigate(getPuzzleUrl(targetPuzzleId));
+    void navigate(getPuzzleUrl(targetPuzzleId));
   }, [getPuzzleUrl, isRandomMode, navigate, puzzleId]);
 
   const getNextPuzzle = (): number | null => {
@@ -419,7 +419,7 @@ function usePuzzlePlayerScreen() {
 
       if ((event.key === 'n' || event.key === 'N') && nextPuzzle) {
         event.preventDefault();
-        navigate(getPuzzleUrl(nextPuzzle));
+        void navigate(getPuzzleUrl(nextPuzzle));
       }
     };
 

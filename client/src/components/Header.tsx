@@ -167,7 +167,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
     setMenuOpen(false);
     setPuzzleMenuOpen(false);
     setToolsMenuOpen(false);
-    navigate(path);
+    void navigate(path);
   };
 
   const toggleMobileMenu = () => {

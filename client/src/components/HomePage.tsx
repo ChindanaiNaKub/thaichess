@@ -82,8 +82,8 @@ export default function HomePage() {
     const handleCreated = ({ gameId }: { gameId: string }) => {
       setIsCreating(false);
       cleanupCreateHandlers();
-      captureProductEvent('game_start', { source: 'create' });
-      navigate(liveGameRoute(gameId));
+      void captureProductEvent('game_start', { source: 'create' });
+      void navigate(liveGameRoute(gameId));
     };
 
     const handleError = ({ message }: { message: string }) => {
@@ -207,8 +207,8 @@ export default function HomePage() {
       return;
     }
     setJoinError(null);
-    captureProductEvent('game_start', { source: 'join' });
-    navigate(liveGameRoute(trimmedJoinId));
+    void captureProductEvent('game_start', { source: 'join' });
+    void navigate(liveGameRoute(trimmedJoinId));
   };
 
   const openCreatePanel = () => {

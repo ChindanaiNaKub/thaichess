@@ -114,7 +114,7 @@ function useLocalGameScreen() {
   // Helper to save local game and navigate to analysis
   const handleAnalyzeGame = useCallback(() => {
     if (gameState.moveHistory.length === 0) {
-      navigate('/analysis');
+      void navigate('/analysis');
       return;
     }
 
@@ -133,11 +133,11 @@ function useLocalGameScreen() {
     // Save to database first, then navigate to analysis with real game ID
     saveLocalGameMutation.mutate(gameResult, {
       onSuccess: () => {
-        navigate(`/analysis/${currentGameId}`);
+        void navigate(`/analysis/${currentGameId}`);
       },
       onError: () => {
         // Fallback: navigate to inline analysis if save fails
-        navigate(buildInlineAnalysisRoute({
+        void navigate(buildInlineAnalysisRoute({
           source: 'local',
           moves: gameState.moveHistory,
           result: gameState.winner || 'draw',

@@ -1,12 +1,20 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { Board, Position } from '@shared/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import ChessToMakrukGuidePage from '../components/ChessToMakrukGuidePage';
 import { I18nProvider } from '../lib/i18n';
 
+type GuideBoardProps = {
+  disabled?: boolean;
+  board: Board;
+  legalMoves: Position[];
+  onSquareClick: (pos: Position) => void;
+};
+
 const { boardProps } = vi.hoisted(() => ({
-  boardProps: { current: null as Record<string, any> | null },
+  boardProps: { current: null as GuideBoardProps | null },
 }));
 
 vi.mock('../components/Header', () => ({
@@ -18,7 +26,7 @@ vi.mock('../components/PieceSVG', () => ({
 }));
 
 vi.mock('../components/Board', () => ({
-  default: (props: Record<string, any>) => {
+  default: (props: GuideBoardProps) => {
     boardProps.current = props;
     return <div data-testid="guide-board" data-disabled={String(Boolean(props.disabled))} />;
   },

@@ -34,7 +34,7 @@ export function DeleteAccountSection() {
       setDeleted(true);
       setTimeout(async () => {
         await logout();
-        navigate(routes.home);
+        void navigate(routes.home);
       }, 2000);
     } catch {
       setError(t('account.delete_error'));

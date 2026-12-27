@@ -5,6 +5,9 @@
   "categories": {
     "correctness": "off"
   },
+  "options": {
+    "typeAware": true
+  },
   "env": {
     "builtin": true
   },
@@ -99,7 +102,10 @@
         ],
         "react/rules-of-hooks": "error",
         "react/exhaustive-deps": "error",
-        "i18n/no-missing-translation-key": "error"
+        "i18n/no-missing-translation-key": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/no-misused-promises": ["error", { "checksVoidReturn": false }]
       },
       "plugins": [
         "react",
@@ -121,7 +127,10 @@
             "varsIgnorePattern": "^_",
             "caughtErrorsIgnorePattern": "^_"
           }
-        ]
+        ],
+        "typescript/no-explicit-any": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/no-misused-promises": ["error", { "checksVoidReturn": false }]
       },
       "plugins": [
         "typescript"

@@ -37,7 +37,7 @@ export default function TwoFactorRoute() {
         throw response.error;
       }
 
-      navigate(routes.account, { replace: true });
+      void navigate(routes.account, { replace: true });
     } catch (nextError) {
       setError(getErrorMessage(nextError) || t('two_factor.failed'));
     } finally {

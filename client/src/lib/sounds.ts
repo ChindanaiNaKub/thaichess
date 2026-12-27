@@ -1,9 +1,15 @@
-const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+declare global {
+  interface Window {
+    webkitAudioContext?: typeof AudioContext;
+  }
+}
+
+const AudioContextCtor = window.AudioContext ?? window.webkitAudioContext;
 let audioCtx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext {
   if (!audioCtx) {
-    audioCtx = new AudioContext();
+    audioCtx = new AudioContextCtor();
   }
   return audioCtx;
 }

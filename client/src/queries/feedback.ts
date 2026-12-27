@@ -80,7 +80,7 @@ export function useSubmitFeedbackMutation() {
     mutationFn: submitFeedback,
     onSuccess: () => {
       // Invalidate feedback queries to refresh the list
-      queryClient.invalidateQueries({ queryKey: ['feedback', 'messages'] });
+      void queryClient.invalidateQueries({ queryKey: ['feedback', 'messages'] });
     },
   });
 }

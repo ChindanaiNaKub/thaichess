@@ -143,7 +143,7 @@ export default function LoginPage() {
     try {
       const result = await verifyCode(email, code);
       if (!result.twoFactorRedirect) {
-        navigate('/account', { replace: true });
+        void navigate('/account', { replace: true });
       }
     } catch (err) {
       setError(getErrorMessage(err, t('auth.sign_in_failed')));
