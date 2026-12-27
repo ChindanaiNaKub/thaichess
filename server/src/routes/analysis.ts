@@ -26,27 +26,32 @@ async function enforceAnalysisFairPlayPolicy(
   user?: AuthUser | null,
 ) {
   const analysisUser = user ?? await getAuthenticatedUser(req);
-  if (!analysisUser) return false;
+  const guestPlayerId = analysisUser ? null : (await getAuthenticatedPlayer(req))?.guestPlayerId ?? null;
+  const playerId = analysisUser?.id ?? guestPlayerId;
+  if (!playerId) return false;
 
-  const activeGameId = gameManager.getBlockingPlayerGame(analysisUser.id);
+  const activeGameId = gameManager.getBlockingPlayerGame(playerId);
   if (!activeGameId) return false;
 
   const room = gameManager.getGame(activeGameId);
   if (!room || room.status !== 'playing' || !room.rated) return false;
 
-  await recordFairPlayEvent({
-    userId: analysisUser.id,
-    type: 'analysis_blocked',
-    gameId: activeGameId,
-    metadata: {
-      path: req.path,
-      method: req.method,
-      ip: req.ip,
-    },
-  });
+  if (analysisUser) {
+    await recordFairPlayEvent({
+      userId: analysisUser.id,
+      type: 'analysis_blocked',
+      gameId: activeGameId,
+      metadata: {
+        path: req.path,
+        method: req.method,
+        ip: req.ip,
+      },
+    });
+  }
 
   logWarn('fair_play_analysis_blocked', {
-    userId: analysisUser.id,
+    userId: analysisUser?.id ?? null,
+    guestPlayerId,
     gameId: activeGameId,
     path: req.path,
     ip: req.ip,

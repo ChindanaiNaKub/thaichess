@@ -35,6 +35,9 @@ export class MatchmakingQueue {
       }
     }
 
+    this.queue = this.queue.filter(entry => entry.playerId !== options.playerId);
+    this.rebuildIndex();
+
     this.queue.push({
       socketId,
       playerId: options.playerId,
@@ -66,7 +69,7 @@ export class MatchmakingQueue {
     if (!entry) return null;
 
     for (const candidate of this.queue) {
-      if (candidate.socketId === socketId) continue;
+      if (candidate.socketId === socketId || candidate.playerId === entry.playerId) continue;
 
       if (
         candidate.timeControl.initial === entry.timeControl.initial &&
@@ -79,7 +82,7 @@ export class MatchmakingQueue {
     const FLEXIBLE_WAIT_MS = 10000;
     if (Date.now() - entry.joinedAt > FLEXIBLE_WAIT_MS) {
       for (const candidate of this.queue) {
-        if (candidate.socketId === socketId) continue;
+        if (candidate.socketId === socketId || candidate.playerId === entry.playerId) continue;
 
         const timeDiff = Math.abs(candidate.timeControl.initial - entry.timeControl.initial);
         const incDiff = Math.abs(candidate.timeControl.increment - entry.timeControl.increment);
@@ -111,14 +114,22 @@ export class MatchmakingQueue {
     return this.queue.find(e => e.socketId === socketId) || null;
   }
 
+  getEntryForPlayer(playerId: string): QueueEntry | null {
+    return this.queue.find(e => e.playerId === playerId) || null;
+  }
+
   getEntries(): QueueEntry[] {
     return [...this.queue];
   }
 
-  cleanupStale(): void {
+  cleanupStale(): QueueEntry[] {
     const fiveMinutesAgo = Date.now() - 300000;
-    this.queue = this.queue.filter(e => e.joinedAt > fiveMinutesAgo);
-    this.rebuildIndex();
+    const stale = this.queue.filter(e => e.joinedAt <= fiveMinutesAgo);
+    if (stale.length > 0) {
+      this.queue = this.queue.filter(e => e.joinedAt > fiveMinutesAgo);
+      this.rebuildIndex();
+    }
+    return stale;
   }
 
   private rebuildIndex(): void {
