@@ -149,10 +149,12 @@ function renderTraditional(type: PieceType, uid: string, palette: TraditionalPie
 }
 
 const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThemeId }: PieceSVGProps) {
-  const { pieceThemeId: activeThemeFromContext } = useBoardAppearance();
+  const { pieceThemeId: activeThemeFromContext, pieceTheme: contextPieceTheme } = useBoardAppearance();
   const traditionalId = useId().replace(/[:]/g, '');
   const activePieceTheme = pieceThemeId ?? activeThemeFromContext;
-  const pieceTheme = getPieceThemeById(activePieceTheme);
+  const pieceTheme = activePieceTheme === activeThemeFromContext && contextPieceTheme
+    ? contextPieceTheme
+    : getPieceThemeById(activePieceTheme);
 
   if (pieceTheme.rendering === 'sprite' && pieceTheme.sprites) {
     const spriteSrc = pieceTheme.sprites[color][type];

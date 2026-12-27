@@ -203,6 +203,11 @@
     line-height: 1;
     opacity: 0.68;
     text-shadow: 0 1px 1px rgb(255 248 232 / 0.24);
+    display: var(--board-coordinates-display, block);
+  }
+
+  .board-piece {
+    inset: var(--piece-inset, 4.5%);
   }
 
   .board-square-neutral:hover {
