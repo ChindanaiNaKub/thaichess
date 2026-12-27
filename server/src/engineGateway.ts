@@ -9,6 +9,7 @@ import {
   getMoveQualityWinPercents,
   getMoveWinPercents,
   moveAccuracyFromWinPercent,
+  refineMoveClassification,
   type AnalyzedMove,
   type GameAnalysis,
 } from '../../shared/analysis';
@@ -831,7 +832,13 @@ async function analyzeGameWithEngineUncached(
     const { before: winPercentBefore, after: winPercentAfter } = getMoveWinPercents(before.evaluation, after.evaluation, color);
     const { best: bestWinPercent, played: playedWinPercent } = getMoveQualityWinPercents(bestEval, after.evaluation, color);
     const moveAccuracy = isExactBestMove ? 100 : moveAccuracyFromWinPercent(bestWinPercent, playedWinPercent);
-    const classification = classifyMove(moveAccuracy, isExactBestMove);
+    const classification = refineMoveClassification(classifyMove(moveAccuracy, isExactBestMove), {
+      isExactBestMove,
+      winPercentBefore,
+      winPercentAfter,
+      bestWinPercent,
+      playedWinPercent,
+    });
 
     evaluatedMoves.push({
       move,

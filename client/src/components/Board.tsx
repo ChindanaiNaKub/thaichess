@@ -155,10 +155,10 @@ const BoardSquare = memo(function BoardSquare({
         <div
           className="absolute pointer-events-none flex items-center justify-center rounded-full shadow-lg border-2 border-white/80"
           style={{
-            top: '-10%',
-            right: '-10%',
-            width: '36%',
-            height: '36%',
+            top: '4%',
+            right: '4%',
+            width: '32%',
+            height: '32%',
             backgroundColor: annotation.bgColor,
             color: '#20170b',
             zIndex: 60,

@@ -1,12 +1,16 @@
-import type { Move } from '@shared/types';
+import type { Move, PieceColor } from '@shared/types';
 import { formatPlayedMove as formatMove, posToAlgebraic } from '@shared/engine';
 import { formatEval } from '@shared/analysis';
 import type { PositionAnalysisResult } from '@shared/engineAdapter';
+import { useGameAnalysis } from '../hooks/useGameAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { MakrukChromeIcon } from './MakrukChromeIcon';
+import GameReviewReport from './GameReviewReport';
 
 type ReviewMode = 'mainLine' | 'analysis';
+
+const NO_MOVES: Move[] = [];
 
 interface PostGameReviewPanelProps {
   mode: ReviewMode;
@@ -29,6 +33,12 @@ interface PostGameReviewPanelProps {
   engineAnalysis: PositionAnalysisResult | null;
   engineAnalyzing: boolean;
   engineError: string | null;
+  moves?: Move[];
+  analysisId?: string | null;
+  playerColor?: PieceColor | null;
+  whitePlayerName?: string;
+  blackPlayerName?: string;
+  onJumpToMainLine?: (moveIndex: number) => void;
 }
 
 function formatBranchAnchor(moveIndex: number | null, t: (key: string, params?: Record<string, string | number>) => string): string {
@@ -79,6 +89,12 @@ export default function PostGameReviewPanel({
   engineAnalysis,
   engineAnalyzing,
   engineError,
+  moves = NO_MOVES,
+  analysisId = null,
+  playerColor = null,
+  whitePlayerName,
+  blackPlayerName,
+  onJumpToMainLine,
 }: PostGameReviewPanelProps) {
   const { t } = useTranslation();
   const reviewT = useReviewCopy();
@@ -86,13 +102,20 @@ export default function PostGameReviewPanel({
   const bestMoveText = engineAnalysis?.bestMove
     ? `${posToAlgebraic(engineAnalysis.bestMove.from)}-${posToAlgebraic(engineAnalysis.bestMove.to)}`
     : reviewT('review.no_best_move');
+  const { analysis, analyzing, progress, error } = useGameAnalysis({
+    enabled: moves.length > 0,
+    analysisId,
+    moves,
+  });
+  const resolvedWhiteName = whitePlayerName?.trim() || t('common.white');
+  const resolvedBlackName = blackPlayerName?.trim() || t('common.black');
 
   return (
     <div className="rounded-xl border border-surface-hover/80 bg-surface-alt/90 p-3">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
-            {reviewT('review.title')}
+            {t('game.show_review')}
           </div>
           <div className="mt-1 text-sm font-semibold text-text-bright">
             {mode === 'analysis' ? reviewT('review.analysis_branch') : reviewT('review.main_line')}
@@ -113,6 +136,22 @@ export default function PostGameReviewPanel({
           {mode === 'analysis' ? reviewT('review.analysis_status') : reviewT('review.main_status')}
         </span>
       </div>
+
+      {mode === 'mainLine' ? (
+        <div className="mt-3">
+          <GameReviewReport
+            analysis={analysis}
+            analyzing={analyzing}
+            progress={progress}
+            error={error}
+            selectedMoveIndex={selectedMainLineMoveIndex}
+            playerColor={playerColor}
+            whitePlayerName={resolvedWhiteName}
+            blackPlayerName={resolvedBlackName}
+            onSelectMove={(moveIndex) => onJumpToMainLine?.(moveIndex)}
+          />
+        </div>
+      ) : null}
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {mode === 'analysis' ? (

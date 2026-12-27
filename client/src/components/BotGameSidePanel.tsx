@@ -190,6 +190,12 @@ function SidePanelEndgameExtras({
             engineAnalysis={reviewEngine.analysis}
             engineAnalyzing={reviewEngine.analyzing}
             engineError={reviewEngine.error}
+            moves={gameState.moveHistory}
+            analysisId={currentGameId}
+            playerColor={playerColor}
+            whitePlayerName={playerColor === 'white' ? playerDisplayName : botName}
+            blackPlayerName={playerColor === 'black' ? playerDisplayName : botName}
+            onJumpToMainLine={review.jumpToMainLine}
           />
         </div>
       ) : null}

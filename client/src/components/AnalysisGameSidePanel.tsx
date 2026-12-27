@@ -1,10 +1,11 @@
-import type { Ref } from 'react';
+import { useState, type Ref } from 'react';
+import type { PieceColor } from '@shared/types';
 import {
   GameAnalysis, AnalyzedMove, AnalysisProgress,
   getClassificationColor, getClassificationSymbol,
 } from '@shared/analysis';
 import type { PositionAnalysisResult } from '@shared/engineAdapter';
-import { EvalGraph } from './analysis/EvalGraph';
+import GameReviewReport from './GameReviewReport';
 import { CompactEnginePanel } from './analysis/CompactEnginePanel';
 import { VariationLine } from './analysis/VariationLine';
 import { type MovePair, type TranslateFn } from './analysisPageHelpers';
@@ -22,6 +23,7 @@ type AnalysisGameSidePanelProps = {
   analyzing: boolean;
   gameAnalysisError: string | null;
   progress: AnalysisProgress | null;
+  viewAs: PieceColor;
   showBestMove: boolean;
   currentPlyIndex: number;
   highlightedMainLineMoveIndex: number;
@@ -55,6 +57,7 @@ export function AnalysisGameSidePanel({
   analyzing,
   gameAnalysisError,
   progress,
+  viewAs,
   showBestMove,
   currentPlyIndex,
   highlightedMainLineMoveIndex,
@@ -78,6 +81,8 @@ export function AnalysisGameSidePanel({
   onNavigateForward,
   onNavigateToEnd,
 }: AnalysisGameSidePanelProps) {
+  const [engineOpen, setEngineOpen] = useState(false);
+  const hasReview = analyzing || Boolean(analysis) || Boolean(gameAnalysisError);
   const analysisVariationsByRoot = new Map(
     review.analysisVariations.map((variation) => [variation.rootMoveIndex, variation.line]),
   );
@@ -103,8 +108,24 @@ export function AnalysisGameSidePanel({
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 w-full max-w-[760px] lg:h-[calc(100dvh-6rem)] lg:self-start lg:sticky lg:top-4 lg:overflow-hidden">
-      <div className="flex min-h-0 flex-col rounded-xl border border-white/10 bg-surface overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.16)] lg:flex-1">
+    <div className="flex min-w-0 flex-col gap-2 w-full max-w-[760px] lg:h-[calc(100dvh-6rem)] lg:self-start lg:sticky lg:top-4 lg:overflow-y-auto lg:pr-1">
+      {hasReview ? (
+        <div className="shrink-0" data-testid="analysis-game-review-report">
+          <GameReviewReport
+            analysis={analysis}
+            analyzing={analyzing}
+            progress={progress}
+            error={gameAnalysisError}
+            selectedMoveIndex={currentPlyIndex}
+            playerColor={viewAs}
+            whitePlayerName={t('common.white')}
+            blackPlayerName={t('common.black')}
+            onSelectMove={onMoveClick}
+            variant="compact"
+          />
+        </div>
+      ) : null}
+      <div className="flex shrink-0 flex-col rounded-xl border border-white/10 bg-surface overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
         <div className="shrink-0 px-3 py-2 border-b border-surface-hover flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-sm font-semibold text-text-bright">{t('moves.title')}</h3>
@@ -162,7 +183,11 @@ export function AnalysisGameSidePanel({
             </div>
           </div>
         </div>
-        <div ref={scrollRef} data-testid="analysis-move-list" className="max-h-[460px] min-h-[12rem] overflow-y-auto p-1.5 lg:min-h-0 lg:max-h-none lg:flex-1">
+        <div
+          ref={scrollRef}
+          data-testid="analysis-move-list"
+          className={`${hasReview ? 'max-h-[100px] min-h-0' : 'max-h-[460px] min-h-[12rem]'} overflow-y-auto p-1.5`}
+        >
           {movePairs.length === 0 ? (
             <div className="text-text-dim text-sm text-center py-4">{t('moves.empty')}</div>
           ) : (
@@ -250,39 +275,41 @@ export function AnalysisGameSidePanel({
         </div>
       </div>
 
-      <div className="shrink-0">
-        <CompactEnginePanel
-          currentPlyIndex={currentPlyIndex}
-          moveCount={gameData.moves.length}
-          currentEval={currentEval}
-          currentMate={currentMate}
-          winningChances={currentWinningChances}
-          turn={review.currentState.turn}
-          bestMoveText={currentBestMoveText}
-          principalVariation={currentPositionAnalysis?.principalVariation ?? []}
-          analyzing={currentPositionAnalyzing}
-          error={currentEngineError || gameAnalysisError}
-          reviewMode={review.mode}
-          currentAnalyzedMove={currentAnalyzedMove}
-          reviewIsProvisional={reviewIsProvisional}
-          analyzingGame={analyzing}
-          progress={progress}
-          analysisElapsedSeconds={analysisElapsedSeconds}
-          t={t}
-          reviewT={reviewT}
-        />
-      </div>
+      <button
+        type="button"
+        data-testid="analysis-engine-toggle"
+        aria-expanded={engineOpen}
+        onClick={() => setEngineOpen((open) => !open)}
+        className="flex w-full shrink-0 items-center justify-between rounded-xl border border-surface-hover/60 bg-surface-alt/40 px-3 py-2 text-[11px] font-semibold text-text-dim transition-colors hover:border-surface-hover hover:bg-surface-hover/30 hover:text-text-bright"
+      >
+        <span>{reviewT('review.engine')}</span>
+        <span aria-hidden="true" className={`transition-transform ${engineOpen ? 'rotate-180' : ''}`}>⌄</span>
+      </button>
 
-      {analysis && analysis.evaluations.length > 1 && (
-        <div className="shrink-0 rounded-xl border border-white/10 bg-surface p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
-          <EvalGraph
-            evaluations={analysis.evaluations}
-            moves={analysis.moves}
-            currentIndex={currentPlyIndex}
-            onClickIndex={onMoveClick}
+      {engineOpen ? (
+        <div className="shrink-0">
+          <CompactEnginePanel
+            currentPlyIndex={currentPlyIndex}
+            moveCount={gameData.moves.length}
+            currentEval={currentEval}
+            currentMate={currentMate}
+            winningChances={currentWinningChances}
+            turn={review.currentState.turn}
+            bestMoveText={currentBestMoveText}
+            principalVariation={currentPositionAnalysis?.principalVariation ?? []}
+            analyzing={currentPositionAnalyzing}
+            error={currentEngineError || gameAnalysisError}
+            reviewMode={review.mode}
+            currentAnalyzedMove={currentAnalyzedMove}
+            reviewIsProvisional={reviewIsProvisional}
+            analyzingGame={analyzing}
+            progress={progress}
+            analysisElapsedSeconds={analysisElapsedSeconds}
+            t={t}
+            reviewT={reviewT}
           />
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
