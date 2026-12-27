@@ -40,7 +40,7 @@ const {
   interactionState: {
     selectedSquare: null,
     legalMoves: [],
-    premove: null,
+    premove: null as { from: { row: number; col: number }; to: { row: number; col: number } } | null,
     handleSquareClick: vi.fn(),
     handlePieceDrop: vi.fn(),
     cancelPremove: vi.fn(),
@@ -65,7 +65,7 @@ const {
   showToastMock: vi.fn(),
 }));
 
-type EventHandler = (...args: any[]) => void;
+type EventHandler = (...args: unknown[]) => void;
 
 const listeners = new Map<string, Set<EventHandler>>();
 
@@ -158,7 +158,11 @@ vi.mock('../components/BoardErrorBoundary', () => ({
 }));
 
 vi.mock('../components/Board', () => ({
-  default: (props: any) => {
+  default: (props: {
+    disabled?: boolean;
+    isCheck?: boolean;
+    onArrowsChange?: (arrows: Array<{ from: { row: number; col: number }; to: { row: number; col: number } }>) => void;
+  }) => {
     boardPropsMock(props);
     return (
       <div data-testid="board">
@@ -173,7 +177,7 @@ vi.mock('../components/Board', () => ({
 }));
 
 vi.mock('../components/Clock', () => ({
-  default: (props: any) => {
+  default: (props: { playerName?: string; rating?: number }) => {
     clockPropsMock(props);
     return (
       <div data-testid="clock">
@@ -185,7 +189,7 @@ vi.mock('../components/Clock', () => ({
 }));
 
 vi.mock('../components/MoveHistory', () => ({
-  default: (props: any) => {
+  default: (props: { onMoveClick?: (index: number) => void }) => {
     moveHistoryPropsMock(props);
     return (
       <div data-testid="move-history">
@@ -196,7 +200,7 @@ vi.mock('../components/MoveHistory', () => ({
 }));
 
 vi.mock('../components/GameOverModal', () => ({
-  default: (props: any) => {
+  default: (props: { onClose: () => void; onRematch: () => void; onNewGame: () => void; onAnalyze?: () => void }) => {
     gameOverModalPropsMock(props);
     return (
       <div data-testid="game-over-modal">
@@ -210,7 +214,7 @@ vi.mock('../components/GameOverModal', () => ({
 }));
 
 vi.mock('../components/GameOverPanel', () => ({
-  default: (props: any) => {
+  default: (props: { onRematch: () => void; onNewGame: () => void; onAnalyze?: () => void }) => {
     gameOverPanelPropsMock(props);
     return (
       <div data-testid="game-over-panel">
@@ -223,7 +227,7 @@ vi.mock('../components/GameOverPanel', () => ({
 }));
 
 vi.mock('../components/PieceGuide', () => ({
-  default: (props: any) => {
+  default: (props: { show?: boolean }) => {
     pieceGuidePropsMock(props);
     return props.show ? <div data-testid="piece-guide">piece-guide-open</div> : null;
   },
@@ -725,7 +729,7 @@ describe('GamePage', () => {
 
   it('auto-executes a legal premove when the turn changes and allows manual premove cancellation', async () => {
     getLegalMovesMock.mockReturnValue([{ row: 5, col: 4 }]);
-    interactionState.premove = { from: { row: 6, col: 4 }, to: { row: 5, col: 4 } } as any;
+    interactionState.premove = { from: { row: 6, col: 4 }, to: { row: 5, col: 4 } };
 
     renderGamePage('/game/premove-room');
 
@@ -789,7 +793,7 @@ describe('GamePage', () => {
       }));
     });
 
-    interactionState.premove = { from: { row: 6, col: 4 }, to: { row: 5, col: 4 } } as any;
+    interactionState.premove = { from: { row: 6, col: 4 }, to: { row: 5, col: 4 } };
 
     await act(async () => {
       emitSocketEvent('game_over', {
@@ -1023,7 +1027,7 @@ describe('GamePage', () => {
         }));
       });
 
-      const initialHeartbeat = socketMock.emit.mock.calls.find((call: any[]) => call[0] === 'presence_heartbeat');
+      const initialHeartbeat = socketMock.emit.mock.calls.find((call) => call[0] === 'presence_heartbeat');
       expect(initialHeartbeat?.[1]).toMatchObject({
         gameId: 'presence-room',
         clientStatus: 'active',
@@ -1033,7 +1037,7 @@ describe('GamePage', () => {
         vi.advanceTimersByTime(12_000);
       });
 
-      const heartbeatCalls = socketMock.emit.mock.calls.filter((call: any[]) => call[0] === 'presence_heartbeat');
+      const heartbeatCalls = socketMock.emit.mock.calls.filter((call) => call[0] === 'presence_heartbeat');
       expect(heartbeatCalls.at(-1)?.[1]).toMatchObject({
         gameId: 'presence-room',
         clientStatus: 'idle',

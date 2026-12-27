@@ -19,7 +19,8 @@
     "validate:puzzles": "npm run validate:puzzles --workspace=server",
     "start": "npm run start --workspace=server",
     "doctor": "npx react-doctor@latest",
-    "typecheck": "tsc -b client && tsc -p server/tsconfig.json --noEmit"
+    "typecheck": "tsc -b client && tsc -p server/tsconfig.json --noEmit",
+    "drive:room": "npm run drive:room --workspace=server"
   },
   "workspaces": [
     "server",
@@ -31,6 +32,7 @@
   "devDependencies": {
     "concurrently": "^9.2.5",
     "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "tsx": "^4.23.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",

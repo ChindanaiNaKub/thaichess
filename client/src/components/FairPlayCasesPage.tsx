@@ -48,7 +48,7 @@ export default function FairPlayCasesPage() {
 
   useEffect(() => {
     if (!authLoading && user?.role !== 'admin') {
-      navigate('/login', { replace: true });
+      void navigate('/login', { replace: true });
     }
   }, [authLoading, navigate, user]);
 

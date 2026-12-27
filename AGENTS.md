@@ -12,6 +12,7 @@ Use Node `22.22.0` (`.node-version`) and install dependencies with `npm ci`.
 - `npm test` runs the client and server Vitest suites.
 - `npm run test:e2e` runs Playwright end-to-end tests from `client/`.
 - `npm run validate:puzzles` validates server-side puzzle data.
+- `npm run drive:room` replays a headless live-game scenario through the real socket handlers with fake timers and prints a JSON transcript (default scenario, or `npm run drive:room -- path/to/scenario.json`; steps: `create`, `join`, `move`, `resign`, `disconnect`, `advance`, `expect`). It exits non-zero when an `expect` step mismatches.
 
 ## Required Checks Before Finishing
 

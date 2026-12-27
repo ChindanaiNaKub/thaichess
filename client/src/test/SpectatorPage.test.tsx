@@ -33,7 +33,7 @@ const {
   moveHistoryPropsMock: vi.fn(),
 }));
 
-type EventHandler = (...args: any[]) => void;
+type EventHandler = (...args: unknown[]) => void;
 
 const listeners = new Map<string, Set<EventHandler>>();
 
@@ -86,14 +86,14 @@ vi.mock('../components/BoardErrorBoundary', () => ({
 }));
 
 vi.mock('../components/Board', () => ({
-  default: (props: any) => {
+  default: (props: { disabled?: boolean }) => {
     boardPropsMock(props);
     return <div data-testid="board">{String(props.disabled)}</div>;
   },
 }));
 
 vi.mock('../components/Clock', () => ({
-  default: (props: any) => (
+  default: (props: { color?: string; playerName?: string; rating?: number }) => (
     <div data-testid={`clock-${props.color}`}>
       {props.playerName}
       {typeof props.rating === 'number' ? ` (${props.rating})` : ''}
@@ -102,7 +102,7 @@ vi.mock('../components/Clock', () => ({
 }));
 
 vi.mock('../components/MoveHistory', () => ({
-  default: (props: any) => {
+  default: (props: { onMoveClick?: (index: number) => void }) => {
     moveHistoryPropsMock(props);
     return (
       <div data-testid="move-history">

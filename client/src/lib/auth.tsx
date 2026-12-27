@@ -157,7 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(nextUser);
       writeCachedUser(nextUser);
       setAuthError(null);
-      maybeCaptureSignup(nextUser);
+      void maybeCaptureSignup(nextUser);
     } catch (error) {
       setAuthError('session_check_failed');
       throw error;

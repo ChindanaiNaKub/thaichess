@@ -257,7 +257,7 @@ export default function AppearanceSettingsButton({
             type="button"
             onClick={() => {
               setOpen(false);
-              navigate(routes.appearanceSettings);
+              void navigate(routes.appearanceSettings);
             }}
             className="mt-2 flex w-full items-center justify-between rounded-lg border border-surface-hover bg-surface px-2.5 py-2 text-left text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
           >

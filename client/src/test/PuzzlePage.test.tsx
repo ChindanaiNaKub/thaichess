@@ -250,11 +250,11 @@ const {
       attemptCount: 0,
       successRate: 0,
       recommendedDifficultyScore: 980,
-      nextPuzzle: null as any,
-      continuePuzzle: null as any,
+      nextPuzzle: null as PuzzleFixture | null,
+      continuePuzzle: null as PuzzleFixture | null,
       favoriteTheme: null as string | null,
-      lastPlayed: null as any,
-      recentCompleted: [] as any[],
+      lastPlayed: null as PuzzleFixture | null,
+      recentCompleted: [] as PuzzleFixture[],
     },
   };
 });
@@ -610,7 +610,11 @@ vi.mock('../components/BoardErrorBoundary', () => ({
 }));
 
 vi.mock('../components/Board', () => ({
-  default: (props: any) => {
+  default: (props: {
+    isMyTurn?: boolean;
+    disabled?: boolean;
+    onSquareClick: (pos: { row: number; col: number }) => void;
+  }) => {
     boardPropsMock(props);
     return (
       <div data-testid="board">
@@ -672,8 +676,8 @@ describe('Puzzle surfaces', () => {
     progressState.completedPuzzleIds = [];
     progressState.loading = false;
     streakSurfaceFixtures.splice(0, streakSurfaceFixtures.length, ...puzzleListFixtures);
-    puzzleSummaryState.nextPuzzle = puzzleListFixtures[1] as any;
-    puzzleSummaryState.continuePuzzle = puzzleListFixtures[1] as any;
+    puzzleSummaryState.nextPuzzle = puzzleListFixtures[1];
+    puzzleSummaryState.continuePuzzle = puzzleListFixtures[1];
     puzzleSummaryState.favoriteTheme = 'Fork';
   });
 

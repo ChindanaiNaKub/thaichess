@@ -66,10 +66,11 @@ export interface AuthenticatedSocketData {
 
 type ServerSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, AuthenticatedSocketData>;
 export type IoLike = {
-   
   to: (roomOrSocketId: string) => {
-     
-    emit: (...args: any[]) => unknown;
+    emit: <Ev extends keyof ServerToClientEvents>(
+      event: Ev,
+      ...args: Parameters<ServerToClientEvents[Ev]>
+    ) => unknown;
   };
 };
 
@@ -510,7 +511,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
         }
 
         const { room, color, reconnected, displacedSocketId } = result;
-        socket.join(gameId);
+        void socket.join(gameId);
 
         if (displacedSocketId) {
           deps.io.to(displacedSocketId).emit('error', { message: 'Seat taken by another tab.' });
@@ -607,7 +608,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
         return;
       }
 
-      socket.join(gameId);
+      void socket.join(gameId);
       socket.emit('game_joined', { color: null, gameState: deps.gameManager.getClientGameState(room, socket.id) });
     });
 

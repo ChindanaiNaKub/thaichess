@@ -149,7 +149,7 @@ export function useCaseActionMutation() {
     },
     onSettled: () => {
       // Always refetch after error or success to ensure data is correct
-      queryClient.invalidateQueries({ queryKey: ['fairPlay', 'cases'] });
+      void queryClient.invalidateQueries({ queryKey: ['fairPlay', 'cases'] });
     },
   });
 }

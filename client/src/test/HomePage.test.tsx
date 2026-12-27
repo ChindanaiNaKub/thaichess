@@ -217,8 +217,8 @@ describe('HomePage', () => {
     expect(socketMock.on).toHaveBeenCalledWith('game_created', expect.any(Function));
     expect(socketMock.once).toHaveBeenCalledWith('connect', expect.any(Function));
 
-    const createdHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'game_created')?.[1];
-    const connectHandler = socketMock.once.mock.calls.find((call: any[]) => call[0] === 'connect')?.[1];
+    const createdHandler = socketMock.on.mock.calls.find((call) => call[0] === 'game_created')?.[1];
+    const connectHandler = socketMock.once.mock.calls.find((call) => call[0] === 'connect')?.[1];
 
     unmount();
 
@@ -257,7 +257,7 @@ describe('HomePage', () => {
       expect(socketMock.on).toHaveBeenCalledWith('error', expect.any(Function));
     });
 
-    const errorHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'error')?.[1];
+    const errorHandler = socketMock.on.mock.calls.find((call) => call[0] === 'error')?.[1];
     expect(errorHandler).toBeTypeOf('function');
 
     act(() => {
@@ -316,7 +316,7 @@ describe('HomePage', () => {
       expect(socketMock.on).toHaveBeenCalledWith('game_created', expect.any(Function));
     });
 
-    const createdHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'game_created')?.[1];
+    const createdHandler = socketMock.on.mock.calls.find((call) => call[0] === 'game_created')?.[1];
     expect(createdHandler).toBeTypeOf('function');
 
     act(() => {

@@ -148,7 +148,7 @@ function renderGameRow(
       </td>
       <td className="px-3 sm:px-4 py-3 text-right">
         <button type="button"
-          onClick={(e) => { e.stopPropagation(); navigate(savedGameAnalysisRoute(game.id)); }}
+          onClick={(e) => { e.stopPropagation(); void navigate(savedGameAnalysisRoute(game.id)); }}
           className="ui-btn-secondary px-2.5 py-1 text-xs"
           title={t('analysis.analyze')}
         >

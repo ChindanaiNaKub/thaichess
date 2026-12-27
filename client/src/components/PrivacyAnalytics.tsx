@@ -30,11 +30,11 @@ export default function PrivacyAnalytics() {
 
   useEffect(() => {
     if (!configured || !analyticsAllowed) {
-      disablePrivacyAnalytics();
+      void disablePrivacyAnalytics();
       return;
     }
 
-    enablePrivacyAnalytics();
+    void enablePrivacyAnalytics();
   }, [analyticsAllowed, configured]);
 
   return null;

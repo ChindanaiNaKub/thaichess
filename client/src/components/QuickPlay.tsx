@@ -82,8 +82,8 @@ export default function QuickPlay() {
       setRequestPending(false);
       setFallbackDismissed(false);
       setError(null);
-      captureProductEvent('game_start', { source: 'matchmaking' });
-      navigate(liveGameRoute(gameId));
+      void captureProductEvent('game_start', { source: 'matchmaking' });
+      void navigate(liveGameRoute(gameId));
     };
 
     const handleMatchmakingStarted = () => {
@@ -206,7 +206,7 @@ export default function QuickPlay() {
     setSearching(false);
     setRequestPending(false);
     setFallbackDismissed(false);
-    navigate(`${routes.bot}?source=matchmaking_fallback&start=1&initial=${selectedTime.initial}&increment=${selectedTime.increment}`);
+    void navigate(`${routes.bot}?source=matchmaking_fallback&start=1&initial=${selectedTime.initial}&increment=${selectedTime.increment}`);
   };
 
   const ratedEligible = user?.fair_play_status === 'clear';

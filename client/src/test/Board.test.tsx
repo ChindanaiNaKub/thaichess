@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { ComponentProps } from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import type { Board as BoardType, Position, PieceColor, Move } from '@shared/types';
 import { createInitialBoard } from '@shared/engine';
@@ -44,7 +45,7 @@ vi.mock('../lib/pieceStyle', async () => {
   };
 });
 
-const createProps = (overrides: any = {}): any => ({
+const createProps = (overrides: Partial<ComponentProps<typeof Board>> = {}): ComponentProps<typeof Board> => ({
   board: createInitialBoard(),
   playerColor: 'white' as PieceColor,
   isMyTurn: true,

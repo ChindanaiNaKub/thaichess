@@ -156,7 +156,7 @@ export default function SpectatorPage() {
 
   const copySpectatorLink = () => {
     const link = window.location.href;
-    navigator.clipboard.writeText(link).then(() => {
+    void navigator.clipboard.writeText(link).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });

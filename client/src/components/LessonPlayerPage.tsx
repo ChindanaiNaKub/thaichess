@@ -90,7 +90,7 @@ function useStructuredLessonPlayerScreen() {
 
   useEffect(() => {
     if (!lesson || lessonUnlocked) return;
-    navigate(routes.lessons, { replace: true });
+    void navigate(routes.lessons, { replace: true });
   }, [lesson, lessonUnlocked, navigate]);
   const relatedPuzzles = useMemo(() => (lesson ? getRelatedPuzzlesForLesson(lesson) : []), [lesson]);
 

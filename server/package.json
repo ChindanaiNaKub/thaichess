@@ -18,7 +18,8 @@
     "validate:puzzles": "nub src/scripts/validatePuzzles.ts",
     "validate:puzzle-candidates": "nub src/scripts/validatePuzzleCandidates.ts",
     "lint": "oxlint .",
-    "lint:fix": "oxlint . --fix"
+    "lint:fix": "oxlint . --fix",
+    "drive:room": "nub src/scripts/driveRoom.ts"
   },
   "dependencies": {
     "@better-auth/core": "^1.6.25",
