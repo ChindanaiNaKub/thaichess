@@ -3,6 +3,7 @@ import type { BotAvatarDefinition } from '@shared/botPersonas';
 import type { PieceColor, PieceType } from '@shared/types';
 import { useTranslation } from '../lib/i18n';
 import BotAvatar from './BotAvatar';
+import PlayerAvatar from './PlayerAvatar';
 import InlineCapturedSummary from './InlineCapturedSummary';
 import { CLOCK_CRITICAL_MS } from './gamePageHelpers';
 
@@ -20,11 +21,13 @@ interface ClockProps {
   playerName: string;
   rating?: number | null;
   avatarUrl?: string | null;
+  avatarSeed?: string | null;
   botAvatar?: BotAvatarDefinition | null;
   flag?: string | null;
   status?: 'online' | 'offline' | 'active' | 'idle' | 'away' | 'disconnected' | 'reconnecting';
   latencyMs?: number | null;
   subtitle?: string | null;
+  detail?: string | null;
   capturedPieces?: Array<{ type: PieceType; count: number; capturedColor: PieceColor }>;
   materialDelta?: number | null;
   showTimer?: boolean;
@@ -62,11 +65,13 @@ export default function Clock({
   playerName,
   rating = null,
   avatarUrl = null,
+  avatarSeed = null,
   botAvatar = null,
   flag = null,
   status,
   latencyMs = null,
   subtitle = null,
+  detail = null,
   capturedPieces = EMPTY_CAPTURED_PIECES,
   materialDelta = null,
   showTimer = true,
@@ -180,6 +185,8 @@ export default function Clock({
             `}>
               {avatarUrl && !avatarFailed ? (
                 <img src={avatarUrl} alt="" className="h-full w-full object-cover" onError={() => setFailedAvatarUrl(avatarUrl)} />
+              ) : avatarSeed ? (
+                <PlayerAvatar seed={avatarSeed} size={44} className="!h-full !w-full rounded-xl" />
               ) : (
                 <div className={`
                   flex h-full w-full items-center justify-center text-sm font-semibold lg:text-xs
@@ -207,6 +214,11 @@ export default function Clock({
                 materialDelta={materialDelta}
               />
             </div>
+            {detail && (
+              <div className="mt-0.5 truncate text-[0.7rem] font-medium text-text-dim lg:text-[0.68rem]" data-testid="clock-detail">
+                {detail}
+              </div>
+            )}
             {showMetaRow && (
               <div className="mt-1 flex flex-wrap items-center gap-2 text-[0.7rem] uppercase tracking-[0.16em] text-text-dim lg:mt-0 lg:gap-1">
                 {showColorChip && (
@@ -257,7 +269,7 @@ export default function Clock({
                 : 'border-surface-hover/65 bg-surface/55'
             }
           `}>
-            <div className="mb-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-text-dim">
+            <div className="mb-0.5 truncate text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-text-dim">
               {isActive ? t('game.to_move') : colorLabel}
             </div>
             <div className={`

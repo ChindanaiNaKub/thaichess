@@ -8,6 +8,7 @@ import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound, pla
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { useAuth } from '../lib/auth';
+import { getGuestProfile } from '../lib/guestProfile';
 import { liveGameRoute, routes, savedGameAnalysisRoute, spectatorGameRoute } from '../lib/routes';
 import {
   getCheckSquareForView,
@@ -504,11 +505,23 @@ export function useGamePageScreen() {
 
   const getVisibleMoves = () => getVisibleMovesForView(gameState?.moveHistory, viewMoveIndex);
 
+  const guestDisplayName = t('common.guest_player', { number: getGuestProfile().number });
+  const localPlayerName = user?.username?.trim()
+    || (user?.email ? user.email.split('@')[0] : '')
+    || guestDisplayName;
+  const resolveMyName = (serverName?: string | null) => {
+    const trimmed = serverName?.trim() ?? '';
+    if (!user && (!trimmed || trimmed === 'Guest' || trimmed === t('common.guest'))) {
+      return localPlayerName;
+    }
+    return trimmed || localPlayerName;
+  };
+
   // Waiting room
   if (gameState && gameState.status === 'waiting') {
     const waitingPlayerName = playerColor === 'white'
-      ? gameState.whitePlayerName?.trim() || user?.username?.trim() || (user?.email ? user.email.split('@')[0] : '') || t('common.you')
-      : gameState.blackPlayerName?.trim() || user?.username?.trim() || (user?.email ? user.email.split('@')[0] : '') || t('common.you');
+      ? resolveMyName(gameState.whitePlayerName)
+      : resolveMyName(gameState.blackPlayerName);
     const waitingPlayerRating = playerColor === 'white'
       ? gameState.whiteRating
       : playerColor === 'black'
@@ -571,8 +584,8 @@ export function useGamePageScreen() {
   const blackRating = gameState.blackRating
     ?? (gameOverInfo?.ratingChange ? gameOverInfo.ratingChange.blackBefore : null);
   const myDisplayName = playerColor === 'white'
-    ? whitePlayerName || user?.username?.trim() || (user?.email ? user.email.split('@')[0] : '') || t('common.you')
-    : blackPlayerName || user?.username?.trim() || (user?.email ? user.email.split('@')[0] : '') || t('common.you');
+    ? resolveMyName(whitePlayerName)
+    : resolveMyName(blackPlayerName);
   const opponentDisplayName = opponentColor === 'white'
     ? whitePlayerName || t('game.opponent')
     : blackPlayerName || t('game.opponent');

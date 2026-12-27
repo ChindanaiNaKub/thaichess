@@ -25,6 +25,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'common.draw': 'เสมอ',
   'common.you': 'คุณ',
   'common.guest': 'ผู้เล่นทั่วไป',
+  'common.guest_player': 'ผู้เล่นทั่วไป {number}',
   'common.anonymous': 'ไม่ระบุตัวตน',
   'common.cancel': 'ยกเลิก',
   'common.send': 'ส่ง',

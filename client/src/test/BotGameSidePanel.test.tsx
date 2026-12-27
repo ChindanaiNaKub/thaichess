@@ -158,6 +158,12 @@ describe('BotGameSidePanel mid-play chat', () => {
     phase: 'middlegame',
   };
 
+  it('omits the duplicate bot identity card mid-play so the clock owns the bot header', () => {
+    renderPanel({ ...initialState, gameOver: false });
+    expect(screen.queryByTestId('bot-avatar')).not.toBeInTheDocument();
+    expect(screen.queryByText(persona.name)).not.toBeInTheDocument();
+  });
+
   it('hides banter toasts mid-play so clocks and status stay primary', () => {
     renderPanel(
       { ...initialState, gameOver: false },
