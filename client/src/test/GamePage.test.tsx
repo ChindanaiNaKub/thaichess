@@ -597,6 +597,60 @@ describe('GamePage', () => {
     expect(socketMock.emit).toHaveBeenCalledWith('resign');
   });
 
+  it('restores a pending draw offer banner after reconnect without echoing our own offer', async () => {
+    renderGamePage('/game/draw-reconnect');
+
+    await act(async () => {
+      emitSocketEvent('game_joined', joinPayload({ drawOffer: 'black' }, 'white'));
+    });
+
+    expect(screen.getByTestId('draw-offer-banner')).toBeInTheDocument();
+
+    act(() => {
+      emitSocketEvent('game_state', makeGameState({ drawOffer: null }));
+    });
+
+    expect(screen.queryByTestId('draw-offer-banner')).not.toBeInTheDocument();
+
+    act(() => {
+      emitSocketEvent('game_state', makeGameState({ drawOffer: 'white' }));
+    });
+
+    expect(screen.queryByTestId('draw-offer-banner')).not.toBeInTheDocument();
+  });
+
+  it('clears a pending rematch offer and shows an opponent-left notice when the opponent disconnects', async () => {
+    renderGamePage('/game/rematch-disconnect');
+
+    await act(async () => {
+      emitSocketEvent('game_joined', joinPayload({}, 'white'));
+    });
+
+    await act(async () => {
+      emitSocketEvent('game_over', {
+        reason: 'resignation',
+        winner: 'white',
+        ratingChange: null,
+        gameState: makeGameState({
+          status: 'finished',
+          gameOver: true,
+          winner: 'white',
+          resultReason: 'resignation',
+        }),
+      });
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'modal-rematch' }));
+    expect(gameOverModalPropsMock.mock.lastCall?.[0].rematchDisabled).toBe(true);
+
+    act(() => {
+      emitSocketEvent('opponent_disconnected');
+    });
+
+    expect(gameOverModalPropsMock.mock.lastCall?.[0].rematchDisabled).toBe(true);
+    expect(gameOverModalPropsMock.mock.lastCall?.[0].rematchNotice).toBe('gameover.rematch_opponent_left');
+  });
+
   it('updates clocks, clears banners, and supports both counting actions', async () => {
     renderGamePage('/game/counting-room');
 

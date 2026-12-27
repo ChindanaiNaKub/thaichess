@@ -8,7 +8,7 @@ type GamePageLoadingViewProps = {
 export function GamePageLoadingView({ t }: GamePageLoadingViewProps) {
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      <Header />
+      <Header active="play" />
       <div className="flex-1 flex items-center justify-center p-4">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
@@ -29,7 +29,7 @@ type GamePageErrorViewProps = {
 export function GamePageErrorView({ t, error, onRetry, onBackHome }: GamePageErrorViewProps) {
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      <Header />
+      <Header active="play" />
       <main id="main-content" className="flex-1 flex items-center justify-center p-4 sm:p-6">
         <div className="bg-surface-alt border border-surface-hover rounded-xl p-6 sm:p-8 max-w-md w-full text-center">
           <h2 className="text-lg sm:text-xl font-bold text-danger mb-2">{t('game.error')}</h2>
