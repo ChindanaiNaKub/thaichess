@@ -491,6 +491,40 @@ function usePuzzleStreakPageScreen() {
     ? feedbackDetail
     : activeHint ?? streakTask;
   const streakSubMessage = feedback.tone === 'failed' ? streakTask : null;
+  const streakPrompt = (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold text-text-bright">{streakTitle}</h2>
+          <p className="mt-1 text-sm text-text-dim">
+            {t('puzzle.streak_puzzle_label', { number: currentPuzzle?.id ?? solvedCount + 1 })}
+            {' · '}
+            {feedbackTitle}
+            {' · '}
+            {t('puzzle.to_move', { color: currentTurnLabel })}
+          </p>
+        </div>
+      </div>
+      {streakIdentityBadges.length > 0 && (
+        <p className="mt-2 text-xs text-text-dim">
+          {streakIdentityBadges.join(' · ')}
+        </p>
+      )}
+      <div className="mt-3 border-t border-surface-hover/70 pt-3">
+        <p className="text-sm leading-relaxed text-text-dim">{streakMessage}</p>
+
+        {streakSubMessage && (
+          <p className="mt-3 text-xs leading-relaxed text-text-dim">
+            <span className="font-medium text-text-bright">
+              {feedback.tone === 'failed' ? t('puzzle.try_this_instead_label') : t('puzzle.position_label')}
+              {': '}
+            </span>
+            {streakSubMessage}
+          </p>
+        )}
+      </div>
+    </>
+  );
   return (
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
       <Header
@@ -500,8 +534,14 @@ function usePuzzleStreakPageScreen() {
 
       <main id="main-content" className="flex-1 min-h-0 px-4 py-3 sm:py-4 lg:overflow-hidden">
         <div className="mx-auto flex h-full min-h-0 w-full max-w-[1360px] flex-col gap-2.5">
-          <div className="flex min-h-0 flex-1 flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_352px] xl:grid-cols-[minmax(0,1fr)_376px] lg:items-stretch">
-            <div className={`flex min-h-0 flex-1 flex-col items-center justify-center transition-opacity duration-200 lg:overflow-hidden ${isTransitioning ? 'opacity-70' : 'opacity-100'}`}>
+          <div className="flex min-h-0 flex-1 flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_352px] lg:grid-rows-[auto_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_376px]">
+            <div
+              data-testid="streak-prompt"
+              className={`ui-card p-4 lg:col-start-2 lg:row-start-1 ${getFeedbackClasses(feedback.tone)}`}
+            >
+              {streakPrompt}
+            </div>
+            <div className={`flex min-h-0 flex-1 flex-col items-center justify-center transition-opacity duration-200 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:overflow-hidden ${isTransitioning ? 'opacity-70' : 'opacity-100'}`}>
               {currentPuzzle && gameState && (
                 <div
                   data-testid="puzzle-board-frame"
@@ -539,7 +579,7 @@ function usePuzzleStreakPageScreen() {
             </div>
 
             <aside
-              className="flex w-full max-w-[720px] min-h-0 flex-col gap-2.5 lg:h-full lg:max-h-full lg:max-w-none lg:overflow-y-auto lg:pr-1"
+              className="flex w-full max-w-[720px] min-h-0 flex-col gap-2.5 lg:col-start-2 lg:row-start-2 lg:h-full lg:max-h-full lg:max-w-none lg:overflow-y-auto lg:pr-1"
               style={{ overflowAnchor: 'none' }}
             >
               <section
@@ -585,38 +625,8 @@ function usePuzzleStreakPageScreen() {
                 </div>
               </section>
 
-                <div className={`ui-card p-4 ${getFeedbackClasses(feedback.tone)}`}>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-semibold text-text-bright">{streakTitle}</h2>
-                    <p className="mt-1 text-sm text-text-dim">
-                      {t('puzzle.streak_puzzle_label', { number: currentPuzzle?.id ?? solvedCount + 1 })}
-                      {' · '}
-                      {feedbackTitle}
-                      {' · '}
-                      {t('puzzle.to_move', { color: currentTurnLabel })}
-                    </p>
-                  </div>
-                </div>
-                {streakIdentityBadges.length > 0 && (
-                  <p className="mt-2 text-xs text-text-dim">
-                    {streakIdentityBadges.join(' · ')}
-                  </p>
-                )}
-                <div className="mt-3 border-t border-surface-hover/70 pt-3">
-                  <p className="text-sm leading-relaxed text-text-dim">{streakMessage}</p>
-
-                  {streakSubMessage && (
-                    <p className="mt-3 text-xs leading-relaxed text-text-dim">
-                      <span className="font-medium text-text-bright">
-                        {feedback.tone === 'failed' ? t('puzzle.try_this_instead_label') : t('puzzle.position_label')}
-                        {': '}
-                      </span>
-                      {streakSubMessage}
-                    </p>
-                  )}
-
-                  <div className="mt-3 flex flex-wrap gap-2">
+                <div className="ui-card p-4">
+                  <div className="flex flex-wrap gap-2">
                     <button type="button"
                       onClick={handleStreakHint}
                       disabled={status !== 'playing' || !currentPuzzle}
@@ -635,7 +645,6 @@ function usePuzzleStreakPageScreen() {
                     {activeHint ? `${t('puzzle.hint')} ${hintStage}` : t('puzzle.hint_nudge')}
                   </p>
                 </div>
-              </div>
 
               {currentPuzzle && gameState && (
                 <MoveHistory

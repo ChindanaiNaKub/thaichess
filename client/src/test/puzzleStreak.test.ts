@@ -3,7 +3,9 @@ import {
   getPuzzleBaseScore,
   getInitialStreakDifficultyScore,
   getNextStreakDifficultyScore,
+  getStreakSolverMoveCount,
   isPuzzleUnlockedForStreak,
+  STREAK_WARMUP_MAX_SOLVER_MOVES,
   getStreakMultiplier,
   getStreakPoints,
   STREAK_RECENT_WINDOW,
@@ -237,5 +239,34 @@ describe('puzzle streak helpers', () => {
 
     expect(new Set(selections.map(puzzle => puzzle.id)).size).toBe(selections.length);
     expect(new Set(selections.map(puzzle => puzzle.sideToMove)).size).toBeGreaterThan(1);
+  });
+
+  it('keeps the opening puzzles of a streak away from deep mates', () => {
+    const deepMates = PUZZLES.filter(puzzle => getStreakSolverMoveCount(puzzle) > STREAK_WARMUP_MAX_SOLVER_MOVES);
+
+    expect(deepMates.length).toBeGreaterThan(0);
+
+    for (const attemptCount of [0, 4]) {
+      for (const recommendedDifficultyScore of [780, 900, 1200, 1680, 2200]) {
+        const start = selectStartingStreakPuzzle({ recommendedDifficultyScore, attemptCount });
+
+        expect(start.puzzle.streakTier).not.toBe('mate_pressure');
+        expect(getStreakSolverMoveCount(start.puzzle)).toBeLessThanOrEqual(STREAK_WARMUP_MAX_SOLVER_MOVES);
+        expect(start.puzzle.solution.length).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  it('stays on warmup-friendly puzzles for the second puzzle of a fresh streak', () => {
+    for (const adaptiveDifficultyScore of [900, 1400, 2200]) {
+      const secondPuzzle = selectNextStreakPuzzle({
+        adaptiveDifficultyScore,
+        solvedCount: 1,
+        recentPuzzleIds: [],
+      });
+
+      expect(secondPuzzle.streakTier).not.toBe('mate_pressure');
+      expect(getStreakSolverMoveCount(secondPuzzle)).toBeLessThanOrEqual(STREAK_WARMUP_MAX_SOLVER_MOVES);
+    }
   });
 });
