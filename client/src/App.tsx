@@ -3,7 +3,6 @@ import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-do
 import CookieConsent from './components/CookieConsent';
 import PrivacyAnalytics from './components/PrivacyAnalytics';
 import HomePage from './components/HomePage';
-import { scheduleOnUserIntent } from './lib/defer';
 import { useTranslation } from './lib/i18n';
 import { logClientPerfEvent } from './lib/perfDebug';
 import { loadBotGameRoute, loadLocalGameRoute, loadQuickPlayRoute } from './lib/routePrefetch';
@@ -42,7 +41,6 @@ const DonatePage = lazy(() => import('./routes/DonateRoute'));
 const GameDatabasePage = lazy(() => import('./routes/GameDatabaseRoute'));
 const OpeningExplorerPage = lazy(() => import('./routes/OpeningExplorerRoute'));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
-const FeedbackWidget = lazy(() => import('./components/FeedbackWidget'));
 
 function RouteFallback() {
   const { t } = useTranslation();
@@ -118,20 +116,6 @@ function RandomPuzzleRedirect() {
 
 export default function App() {
   const { t } = useTranslation();
-  const [showFeedbackWidget, setShowFeedbackWidget] = useState(
-    import.meta.env.MODE === 'test' && !isAutomatedBrowser(),
-  );
-
-  useEffect(() => {
-    if (showFeedbackWidget || typeof window === 'undefined' || isAutomatedBrowser()) {
-      return;
-    }
-
-    return scheduleOnUserIntent(() => setShowFeedbackWidget(true), {
-      allowTimeout: false,
-      label: 'feedback_widget',
-    });
-  }, [showFeedbackWidget]);
 
   return (
     <div className="min-h-screen bg-surface">
@@ -188,11 +172,6 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
-      {showFeedbackWidget ? (
-        <Suspense fallback={null}>
-          <FeedbackWidget />
-        </Suspense>
-      ) : null}
       {!isAutomatedBrowser() ? (
         <>
           <PrivacyAnalytics />
