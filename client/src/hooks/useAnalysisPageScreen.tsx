@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo, useLayoutEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Lightbulb } from 'lucide-react';
 import type { Position, PieceColor, Move, Board as BoardType } from '@shared/types';
 import { createInitialBoard, posToAlgebraic } from '@shared/engine';
 import {
@@ -562,43 +561,25 @@ export function useAnalysisPageScreen() {
   const analysisHighlights = useMemo((): SquareHighlight[] => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return [];
     const analyzed = analysis.moves[currentPlyIndex];
-    const cls = analyzed.classification;
-    const color = getClassificationColor(cls);
+    const color = getClassificationColor(analyzed.classification);
 
-    const highlights: SquareHighlight[] = [
+    return [
       { pos: analyzed.move.to, color: `${color}40` },
       { pos: analyzed.move.from, color: `${color}25` },
     ];
-
-    if (showBestMove && analyzed.bestMove && (cls === 'inaccuracy' || cls === 'mistake' || cls === 'blunder')) {
-      highlights.push({ pos: analyzed.bestMove.to, color: '#56b33030' });
-    }
-
-    return highlights;
-  }, [analysis, currentPlyIndex, review.mode, showBestMove]);
+  }, [analysis, currentPlyIndex, review.mode]);
 
   const analysisAnnotations = useMemo((): SquareAnnotation[] => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return [];
     const analyzed = analysis.moves[currentPlyIndex];
     const cls = analyzed.classification;
-    const primaryColor = getClassificationColor(cls);
 
-    const annotations: SquareAnnotation[] = [{
+    return [{
       pos: analyzed.move.to,
       icon: <ClassificationIcon classification={cls} className="h-[62%] w-[62%]" strokeWidth={2.4} />,
-      bgColor: primaryColor,
+      bgColor: getClassificationColor(cls),
     }];
-
-    if (showBestMove && analyzed.bestMove && (cls === 'inaccuracy' || cls === 'mistake' || cls === 'blunder')) {
-      annotations.push({
-        pos: analyzed.bestMove.to,
-        icon: <Lightbulb className="h-[58%] w-[58%]" strokeWidth={2.4} />,
-        bgColor: '#56b330',
-      });
-    }
-
-    return annotations;
-  }, [analysis, currentPlyIndex, review.mode, showBestMove]);
+  }, [analysis, currentPlyIndex, review.mode]);
 
   const currentAnalyzedMove = useMemo((): AnalyzedMove | null => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return null;
