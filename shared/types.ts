@@ -171,6 +171,17 @@ export interface PublicLiveGameSummary {
   lastMoveAt: number;
 }
 
+export interface LobbyQueueCount {
+  initial: number;
+  increment: number;
+  count: number;
+}
+
+export interface LobbyStatus {
+  onlinePlayers: number;
+  waiting: LobbyQueueCount[];
+}
+
 // Socket.IO Event types
 export interface ServerToClientEvents {
   game_created: (data: { gameId: string }) => void;
@@ -191,6 +202,7 @@ export interface ServerToClientEvents {
   matchmaking_found: (data: { gameId: string; color: PieceColor }) => void;
   matchmaking_cancelled: () => void;
   queue_status: (data: { playersInQueue: number }) => void;
+  lobby_status: (data: LobbyStatus) => void;
   game_left: (data: { gameId: string }) => void;
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { LobbyStatus } from '@shared/types';
 import type { AuthUser } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
 import PieceSVG from './PieceSVG';
@@ -13,6 +14,7 @@ type QuickPlayLobbyPanelProps = {
   user: AuthUser | null;
   ratedEligible: boolean;
   selectedTime: QuickPlayTimePreset;
+  lobbyStatus: LobbyStatus | null;
   visiblePresets: QuickPlayTimePreset[];
   hasHiddenPresets: boolean;
   showAllTimes: boolean;
@@ -29,12 +31,16 @@ function TimePresetButton({
   selected,
   onSelect,
   label,
+  waitingCount,
 }: {
   preset: QuickPlayTimePreset;
   selected: boolean;
   onSelect: (preset: QuickPlayTimePreset) => void;
   label: string;
+  waitingCount: number;
 }) {
+  const { t } = useTranslation();
+
   return (
     <button
       type="button"
@@ -45,6 +51,11 @@ function TimePresetButton({
     >
       <div className="font-bold">{preset.label}</div>
       <div className="text-xs opacity-70">{label}</div>
+      {waitingCount > 0 && (
+        <div className="mt-1 text-[11px] font-semibold text-success">
+          {t('quick.waiting_count', { count: waitingCount })}
+        </div>
+      )}
     </button>
   );
 }
@@ -53,6 +64,7 @@ export default function QuickPlayLobbyPanel({
   user,
   ratedEligible,
   selectedTime,
+  lobbyStatus,
   visiblePresets,
   hasHiddenPresets,
   showAllTimes,
@@ -76,6 +88,11 @@ export default function QuickPlayLobbyPanel({
     setOpenPace(selectedPace);
   }, [showAllTimes, selectedPace]);
 
+  const waitingCountFor = (preset: QuickPlayTimePreset) =>
+    lobbyStatus?.waiting.find(
+      (entry) => entry.initial === preset.initial && entry.increment === preset.increment,
+    )?.count ?? 0;
+
   return (
     <div
       data-testid="quick-play-lobby"
@@ -93,6 +110,21 @@ export default function QuickPlayLobbyPanel({
           {t('quick.title')}
         </h1>
         <p className="mt-2 max-w-sm text-sm leading-6 text-text-dim">{t('quick.desc')}</p>
+        {lobbyStatus && (
+          <div
+            data-testid="lobby-online-status"
+            role="status"
+            className="mt-3 inline-flex items-center gap-2 rounded-full border border-surface-hover/70 bg-surface/60 px-3 py-1 text-xs font-medium text-text-dim"
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${lobbyStatus.onlinePlayers > 1 ? 'bg-success' : 'bg-text-dim/40'}`}
+              aria-hidden
+            />
+            {lobbyStatus.onlinePlayers > 1
+              ? t('quick.online_count', { count: lobbyStatus.onlinePlayers })
+              : t('quick.online_alone')}
+          </div>
+        )}
       </div>
 
       <div className="mb-6 rounded-xl border border-surface-hover/70 bg-surface/55 px-4 py-3 text-center">
@@ -153,6 +185,7 @@ export default function QuickPlayLobbyPanel({
                   selected={selectedTime.label === preset.label}
                   onSelect={onSelectTime}
                   label={t(preset.nameKey)}
+                  waitingCount={waitingCountFor(preset)}
                 />
               ))}
             </div>
@@ -166,6 +199,7 @@ export default function QuickPlayLobbyPanel({
                 selected={selectedTime.label === preset.label}
                 onSelect={onSelectTime}
                 label={t(preset.nameKey)}
+                waitingCount={waitingCountFor(preset)}
               />
             ))}
           </div>
