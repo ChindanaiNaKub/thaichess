@@ -183,16 +183,16 @@ describe('puzzle streak helpers', () => {
   });
 
   it('falls back to an adjacent tier before replaying a recent puzzle from the target tier', () => {
-    const foundationIds = PUZZLES.filter(puzzle => puzzle.streakTier === 'foundation').map(puzzle => puzzle.id);
+    const practicalAttackIds = PUZZLES.filter(puzzle => puzzle.streakTier === 'practical_attack').map(puzzle => puzzle.id);
 
     const adjacentTierFallback = selectNextStreakPuzzle({
       adaptiveDifficultyScore: 2200,
-      solvedCount: 0,
-      currentPuzzleId: foundationIds[0],
-      recentPuzzleIds: foundationIds,
+      solvedCount: 3,
+      currentPuzzleId: practicalAttackIds[0],
+      recentPuzzleIds: practicalAttackIds,
     });
 
-    expect(adjacentTierFallback.streakTier).toBe('practical_attack');
+    expect(adjacentTierFallback.streakTier).toBe('foundation');
   });
 
   it('opens practical attack before forcing conversion, then reaches mate pressure late', () => {
