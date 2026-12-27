@@ -28,7 +28,6 @@ describe('shared SEO routes', () => {
       routes.leaderboard,
       routes.whatIsMakruk,
       routes.howToPlayMakruk,
-      routes.chessToMakruk,
       routes.playMakrukOnline,
       routes.lessons,
       routes.puzzles,
@@ -76,11 +75,6 @@ describe('shared SEO routes', () => {
     expect(whatIs.robots).toBeUndefined();
     expect(howTo.robots).toBeUndefined();
     expect(playOnline.robots).toBeUndefined();
-
-    const fromChess = getPublicSeoRoute(routes.chessToMakruk, 'https://thaichess.dev');
-    expect(fromChess.title).toContain('From Chess to Makruk');
-    expect(fromChess.path).toBe('/chess-to-makruk');
-    expect(fromChess.robots).toBeUndefined();
   });
 
   it('normalizes trailing slash guide URLs to the canonical sitemap path', () => {
@@ -128,6 +122,23 @@ describe('shared SEO routes', () => {
     expect(getPublicSeoRoute(routes.account, 'https://thaichess.dev').robots).toBe('noindex, nofollow');
     expect(getPublicSeoRoute('/game/abc123', 'https://thaichess.dev').robots).toBe('noindex, nofollow');
     expect(getPublicSeoRoute('/analysis/abc123', 'https://thaichess.dev').robots).toBe('noindex, nofollow');
+  });
+
+  it('gives app routes dedicated titles instead of the not-found title', () => {
+    for (const path of [
+      routes.analysisRoot,
+      '/analysis/abc123',
+      routes.watch,
+      '/spectate/abc123',
+      routes.puzzleStreak,
+      routes.puzzleRandom,
+      routes.puzzleThemes,
+      routes.twoFactor,
+      routes.appearanceSettings,
+    ]) {
+      const seo = getPublicSeoRoute(path, 'https://thaichess.dev');
+      expect(seo.title, path).not.toContain('Page Not Found');
+    }
   });
 
   it('emits FAQ structured data as a single FAQPage object per script tag', async () => {

@@ -34,7 +34,19 @@ export interface BrowserPositionAnalysisErrorMessage {
   message: string;
 }
 
-export type WorkerIncomingMessage = BrowserPositionAnalysisMessage | BrowserGameAnalysisMessage;
+export interface BrowserEngineWarmupMessage {
+  type: 'browser-engine-warmup';
+}
+
+export interface BrowserPositionAnalysisCancelMessage {
+  type: 'browser-position-analysis-cancel';
+}
+
+export type WorkerIncomingMessage =
+  | BrowserPositionAnalysisMessage
+  | BrowserGameAnalysisMessage
+  | BrowserEngineWarmupMessage
+  | BrowserPositionAnalysisCancelMessage;
 export type WorkerResponse =
   | BrowserPositionAnalysisResultMessage
   | BrowserGameAnalysisResultMessage
