@@ -65,7 +65,6 @@ export function getBotTranslation(t: (key: string) => string, botId: string, fie
 }
 
 export const DEFAULT_PLAY_TIME_MS = 10 * 60 * 1000;
-const HIGH_LEVEL_LOCAL_FALLBACK_DELAY_MS = 700;
 
 export const BOT_GAME_TIME_CONTROL = {
   initial: DEFAULT_PLAY_TIME_MS / 1000,
@@ -91,15 +90,6 @@ export function resolveBotGameTimeControl(searchParams: URLSearchParams): {
 export function createBotGameId() {
   return globalThis.crypto?.randomUUID?.()
     ?? `bot_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-}
-
-export function getHighLevelLocalFallbackDelayMs(level: number): number | null {
-  if (level < 8) return null;
-  if (level >= 12) return HIGH_LEVEL_LOCAL_FALLBACK_DELAY_MS;
-  if (level >= 11) return 650;
-  if (level >= 10) return 600;
-  if (level >= 9) return 550;
-  return 500;
 }
 
 export function buildNoMoveGameOverState(state: GameState): GameState | null {

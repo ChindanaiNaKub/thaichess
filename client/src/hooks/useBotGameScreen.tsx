@@ -49,7 +49,6 @@ import {
   createBotGameId,
   getBotCountingLabel,
   getBotTranslation,
-  getHighLevelLocalFallbackDelayMs,
   useBotTranslation,
   type SideChoice,
 } from '../components/botGameHelpers';
@@ -235,15 +234,12 @@ export function useBotGameScreen() {
   // gameState object here — that aborted in-flight bot requests, left
   // botThinking stuck true, and made the player's turn feel like a premove.
   useEffect(() => {
-    let localFallbackTimer: ReturnType<typeof setTimeout> | undefined;
     let requestAbortTimer: ReturnType<typeof setTimeout> | undefined;
 
     const clearBotRequestTimers = () => {
       if (requestAbortTimer !== undefined) clearTimeout(requestAbortTimer);
       requestAbortTimer = undefined;
       botRequestTimeoutRef.current = null;
-      if (localFallbackTimer !== undefined) clearTimeout(localFallbackTimer);
-      localFallbackTimer = undefined;
     };
 
     if (!gameStarted || gameState.gameOver || isPlayerTurn) {
@@ -289,32 +285,10 @@ export function useBotGameScreen() {
       try {
         botMove = await requestBrowserEngineBotMove(requestedState, level).catch(() => null);
         if (!botMove) {
-          const localFallbackDelayMs = getHighLevelLocalFallbackDelayMs(level);
-          const serverMovePromise = requestBotMove(requestedState, level, {
+          botMove = await requestBotMove(requestedState, level, {
             signal: controller.signal,
             botId,
           }).then((result) => result.move);
-
-          if (localFallbackDelayMs === null) {
-            botMove = await serverMovePromise;
-          } else {
-            const localFallbackPromise = new Promise<{ from: Position; to: Position } | null>((resolve) => {
-              localFallbackTimer = setTimeout(() => {
-                requestLocalBotMove(requestedState, level, botId)
-                  .then(resolve)
-                  .catch(() => resolve(null));
-              }, localFallbackDelayMs);
-            });
-
-            botMove = await Promise.race([
-              serverMovePromise.catch(() => null),
-              localFallbackPromise,
-            ]);
-
-            if (botMove) {
-              controller.abort();
-            }
-          }
         }
       } catch {
         botMove = await requestLocalBotMove(requestedState, level, botId).catch(() => null);
@@ -389,8 +363,6 @@ export function useBotGameScreen() {
       botTimeoutRef.current = null;
       if (requestAbortTimer !== undefined) clearTimeout(requestAbortTimer);
       requestAbortTimer = undefined;
-      if (localFallbackTimer !== undefined) clearTimeout(localFallbackTimer);
-      localFallbackTimer = undefined;
       clearPendingBotRequest();
     };
   }, [
