@@ -49,7 +49,6 @@ function usePuzzlePlayerScreen() {
   const navigationPool = puzzle?.reviewStatus === 'ship' ? PUZZLES : (puzzle ? [puzzle] : PUZZLES);
   const isRandomMode = new URLSearchParams(location.search).get('mode') === 'random';
   const autoReplyTimeoutRef = useRef<number | null>(null);
-  const autoAdvanceTimeoutRef = useRef<number | null>(null);
   const [randomResultHistory, setRandomResultHistory] = useState<RandomResultEntry[]>([]);
   const recordedOutcomeRef = useRef<string | null>(null);
   const resolvedPuzzleIdRef = useRef<number | null>(null);
@@ -62,6 +61,7 @@ function usePuzzlePlayerScreen() {
   const [hintStage, setHintStage] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [failureDetail, setFailureDetail] = useState<string | null>(null);
+  const [wrongAttemptDetail, setWrongAttemptDetail] = useState<string | null>(null);
   const [reviewMoveIndex, setReviewMoveIndex] = useState<number | null>(null);
   const [randomNextPuzzleId, setRandomNextPuzzleId] = useState<number | null>(null);
 
@@ -70,11 +70,6 @@ function usePuzzlePlayerScreen() {
       window.clearTimeout(autoReplyTimeoutRef.current);
       autoReplyTimeoutRef.current = null;
     }
-    if (autoAdvanceTimeoutRef.current !== null) {
-      window.clearTimeout(autoAdvanceTimeoutRef.current);
-      autoAdvanceTimeoutRef.current = null;
-    }
-
     if (puzzle) {
       setGameState(createGameStateFromPuzzle(puzzle));
       setSelectedSquare(null);
@@ -84,6 +79,7 @@ function usePuzzlePlayerScreen() {
       setHintStage(0);
       setShowHint(false);
       setFailureDetail(null);
+      setWrongAttemptDetail(null);
       setReviewMoveIndex(null);
     }
     if (isRandomMode) {
@@ -104,10 +100,6 @@ function usePuzzlePlayerScreen() {
       if (autoReplyTimeoutRef.current !== null) {
         window.clearTimeout(autoReplyTimeoutRef.current);
         autoReplyTimeoutRef.current = null;
-      }
-      if (autoAdvanceTimeoutRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimeoutRef.current);
-        autoAdvanceTimeoutRef.current = null;
       }
     };
   }, [isRandomMode, puzzle, puzzleId]);
@@ -136,6 +128,13 @@ function usePuzzlePlayerScreen() {
     void recordPuzzleFailed(puzzleId);
     setFailureDetail(getPuzzleFailureDetail(puzzle, attemptedMove));
     setStatus('failed');
+  }, [puzzle, puzzleId, recordPuzzleFailed]);
+
+  const registerWrongAttempt = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
+    if (!puzzle) return;
+
+    void recordPuzzleFailed(puzzleId);
+    setWrongAttemptDetail(getPuzzleFailureDetail(puzzle, attemptedMove));
   }, [puzzle, puzzleId, recordPuzzleFailed]);
 
   const queueOpponentReply = useCallback((stateAfterPlayerMove: GameState) => {
@@ -215,6 +214,8 @@ function usePuzzlePlayerScreen() {
             setReviewMoveIndex(null);
             setSelectedSquare(null);
             setLegalMoves([]);
+            setWrongAttemptDetail(null);
+            setShowHint(false);
 
             const lastMove = newState.moveHistory[newState.moveHistory.length - 1];
             if (newState.isCheck) playCheckSound();
@@ -224,7 +225,7 @@ function usePuzzlePlayerScreen() {
             queueOpponentReply(newState);
           }
         } else {
-          failPuzzle({ from: selectedSquare, to: pos });
+          registerWrongAttempt({ from: selectedSquare, to: pos });
           setSelectedSquare(null);
           setLegalMoves([]);
         }
@@ -239,7 +240,7 @@ function usePuzzlePlayerScreen() {
       setSelectedSquare(null);
       setLegalMoves([]);
     }
-  }, [failPuzzle, gameState, legalMoves, puzzle, queueOpponentReply, reviewMoveIndex, selectedSquare, status]);
+  }, [gameState, legalMoves, puzzle, queueOpponentReply, registerWrongAttempt, reviewMoveIndex, selectedSquare, status]);
 
   const handlePieceDrop = useCallback((from: Position, to: Position) => {
     if (!gameState || !puzzle || status !== 'playing' || reviewMoveIndex !== null) return;
@@ -265,6 +266,8 @@ function usePuzzlePlayerScreen() {
         setReviewMoveIndex(null);
         setSelectedSquare(null);
         setLegalMoves([]);
+        setWrongAttemptDetail(null);
+        setShowHint(false);
 
         const lastMove = newState.moveHistory[newState.moveHistory.length - 1];
         if (newState.isCheck) playCheckSound();
@@ -274,11 +277,11 @@ function usePuzzlePlayerScreen() {
         queueOpponentReply(newState);
       }
     } else {
-      failPuzzle({ from, to });
+      registerWrongAttempt({ from, to });
       setSelectedSquare(null);
       setLegalMoves([]);
     }
-  }, [failPuzzle, gameState, puzzle, queueOpponentReply, reviewMoveIndex, status]);
+  }, [gameState, puzzle, queueOpponentReply, registerWrongAttempt, reviewMoveIndex, status]);
 
   const handleRetry = useCallback(() => {
     if (autoReplyTimeoutRef.current !== null) {
@@ -293,6 +296,7 @@ function usePuzzlePlayerScreen() {
       setHintStage(0);
       setShowHint(false);
       setFailureDetail(null);
+      setWrongAttemptDetail(null);
       setReviewMoveIndex(null);
     }
   }, [puzzle]);
@@ -303,7 +307,6 @@ function usePuzzlePlayerScreen() {
     setHintUsed(true);
     setHintStage(nextHintStage);
     setShowHint(true);
-    window.setTimeout(() => setShowHint(false), 3000);
   }, [hintStage, puzzle, status]);
 
   const jumpToMove = useCallback((index: number) => {
@@ -379,32 +382,6 @@ function usePuzzlePlayerScreen() {
     setRandomResultHistory(nextHistory);
     recordedOutcomeRef.current = outcomeKey;
   }, [isRandomMode, puzzle, status]);
-
-  useEffect(() => {
-    if (
-      !isRandomMode ||
-      status !== 'success' ||
-      !nextPuzzle
-    ) {
-      if (autoAdvanceTimeoutRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimeoutRef.current);
-        autoAdvanceTimeoutRef.current = null;
-      }
-      return;
-    }
-
-    autoAdvanceTimeoutRef.current = window.setTimeout(() => {
-      navigate(getPuzzleUrl(nextPuzzle));
-      autoAdvanceTimeoutRef.current = null;
-    }, 900);
-
-    return () => {
-      if (autoAdvanceTimeoutRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimeoutRef.current);
-        autoAdvanceTimeoutRef.current = null;
-      }
-    };
-  }, [getPuzzleUrl, isRandomMode, navigate, nextPuzzle, status]);
 
   useEffect(() => {
     if (!puzzle) return;
@@ -505,6 +482,7 @@ function usePuzzlePlayerScreen() {
   ].filter((entry): entry is { label: string; text: string } => Boolean(entry && (entry.text ?? '').trim().length > 0));
   const lessonIdentityBadges = getPuzzleIdentityBadges(puzzle, t);
   const verificationLabel = getVerificationLabel(puzzle, t);
+  const showWrongAttempt = status === 'playing' && wrongAttemptDetail !== null;
 
   return (
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
@@ -607,16 +585,22 @@ function usePuzzlePlayerScreen() {
             </div>
 
             <CoachSection
-              label={status === 'playing' ? t('puzzle.move_now_label') : status === 'success' ? t('puzzle.solved_label') : t('puzzle.try_again_label')}
-              title={status === 'success' ? t('puzzle.correct') : status === 'failed' ? t('puzzle.wrong') : null}
+              label={showWrongAttempt
+                ? t('puzzle.try_again_label')
+                : status === 'playing' ? t('puzzle.move_now_label') : status === 'success' ? t('puzzle.solved_label') : t('puzzle.try_again_label')}
+              title={showWrongAttempt
+                ? t('puzzle.wrong')
+                : status === 'success' ? t('puzzle.correct') : status === 'failed' ? t('puzzle.wrong') : null}
               body={status === 'failed'
                 ? (failureDetail ? translatePuzzleContent(failureDetail, t) : t('puzzle.wrong_desc'))
-                : status === 'success'
-                  ? (hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'))
-                  : (isSolverTurn
-                    ? t('puzzle.find_best', { color: solverColorLabel })
-                    : t('puzzle.to_move', { color: currentTurnLabel }))}
-              tone={status === 'failed' ? 'danger' : status === 'success' ? 'gold' : 'primary'}
+                : showWrongAttempt
+                  ? translatePuzzleContent(wrongAttemptDetail ?? '', t)
+                  : status === 'success'
+                    ? (hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'))
+                    : (isSolverTurn
+                      ? t('puzzle.find_best', { color: solverColorLabel })
+                      : t('puzzle.to_move', { color: currentTurnLabel }))}
+              tone={showWrongAttempt || status === 'failed' ? 'danger' : status === 'success' ? 'gold' : 'primary'}
             >
               {status !== 'playing' && (
                 <div className="flex items-center gap-3 mt-3">
@@ -712,6 +696,7 @@ function usePuzzlePlayerScreen() {
               </p>
             </div>
 
+            {status !== 'playing' && (
             <details className="ui-card-soft p-4">
                 <summary className="cursor-pointer text-sm font-semibold text-text-bright">{t('puzzle.more_details')}</summary>
                 <div className="mt-3 space-y-3">
@@ -788,6 +773,7 @@ function usePuzzlePlayerScreen() {
                   )}
                 </div>
             </details>
+            )}
 
             {status !== 'playing' && (
               <div className="flex gap-2 flex-wrap sm:flex-nowrap">

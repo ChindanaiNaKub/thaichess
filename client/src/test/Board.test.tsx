@@ -3,6 +3,7 @@ import { render, fireEvent } from '@testing-library/react';
 import type { Board as BoardType, Position, PieceColor, Move } from '@shared/types';
 import { createInitialBoard } from '@shared/engine';
 import Board, { type Arrow } from '../components/Board';
+import { ensureTranslations } from '../lib/i18nRuntime';
 
 vi.mock('../components/PieceSVG', () => ({
   default: ({ type, color }: { type: string; color: string }) => {
@@ -118,6 +119,14 @@ describe('Board Component', () => {
       expect(getByTestId('board-file-label-7')).toHaveTextContent('h');
       expect(getByTestId('board-rank-label-0')).toHaveTextContent('1');
       expect(getByTestId('board-rank-label-7')).toHaveTextContent('8');
+    });
+
+    it('should announce the piece name and colour in each square label', async () => {
+      await ensureTranslations('en');
+      const { getByTestId } = render(<Board {...createProps()} />);
+
+      expect(getByTestId('board-square-0-4')).toHaveAttribute('aria-label', 'e1, Met (Queen), White');
+      expect(getByTestId('board-square-3-4')).toHaveAttribute('aria-label', 'e4');
     });
 
     it('should render Thai file labels when Thai is selected', () => {

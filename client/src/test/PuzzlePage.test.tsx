@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -681,7 +681,7 @@ describe('Puzzle surfaces', () => {
     vi.useRealTimers();
   });
 
-  it('uses streak mode as the default experience, hides difficulty labels, and auto-advances with score', async () => {
+  it('uses streak mode as the default experience, hides difficulty labels, and holds the result until the player advances', async () => {
     renderStreakPage();
 
     expect(screen.queryByTestId('streak-hero')).not.toBeInTheDocument();
@@ -711,6 +711,10 @@ describe('Puzzle surfaces', () => {
     expect(markPuzzleCompletedMock).toHaveBeenCalledWith(77);
     expect(screen.getByText(/Score:\s*10/)).toBeInTheDocument();
     expect(screen.getByText('+10')).toBeInTheDocument();
+    expect(screen.getByText(/Correct!/)).toBeInTheDocument();
+    expect(recordPuzzleVisitedMock).not.toHaveBeenCalledWith(78);
+
+    fireEvent.click(screen.getByRole('button', { name: /next puzzle/i }));
     expect(recordPuzzleVisitedMock).toHaveBeenCalledWith(78);
   });
 
@@ -769,6 +773,7 @@ describe('Puzzle surfaces', () => {
       await act(async () => {
         vi.advanceTimersByTime(750);
       });
+      fireEvent.click(screen.getByRole('button', { name: /next puzzle/i }));
     }
 
     expect(screen.getByLabelText(/streak pulse/i)).toBeInTheDocument();
@@ -888,7 +893,44 @@ describe('Puzzle surfaces', () => {
 
     expect(markPuzzleCompletedMock).toHaveBeenCalledWith(77);
     expect(screen.getByText(/Score:\s*10/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /next puzzle/i }));
     expect(recordPuzzleVisitedMock).toHaveBeenCalledWith(78);
+  });
+
+  it('marks the active puzzle filter chips as pressed for assistive tech', () => {
+    renderLessonsPage();
+
+    const group = screen.getByRole('group', { name: 'Current track' });
+    const allChip = within(group).getByRole('button', { name: /All Lessons/ });
+    const beginnerChip = within(group).getByRole('button', { name: /Beginner/ });
+
+    expect(allChip).toHaveAttribute('aria-pressed', 'true');
+    expect(beginnerChip).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(beginnerChip);
+
+    expect(beginnerChip).toHaveAttribute('aria-pressed', 'true');
+    expect(allChip).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('lets the practice player try another move after a wrong attempt instead of ending the puzzle', () => {
+    renderLessonPlayer();
+
+    fireEvent.click(screen.getByRole('button', { name: 'from' }));
+    fireEvent.click(screen.getByRole('button', { name: 'wrong-to' }));
+
+    expect(recordPuzzleFailedMock).toHaveBeenCalledWith(77);
+    expect(screen.getByText(/Not quite!/)).toBeInTheDocument();
+    expect(screen.getByText(/Greedy material wins release the king net and let Black untangle\./)).toBeInTheDocument();
+    expect(boardPropsMock.mock.lastCall?.[0].disabled).toBe(false);
+    expect(screen.getByTestId('board-turn')).toHaveTextContent('true');
+    expect(screen.queryByText('More details')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'from' }));
+    fireEvent.click(screen.getByRole('button', { name: 'to' }));
+
+    expect(boardPropsMock.mock.lastCall?.[0].disabled).toBe(true);
   });
 
   it('keeps the categorized lesson tracks on a separate lessons page', () => {
@@ -907,7 +949,7 @@ describe('Puzzle surfaces', () => {
     expect(navigateMock).toHaveBeenCalledWith('/puzzle/78');
   });
 
-  it('still exposes lesson player details separately from streak mode', () => {
+  it('still exposes lesson player details separately from streak mode', async () => {
     progressState.progressRecords = [{
       puzzleId: 77,
       lastPlayedAt: 1711600000,
@@ -923,13 +965,31 @@ describe('Puzzle surfaces', () => {
     expect(screen.getByText(/Lesson #77/)).toBeInTheDocument();
     expect(screen.getByText('Checking Rua')).toBeInTheDocument();
     expect(screen.getByText(/Beginner/)).toBeInTheDocument();
-    expect(screen.getByText('More in this theme')).toBeInTheDocument();
+    expect(screen.queryByText('More in this theme')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Play Streak' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'All Lessons' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'from' }));
+    fireEvent.click(screen.getByRole('button', { name: 'to' }));
+    await act(async () => {
+      vi.advanceTimersByTime(750);
+    });
+
+    expect(screen.getByText('More in this theme')).toBeInTheDocument();
   });
 
-  it('renders lesson mode as an editorial coach with scene, task, mistake, and source evidence', () => {
+  it('hides lesson details until the puzzle is solved, then shows the editorial coach', async () => {
     renderLessonPlayer();
+
+    expect(screen.queryByText('Scene')).not.toBeInTheDocument();
+    expect(screen.queryByText("Coach's eye")).not.toBeInTheDocument();
+    expect(screen.queryByText('Tempting mistake')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'from' }));
+    fireEvent.click(screen.getByRole('button', { name: 'to' }));
+    await act(async () => {
+      vi.advanceTimersByTime(750);
+    });
 
     expect(screen.getByText('Scene')).toBeInTheDocument();
     expect(screen.getByText('White already has pressure, but only one calm move keeps Black boxed in.')).toBeInTheDocument();
@@ -942,7 +1002,7 @@ describe('Puzzle surfaces', () => {
     expect(screen.getByText('Tempting mistake')).toBeInTheDocument();
     expect(screen.getByText('Greedy material wins release the king net and let Black untangle.')).toBeInTheDocument();
     expect(screen.getByText('Takeaway')).toBeInTheDocument();
-    expect(screen.getByText('Build the net first, then collect what falls.')).toBeInTheDocument();
+    expect(screen.getAllByText('Build the net first, then collect what falls.').length).toBeGreaterThan(0);
   });
 
   it('sends missing puzzle ids back to the puzzle hub', () => {
