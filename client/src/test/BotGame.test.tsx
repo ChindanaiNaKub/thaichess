@@ -406,9 +406,13 @@ describe('BotGame', () => {
     expect(requestBotMoveMock).not.toHaveBeenCalled();
   });
 
-  it('does not wait for a slow server engine before using local high-level fallback', async () => {
+  it('waits for the server engine for high-level bots instead of racing the local fallback', async () => {
     vi.useFakeTimers();
-    requestBotMoveMock.mockImplementation(() => new Promise(() => undefined));
+    requestBotMoveMock.mockImplementation((_state: unknown, _level: unknown, options?: { signal?: AbortSignal }) => (
+      new Promise((_resolve, reject) => {
+        options?.signal?.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+      })
+    ));
 
     renderBotGame();
 
@@ -426,6 +430,12 @@ describe('BotGame', () => {
     });
 
     expect(requestBotMoveMock).toHaveBeenCalledTimes(1);
+    expect(requestLocalBotMoveMock).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(11000);
+    });
+
     expect(requestLocalBotMoveMock).toHaveBeenCalled();
   });
 
