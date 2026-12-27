@@ -32,6 +32,7 @@ import { getBotRequestTimeoutMs } from '../lib/botRequestTimeout';
 import { requestLocalBotMove } from '../lib/localBot';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
 import { useAuth } from '../lib/auth';
+import { getGuestProfile } from '../lib/guestProfile';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { useToast } from '../lib/toast';
@@ -109,9 +110,10 @@ export function useBotGameScreen() {
   const botLevel = selectedBot.engine.level;
   const botColor: PieceColor = playerColor === 'white' ? 'black' : 'white';
   const isPlayerTurn = gameState.turn === playerColor;
+  const guestProfile = getGuestProfile();
   const playerDisplayName = user?.username?.trim()
     || user?.email.split('@')[0]?.trim()
-    || 'Anonymous';
+    || t('common.guest_player', { number: guestProfile.number });
   const botName = selectedBot.name;
   const setupIntroPreview = getBotDialoguePack(selectedBot, lang).intro[0] ?? selectedBot.flavorIntroLine;
 

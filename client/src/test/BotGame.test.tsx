@@ -247,8 +247,12 @@ describe('BotGame', () => {
     expect(clockPropsMock.mock.calls[0]?.[0].showTimer).not.toBe(false);
     expect(clockPropsMock.mock.calls[1]?.[0].showTimer).not.toBe(false);
     expect(screen.getAllByText('Panya Suman').length).toBeGreaterThan(0);
-    expect(screen.getByText('common.you (common.white)')).toBeInTheDocument();
-    expect(screen.getByText('Scholar of Lantern Cloister')).toBeInTheDocument();
+    expect(screen.getByText('Player One (common.white)')).toBeInTheDocument();
+    const botClockProps = clockPropsMock.mock.calls
+      .map(([props]) => props as { botAvatar?: unknown; detail?: string })
+      .reverse()
+      .find((props) => props.botAvatar);
+    expect(botClockProps?.detail).toContain('Scholar of Lantern Cloister');
     // Mid-play lore stays gated — quiet header contract (Level + Theme only)
     expect(screen.queryByRole('button', { name: /bot\.learn_more/i })).not.toBeInTheDocument();
   });
@@ -267,7 +271,11 @@ describe('BotGame', () => {
     fireEvent.click(screen.getAllByTestId('start-game-button')[0]);
 
     expect(screen.getAllByText('Mekhala Saeng').length).toBeGreaterThan(0);
-    expect(screen.getByText('Matron of Riverlight Sala')).toBeInTheDocument();
+    const botClockProps = clockPropsMock.mock.calls
+      .map(([props]) => props as { botAvatar?: unknown; detail?: string })
+      .reverse()
+      .find((props) => props.botAvatar);
+    expect(botClockProps?.detail).toContain('Matron of Riverlight Sala');
   });
 
   it('shows level on the Start face and parks difficulty plus elo behind expand', () => {

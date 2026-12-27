@@ -5,6 +5,8 @@ export const STREAK_RECENT_WINDOW = 8;
 export const STREAK_START_DIFFICULTY = 900;
 export const STREAK_MIN_DIFFICULTY = 780;
 export const STREAK_MAX_DIFFICULTY = 2200;
+export const STREAK_WARMUP_SOLVED_COUNT = 2;
+export const STREAK_WARMUP_MAX_SOLVER_MOVES = 2;
 const STREAK_TIER_ORDER: Puzzle['streakTier'][] = ['foundation', 'practical_attack', 'forcing_conversion', 'mate_pressure'];
 
 let hasLoggedPoolDiagnostics = false;
@@ -202,6 +204,15 @@ export function isShippedStreakPuzzle(puzzle: Puzzle): boolean {
   return puzzle.reviewStatus === 'ship' && !puzzle.tags.includes('candidate-from-photo');
 }
 
+export function getStreakSolverMoveCount(puzzle: Puzzle): number {
+  return Math.max(1, Math.ceil(puzzle.solution.length / 2));
+}
+
+export function isWarmupStreakPuzzle(puzzle: Puzzle): boolean {
+  return puzzle.streakTier !== 'mate_pressure'
+    && getStreakSolverMoveCount(puzzle) <= STREAK_WARMUP_MAX_SOLVER_MOVES;
+}
+
 export function selectStartingStreakPuzzle({
   recommendedDifficultyScore,
   attemptCount,
@@ -235,7 +246,12 @@ export function selectNextStreakPuzzle({
 
   const shippedPool = PUZZLES.filter(isShippedStreakPuzzle);
   const unlockedPool = shippedPool.filter(candidate => isPuzzleUnlockedForStreak(candidate, solvedCount));
-  const streakPool = getPreferredPerspectivePool(unlockedPool);
+  const warmupPool = solvedCount < STREAK_WARMUP_SOLVED_COUNT
+    ? unlockedPool.filter(isWarmupStreakPuzzle)
+    : unlockedPool;
+  const streakPool = getPreferredPerspectivePool(
+    warmupPool.length > 0 ? warmupPool : unlockedPool,
+  );
   if (streakPool.length === 0) {
     if (!hasWarnedAboutLockedPool) {
       hasWarnedAboutLockedPool = true;

@@ -28,6 +28,7 @@ describe('shared SEO routes', () => {
       routes.leaderboard,
       routes.whatIsMakruk,
       routes.howToPlayMakruk,
+      routes.chessToMakruk,
       routes.playMakrukOnline,
       routes.lessons,
       routes.puzzles,
@@ -75,6 +76,11 @@ describe('shared SEO routes', () => {
     expect(whatIs.robots).toBeUndefined();
     expect(howTo.robots).toBeUndefined();
     expect(playOnline.robots).toBeUndefined();
+
+    const fromChess = getPublicSeoRoute(routes.chessToMakruk, 'https://thaichess.dev');
+    expect(fromChess.title).toContain('From Chess to Makruk');
+    expect(fromChess.path).toBe('/chess-to-makruk');
+    expect(fromChess.robots).toBeUndefined();
   });
 
   it('normalizes trailing slash guide URLs to the canonical sitemap path', () => {
