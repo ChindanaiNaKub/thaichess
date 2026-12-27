@@ -29,6 +29,7 @@ describe('shared SEO routes', () => {
       routes.whatIsMakruk,
       routes.howToPlayMakruk,
       routes.playMakrukOnline,
+      routes.makrukStrategy,
       routes.lessons,
       routes.puzzles,
       routes.quickPlay,
@@ -36,6 +37,15 @@ describe('shared SEO routes', () => {
       routes.local,
       ...SEO_PUZZLES.map((puzzle) => `/puzzle/${puzzle.id}`),
     ]);
+  });
+
+  it('returns dedicated metadata for the Makruk strategy guide', () => {
+    const seo = getPublicSeoRoute(routes.makrukStrategy, 'https://thaichess.dev');
+
+    expect(seo.path).toBe(routes.makrukStrategy);
+    expect(seo.type).toBe('article');
+    expect(seo.robots).toBeUndefined();
+    expect(seo.title).toContain('Makruk Strategy');
   });
 
   it('returns dedicated leaderboard metadata', () => {
