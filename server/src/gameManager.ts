@@ -575,6 +575,28 @@ export class GameManager {
     room.spectators = room.spectators.filter((spectatorId) => spectatorId !== socketId);
     this.rematchOffers.delete(gameId);
 
+    if (color && room.status === 'waiting') {
+      if (color === 'white') {
+        if (room.whitePlayerId) this.playerGames.delete(room.whitePlayerId);
+        room.white = null;
+        room.whitePlayerId = null;
+        room.whiteUserId = null;
+        room.whitePlayerName = null;
+        room.whiteRating = null;
+        room.whitePresence = this.createDisconnectedPresence();
+      } else {
+        if (room.blackPlayerId) this.playerGames.delete(room.blackPlayerId);
+        room.black = null;
+        room.blackPlayerId = null;
+        room.blackUserId = null;
+        room.blackPlayerName = null;
+        room.blackRating = null;
+        room.blackPresence = this.createDisconnectedPresence();
+      }
+      this.touchGame(gameId);
+      return { gameId, color };
+    }
+
     if (color) {
       this.disconnectedPlayers.set(this.getDisconnectedKey(gameId, color), Date.now());
       this.setPresence(room, color, {

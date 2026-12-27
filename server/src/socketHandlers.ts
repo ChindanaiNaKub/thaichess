@@ -534,7 +534,13 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
         }
 
         if (room.status === 'playing') {
-          deps.gameManager.startClock(gameId, (updatedRoom) => {
+          const bothPlayersReady = Boolean(room.white && room.black)
+            && room.whitePresence.status !== 'disconnected'
+            && room.blackPresence.status !== 'disconnected';
+          if (bothPlayersReady && room.gameState.moveHistory.length === 0) {
+            room.gameState.lastMoveTime = Date.now();
+          }
+          if (bothPlayersReady) deps.gameManager.startClock(gameId, (updatedRoom) => {
             if (updatedRoom.gameState.gameOver) {
               const reason = updatedRoom.gameState.whiteTime <= 0 || updatedRoom.gameState.blackTime <= 0 ? 'timeout' : 'unknown';
               void deps.saveGameToDb(updatedRoom, reason).then(({ ratingChange }) => {
@@ -666,7 +672,9 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       }
 
       const room = result.room!;
-      emitMoveToParticipants(deps.io, deps.gameManager, room, result.move!);
+      if (result.move) {
+        emitMoveToParticipants(deps.io, deps.gameManager, room, result.move);
+      }
 
       if (room.gameState.gameOver) {
         const reason = room.gameState.resultReason ?? 'draw';
@@ -808,6 +816,11 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       if (deps.matchmaking.isInQueue(socket.id)) {
         rejectSocketEvent(deps.monitoring, socket, 'find_game', 'You are already in the matchmaking queue.');
         return;
+      }
+      const existingEntryForPlayer = deps.matchmaking.getEntryForPlayer(socket.data.playerId);
+      if (existingEntryForPlayer && existingEntryForPlayer.socketId !== socket.id) {
+        deps.matchmaking.removeFromQueue(existingEntryForPlayer.socketId);
+        deps.io.to(existingEntryForPlayer.socketId).emit('matchmaking_cancelled');
       }
 
       deps.monitoring.increment('matchmakingStarted');

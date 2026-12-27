@@ -248,7 +248,19 @@ cleanupIntervals.push(setInterval(() => {
   });
 }, 1800000));
 // Cleanup stale matchmaking entries every minute
-cleanupIntervals.push(setInterval(() => matchmaking.cleanupStale(), 60000));
+cleanupIntervals.push(setInterval(() => {
+  const dropped = matchmaking.cleanupStale();
+  if (dropped.length === 0) return;
+  for (const entry of dropped) {
+    logInfo('matchmaking_stale_dropped', { socketId: entry.socketId, playerId: entry.playerId });
+    io.to(entry.socketId).emit('matchmaking_cancelled');
+  }
+  for (const entry of matchmaking.getEntries()) {
+    io.to(entry.socketId).emit('queue_status', {
+      playersInQueue: matchmaking.getQueueSizeForTimeControl(entry.timeControl),
+    });
+  }
+}, 60000));
 // Cleanup rate limiter buckets every minute
 cleanupIntervals.push(setInterval(() => {
   socketRateLimiter.cleanup();
