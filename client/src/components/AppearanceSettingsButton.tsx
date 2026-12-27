@@ -191,6 +191,7 @@ export default function AppearanceSettingsButton({
           <div className="max-h-64 space-y-1 overflow-y-auto" role="tabpanel">
             {tab === 'boards'
               ? boardThemes.map((theme) => {
+
                   const active = theme.id === boardThemeId;
                   return (
                     <button
@@ -251,6 +252,18 @@ export default function AppearanceSettingsButton({
                   );
                 })}
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              navigate(routes.appearanceSettings);
+            }}
+            className="mt-2 flex w-full items-center justify-between rounded-lg border border-surface-hover bg-surface px-2.5 py-2 text-left text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
+          >
+            <span>{t('appearance.customize_tab')}</span>
+            <span aria-hidden>→</span>
+          </button>
         </dialog>
       ) : null}
     </div>

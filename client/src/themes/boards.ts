@@ -3,12 +3,27 @@ import { PIECE_THEMES } from './pieces';
 export type BoardThemeId =
   | 'classic-wood'
   | 'dark-wood'
+  | 'bamboo'
   | 'jade'
+  | 'sage-mist'
+  | 'lavender-veil'
+  | 'porcelain-blue'
+  | 'slate'
+  | 'midnight-ink'
+  | 'forest-night'
+  | 'obsidian-gold'
   | 'ivory'
-  | 'slate';
+  | 'champagne'
+  | 'porcelain'
+  | 'rosewood'
+  | 'golden-temple'
+  | 'lotus-blush'
+  | 'silk-jade'
+  | 'custom';
 
-export type BoardThemeCategory = 'classic' | 'soft' | 'dark' | 'elegant';
-type BoardMaterial = 'wood' | 'jade' | 'ivory' | 'slate';
+export type BoardThemeCategory = 'classic' | 'thai' | 'soft' | 'dark' | 'elegant';
+export const BOARD_THEME_CATEGORIES: BoardThemeCategory[] = ['classic', 'thai', 'soft', 'dark', 'elegant'];
+type BoardMaterial = 'wood' | 'jade' | 'ivory' | 'slate' | 'silk';
 
 interface RGB {
   r: number;
@@ -47,6 +62,7 @@ export interface BoardThemeConfig {
   material: BoardMaterial;
   baseColor: string;
   gridColor: string;
+  accent: string;
   surfaceBackground: string;
   frameBackground: string;
   coordinateColor: string;
@@ -91,6 +107,46 @@ const RAW_BOARD_THEMES: RawBoardTheme[] = [
     accent: '#b58d51',
   },
   {
+    id: 'bamboo',
+    label: 'Bamboo',
+    description: 'Pale bamboo strip with olive grain lines for a garden feel.',
+    category: 'classic',
+    material: 'wood',
+    baseColor: '#cfc59a',
+    gridColor: '#817c46',
+    accent: '#85823f',
+  },
+  {
+    id: 'golden-temple',
+    label: 'Golden Temple',
+    description: 'Warm temple gold with deep bronze structure.',
+    category: 'thai',
+    material: 'silk',
+    baseColor: '#d8bd80',
+    gridColor: '#97762f',
+    accent: '#c29a3a',
+  },
+  {
+    id: 'lotus-blush',
+    label: 'Lotus Blush',
+    description: 'Soft lotus petal pink stitched with muted dusk lines.',
+    category: 'thai',
+    material: 'silk',
+    baseColor: '#d9b9b7',
+    gridColor: '#9a6b70',
+    accent: '#b76a74',
+  },
+  {
+    id: 'silk-jade',
+    label: 'Silk Jade',
+    description: 'Thai silk green with a deep emerald weave.',
+    category: 'thai',
+    material: 'silk',
+    baseColor: '#a8bfa4',
+    gridColor: '#5e7c5f',
+    accent: '#2f6b4f',
+  },
+  {
     id: 'jade',
     label: 'Jade',
     description: 'Muted green lacquer with understated structure.',
@@ -99,6 +155,76 @@ const RAW_BOARD_THEMES: RawBoardTheme[] = [
     baseColor: '#a5b99a',
     gridColor: '#687c62',
     accent: '#6d8668',
+  },
+  {
+    id: 'sage-mist',
+    label: 'Sage Mist',
+    description: 'Grey-green herbal calm with light airy lines.',
+    category: 'soft',
+    material: 'jade',
+    baseColor: '#b6c2ac',
+    gridColor: '#7a8770',
+    accent: '#6e8368',
+  },
+  {
+    id: 'lavender-veil',
+    label: 'Lavender Veil',
+    description: 'Dusty violet haze with soft muted structure.',
+    category: 'soft',
+    material: 'jade',
+    baseColor: '#c3b8d1',
+    gridColor: '#7b6f8e',
+    accent: '#8a76a5',
+  },
+  {
+    id: 'porcelain-blue',
+    label: 'Porcelain Blue',
+    description: 'Cool glazed blue-white with slate blue lines.',
+    category: 'soft',
+    material: 'ivory',
+    baseColor: '#b7c6d0',
+    gridColor: '#6c8393',
+    accent: '#5f86a0',
+  },
+  {
+    id: 'slate',
+    label: 'Slate',
+    description: 'Dark grey stone with soft high-clarity grid lines.',
+    category: 'dark',
+    material: 'slate',
+    baseColor: '#959ca3',
+    gridColor: '#d0d6dd',
+    accent: '#7a848d',
+  },
+  {
+    id: 'midnight-ink',
+    label: 'Midnight Ink',
+    description: 'Inky night blue with pale moonlight grid lines.',
+    category: 'dark',
+    material: 'slate',
+    baseColor: '#7f8896',
+    gridColor: '#d4dae4',
+    accent: '#7183a0',
+  },
+  {
+    id: 'forest-night',
+    label: 'Forest Night',
+    description: 'Deep mossy green with soft silver lines.',
+    category: 'dark',
+    material: 'slate',
+    baseColor: '#71897a',
+    gridColor: '#d0e0d4',
+    accent: '#587a67',
+  },
+  {
+    id: 'obsidian-gold',
+    label: 'Obsidian Gold',
+    description: 'Charcoal stone traced with restrained gold lines.',
+    category: 'dark',
+    material: 'slate',
+    baseColor: '#8a8479',
+    gridColor: '#e4d7b2',
+    accent: '#b79c5e',
   },
   {
     id: 'ivory',
@@ -111,16 +237,48 @@ const RAW_BOARD_THEMES: RawBoardTheme[] = [
     accent: '#b39464',
   },
   {
-    id: 'slate',
-    label: 'Slate',
-    description: 'Dark grey stone with soft high-clarity grid lines.',
-    category: 'dark',
-    material: 'slate',
-    baseColor: '#959ca3',
-    gridColor: '#d0d6dd',
-    accent: '#7a848d',
+    id: 'champagne',
+    label: 'Champagne',
+    description: 'Pale gold champagne with soft bronze detailing.',
+    category: 'elegant',
+    material: 'ivory',
+    baseColor: '#e2d2b5',
+    gridColor: '#9b8055',
+    accent: '#b59a63',
+  },
+  {
+    id: 'porcelain',
+    label: 'Porcelain',
+    description: 'Cool white ceramic with delicate grey-green lines.',
+    category: 'elegant',
+    material: 'ivory',
+    baseColor: '#dfe3e0',
+    gridColor: '#7f918c',
+    accent: '#6f8f95',
+  },
+  {
+    id: 'rosewood',
+    label: 'Rosewood',
+    description: 'Rich red-brown hardwood with deep carved lines.',
+    category: 'elegant',
+    material: 'wood',
+    baseColor: '#b38164',
+    gridColor: '#6f4634',
+    accent: '#7a4d38',
   },
 ];
+
+export interface CustomBoardColors {
+  baseColor: string;
+  gridColor: string;
+  accent: string;
+}
+
+export const DEFAULT_CUSTOM_BOARD_COLORS: CustomBoardColors = {
+  baseColor: '#d0b285',
+  gridColor: '#8c6b42',
+  accent: '#8d7046',
+};
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -286,6 +444,13 @@ function buildSurfaceBackground(base: string, material: BoardMaterial) {
         `radial-gradient(circle at 82% 12%, rgba(255,255,255,0.07), transparent 26%)`,
         base,
       ].join(', ');
+    case 'silk':
+      return [
+        `repeating-linear-gradient(115deg, rgba(255,255,255,0.07) 0px, rgba(255,255,255,0.07) 2px, transparent 2px, transparent 9px)`,
+        `radial-gradient(circle at 20% 15%, rgba(255,255,255,0.14), transparent 42%)`,
+        `linear-gradient(180deg, rgba(255,255,255,0.08), transparent 22%, rgba(38,28,20,0.07) 100%)`,
+        base,
+      ].join(', ');
     default:
       return base;
   }
@@ -299,8 +464,8 @@ function buildFrameBackground(base: string, accent: string, material: BoardMater
 }
 
 function getCoordinateColor(base: string, grid: string) {
-  const dark = mix(grid, '#120d09', 0.9);
-  const light = mix(grid, '#fffaf2', 0.9);
+  const dark = mix(grid, '#0d0a06', 0.96);
+  const light = mix(grid, '#fffaf2', 0.96);
   const darkContrast = contrastRatio(base, dark);
   const lightContrast = contrastRatio(base, light);
 
@@ -328,7 +493,7 @@ function tuneBoardSurface(rawBase: string, rawGrid: string) {
   let base = capSaturation(rawBase, 0.26);
   let grid = capSaturation(rawGrid, 0.28);
 
-  for (let step = 0; step < 14; step += 1) {
+  for (let step = 0; step < 48; step += 1) {
     const weakestPieceContrast = getPieceVisibility(base);
     const gridContrast = contrastRatio(base, grid);
 
@@ -405,6 +570,7 @@ function buildBoardTheme(theme: RawBoardTheme): BoardThemeConfig {
     material: theme.material,
     baseColor: tuned.base,
     gridColor: tuned.grid,
+    accent: theme.accent,
     surfaceBackground: buildSurfaceBackground(tuned.base, theme.material),
     frameBackground: buildFrameBackground(tuned.base, theme.accent, theme.material),
     coordinateColor,
@@ -430,6 +596,38 @@ export const BOARD_THEMES: BoardThemeConfig[] = RAW_BOARD_THEMES.map(buildBoardT
 
 export const DEFAULT_BOARD_THEME_ID: BoardThemeId = 'classic-wood';
 
+const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
+
+export function sanitizeHexColor(value: string | null | undefined, fallback: string): string {
+  if (!value) return fallback;
+  const trimmed = value.trim();
+  if (HEX_PATTERN.test(trimmed)) return trimmed.toLowerCase();
+  if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
+    return `#${trimmed.slice(1).split('').map((part) => `${part}${part}`).join('')}`.toLowerCase();
+  }
+  return fallback;
+}
+
+export function buildCustomBoardTheme(colors: CustomBoardColors): BoardThemeConfig {
+  const baseColor = sanitizeHexColor(colors.baseColor, DEFAULT_CUSTOM_BOARD_COLORS.baseColor);
+  const gridColor = sanitizeHexColor(colors.gridColor, DEFAULT_CUSTOM_BOARD_COLORS.gridColor);
+  const accent = sanitizeHexColor(colors.accent, DEFAULT_CUSTOM_BOARD_COLORS.accent);
+
+  return buildBoardTheme({
+    id: 'custom',
+    label: 'Custom',
+    description: 'Your own board colors.',
+    category: 'classic',
+    material: 'wood',
+    baseColor,
+    gridColor,
+    accent,
+  });
+}
+
 export function getBoardThemeById(id: string | null | undefined): BoardThemeConfig {
+  if (id === 'custom') {
+    return buildCustomBoardTheme(DEFAULT_CUSTOM_BOARD_COLORS);
+  }
   return BOARD_THEMES.find((theme) => theme.id === id) ?? BOARD_THEMES[0];
 }
