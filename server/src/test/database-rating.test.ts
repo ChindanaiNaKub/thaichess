@@ -399,6 +399,69 @@ describe('database rated game persistence', () => {
     });
   });
 
+  it('attributes legacy bot games by recorded level when two personas shared a name', async () => {
+    const database = await import('../database');
+
+    await database.initDatabase();
+
+    await database.saveCompletedGame({
+      id: 'legacy-kiet-level-6',
+      result: 'white',
+      resultReason: 'checkmate',
+      whiteName: 'Legacy Player',
+      blackName: 'Kiet Intharat',
+      whiteUserId: null,
+      blackUserId: null,
+      rated: false,
+      gameMode: 'bot',
+      gameType: 'bot',
+      opponentType: 'bot',
+      opponentName: 'Kiet Intharat',
+      botLevel: 6,
+      botColor: 'black',
+      timeControl: { initial: 600, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 24,
+    });
+
+    await database.saveCompletedGame({
+      id: 'master-kiet-level-11',
+      result: 'white',
+      resultReason: 'checkmate',
+      whiteName: 'Master Player',
+      blackName: 'Kiet Intharat',
+      whiteUserId: null,
+      blackUserId: null,
+      rated: false,
+      gameMode: 'bot',
+      gameType: 'bot',
+      opponentType: 'bot',
+      opponentName: 'Kiet Intharat',
+      botLevel: 11,
+      botColor: 'black',
+      timeControl: { initial: 600, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 34,
+    });
+
+    const botStats = await database.getBotPerformanceStats();
+
+    expect(botStats.bots.find(bot => bot.botId === 'kiet-archive')).toMatchObject({
+      botId: 'kiet-archive',
+      gamesCount: 1,
+      botLosses: 1,
+      botWins: 0,
+    });
+    expect(botStats.bots.find(bot => bot.botId === 'khun-intharat')).toMatchObject({
+      botId: 'khun-intharat',
+      gamesCount: 1,
+      botLosses: 1,
+      botWins: 0,
+    });
+  });
+
   it('aggregates per-bot wins, losses, draws, and distinct players who beat each bot', async () => {
     const database = await import('../database');
 

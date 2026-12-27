@@ -704,12 +704,16 @@ function resolveBotPersonaId(row: {
   if (row.botId && BOT_PERSONAS.some(persona => persona.id === row.botId)) {
     return row.botId;
   }
+  if (row.botLevel !== null) {
+    const matchedByLevel = BOT_PERSONA_ID_BY_LEVEL.get(row.botLevel);
+    if (matchedByLevel) return matchedByLevel;
+  }
   if (row.opponentName) {
     const matchedByName = BOT_PERSONA_ID_BY_NAME.get(row.opponentName.toLowerCase());
     if (matchedByName) return matchedByName;
   }
-  const level = row.botLevel ?? parseBotLevel(row.opponentName);
-  return level === null ? null : BOT_PERSONA_ID_BY_LEVEL.get(level) ?? null;
+  const parsedLevel = parseBotLevel(row.opponentName);
+  return parsedLevel === null ? null : BOT_PERSONA_ID_BY_LEVEL.get(parsedLevel) ?? null;
 }
 
 function createEmptyBotRecord(botId: string): BotRecordStats {
