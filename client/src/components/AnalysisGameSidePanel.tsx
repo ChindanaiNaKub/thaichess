@@ -2,8 +2,9 @@ import { useState, type Ref } from 'react';
 import type { PieceColor } from '@shared/types';
 import {
   GameAnalysis, AnalyzedMove, AnalysisProgress,
-  getClassificationColor, getClassificationSymbol,
+  getClassificationColor,
 } from '@shared/analysis';
+import { ClassificationIcon } from './ReviewOrnaments';
 import type { PositionAnalysisResult } from '@shared/engineAdapter';
 import GameReviewReport from './GameReviewReport';
 import { CompactEnginePanel } from './analysis/CompactEnginePanel';
@@ -207,8 +208,11 @@ export function AnalysisGameSidePanel({
                   >
                     <span className="text-text-bright">{white}</span>
                     {whiteClass && (
-                      <span className="ml-0.5 text-xs font-bold" style={{ color: getClassificationColor(whiteClass) }}>
-                        {getClassificationSymbol(whiteClass)}
+                      <span
+                        className="ml-0.5 inline-flex translate-y-px items-center"
+                        style={{ color: getClassificationColor(whiteClass) }}
+                      >
+                        <ClassificationIcon classification={whiteClass} className="h-3.5 w-3.5" />
                       </span>
                     )}
                   </button>
@@ -228,8 +232,11 @@ export function AnalysisGameSidePanel({
                       <>
                         <span className="text-text-bright">{black}</span>
                         {blackClass && (
-                          <span className="ml-0.5 text-xs font-bold" style={{ color: getClassificationColor(blackClass) }}>
-                            {getClassificationSymbol(blackClass)}
+                          <span
+                            className="ml-0.5 inline-flex translate-y-px items-center"
+                            style={{ color: getClassificationColor(blackClass) }}
+                          >
+                            <ClassificationIcon classification={blackClass} className="h-3.5 w-3.5" />
                           </span>
                         )}
                       </>

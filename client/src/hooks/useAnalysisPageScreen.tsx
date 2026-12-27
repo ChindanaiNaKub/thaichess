@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback, useRef, useMemo, useLayoutEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { Lightbulb } from 'lucide-react';
 import type { Position, PieceColor, Move, Board as BoardType } from '@shared/types';
 import { createInitialBoard, posToAlgebraic } from '@shared/engine';
 import {
   GameAnalysis, AnalyzedMove,
   centipawnToWinPercent,
-  getClassificationColor, getClassificationIcon,
+  getClassificationColor,
   AnalysisProgress,
 } from '@shared/analysis';
 import {
@@ -25,6 +26,7 @@ import { useBoardNavKeyboard } from './useBoardNavKeyboard';
 import { usePostGameReview } from './usePostGameReview';
 import { useReviewEngineAnalysis } from './useReviewEngineAnalysis';
 import type { Arrow, SquareHighlight, SquareAnnotation } from '../components/Board';
+import { ClassificationIcon } from '../components/ReviewOrnaments';
 import {
   getEditorAnalysisSnapshotKey,
   getEditorPositionStatus,
@@ -579,19 +581,18 @@ export function useAnalysisPageScreen() {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return [];
     const analyzed = analysis.moves[currentPlyIndex];
     const cls = analyzed.classification;
-    const primaryIcon = getClassificationIcon(cls);
     const primaryColor = getClassificationColor(cls);
 
     const annotations: SquareAnnotation[] = [{
       pos: analyzed.move.to,
-      icon: primaryIcon,
+      icon: <ClassificationIcon classification={cls} className="h-[62%] w-[62%]" strokeWidth={2.4} />,
       bgColor: primaryColor,
     }];
 
     if (showBestMove && analyzed.bestMove && (cls === 'inaccuracy' || cls === 'mistake' || cls === 'blunder')) {
       annotations.push({
         pos: analyzed.bestMove.to,
-        icon: '⭐',
+        icon: <Lightbulb className="h-[58%] w-[58%]" strokeWidth={2.4} />,
         bgColor: '#56b330',
       });
     }

@@ -1,10 +1,50 @@
 import type { ReactNode } from 'react';
 import {
-  getClassificationColor,
-  getClassificationSymbol,
-  type MoveClassification,
-} from '@shared/analysis';
+  Check,
+  CircleCheck,
+  CircleX,
+  EyeOff,
+  Gem,
+  Skull,
+  Sparkles,
+  Star,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react';
+import { getClassificationColor, type MoveClassification } from '@shared/analysis';
 import type { PieceColor } from '@shared/types';
+
+const CLASSIFICATION_ICONS: Record<MoveClassification, { icon: LucideIcon; filled?: boolean }> = {
+  brilliant: { icon: Sparkles },
+  great: { icon: Gem, filled: true },
+  best: { icon: Star, filled: true },
+  excellent: { icon: CircleCheck },
+  good: { icon: Check },
+  inaccuracy: { icon: TriangleAlert },
+  miss: { icon: EyeOff },
+  mistake: { icon: CircleX },
+  blunder: { icon: Skull },
+};
+
+export function ClassificationIcon({
+  classification,
+  className = 'h-4 w-4',
+  strokeWidth = 2.25,
+}: {
+  classification: MoveClassification;
+  className?: string;
+  strokeWidth?: number;
+}) {
+  const { icon: Icon, filled } = CLASSIFICATION_ICONS[classification];
+  return (
+    <Icon
+      aria-hidden="true"
+      className={className}
+      strokeWidth={strokeWidth}
+      fill={filled ? 'currentColor' : 'none'}
+    />
+  );
+}
 
 export function KanokCorner({
   className = '',
@@ -94,7 +134,6 @@ export function QualitySeal({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const color = getClassificationColor(classification);
-  const symbol = getClassificationSymbol(classification);
   const isPremium = classification === 'brilliant' || classification === 'great' || classification === 'best';
   const sizeClass = size === 'lg' ? 'h-10 w-10 text-base' : size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-8 w-8 text-xs';
 
@@ -119,7 +158,11 @@ export function QualitySeal({
           style={{ backgroundColor: color }}
         />
       ) : null}
-      <span className="relative leading-none">{symbol}</span>
+      <ClassificationIcon
+        classification={classification}
+        className="relative h-[1.3em] w-[1.3em]"
+        strokeWidth={2.4}
+      />
     </span>
   );
 }

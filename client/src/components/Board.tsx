@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, memo, type CSSProperties, type MouseEvent, type TouchEvent } from 'react';
+import { useState, useCallback, useRef, memo, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
 import type { Board as BoardType, Position, PieceColor, Move, Piece } from '@shared/types';
 import { getBoardFileLabel, getBoardRankLabel } from '../lib/boardNotation';
 import { getPieceColorKey, getPieceNameKey } from '../lib/pieceLabels';
@@ -20,7 +20,7 @@ export interface SquareHighlight {
 
 export interface SquareAnnotation {
   pos: Position;
-  icon: string;
+  icon: ReactNode;
   bgColor: string;
 }
 
@@ -167,14 +167,23 @@ const BoardSquare = memo(function BoardSquare({
             backgroundColor: annotation.bgColor,
             color: '#20170b',
             zIndex: 60,
-            fontSize: '72%',
-            fontWeight: 800,
-            fontFamily: '"Noto Sans Thai", "Noto Sans", "DejaVu Sans", system-ui, sans-serif',
-            lineHeight: 1,
-            textShadow: '0 1px 0 rgba(255,255,255,0.35)',
           }}
         >
-          {annotation.icon}
+          {typeof annotation.icon === 'string' ? (
+            <span
+              style={{
+                fontSize: '72%',
+                fontWeight: 800,
+                fontFamily: '"Noto Sans Thai", "Noto Sans", "DejaVu Sans", system-ui, sans-serif',
+                lineHeight: 1,
+                textShadow: '0 1px 0 rgba(255,255,255,0.35)',
+              }}
+            >
+              {annotation.icon}
+            </span>
+          ) : (
+            annotation.icon
+          )}
         </div>
       )}
     </div>
