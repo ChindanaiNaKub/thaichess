@@ -19,7 +19,8 @@
     "validate:puzzles": "npm run validate:puzzles --workspace=server",
     "start": "npm run start --workspace=server",
     "doctor": "npx react-doctor@latest",
-    "typecheck": "tsc -b client && tsc -p server/tsconfig.json --noEmit"
+    "typecheck": "tsc -b client && tsc -p server/tsconfig.json --noEmit",
+    "drive:room": "npm run drive:room --workspace=server"
   },
   "workspaces": [
     "server",
