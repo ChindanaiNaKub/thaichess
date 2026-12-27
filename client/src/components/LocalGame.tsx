@@ -637,6 +637,12 @@ function useLocalGameScreen() {
                           engineAnalysis={reviewEngine.analysis}
                           engineAnalyzing={reviewEngine.analyzing}
                           engineError={reviewEngine.error}
+                          moves={gameState.moveHistory}
+                          analysisId={`local-${gameState.moveHistory.length}`}
+                          playerColor={viewAs}
+                          whitePlayerName={t('common.white')}
+                          blackPlayerName={t('common.black')}
+                          onJumpToMainLine={review.jumpToMainLine}
                         />
                       </div>
                     ) : null}

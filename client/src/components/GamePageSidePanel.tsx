@@ -236,6 +236,12 @@ export function GamePageSidePanel({
                     engineAnalysis={reviewEngine.analysis}
                     engineAnalyzing={reviewEngine.analyzing}
                     engineError={reviewEngine.error}
+                    moves={gameState.moveHistory}
+                    analysisId={gameId}
+                    playerColor={playerColor}
+                    whitePlayerName={whitePlayerName || t('common.white')}
+                    blackPlayerName={blackPlayerName || t('common.black')}
+                    onJumpToMainLine={review.jumpToMainLine}
                   />
                 </div>
               ) : null}

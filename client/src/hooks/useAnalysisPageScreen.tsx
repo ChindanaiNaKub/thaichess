@@ -237,18 +237,6 @@ export function useAnalysisPageScreen() {
     if (mode !== 'game' || !gameData || analysis) return;
     if (authLoading) return;
 
-    if (!user) {
-      workerRef.current?.terminate();
-      workerRef.current = null;
-      analysisRunKeyRef.current = null;
-      setAnalyzing(false);
-      setGameAnalysisError(t('analysis.sign_in_required'));
-      setProgress(null);
-      setAnalysisStartedAt(null);
-      setAnalysisElapsedMs(0);
-      return;
-    }
-
     const cacheKey = getAnalysisCacheKey(gameData, REVIEW_MOVETIME_MS);
 
     if (analysisRunKeyRef.current === cacheKey) return;
