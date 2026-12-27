@@ -359,134 +359,105 @@ function CompactReviewHero({
   );
 }
 
-function InsightCard({
-  analysis,
-  selectedMoveIndex,
-  summary,
+function SelectedMoveInsight({
+  move,
   whitePlayerName,
   blackPlayerName,
 }: {
-  analysis: GameAnalysis;
-  selectedMoveIndex: number;
-  summary: ReviewSummary;
+  move: GameAnalysis['moves'][number];
   whitePlayerName: string;
   blackPlayerName: string;
 }) {
   const { t } = useTranslation();
-  const selectedMove = selectedMoveIndex >= 0 ? analysis.moves[selectedMoveIndex] : undefined;
+  const delta = getWinChanceDelta(move);
+  const bestMove = move.bestMove
+    ? `${posToAlgebraic(move.bestMove.from)}-${posToAlgebraic(move.bestMove.to)}`
+    : null;
+  const classificationColor = getClassificationColor(move.classification);
+  const showBestMove =
+    Boolean(bestMove) &&
+    move.classification !== 'best' &&
+    move.classification !== 'great' &&
+    move.classification !== 'brilliant';
 
-  if (selectedMove) {
-    const delta = getWinChanceDelta(selectedMove);
-    const bestMove = selectedMove.bestMove
-      ? `${posToAlgebraic(selectedMove.bestMove.from)}-${posToAlgebraic(selectedMove.bestMove.to)}`
-      : null;
-    const classificationColor = getClassificationColor(selectedMove.classification);
-
-    return (
-      <div
-        data-testid="review-insight"
-        className="relative overflow-hidden rounded-[22px] border border-surface-hover/65 bg-surface-alt p-3.5"
-      >
-        <KanokCorner className="right-0 top-0 h-14 w-14 text-gold/20" mirrored />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-2 -top-5 font-display text-[92px] leading-none text-white/[0.035]">
-          “
-        </div>
-
-        <div className="relative flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/35 bg-gold/[0.07]">
-            <PieceSVG type="N" color="white" className="h-6 w-6" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="font-display text-[9px] font-semibold uppercase tracking-[0.22em] text-gold">
-                  {t('review.coach')}
-                </div>
-                <div className="mt-0.5 truncate font-display text-[15px] font-semibold text-text-bright sm:text-base">
-                  {formatMoveLabel(selectedMove.moveIndex)}{' '}
-                  {sideLabel(selectedMove.color, whitePlayerName, blackPlayerName)}
-                  <span className="ml-1.5 font-mono text-[12px] font-medium text-text">
-                    {formatPlayedMove(selectedMove.move)}
-                  </span>
-                </div>
-              </div>
-              <span
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.1em]"
-                style={{
-                  color: classificationColor,
-                  backgroundColor: `${classificationColor}14`,
-                  borderColor: `${classificationColor}42`,
-                }}
-              >
-                <span>{t(`analysis.${selectedMove.classification}`)}</span>
-                <QualitySeal classification={selectedMove.classification} size="sm" />
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <p className="relative mt-2.5 pl-12 text-[13px] leading-6 text-text">
-          {t(`analysis.desc_${selectedMove.classification}`)}
-        </p>
-
-        <div className="relative ml-12 mt-2.5 flex flex-wrap gap-x-4 gap-y-1 border-l border-gold/25 pl-3 text-[10px] text-text-dim">
-          <span>
-            {t('analysis.move_accuracy')}{' '}
-            <strong className="font-display text-[12px] font-semibold text-text-bright">
-              {Math.round(selectedMove.moveAccuracy)}%
-            </strong>
-          </span>
-          <span>
-            {t('review.win_chance', { value: formatSignedPercent(delta) })}
-          </span>
-          <span>
-            {t('analysis.eval_after')}{' '}
-            <strong className="font-mono font-semibold text-text-bright">
-              {formatEval(selectedMove.evalAfter)}
-            </strong>
-          </span>
-        </div>
-
-        {bestMove && selectedMove.classification !== 'best' && selectedMove.classification !== 'great' && selectedMove.classification !== 'brilliant' ? (
-          <div className="relative ml-12 mt-2.5 flex items-center gap-2 rounded-lg border border-surface-hover/60 bg-surface-alt/80 px-2.5 py-1.5 text-[10px] text-text-dim">
-            <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-gold/70" />
-            {t('review.best_was', { move: bestMove })}
-          </div>
-        ) : null}
+  return (
+    <div
+      data-testid="review-insight"
+      className="relative overflow-hidden rounded-[22px] border border-surface-hover/65 bg-surface-alt p-3.5"
+    >
+      <KanokCorner className="right-0 top-0 h-14 w-14 text-gold/20" mirrored />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-2 -top-5 font-display text-[92px] leading-none text-white/[0.035]">
+        “
       </div>
-    );
-  }
 
-  const focusNumber = summary.moveIndex === null ? null : formatMoveLabel(summary.moveIndex);
-  const focusClassification = summary.classification ? t(`analysis.${summary.classification}`) : '';
+      <div className="relative flex items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/35 bg-gold/[0.07]">
+          <PieceSVG type="N" color="white" className="h-6 w-6" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="font-display text-[9px] font-semibold uppercase tracking-[0.22em] text-gold">
+                {t('review.coach')}
+              </div>
+              <div className="mt-0.5 truncate font-display text-[15px] font-semibold text-text-bright sm:text-base">
+                {formatMoveLabel(move.moveIndex)}{' '}
+                {sideLabel(move.color, whitePlayerName, blackPlayerName)}
+                <span className="ml-1.5 font-mono text-[12px] font-medium text-text">
+                  {formatPlayedMove(move.move)}
+                </span>
+              </div>
+            </div>
+            <span
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.1em]"
+              style={{
+                color: classificationColor,
+                backgroundColor: `${classificationColor}14`,
+                borderColor: `${classificationColor}42`,
+              }}
+            >
+              <span>{t(`analysis.${move.classification}`)}</span>
+              <QualitySeal classification={move.classification} size="sm" />
+            </span>
+          </div>
+        </div>
+      </div>
 
-  let headlineKey = 'review.coach_clean_headline';
-  let bodyKey = 'review.coach_clean_body';
+      <p className="relative mt-2.5 pl-12 text-[13px] leading-6 text-text">
+        {t(`analysis.desc_${move.classification}`)}
+      </p>
 
-  switch (summary.kind) {
-    case 'highlight':
-      headlineKey = 'review.coach_highlight_headline';
-      bodyKey = 'review.coach_highlight_body';
-      break;
-    case 'turning_point':
-      headlineKey = 'review.coach_mistake_headline';
-      bodyKey = 'review.coach_mistake_body';
-      break;
-    case 'opponent_gift':
-      headlineKey = 'review.coach_opponent_headline';
-      bodyKey = 'review.coach_opponent_body';
-      break;
-    case 'swing':
-      headlineKey = 'review.coach_swing_headline';
-      bodyKey = 'review.coach_swing_body';
-      break;
-    case 'empty':
-      headlineKey = 'review.coach_clean_headline';
-      bodyKey = 'review.coach_empty';
-      break;
-    case 'clean':
-      break;
-  }
+      <div className="relative ml-12 mt-2.5 flex flex-wrap gap-x-4 gap-y-1 border-l border-gold/25 pl-3 text-[10px] text-text-dim">
+        <span>
+          {t('analysis.move_accuracy')}{' '}
+          <strong className="font-display text-[12px] font-semibold text-text-bright">
+            {Math.round(move.moveAccuracy)}%
+          </strong>
+        </span>
+        <span>
+          {t('review.win_chance', { value: formatSignedPercent(delta) })}
+        </span>
+        <span>
+          {t('analysis.eval_after')}{' '}
+          <strong className="font-mono font-semibold text-text-bright">
+            {formatEval(move.evalAfter)}
+          </strong>
+        </span>
+      </div>
+
+      {showBestMove && bestMove ? (
+        <div className="relative ml-12 mt-2.5 flex items-center gap-2 rounded-lg border border-surface-hover/60 bg-surface-alt/80 px-2.5 py-1.5 text-[10px] text-text-dim">
+          <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-gold/70" />
+          {t('review.best_was', { move: bestMove })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function SummaryInsight({ summary }: { summary: ReviewSummary }) {
+  const { t } = useTranslation();
+  const { headlineKey, bodyKey } = getSummaryCopy(summary);
 
   return (
     <div
@@ -513,12 +484,7 @@ function InsightCard({
       </div>
 
       <p className="relative mt-2.5 pl-12 text-[13px] leading-6 text-text">
-        {bodyKey === 'review.coach_empty'
-          ? t(bodyKey)
-          : t(bodyKey, {
-              move: focusNumber ?? '',
-              label: focusClassification,
-            })}
+        {getSummaryBody(t, summary, bodyKey)}
       </p>
 
       {summary.tone !== 'neutral' ? (
@@ -530,6 +496,32 @@ function InsightCard({
       ) : null}
     </div>
   );
+}
+
+function InsightCard({
+  analysis,
+  selectedMoveIndex,
+  summary,
+  whitePlayerName,
+  blackPlayerName,
+}: {
+  analysis: GameAnalysis;
+  selectedMoveIndex: number;
+  summary: ReviewSummary;
+  whitePlayerName: string;
+  blackPlayerName: string;
+}) {
+  const selectedMove = selectedMoveIndex >= 0 ? analysis.moves[selectedMoveIndex] : undefined;
+  if (selectedMove) {
+    return (
+      <SelectedMoveInsight
+        move={selectedMove}
+        whitePlayerName={whitePlayerName}
+        blackPlayerName={blackPlayerName}
+      />
+    );
+  }
+  return <SummaryInsight summary={summary} />;
 }
 
 function MomentumGraph({
@@ -573,6 +565,22 @@ function MomentumGraph({
     onSelectMove(Math.max(-1, Math.min(analysis.moves.length - 1, pointIndex - 1)));
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<SVGSVGElement>) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      onSelectMove(Math.max(-1, selectedMoveIndex - 1));
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      onSelectMove(Math.min(analysis.moves.length - 1, selectedMoveIndex + 1));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      onSelectMove(-1);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      onSelectMove(analysis.moves.length - 1);
+    }
+  };
+
   return (
     <section>
       <SectionHeading index="01">{t('review.momentum')}</SectionHeading>
@@ -595,8 +603,10 @@ function MomentumGraph({
 
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="mt-1 h-auto w-full cursor-pointer overflow-visible"
+          className="mt-1 h-auto w-full cursor-pointer overflow-visible focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           onClick={handleClick}
+          onKeyDown={handleKeyDown}
+          tabIndex={0}
           aria-label={t('review.momentum_hint')}
           role="img"
         >
