@@ -103,10 +103,10 @@ describe('puzzleValidation', () => {
     expect(PUZZLES.map(puzzle => puzzle.id)).not.toContain(7004);
     expect(PUZZLES.map(puzzle => puzzle.id)).not.toContain(7002);
     expect(CURATED_PUZZLES).toHaveLength(4);
-    expect(GENERATED_PUZZLES).toHaveLength(34);
+    expect(GENERATED_PUZZLES).toHaveLength(86);
     expect(PUBLISHABLE_CURATED_PUZZLES).toHaveLength(3);
-    expect(PUBLISHABLE_GENERATED_PUZZLES).toHaveLength(32);
-    expect(PUZZLES).toHaveLength(19);
+    expect(PUBLISHABLE_GENERATED_PUZZLES).toHaveLength(84);
+    expect(PUZZLES).toHaveLength(71);
     expect(PUZZLES.every(isPuzzleReadyToShip)).toBe(true);
     expect(PUZZLES.every(puzzle => !puzzle.source.startsWith('Makruk-native sample pack:'))).toBe(true);
     expect(PUZZLES.every(puzzle => !/selfplay|offline self-play/i.test(puzzle.title))).toBe(true);
@@ -135,12 +135,12 @@ describe('puzzleValidation', () => {
     expect(PUZZLES.some(puzzle => puzzle.theme === 'WinBeforeCountExpires')).toBe(true);
     expect(PUZZLES.some(puzzle => ['MateIn2', 'MateIn3', 'MatingNet'].includes(puzzle.theme))).toBe(true);
     expect(PUZZLE_POOL_DIAGNOSTICS.totalCandidates).toBeGreaterThanOrEqual(35);
-    expect(PUZZLE_POOL_DIAGNOSTICS.validCandidates).toBe(35);
-    expect(PUZZLE_POOL_DIAGNOSTICS.shippedCandidates).toBe(19);
+    expect(PUZZLE_POOL_DIAGNOSTICS.validCandidates).toBe(87);
+    expect(PUZZLE_POOL_DIAGNOSTICS.shippedCandidates).toBe(71);
     expect(PUZZLE_POOL_DIAGNOSTICS.rejectedCandidates).toBe(3);
 
-    expect(IMPORTED_PUZZLE_CANDIDATES).toHaveLength(34);
-    expect(IMPORTED_PUZZLE_CANDIDATES.filter(candidate => isPuzzleReadyToShip(candidate))).toHaveLength(32);
+    expect(IMPORTED_PUZZLE_CANDIDATES).toHaveLength(86);
+    expect(IMPORTED_PUZZLE_CANDIDATES.filter(candidate => isPuzzleReadyToShip(candidate))).toHaveLength(84);
     expect(IMPORTED_PUZZLE_CANDIDATES.find(candidate => candidate.id === 9199)).toMatchObject({
       reviewStatus: 'quarantine',
     });
@@ -635,12 +635,12 @@ describe('puzzleValidation', () => {
     const rejectCount = PUZZLE_PUBLISH_AUDIT.filter(row => row.classification === 'Reject').length;
 
     expect(publishableRows.map(row => row.id)).toEqual(expect.arrayContaining([7001, 7003, 7004, 9001, 9007, 9022, 9100, 9101, 9102, 9103, 9104, 9105, 9106, 9107]));
-    expect(keepCount).toBe(35);
+    expect(keepCount).toBe(87);
     expect(rewriteCount).toBe(0);
     expect(rejectCount).toBe(3);
     expect(PUZZLE_POOL_BREAKDOWN.publishableBySource).toEqual({
       curated: 3,
-      generated: 32,
+      generated: 84,
     });
     expect(PUZZLE_POOL_BREAKDOWN.publishableByDifficulty.beginner).toBeGreaterThanOrEqual(3);
     expect(PUZZLE_POOL_BREAKDOWN.publishableByDifficulty.intermediate).toBeGreaterThanOrEqual(3);
