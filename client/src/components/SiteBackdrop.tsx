@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import PieceSVG from './PieceSVG';
 import { useBoardAppearance } from '../lib/pieceStyle';
@@ -14,24 +14,18 @@ export default function SiteBackdrop() {
     pieceThemeId,
     siteThemeId,
   } = useBoardAppearance();
-  const [mounted, setMounted] = useState(false);
   const active = backdropEffect !== 'none' || Boolean(backdropImage);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
     const root = document.documentElement;
     if (active) root.dataset.siteBackdrop = 'true';
     else delete root.dataset.siteBackdrop;
     return () => {
       delete root.dataset.siteBackdrop;
     };
-  }, [active, mounted]);
+  }, [active]);
 
-  if (!mounted || !active) return null;
+  if (!active || typeof document === 'undefined') return null;
 
   const tone = getSiteThemeTone({ id: siteThemeId, customColor: customSiteColor });
   const pieceColor = tone === 'light' ? 'black' : 'white';
