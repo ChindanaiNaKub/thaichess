@@ -112,3 +112,14 @@ export {
 } from './database/dailyHabits';
 
 export { getAwardStats } from './database/awards';
+
+export {
+  createFriendStreakInvite,
+  getFriendStreakByInviteCode,
+  acceptFriendStreakInvite,
+  listFriendStreaksForUser,
+  getFriendStreakById,
+  advanceFriendStreaksForUser,
+  type FriendStreakRecord,
+  type AcceptFriendStreakResult,
+} from './database/friendStreaks';

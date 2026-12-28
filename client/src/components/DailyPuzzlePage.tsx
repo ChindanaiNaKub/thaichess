@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Puzzle } from '@shared/puzzlesRuntime';
 import { DAILY_PUZZLE_HEARTS, getDailyPuzzleNumber } from '@shared/dailyPuzzle';
 import { addDaysToDayKey, toLocalDayKey } from '@shared/dailyStreak';
@@ -12,6 +12,7 @@ import { useTranslation } from '../lib/i18n';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { routes } from '../lib/routes';
 import { useToast } from '../lib/toast';
+import FriendStreakPanel from './FriendStreakPanel';
 import Header from './Header';
 import { getPublicPuzzleTitle, translatePuzzleContent } from './PuzzleShared';
 import {
@@ -61,6 +62,8 @@ export default function DailyPuzzlePage() {
   const { markPuzzleCompleted } = usePuzzleProgress();
   const qualifyDailyActivity = useQualifyDailyActivity();
   const streak = useDailyStreak();
+  const [searchParams] = useSearchParams();
+  const inviteCode = searchParams.get('friend');
 
   const [day] = useState(() => toLocalDayKey());
   const puzzle = useMemo(() => getDailyPuzzleForDay(day), [day]);
@@ -167,6 +170,8 @@ export default function DailyPuzzlePage() {
               weekdayFormatter={weekdayFormatter}
               isGuest={!user}
             />
+
+            <FriendStreakPanel inviteCode={inviteCode} />
           </aside>
         </div>
       </main>
