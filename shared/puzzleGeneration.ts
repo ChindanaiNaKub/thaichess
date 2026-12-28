@@ -32,6 +32,9 @@ export interface PuzzleGenerationSource {
   moveCount?: number;
   result?: string;
   resultReason?: string;
+  sourceGameId?: string;
+  sourceLicense?: string | null;
+  sourceGameUrl?: string | null;
 }
 
 export interface PuzzleGenerationOptions {
