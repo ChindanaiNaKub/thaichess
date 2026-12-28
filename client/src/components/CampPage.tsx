@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import Header from './Header';
 import CampBoutReport from './CampBoutReport';
+import BotAvatar from './BotAvatar';
 import { useTranslation } from '../lib/i18n';
 import {
   useCampBoutMutation,
@@ -20,14 +21,13 @@ import {
 } from '../queries/camp';
 import { campProfileRoute } from '../lib/routes';
 import {
-  ARCHETYPE_ACCENT,
   ARCHETYPE_NAME_KEY,
   ARCHETYPE_TAGLINE_KEY,
-  SPECIALIZATION_ACCENT,
   SPECIALIZATION_DESC_KEY,
   SPECIALIZATION_NAME_KEY,
   SPECIALIZATION_TRADEOFF_KEY,
   campOutcomeLabelKey,
+  formatRatingDelta,
   formatStyleValue,
 } from '../lib/campUi';
 import {
@@ -40,12 +40,41 @@ import {
   CAMP_SPECIALIZATIONS,
   type CampSpecializationId,
 } from '@shared/campTraining';
+import { getBotPersonaById } from '@shared/botPersonas';
+import { getBotDisplayedStrength, MAX_BOT_LEVEL } from '@shared/botStrength';
 
 const CAMP_HOW_STEPS = [
   { titleKey: 'camp.how_step1_title', descKey: 'camp.how_step1_desc' },
   { titleKey: 'camp.how_step2_title', descKey: 'camp.how_step2_desc' },
   { titleKey: 'camp.how_step3_title', descKey: 'camp.how_step3_desc' },
 ];
+
+const STYLE_KEYS = [
+  ['aggression', 'camp.slider_aggression'],
+  ['caution', 'camp.slider_caution'],
+  ['trickiness', 'camp.slider_trickiness'],
+] as const;
+
+function outcomeTextTone(outcome: CampBoutDto['outcome']): string {
+  if (outcome === 'win') return 'text-primary-light';
+  if (outcome === 'loss') return 'text-danger';
+  return 'text-text-dim';
+}
+
+function StyleBars({ style }: { style: CampStyle }) {
+  return (
+    <span className="mt-2 flex gap-1" aria-hidden="true">
+      {STYLE_KEYS.map(([key]) => (
+        <span key={key} className="h-0.5 flex-1 overflow-hidden rounded-full bg-surface-hover">
+          <span
+            className="block h-full rounded-full bg-primary"
+            style={{ width: `${Math.round((style[key] / 2) * 100)}%` }}
+          />
+        </span>
+      ))}
+    </span>
+  );
+}
 
 function CampForm({
   initial,
@@ -89,9 +118,9 @@ function CampForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-6 space-y-5">
+    <form onSubmit={handleSubmit} className="ui-card space-y-6">
       <div>
-        <label htmlFor="camp-name" className="block text-sm font-semibold text-text-bright mb-2">
+        <label htmlFor="camp-name" className="ui-label">
           {t('camp.name_label')}
         </label>
         <input
@@ -101,12 +130,12 @@ function CampForm({
           onChange={(event) => setName(event.target.value)}
           maxLength={24}
           placeholder={t('camp.name_placeholder')}
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-bright placeholder:text-text-dim/70 focus:border-primary focus:outline-none"
+          className="ui-input"
         />
       </div>
 
       <div>
-        <span className="block text-sm font-semibold text-text-bright mb-2">{t('camp.archetype_label')}</span>
+        <span className="ui-label">{t('camp.archetype_label')}</span>
         <div className="grid gap-2 sm:grid-cols-2">
           {CAMP_ARCHETYPES.map((definition) => {
             const selected = definition.id === archetype;
@@ -115,33 +144,36 @@ function CampForm({
                 type="button"
                 key={definition.id}
                 onClick={() => selectArchetype(definition.id)}
-                className={`rounded-lg border px-3 py-3 text-left transition-colors ${
+                className={`rounded-control border px-3 py-3 text-left transition-colors duration-150 ${
                   selected
-                    ? ARCHETYPE_ACCENT[definition.id]
-                    : 'border-border bg-surface text-text-dim hover:border-primary/30 hover:text-text-bright'
+                    ? 'border-accent bg-surface-hover'
+                    : 'border-border bg-surface hover:border-border-strong'
                 }`}
                 aria-pressed={selected}
               >
-                <span className="block text-sm font-bold">{t(ARCHETYPE_NAME_KEY[definition.id])}</span>
-                <span className="mt-1 block text-xs opacity-80">{t(ARCHETYPE_TAGLINE_KEY[definition.id])}</span>
+                <span className="block text-sm font-semibold text-text-bright">
+                  {t(ARCHETYPE_NAME_KEY[definition.id])}
+                </span>
+                <span className="mt-0.5 block text-xs leading-5 text-text-dim">
+                  {t(ARCHETYPE_TAGLINE_KEY[definition.id])}
+                </span>
+                <StyleBars style={definition.defaults} />
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="space-y-4">
-        {([
-          ['aggression', 'camp.slider_aggression'],
-          ['caution', 'camp.slider_caution'],
-          ['trickiness', 'camp.slider_trickiness'],
-        ] as const).map(([key, labelKey]) => (
+      <div className="space-y-4 border-t border-border pt-5">
+        {STYLE_KEYS.map(([key, labelKey]) => (
           <div key={key}>
-            <div className="flex items-center justify-between text-sm">
-              <label htmlFor={`camp-${key}`} className="font-semibold text-text-bright">
+            <div className="flex items-center justify-between">
+              <label htmlFor={`camp-${key}`} className="text-sm font-medium text-text-bright">
                 {t(labelKey)}
               </label>
-              <span className="font-mono text-xs text-text-dim">{formatStyleValue(style[key])}</span>
+              <span className="font-display text-xs tabular-nums text-text-dim">
+                {formatStyleValue(style[key])}
+              </span>
             </div>
             <input
               id={`camp-${key}`}
@@ -151,7 +183,7 @@ function CampForm({
               step={0.05}
               value={style[key]}
               onChange={(event) => setStyle((previous) => ({ ...previous, [key]: Number(event.target.value) }))}
-              className="mt-2 w-full accent-primary"
+              className="mt-2 w-full accent-accent"
             />
           </div>
         ))}
@@ -162,19 +194,11 @@ function CampForm({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="submit"
-          disabled={saving}
-          className="px-5 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-light transition-colors disabled:opacity-60"
-        >
+        <button type="submit" disabled={saving} className="ui-btn-accent">
           {saving ? t('camp.saving') : initial ? t('camp.save') : t('camp.create')}
         </button>
         {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-4 py-2.5 rounded-lg border border-border bg-surface text-sm font-semibold text-text-bright hover:bg-surface-hover transition-colors"
-          >
+          <button type="button" onClick={onCancel} className="ui-btn-secondary">
             {t('camp.cancel')}
           </button>
         )}
@@ -193,11 +217,14 @@ function OpponentCard({
   onSpar: () => void;
 }) {
   const { t } = useTranslation();
+  const persona = getBotPersonaById(opponent.botId);
+
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2.5">
-      <div className="min-w-0">
+    <div className="flex items-center gap-3 rounded-control border border-border bg-surface px-3 py-2.5">
+      <BotAvatar avatar={persona.avatar} size={40} />
+      <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-text-bright">{opponent.name}</p>
-        <p className="text-xs text-text-dim">
+        <p className="text-xs tabular-nums text-text-dim">
           {t('camp.opponent_meta', { level: opponent.level, rating: opponent.rating })}
         </p>
       </div>
@@ -205,7 +232,7 @@ function OpponentCard({
         type="button"
         onClick={onSpar}
         disabled={pending}
-        className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-light transition-colors disabled:opacity-60"
+        className="ui-btn-secondary h-8 shrink-0 px-3 text-xs"
       >
         {pending ? t('camp.sparring') : t('camp.spar')}
       </button>
@@ -215,11 +242,13 @@ function OpponentCard({
 
 function LeagueSection({
   league,
+  campId,
   pendingFixtureId,
   onPlay,
   onOpenBout,
 }: {
   league: CampLeagueDto;
+  campId: string;
   pendingFixtureId: string | null;
   onPlay: (fixtureId: string) => void;
   onOpenBout: (boutId: string) => void;
@@ -228,92 +257,108 @@ function LeagueSection({
   const playDisabled = pendingFixtureId !== null;
 
   return (
-    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="text-base font-bold text-text-bright">{t('camp.league_title')}</h2>
-          <p className="text-xs text-text-dim mt-1">
-            {t('camp.league_meta', { week: league.weekKey, division: league.division })}
-          </p>
-        </div>
+    <div className="ui-card space-y-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-base font-semibold tracking-tight text-text-bright">{t('camp.league_title')}</h2>
+        <p className="text-xs text-text-dim">
+          {t('camp.league_meta', { week: league.weekKey, division: league.division })}
+        </p>
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-text-dim">{t('camp.league_fixtures')}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-text-dim">{t('camp.league_fixtures')}</p>
         {league.fixtures.map((fixture) => (
-          <div key={fixture.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="truncate text-sm font-semibold text-text-bright">{fixture.opponentName}</p>
-                {fixture.opponentCampId && (
-                  <Link
-                    to={campProfileRoute(fixture.opponentCampId)}
-                    className="text-[11px] font-semibold text-primary-light hover:underline"
-                  >
-                    {t('camp.scout')}
-                  </Link>
-                )}
+          <div key={fixture.id} className="rounded-control border border-border bg-surface px-3 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <p className="truncate text-sm font-semibold text-text-bright">{fixture.opponentName}</p>
+                  {fixture.opponentCampId && (
+                    <Link
+                      to={campProfileRoute(fixture.opponentCampId)}
+                      className="text-xs font-medium text-primary-light hover:underline"
+                    >
+                      {t('camp.scout')}
+                    </Link>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs tabular-nums text-text-dim">
+                  {t('camp.opponent_meta', { level: fixture.opponentLevel, rating: fixture.opponentRating })}
+                </p>
               </div>
-              <p className="text-xs text-text-dim">
-                {t('camp.opponent_meta', { level: fixture.opponentLevel, rating: fixture.opponentRating })}
-              </p>
+              {fixture.status === 'played' ? (
+                <div className="flex items-center gap-3">
+                  <span className={`text-xs font-semibold ${outcomeTextTone(fixture.outcome ?? 'draw')}`}>
+                    {fixture.outcome === 'win' ? t('camp.bout_win') : fixture.outcome === 'loss' ? t('camp.bout_loss') : t('camp.bout_draw')}
+                  </span>
+                  {fixture.boutId && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenBout(fixture.boutId ?? '')}
+                      className="ui-btn-secondary h-8 px-3 text-xs"
+                    >
+                      {t('camp.view_report')}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onPlay(fixture.id)}
+                  disabled={playDisabled}
+                  className="ui-btn-secondary h-8 px-3 text-xs"
+                >
+                  {pendingFixtureId === fixture.id ? t('camp.sparring') : t('camp.play_fixture')}
+                </button>
+              )}
             </div>
-            {fixture.status === 'played' ? (
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-text-bright">
-                  {fixture.outcome === 'win' ? t('camp.bout_win') : fixture.outcome === 'loss' ? t('camp.bout_loss') : t('camp.bout_draw')}
-                </span>
-                {fixture.boutId && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenBout(fixture.boutId ?? '')}
-                    className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright hover:bg-surface-hover"
-                  >
-                    {t('camp.view_report')}
-                  </button>
-                )}
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onPlay(fixture.id)}
-                disabled={playDisabled}
-                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-light transition-colors disabled:opacity-60"
-              >
-                {pendingFixtureId === fixture.id ? t('camp.sparring') : t('camp.play_fixture')}
-              </button>
-            )}
           </div>
         ))}
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-text-dim">{t('camp.league_standings')}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-text-dim">{t('camp.league_standings')}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="text-text-dim">
               <tr className="border-b border-border">
-                <th className="py-1.5 pr-2 font-semibold">#</th>
-                <th className="py-1.5 pr-2 font-semibold">{t('camp.league_camp')}</th>
-                <th className="py-1.5 pr-2 text-center font-semibold">{t('camp.league_played')}</th>
-                <th className="py-1.5 pr-2 text-center font-semibold">{t('camp.league_record')}</th>
-                <th className="py-1.5 text-right font-semibold">{t('camp.league_points')}</th>
+                <th className="py-2 pr-2 font-medium">#</th>
+                <th className="py-2 pr-2 font-medium">{t('camp.league_camp')}</th>
+                <th className="py-2 pr-2 text-center font-medium">{t('camp.league_played')}</th>
+                <th className="py-2 pr-2 text-center font-medium">{t('camp.league_record')}</th>
+                <th className="py-2 text-right font-medium">{t('camp.league_points')}</th>
               </tr>
             </thead>
             <tbody>
-              {league.standings.map((row) => (
-                <tr key={row.campId} className="border-b border-border/60 last:border-b-0">
-                  <td className="py-1.5 pr-2 text-text-dim">{row.rank}</td>
-                  <td className="py-1.5 pr-2">
-                    <Link to={campProfileRoute(row.campId)} className="font-semibold text-text-bright hover:text-primary-light">
-                      {row.name}
-                    </Link>
-                  </td>
-                  <td className="py-1.5 pr-2 text-center text-text-dim">{row.played}</td>
-                  <td className="py-1.5 pr-2 text-center text-text-dim">{row.wins}-{row.losses}-{row.draws}</td>
-                  <td className="py-1.5 text-right font-bold text-text-bright">{row.points}</td>
-                </tr>
-              ))}
+              {league.standings.map((row) => {
+                const isOwnCamp = row.campId === campId;
+                return (
+                  <tr
+                    key={row.campId}
+                    className={`border-b border-border last:border-b-0 ${isOwnCamp ? 'bg-surface' : ''}`}
+                  >
+                    <td className="py-2 pr-2 tabular-nums text-text-dim">{row.rank}</td>
+                    <td className="py-2 pr-2">
+                      <span className="flex items-center gap-2">
+                        <Link
+                          to={campProfileRoute(row.campId)}
+                          className={`truncate hover:text-primary-light ${isOwnCamp ? 'font-semibold text-text-bright' : 'text-text-bright'}`}
+                        >
+                          {row.name}
+                        </Link>
+                        {isOwnCamp && (
+                          <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide text-text-dim">
+                            {t('camp.you_badge')}
+                          </span>
+                        )}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-2 text-center tabular-nums text-text-dim">{row.played}</td>
+                    <td className="py-2 pr-2 text-center tabular-nums text-text-dim">{row.wins}-{row.losses}-{row.draws}</td>
+                    <td className="py-2 text-right font-display font-semibold tabular-nums text-text-bright">{row.points}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -325,16 +370,16 @@ function LeagueSection({
 function CampHowItWorks() {
   const { t } = useTranslation();
   return (
-    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5">
-      <h2 className="text-base font-bold text-text-bright">{t('camp.how_title')}</h2>
-      <ol className="mt-3 grid gap-2 sm:grid-cols-3">
+    <div className="ui-card">
+      <h2 className="text-base font-semibold tracking-tight text-text-bright">{t('camp.how_title')}</h2>
+      <ol className="mt-4 grid gap-5 sm:grid-cols-3">
         {CAMP_HOW_STEPS.map((step, index) => (
-          <li key={step.titleKey} className="rounded-lg border border-border bg-surface px-3 py-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-border bg-surface-alt font-display text-[11px] font-bold text-text-bright">
+          <li key={step.titleKey}>
+            <span className="font-display text-xs font-semibold tabular-nums text-accent-text">
               {String(index + 1).padStart(2, '0')}
             </span>
-            <span className="mt-2 block text-sm font-semibold text-text-bright">{t(step.titleKey)}</span>
-            <span className="mt-0.5 block text-xs leading-5 text-text-dim">{t(step.descKey)}</span>
+            <h3 className="mt-1 text-sm font-semibold text-text-bright">{t(step.titleKey)}</h3>
+            <p className="mt-1 text-xs leading-5 text-text-dim">{t(step.descKey)}</p>
           </li>
         ))}
       </ol>
@@ -352,22 +397,41 @@ function TrainingSection({
   onSelect: (specialization: CampSpecializationId | null) => void;
 }) {
   const { t } = useTranslation();
+  const nextUnlock = camp.nextUnlock;
+  const unlockProgress = nextUnlock
+    ? Math.min(1, Math.max(0, (nextUnlock.unlockCost - nextUnlock.pointsNeeded) / Math.max(1, nextUnlock.unlockCost)))
+    : 1;
+
   return (
-    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-3">
-      <div>
-        <h2 className="text-base font-bold text-text-bright">{t('camp.training_title')}</h2>
-        <p className="mt-1 text-xs text-text-dim">
+    <div className="ui-card space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-base font-semibold tracking-tight text-text-bright">{t('camp.training_title')}</h2>
+        <span className="text-xs tabular-nums text-text-dim">
           {t('camp.training_meta', { points: camp.trainingPoints })}
-        </p>
-        <p className="mt-1 text-xs text-text-dim">
-          {camp.nextUnlock
-            ? t('camp.training_next_unlock', {
-              name: t(SPECIALIZATION_NAME_KEY[camp.nextUnlock.id]),
-              points: camp.nextUnlock.pointsNeeded,
-            })
-            : t('camp.training_all_unlocked')}
-        </p>
+        </span>
       </div>
+
+      <div>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-xs text-text-dim">
+            {nextUnlock
+              ? t('camp.training_next_unlock', {
+                name: t(SPECIALIZATION_NAME_KEY[nextUnlock.id]),
+                points: nextUnlock.pointsNeeded,
+              })
+              : t('camp.training_all_unlocked')}
+          </p>
+        </div>
+        {nextUnlock && (
+          <div className="mt-2 h-0.5 overflow-hidden rounded-full bg-surface-hover">
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
+              style={{ width: `${Math.round(unlockProgress * 100)}%` }}
+            />
+          </div>
+        )}
+      </div>
+
       <div className="grid gap-2 sm:grid-cols-3">
         {CAMP_SPECIALIZATIONS.map((definition) => {
           const unlocked = camp.unlockedSpecializations.includes(definition.id);
@@ -379,15 +443,15 @@ function TrainingSection({
               onClick={() => onSelect(active ? null : definition.id)}
               disabled={!unlocked || pending}
               aria-pressed={active}
-              className={`rounded-lg border px-3 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`rounded-control border px-3 py-3 text-left transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
                 active
-                  ? SPECIALIZATION_ACCENT[definition.id]
-                  : 'border-border bg-surface text-text-dim hover:border-primary/30 hover:text-text-bright'
+                  ? 'border-accent bg-surface-hover'
+                  : 'border-border bg-surface hover:border-border-strong'
               }`}
             >
               <span className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold">{t(SPECIALIZATION_NAME_KEY[definition.id])}</span>
-                <span className="text-[10px] font-semibold uppercase tracking-wide">
+                <span className="text-sm font-semibold text-text-bright">{t(SPECIALIZATION_NAME_KEY[definition.id])}</span>
+                <span className={`text-[10px] font-medium uppercase tracking-wide ${active ? 'text-accent-text' : 'text-text-dim'}`}>
                   {active
                     ? t('camp.training_active')
                     : unlocked
@@ -395,20 +459,23 @@ function TrainingSection({
                       : t('camp.training_locked', { cost: definition.unlockCost })}
                 </span>
               </span>
-              <span className="mt-1 block text-xs opacity-80">{t(SPECIALIZATION_DESC_KEY[definition.id])}</span>
-              <span className="mt-1.5 block text-[11px] leading-4 opacity-75">
+              <span className="mt-2 block text-xs leading-5 text-text-dim">
+                {t(SPECIALIZATION_DESC_KEY[definition.id])}
+              </span>
+              <span className="mt-1.5 block text-xs leading-5 text-text-dim">
                 {t(SPECIALIZATION_TRADEOFF_KEY[definition.id])}
               </span>
             </button>
           );
         })}
       </div>
+
       {camp.specialization && (
         <button
           type="button"
           onClick={() => onSelect(null)}
           disabled={pending}
-          className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-bright hover:bg-surface-hover transition-colors disabled:opacity-60"
+          className="ui-btn-secondary h-8 px-3 text-xs"
         >
           {t('camp.training_clear')}
         </button>
@@ -428,39 +495,42 @@ function DailyBoutSection({
 }) {
   const { t } = useTranslation();
   const { dailyBout } = camp;
+  const persona = getBotPersonaById(dailyBout.opponent.botId);
+
   return (
-    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="text-base font-bold text-text-bright">{t('camp.daily_title')}</h2>
-          <p className="mt-1 text-xs text-text-dim">
+    <div className="ui-card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-3">
+        <BotAvatar avatar={persona.avatar} size={44} />
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold tracking-tight text-text-bright">{t('camp.daily_title')}</h2>
+          <p className="mt-0.5 text-xs text-text-dim">
             {t('camp.daily_opponent', {
               opponent: dailyBout.opponent.name,
               level: dailyBout.opponent.level,
             })}
           </p>
         </div>
-        <div className="text-right">
-          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.daily_streak_label')}</p>
-          <p className="text-sm font-bold text-text-bright">
+      </div>
+      <div className="flex items-center justify-between gap-4 sm:justify-end">
+        <div className="text-left sm:text-right">
+          <p className="text-[10px] font-medium uppercase tracking-wide text-text-dim">{t('camp.daily_streak_label')}</p>
+          <p className="text-sm font-semibold tabular-nums text-text-bright">
             {t('camp.daily_streak_value', { streak: dailyBout.currentStreak, longest: dailyBout.longestStreak })}
           </p>
         </div>
+        {dailyBout.qualifiedToday ? (
+          <p className="max-w-[14rem] text-xs text-text-dim">{t('camp.daily_done')}</p>
+        ) : (
+          <button
+            type="button"
+            onClick={onPlay}
+            disabled={pending}
+            className="ui-btn-accent"
+          >
+            {pending ? t('camp.daily_playing') : t('camp.daily_play')}
+          </button>
+        )}
       </div>
-      {dailyBout.qualifiedToday ? (
-        <p className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary-light">
-          {t('camp.daily_done')}
-        </p>
-      ) : (
-        <button
-          type="button"
-          onClick={onPlay}
-          disabled={pending}
-          className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-light transition-colors disabled:opacity-60"
-        >
-          {pending ? t('camp.daily_playing') : t('camp.daily_play')}
-        </button>
-      )}
     </div>
   );
 }
@@ -471,10 +541,10 @@ function FeaturedSection({ bouts }: { bouts: CampFeaturedBoutDto[] }) {
   const selected = bouts.find((bout) => bout.id === selectedId) ?? bouts[0] ?? null;
 
   return (
-    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-3">
+    <div className="ui-card space-y-3">
       <div>
-        <h2 className="text-base font-bold text-text-bright">{t('camp.featured_title')}</h2>
-        <p className="mt-1 text-xs text-text-dim">{t('camp.featured_desc')}</p>
+        <h2 className="text-base font-semibold tracking-tight text-text-bright">{t('camp.featured_title')}</h2>
+        <p className="mt-0.5 text-xs text-text-dim">{t('camp.featured_desc')}</p>
       </div>
       {bouts.length === 0 ? (
         <p className="text-sm text-text-dim">{t('camp.featured_empty')}</p>
@@ -486,14 +556,14 @@ function FeaturedSection({ bouts }: { bouts: CampFeaturedBoutDto[] }) {
                 type="button"
                 key={bout.id}
                 onClick={() => setSelectedId(bout.id)}
-                className={`rounded-lg border px-3 py-1.5 text-left text-xs transition-colors ${
+                className={`rounded-control border px-3 py-1.5 text-left text-xs transition-colors duration-150 ${
                   selected?.id === bout.id
-                    ? 'border-primary/40 bg-primary/10 text-text-bright'
-                    : 'border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
+                    ? 'border-accent bg-surface-hover text-text-bright'
+                    : 'border-border bg-surface text-text-dim hover:border-border-strong hover:text-text-bright'
                 }`}
               >
                 <span className="block font-semibold">{bout.campName}</span>
-                <span className="block text-[11px] opacity-80">
+                <span className="block text-[11px] text-text-dim">
                   {t(campOutcomeLabelKey(bout.outcome))} {t('camp.vs_opponent', { opponent: bout.opponentName })}
                 </span>
               </button>
@@ -506,58 +576,86 @@ function FeaturedSection({ bouts }: { bouts: CampFeaturedBoutDto[] }) {
   );
 }
 
-function CampStatusCard({ camp, onEdit }: { camp: CampDto; onEdit: () => void }) {
+function CampHeader({ camp, onEdit }: { camp: CampDto; onEdit: () => void }) {
   const { t } = useTranslation();
+  const strength = getBotDisplayedStrength(camp.level);
+  const next = camp.level < MAX_BOT_LEVEL ? getBotDisplayedStrength(camp.level + 1) : null;
+  const span = next ? Math.max(1, next.rating - strength.rating) : 1;
+  const progress = next ? Math.min(1, Math.max(0, (camp.rating - strength.rating) / span)) : 1;
+  const remaining = next ? Math.max(0, Math.round(next.rating - camp.rating)) : 0;
+
   return (
-    <div className="rounded-card border border-border bg-surface-alt/80 p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-text-bright truncate">{camp.name}</h2>
-        <span className={`shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-bold ${ARCHETYPE_ACCENT[camp.archetype]}`}>
-          {t(ARCHETYPE_NAME_KEY[camp.archetype])}
+    <section className="border-b border-border pb-5">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="ui-eyebrow">{t('camp.eyebrow')}</p>
+          <h1 className="ui-title mt-1.5 truncate font-display text-3xl tracking-tight sm:text-4xl">
+            {camp.name}
+          </h1>
+          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-text-dim">
+            <span>{t(ARCHETYPE_NAME_KEY[camp.archetype])}</span>
+            <span aria-hidden="true">·</span>
+            <span>{t('camp.division_value', { division: camp.division })}</span>
+            {camp.specialization && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{t('camp.focus_value', { specialization: t(SPECIALIZATION_NAME_KEY[camp.specialization]) })}</span>
+              </>
+            )}
+          </div>
+        </div>
+        <div className="flex items-end gap-7">
+          <div>
+            <p className="text-[10px] font-medium uppercase tracking-wide text-text-dim">{t('camp.stats_rating')}</p>
+            <p className="mt-1 font-display text-4xl font-bold leading-none tracking-tight tabular-nums text-text-bright">
+              {camp.rating}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] font-medium uppercase tracking-wide text-text-dim">{t('camp.stats_level')}</p>
+            <p className="mt-1 font-display text-4xl font-bold leading-none tracking-tight tabular-nums text-text-bright">
+              {camp.level}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-5 flex items-center gap-4">
+        <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-surface-hover">
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
+            style={{ width: `${Math.round(progress * 100)}%` }}
+          />
+        </div>
+        <span className="shrink-0 text-xs tabular-nums text-text-dim">
+          {next ? t('camp.level_progress', { points: remaining }) : t('camp.level_max')}
         </span>
       </div>
-      <div className="grid grid-cols-3 gap-2 text-center">
-        <div>
-          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stats_rating')}</p>
-          <p className="text-sm font-bold text-text-bright">{camp.rating}</p>
-        </div>
-        <div>
-          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stats_level')}</p>
-          <p className="text-sm font-bold text-text-bright">{camp.level}</p>
-        </div>
-        <div>
-          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stats_record')}</p>
-          <p className="text-sm font-bold text-text-bright">
-            {t('camp.record_value', { wins: camp.wins, losses: camp.losses, draws: camp.draws })}
-          </p>
-        </div>
+
+      <div className="mt-4 flex items-center justify-between gap-4">
+        <dl className="flex items-baseline gap-6">
+          <div className="flex items-baseline gap-2">
+            <dt className="text-xs text-text-dim">{t('camp.bout_win')}</dt>
+            <dd className="font-display text-lg font-semibold tabular-nums text-text-bright">{camp.wins}</dd>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <dt className="text-xs text-text-dim">{t('camp.bout_draw')}</dt>
+            <dd className="font-display text-lg font-semibold tabular-nums text-text-bright">{camp.draws}</dd>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <dt className="text-xs text-text-dim">{t('camp.bout_loss')}</dt>
+            <dd className="font-display text-lg font-semibold tabular-nums text-text-bright">{camp.losses}</dd>
+          </div>
+        </dl>
+        <button
+          type="button"
+          onClick={onEdit}
+          className="ui-btn-secondary h-8 shrink-0 px-3 text-xs"
+        >
+          {t('camp.edit_style')}
+        </button>
       </div>
-      <p className="text-xs text-text-dim">
-        {t('camp.division_value', { division: camp.division })}
-      </p>
-      {camp.specialization && (
-        <p className="text-xs text-text-dim">
-          {t('camp.focus_value', { specialization: t(SPECIALIZATION_NAME_KEY[camp.specialization]) })}
-        </p>
-      )}
-      <div className="pt-2 border-t border-border">
-        <p className="text-xs font-semibold text-text-bright mb-1">{t('camp.style_title')}</p>
-        <p className="text-xs text-text-dim">
-          {t('camp.style_summary', {
-            aggression: formatStyleValue(camp.style.aggression),
-            caution: formatStyleValue(camp.style.caution),
-            trickiness: formatStyleValue(camp.style.trickiness),
-          })}
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={onEdit}
-        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-bright hover:bg-surface-hover transition-colors"
-      >
-        {t('camp.edit_style')}
-      </button>
-    </div>
+    </section>
   );
 }
 
@@ -572,29 +670,31 @@ function BoutHistoryList({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-2">
-      <h2 className="text-base font-bold text-text-bright">{t('camp.recent_title')}</h2>
+    <div className="ui-card space-y-3">
+      <h2 className="text-base font-semibold tracking-tight text-text-bright">{t('camp.recent_title')}</h2>
       {bouts.length === 0 ? (
         <p className="text-sm text-text-dim">{t('camp.recent_empty')}</p>
       ) : (
-        <ul className="space-y-1.5">
+        <ul className="-my-1 divide-y divide-border">
           {bouts.map((bout) => (
             <li key={bout.id}>
               <button
                 type="button"
                 onClick={() => onSelect(bout.id)}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-                  selectedBoutId === bout.id
-                    ? 'border-primary/40 bg-primary/10'
-                    : 'border-border bg-surface hover:bg-surface-hover'
+                className={`flex w-full items-center justify-between gap-3 rounded-control px-2 py-2.5 text-left transition-colors duration-150 ${
+                  selectedBoutId === bout.id ? 'bg-surface-hover' : 'hover:bg-surface-hover'
                 }`}
               >
-                <span className="truncate text-text-bright">
-                  <span className="font-semibold">{t(campOutcomeLabelKey(bout.outcome))}</span>
-                  {' '}{t('camp.vs_opponent', { opponent: bout.opponentName })}
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span className={`w-9 shrink-0 text-xs font-semibold ${outcomeTextTone(bout.outcome)}`}>
+                    {t(campOutcomeLabelKey(bout.outcome))}
+                  </span>
+                  <span className="truncate text-sm text-text-bright">
+                    {t('camp.vs_opponent', { opponent: bout.opponentName })}
+                  </span>
                 </span>
-                <span className="shrink-0 text-xs text-text-dim">
-                  {`${bout.ratingBefore} → ${bout.ratingAfter}`}
+                <span className="shrink-0 font-display text-xs tabular-nums text-text-dim">
+                  {formatRatingDelta(bout.ratingBefore, bout.ratingAfter)}
                 </span>
               </button>
             </li>
@@ -612,10 +712,10 @@ function resolveErrorMessage(error: unknown, fallback: string): string {
 function CampIntro() {
   const { t } = useTranslation();
   return (
-    <div className="rounded-card border border-border bg-surface-alt/80 px-4 py-4 sm:px-5 sm:py-5 mb-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-light">{t('camp.eyebrow')}</p>
-      <h1 className="text-2xl sm:text-3xl font-bold text-text-bright mt-2">{t('camp.title')}</h1>
-      <p className="text-sm text-text-dim mt-2 max-w-2xl">{t('camp.desc')}</p>
+    <div className="mb-6">
+      <p className="ui-eyebrow">{t('camp.eyebrow')}</p>
+      <h1 className="ui-title mt-1.5 font-display text-3xl tracking-tight sm:text-4xl">{t('camp.title')}</h1>
+      <p className="ui-body mt-2 max-w-2xl text-sm">{t('camp.desc')}</p>
     </div>
   );
 }
@@ -623,7 +723,7 @@ function CampIntro() {
 function CampLoadingView() {
   return (
     <div className="flex justify-center py-12">
-      <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
     </div>
   );
 }
@@ -636,7 +736,7 @@ function CampErrorView() {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="mt-4 px-4 py-2 bg-primary text-white rounded-lg"
+        className="ui-btn-secondary mt-4"
       >
         {t('common.retry')}
       </button>
@@ -708,49 +808,33 @@ function CampDashboard({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
-      <div className="space-y-4">
-        <CampStatusCard camp={camp} onEdit={onEdit} />
-        {editing && (
-          <CampForm
-            initial={camp}
-            saving={saving}
-            onSave={onSave}
-            onCancel={onCancelEdit}
-          />
-        )}
-      </div>
+    <div className="space-y-5">
+      <CampHeader camp={camp} onEdit={onEdit} />
 
-      <div className="space-y-4">
-        {actionError && (
-          <div className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
-            {actionError}
-          </div>
-        )}
+      {editing && (
+        <CampForm
+          initial={camp}
+          saving={saving}
+          onSave={onSave}
+          onCancel={onCancelEdit}
+        />
+      )}
 
-        {selectedBout && (
-          <CampBoutReport bout={selectedBout} campName={camp.name} />
-        )}
+      {actionError && (
+        <div className="rounded-control border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
+          {actionError}
+        </div>
+      )}
 
-        <DailyBoutSection camp={camp} pending={dailyPending} onPlay={onDailyBout} />
+      <DailyBoutSection camp={camp} pending={dailyPending} onPlay={onDailyBout} />
 
-        <TrainingSection camp={camp} pending={pendingSpecialization} onSelect={onSelectSpecialization} />
-
-        {league && (
-          <LeagueSection
-            league={league}
-            pendingFixtureId={pendingFixtureId}
-            onPlay={onPlayFixture}
-            onOpenBout={onOpenBout}
-          />
-        )}
-
-        <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-3">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="ui-card space-y-3">
           <div>
-            <h2 className="text-base font-bold text-text-bright">{t('camp.opponents_title')}</h2>
-            <p className="text-xs text-text-dim mt-1">{t('camp.opponents_desc')}</p>
+            <h2 className="text-base font-semibold tracking-tight text-text-bright">{t('camp.opponents_title')}</h2>
+            <p className="mt-0.5 text-xs text-text-dim">{t('camp.opponents_desc')}</p>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2">
             {opponents.map((opponent) => (
               <OpponentCard
                 key={opponent.botId}
@@ -762,9 +846,31 @@ function CampDashboard({
           </div>
         </div>
 
-        <FeaturedSection bouts={featuredBouts} />
+        {selectedBout ? (
+          <CampBoutReport bout={selectedBout} campName={camp.name} />
+        ) : (
+          <div className="ui-card">
+            <h2 className="text-base font-semibold tracking-tight text-text-bright">{t('camp.report_title')}</h2>
+            <p className="mt-2 text-sm text-text-dim">{t('camp.recent_empty')}</p>
+          </div>
+        )}
+      </div>
 
+      <TrainingSection camp={camp} pending={pendingSpecialization} onSelect={onSelectSpecialization} />
+
+      {league && (
+        <LeagueSection
+          league={league}
+          campId={camp.id}
+          pendingFixtureId={pendingFixtureId}
+          onPlay={onPlayFixture}
+          onOpenBout={onOpenBout}
+        />
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-2">
         <BoutHistoryList bouts={bouts} selectedBoutId={selectedBout?.id ?? null} onSelect={onSelectBout} />
+        <FeaturedSection bouts={featuredBouts} />
       </div>
     </div>
   );
@@ -841,7 +947,12 @@ export default function CampPage() {
   } else if (isError) {
     content = <CampErrorView />;
   } else if (!camp) {
-    content = <CampOnboarding saving={saveCamp.isPending} onSave={handleSave} />;
+    content = (
+      <>
+        <CampIntro />
+        <CampOnboarding saving={saveCamp.isPending} onSave={handleSave} />
+      </>
+    );
   } else {
     content = (
       <CampDashboard
@@ -874,8 +985,7 @@ export default function CampPage() {
   return (
     <div className="min-h-screen bg-surface flex flex-col">
       <Header active="camp" subtitle={t('camp.title')} />
-      <main id="main-content" className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 w-full">
-        <CampIntro />
+      <main id="main-content" className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7 w-full">
         {content}
       </main>
     </div>
