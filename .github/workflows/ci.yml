@@ -24,15 +24,25 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
+
+      - name: Cache node_modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            client/node_modules
+            server/node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Run Oxlint
         run: npm run lint
 
-  test-client-shards:
+  test-client:
     name: Unit Tests - Client (${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
     strategy:
@@ -48,21 +58,23 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
+
+      - name: Cache node_modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            client/node_modules
+            server/node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Run client unit and integration tests
         run: npm run test:run --workspace=client -- --shard=${{ matrix.shard }}/6
-
-  test-client:
-    name: Unit Tests - Client
-    needs: test-client-shards
-    runs-on: ubuntu-latest
-    steps:
-      - name: All client test shards passed
-        run: echo "All client test shards passed."
 
   test-server:
     name: Unit Tests - Server
@@ -76,9 +88,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
+
+      - name: Cache node_modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            client/node_modules
+            server/node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Run server unit and integration tests
@@ -96,9 +118,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
+
+      - name: Cache node_modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            client/node_modules
+            server/node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Validate server puzzle data
@@ -116,9 +148,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
+
+      - name: Cache node_modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            client/node_modules
+            server/node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Build client and server
@@ -127,7 +169,7 @@ jobs:
       - name: Smoke test built server startup
         run: npm run smoke:start --workspace=server
 
-  e2e-shards:
+  e2e:
     name: End To End Tests (${{ matrix.shard }}/6)
     if: github.event_name == 'pull_request'
     # Playwright 1.58.2 cannot install Chromium on ubuntu-latest (now 26.04).
@@ -145,7 +187,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-          cache: npm
+
+      - name: Cache node_modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            client/node_modules
+            server/node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('package-lock.json') }}
 
       - name: Cache Playwright browsers
         id: playwright-cache
@@ -155,6 +206,7 @@ jobs:
           key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Install Playwright browser
@@ -174,12 +226,3 @@ jobs:
             client/playwright-report
             client/test-results
           if-no-files-found: ignore
-
-  e2e:
-    name: End To End Tests
-    if: github.event_name == 'pull_request'
-    needs: e2e-shards
-    runs-on: ubuntu-latest
-    steps:
-      - name: All end-to-end test shards passed
-        run: echo "All end-to-end test shards passed."
