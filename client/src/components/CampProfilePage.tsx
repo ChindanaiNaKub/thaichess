@@ -9,6 +9,7 @@ import {
   ARCHETYPE_ACCENT,
   ARCHETYPE_NAME_KEY,
   ARCHETYPE_TAGLINE_KEY,
+  SPECIALIZATION_NAME_KEY,
   campOutcomeLabelKey,
   formatStyleValue,
 } from '../lib/campUi';
@@ -81,6 +82,11 @@ export default function CampProfilePage({ campId }: { campId: string }) {
                   trickiness: formatStyleValue(camp.style.trickiness),
                 })}
               </p>
+              {camp.specialization && (
+                <p className="text-xs text-text-dim">
+                  {t('camp.focus_value', { specialization: t(SPECIALIZATION_NAME_KEY[camp.specialization]) })}
+                </p>
+              )}
             </div>
 
             {selectedBout && (

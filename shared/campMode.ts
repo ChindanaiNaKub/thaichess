@@ -1,5 +1,6 @@
 import type { BotEnginePersona } from './botPersonas';
 import { getBotDisplayedStrength, MAX_BOT_LEVEL } from './botStrength';
+import { getCampSpecialization, type CampSpecializationId } from './campTraining';
 
 export type CampArchetypeId = 'mat' | 'tae' | 'khao' | 'fimeu';
 
@@ -86,21 +87,47 @@ export function normalizeCampStyle(archetype: CampArchetypeId, style: Partial<Ca
   };
 }
 
+function clampPersonaValue(value: number): number {
+  if (!Number.isFinite(value)) return 1;
+  const clamped = Math.min(CAMP_STYLE_MAX, Math.max(CAMP_STYLE_MIN, value));
+  return Number((Math.round(clamped / CAMP_STYLE_STEP) * CAMP_STYLE_STEP).toFixed(2));
+}
+
 export function campStyleToEnginePersona(
   archetype: CampArchetypeId,
   style: CampStyle,
   level: number,
+  specialization: CampSpecializationId | null = null,
 ): BotEnginePersona {
   const definition = getCampArchetype(archetype);
   const normalized = normalizeCampStyle(archetype, style);
+  const effects = specialization ? getCampSpecialization(specialization).effects : null;
   return {
     level,
-    aggression: normalized.aggression,
-    caution: normalized.caution,
-    trickiness: normalized.trickiness,
-    development: definition.development,
-    endgame: definition.endgame,
+    aggression: clampPersonaValue(normalized.aggression + (effects?.aggression ?? 0)),
+    caution: clampPersonaValue(normalized.caution + (effects?.caution ?? 0)),
+    trickiness: clampPersonaValue(normalized.trickiness + (effects?.trickiness ?? 0)),
+    development: Math.max(0.2, definition.development + (effects?.development ?? 0)),
+    endgame: Math.max(0.2, definition.endgame + (effects?.endgame ?? 0)),
+    specialization: specialization ?? undefined,
   };
+}
+
+function hashCampDay(input: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < input.length; index += 1) {
+    hash ^= input.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+export function dailyHouseOpponent(campId: string, dayKey: string, campLevel: number): CampHouseOpponent {
+  const nearest = [...CAMP_HOUSE_OPPONENTS]
+    .sort((a, b) => Math.abs(a.level - campLevel) - Math.abs(b.level - campLevel) || a.level - b.level)
+    .slice(0, 2);
+  const index = hashCampDay(`${campId}:${dayKey}`) % nearest.length;
+  return nearest[index] ?? CAMP_HOUSE_OPPONENTS[0];
 }
 
 export function campLevelForRating(rating: number): number {

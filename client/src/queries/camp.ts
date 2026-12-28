@@ -1,8 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CampArchetypeId, CampBoutOutcome, CampStyle } from '@shared/campMode';
 import type { CampBoutReport } from '@shared/campBout';
+import type {
+  CampNextUnlock,
+  CampSpecializationId,
+} from '@shared/campTraining';
 import type { Move, PieceColor } from '@shared/types';
 import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/socket';
+
+export interface CampDailyBoutDto {
+  currentStreak: number;
+  longestStreak: number;
+  lastDay: string | null;
+  qualifiedToday: boolean;
+  opponent: {
+    botId: string;
+    level: number;
+    name: string;
+    rating: number;
+  };
+}
 
 export interface CampDto {
   id: string;
@@ -15,6 +32,11 @@ export interface CampDto {
   wins: number;
   losses: number;
   draws: number;
+  trainingPoints: number;
+  specialization: CampSpecializationId | null;
+  unlockedSpecializations: CampSpecializationId[];
+  nextUnlock: CampNextUnlock | null;
+  dailyBout: CampDailyBoutDto;
   createdAt: number | null;
   updatedAt: number | null;
 }
@@ -38,9 +60,14 @@ export interface CampBoutDto {
   outcome: CampBoutOutcome;
   ratingBefore: number;
   ratingAfter: number;
-  mode: 'sparring' | 'league';
+  mode: 'sparring' | 'league' | 'daily';
+  trainingGained?: number;
   report: CampBoutReport & { moves: Move[] };
   createdAt: number | null;
+}
+
+export interface CampFeaturedBoutDto extends CampBoutDto {
+  campName: string;
 }
 
 export interface CampFixtureDto {
@@ -53,6 +80,7 @@ export interface CampFixtureDto {
   opponentName: string;
   opponentLevel: number;
   opponentRating: number;
+  opponentSpecialization?: CampSpecializationId | null;
   status: 'pending' | 'played';
   gameId: string | null;
   boutId: string | null;
@@ -196,5 +224,52 @@ export function usePlayFixtureMutation() {
       });
       void queryClient.invalidateQueries({ queryKey: ['camp'] });
     },
+  });
+}
+
+export function useSetSpecializationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (specialization: CampSpecializationId | null) => campFetch<{ camp: CampDto }>(
+      '/api/camp/specialization',
+      {
+        method: 'POST',
+        body: JSON.stringify({ specialization }),
+      },
+    ),
+    onSuccess: (data) => {
+      queryClient.setQueryData<CampStateResponse>(['camp'], (previous) => {
+        if (!previous) return previous;
+        return { ...previous, camp: data.camp };
+      });
+      void queryClient.invalidateQueries({ queryKey: ['camp'] });
+    },
+  });
+}
+
+export function useDailyBoutMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => campFetch<{ bout: CampBoutDto; camp: CampDto }>('/api/camp/daily-bout', {
+      method: 'POST',
+    }),
+    onSuccess: (data) => {
+      queryClient.setQueryData<CampStateResponse>(['camp'], (previous) => {
+        if (!previous) return previous;
+        return {
+          ...previous,
+          camp: data.camp,
+          bouts: [data.bout, ...previous.bouts.filter((bout) => bout.id !== data.bout.id)].slice(0, 8),
+        };
+      });
+      void queryClient.invalidateQueries({ queryKey: ['camp'] });
+    },
+  });
+}
+
+export function useFeaturedBoutsQuery() {
+  return useQuery({
+    queryKey: ['camp', 'featured'] as const,
+    queryFn: () => campFetch<{ bouts: CampFeaturedBoutDto[] }>('/api/camp/featured'),
   });
 }

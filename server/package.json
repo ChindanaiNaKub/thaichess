@@ -14,6 +14,7 @@
     "generate:puzzle-candidates": "nub src/scripts/generatePuzzleCandidates.ts",
     "generate:game-puzzles": "nub src/scripts/generateGamePuzzles.ts",
     "generate:selfplay": "nub src/scripts/generateSelfPlayGames.ts",
+    "measure:conversion": "nub src/scripts/measureBotConversion.ts",
     "generate:puzzle-loop": "nub src/scripts/runPuzzleLoop.ts",
     "validate:puzzles": "nub src/scripts/validatePuzzles.ts",
     "validate:puzzle-candidates": "nub src/scripts/validatePuzzleCandidates.ts",

@@ -4,6 +4,11 @@ import { db } from './connection';
 import type { CampArchetypeId, CampBoutOutcome, CampStyle } from '../../../shared/campMode';
 import type { CampBoutReport } from '../../../shared/campBout';
 import { invertOutcome, leaguePointsForOutcome } from '../../../shared/campLeague';
+import {
+  advanceCampDailyStreak,
+  isCampSpecializationId,
+  type CampSpecializationId,
+} from '../../../shared/campTraining';
 import type { Move, PieceColor } from '../../../shared/types';
 
 export interface CampRecord {
@@ -18,13 +23,18 @@ export interface CampRecord {
   draws: number;
   leagueDivision: number;
   leagueWeek: string | null;
+  trainingPoints: number;
+  specialization: CampSpecializationId | null;
+  dailyStreak: number;
+  dailyStreakLongest: number;
+  dailyBoutLastDay: string | null;
   createdAt: number | null;
   updatedAt: number | null;
 }
 
 export type StoredCampBoutReport = CampBoutReport & { moves: Move[] };
 
-export type CampBoutMode = 'sparring' | 'league';
+export type CampBoutMode = 'sparring' | 'league' | 'daily';
 
 export interface CampBoutRecord {
   id: string;
@@ -39,8 +49,13 @@ export interface CampBoutRecord {
   ratingBefore: number;
   ratingAfter: number;
   mode: CampBoutMode;
+  trainingGained: number;
   report: StoredCampBoutReport;
   createdAt: number | null;
+}
+
+export interface CampFeaturedBoutRecord extends CampBoutRecord {
+  campName: string;
 }
 
 export interface CampFixtureRecord {
@@ -55,6 +70,7 @@ export interface CampFixtureRecord {
   opponentLevel: number;
   opponentRating: number;
   opponentArchetype: CampArchetypeId | null;
+  opponentSpecialization: CampSpecializationId | null;
   opponentStyle: CampStyle | null;
   status: 'pending' | 'played';
   gameId: string | null;
@@ -83,6 +99,7 @@ function nullableString(value: unknown): string | null {
 }
 
 function rowToCamp(row: Row): CampRecord {
+  const specialization = nullableString(row.specialization);
   return {
     id: String(row.id),
     ownerKey: String(row.owner_key),
@@ -99,6 +116,11 @@ function rowToCamp(row: Row): CampRecord {
     draws: Number(row.draws),
     leagueDivision: Math.max(1, Number(row.league_division ?? 1)),
     leagueWeek: nullableString(row.league_week),
+    trainingPoints: Math.max(0, Number(row.training_points ?? 0)),
+    specialization: isCampSpecializationId(specialization) ? specialization : null,
+    dailyStreak: Math.max(0, Number(row.daily_streak ?? 0)),
+    dailyStreakLongest: Math.max(0, Number(row.daily_streak_longest ?? 0)),
+    dailyBoutLastDay: nullableString(row.daily_bout_last_day),
     createdAt: nullableNumber(row.created_at),
     updatedAt: nullableNumber(row.updated_at),
   };
@@ -133,7 +155,8 @@ function rowToCampBout(row: Row): CampBoutRecord {
     outcome: String(row.outcome) as CampBoutOutcome,
     ratingBefore: Number(row.rating_before),
     ratingAfter: Number(row.rating_after),
-    mode: row.mode === 'league' ? 'league' : 'sparring',
+    mode: row.mode === 'league' ? 'league' : row.mode === 'daily' ? 'daily' : 'sparring',
+    trainingGained: Math.max(0, Number(row.training_gained ?? 0)),
     report,
     createdAt: nullableNumber(row.created_at),
   };
@@ -158,6 +181,7 @@ function rowToFixture(row: Row): CampFixtureRecord {
     opponentLevel: Number(row.opponent_level),
     opponentRating: Number(row.opponent_rating),
     opponentArchetype: row.opponent_archetype ? String(row.opponent_archetype) as CampArchetypeId : null,
+    opponentSpecialization: isCampSpecializationId(row.opponent_specialization) ? row.opponent_specialization : null,
     opponentStyle: hasStyle ? { aggression, caution, trickiness } : null,
     status: row.status === 'played' ? 'played' : 'pending',
     gameId: nullableString(row.game_id),
@@ -250,6 +274,41 @@ export async function updateCampLeague(input: {
   });
 }
 
+export async function setCampSpecialization(input: {
+  id: string;
+  specialization: CampSpecializationId | null;
+}): Promise<CampRecord | null> {
+  await db.execute({
+    sql: 'UPDATE camps SET specialization = ?, updated_at = unixepoch() WHERE id = ?',
+    args: [input.specialization, input.id],
+  });
+  return await getCampById(input.id);
+}
+
+export async function recordCampDailyBout(input: {
+  campId: string;
+  day: string;
+}): Promise<{ currentStreak: number; longestStreak: number; lastDay: string | null }> {
+  const camp = await getCampById(input.campId);
+  if (!camp) {
+    throw new Error('Camp not found');
+  }
+  const next = advanceCampDailyStreak({
+    currentStreak: camp.dailyStreak,
+    longestStreak: camp.dailyStreakLongest,
+    lastDay: camp.dailyBoutLastDay,
+  }, input.day);
+  await db.execute({
+    sql: `
+      UPDATE camps
+      SET daily_streak = ?, daily_streak_longest = ?, daily_bout_last_day = ?, updated_at = unixepoch()
+      WHERE id = ?
+    `,
+    args: [next.currentStreak, next.longestStreak, next.lastDay, input.campId],
+  });
+  return next;
+}
+
 export async function listOtherCampsInDivision(
   division: number,
   excludeCampId: string,
@@ -279,29 +338,32 @@ export async function recordCampBout(input: {
   ratingBefore: number;
   ratingAfter: number;
   mode?: CampBoutMode;
+  trainingGained?: number;
   report: StoredCampBoutReport;
 }): Promise<CampBoutRecord> {
   const id = randomUUID();
   const winIncrement = input.outcome === 'win' ? 1 : 0;
   const lossIncrement = input.outcome === 'loss' ? 1 : 0;
   const drawIncrement = input.outcome === 'draw' ? 1 : 0;
+  const trainingGained = Math.max(0, Math.round(input.trainingGained ?? 0));
 
   await db.execute({
     sql: `
       UPDATE camps
-      SET rating = ?, wins = wins + ?, losses = losses + ?, draws = draws + ?, updated_at = unixepoch()
+      SET rating = ?, wins = wins + ?, losses = losses + ?, draws = draws + ?,
+          training_points = training_points + ?, updated_at = unixepoch()
       WHERE id = ?
     `,
-    args: [input.ratingAfter, winIncrement, lossIncrement, drawIncrement, input.campId],
+    args: [input.ratingAfter, winIncrement, lossIncrement, drawIncrement, trainingGained, input.campId],
   });
 
   await db.execute({
     sql: `
       INSERT INTO camp_bouts (
         id, camp_id, game_id, opponent_bot_id, opponent_name, opponent_level, opponent_rating,
-        camp_side, outcome, rating_before, rating_after, mode, report_json
+        camp_side, outcome, rating_before, rating_after, mode, training_gained, report_json
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
     args: [
       id,
@@ -316,6 +378,7 @@ export async function recordCampBout(input: {
       input.ratingBefore,
       input.ratingAfter,
       input.mode ?? 'sparring',
+      trainingGained,
       JSON.stringify(input.report),
     ],
   });
@@ -344,6 +407,24 @@ export async function listCampBouts(campId: string, limit = 10): Promise<CampBou
   return result.rows.map(rowToCampBout);
 }
 
+export async function listFeaturedCampBouts(limit = 4): Promise<CampFeaturedBoutRecord[]> {
+  const result = await db.execute({
+    sql: `
+      SELECT b.*, c.name AS camp_name
+      FROM camp_bouts b
+      JOIN camps c ON c.id = b.camp_id
+      WHERE b.mode IN ('league', 'daily')
+      ORDER BY b.created_at DESC, b.rowid DESC
+      LIMIT ?
+    `,
+    args: [Math.max(1, limit)],
+  });
+  return result.rows.map((row) => ({
+    ...rowToCampBout(row),
+    campName: String(row.camp_name ?? ''),
+  }));
+}
+
 export async function createCampFixtures(fixtures: Array<{
   campId: string;
   weekKey: string;
@@ -355,6 +436,7 @@ export async function createCampFixtures(fixtures: Array<{
   opponentLevel: number;
   opponentRating: number;
   opponentArchetype: CampArchetypeId | null;
+  opponentSpecialization?: CampSpecializationId | null;
   opponentStyle: CampStyle | null;
 }>): Promise<void> {
   for (const fixture of fixtures) {
@@ -363,9 +445,9 @@ export async function createCampFixtures(fixtures: Array<{
         INSERT INTO camp_fixtures (
           id, camp_id, week_key, division, slot, opponent_camp_id, opponent_bot_id,
           opponent_name, opponent_level, opponent_rating, opponent_archetype,
-          opponent_aggression, opponent_caution, opponent_trickiness
+          opponent_specialization, opponent_aggression, opponent_caution, opponent_trickiness
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
       args: [
         randomUUID(),
@@ -379,6 +461,7 @@ export async function createCampFixtures(fixtures: Array<{
         fixture.opponentLevel,
         fixture.opponentRating,
         fixture.opponentArchetype,
+        fixture.opponentSpecialization ?? null,
         fixture.opponentStyle?.aggression ?? null,
         fixture.opponentStyle?.caution ?? null,
         fixture.opponentStyle?.trickiness ?? null,

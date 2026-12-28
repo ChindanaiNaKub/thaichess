@@ -16,6 +16,9 @@ vi.mock('../queries/camp', () => ({
   useSaveCampMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
   useCampBoutMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
   usePlayFixtureMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+  useSetSpecializationMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+  useDailyBoutMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+  useFeaturedBoutsQuery: () => ({ data: { bouts: [] }, isLoading: false, isError: false }),
 }));
 
 vi.mock('../components/Header', () => ({
@@ -74,6 +77,17 @@ describe('CampPage', () => {
         wins: 1,
         losses: 0,
         draws: 0,
+        trainingPoints: 58,
+        specialization: 'opening',
+        unlockedSpecializations: ['opening'],
+        nextUnlock: { id: 'tactics', unlockCost: 60, pointsNeeded: 2 },
+        dailyBout: {
+          currentStreak: 2,
+          longestStreak: 4,
+          lastDay: '2026-12-27',
+          qualifiedToday: false,
+          opponent: { botId: 'mae-mali', level: 2, name: 'Mae Mali', rating: 560 },
+        },
         createdAt: 1,
         updatedAt: 1,
       },
@@ -90,6 +104,7 @@ describe('CampPage', () => {
         ratingBefore: 760,
         ratingAfter: 766,
         mode: 'sparring',
+        trainingGained: 12,
         report: {
           campSide: 'white',
           outcome: 'win',
@@ -126,5 +141,9 @@ describe('CampPage', () => {
     expect(screen.getByText('Weekly league')).toBeInTheDocument();
     expect(screen.getAllByText('Rival Camp').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Play fixture' })).toBeInTheDocument();
+    expect(screen.getByText('Training & specializations')).toBeInTheDocument();
+    expect(screen.getByText('Opening Repertoire')).toBeInTheDocument();
+    expect(screen.getByText('Daily bout')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Play daily bout' })).toBeInTheDocument();
   });
 });

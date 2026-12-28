@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCampRouter } from '../routes/camp';
 import { createInitialGameState } from '../../../shared/engine';
 import { getIsoWeekKey } from '../../../shared/campLeague';
+import { addDaysToDayKey, DEFAULT_STREAK_TIME_ZONE, toDayKeyInTimeZone } from '../../../shared/dailyStreak';
 
 const databaseMocks = vi.hoisted(() => ({
   getCampByOwner: vi.fn(),
@@ -10,9 +11,12 @@ const databaseMocks = vi.hoisted(() => ({
   createCamp: vi.fn(),
   updateCampProfile: vi.fn(),
   updateCampLeague: vi.fn(),
+  setCampSpecialization: vi.fn(),
+  recordCampDailyBout: vi.fn(),
   listOtherCampsInDivision: vi.fn(),
   recordCampBout: vi.fn(),
   listCampBouts: vi.fn(),
+  listFeaturedCampBouts: vi.fn(),
   createCampFixtures: vi.fn(),
   listCampFixtures: vi.fn(),
   getCampFixtureById: vi.fn(),
@@ -51,6 +55,11 @@ function campRecord(overrides: Record<string, unknown> = {}) {
     draws: 0,
     leagueDivision: 1,
     leagueWeek: CURRENT_WEEK,
+    trainingPoints: 0,
+    specialization: null,
+    dailyStreak: 0,
+    dailyStreakLongest: 0,
+    dailyBoutLastDay: null,
     createdAt: 1,
     updatedAt: 1,
     ...overrides,
@@ -71,6 +80,7 @@ function boutRecord(overrides: Record<string, unknown> = {}) {
     ratingBefore: 760,
     ratingAfter: 766,
     mode: 'sparring',
+    trainingGained: 12,
     report: {
       campSide: 'white',
       outcome: 'win',
@@ -153,11 +163,14 @@ describe('camp routes', () => {
   beforeEach(async () => {
     databaseMocks.listCampBouts.mockResolvedValue([]);
     databaseMocks.listCampFixtures.mockResolvedValue([]);
+    databaseMocks.listFeaturedCampBouts.mockResolvedValue([]);
     databaseMocks.getDivisionStandings.mockResolvedValue(standings());
     databaseMocks.listOtherCampsInDivision.mockResolvedValue([]);
     databaseMocks.createCampFixtures.mockResolvedValue(undefined);
     databaseMocks.markCampFixturePlayed.mockResolvedValue(undefined);
     databaseMocks.saveCompletedGame.mockResolvedValue(undefined);
+    databaseMocks.recordCampDailyBout.mockResolvedValue({ currentStreak: 1, longestStreak: 1, lastDay: '2026-12-28' });
+    databaseMocks.setCampSpecialization.mockImplementation(async ({ specialization }) => campRecord({ specialization }));
 
     const app = express();
     app.use(express.json());
@@ -393,5 +406,114 @@ describe('camp routes', () => {
     databaseMocks.getCampById.mockResolvedValue(null);
     const response = await fetch(`${baseUrl}/api/camp/profile/missing`);
     expect(response.status).toBe(404);
+  });
+
+  it('exposes training progress, specializations and the daily bout on the camp dto', async () => {
+    authMocks.getAuthenticatedPlayer.mockResolvedValue({ user: { id: 'user-1' }, guestPlayerId: null });
+    const yesterdayKey = addDaysToDayKey(toDayKeyInTimeZone(new Date(), DEFAULT_STREAK_TIME_ZONE), -1);
+    databaseMocks.getCampByOwner.mockResolvedValue(campRecord({
+      trainingPoints: 58,
+      specialization: 'opening',
+      dailyStreak: 2,
+      dailyStreakLongest: 4,
+      dailyBoutLastDay: yesterdayKey,
+    }));
+    databaseMocks.listCampFixtures.mockResolvedValue([fixtureRecord()]);
+
+    const response = await fetch(`${baseUrl}/api/camp`);
+    const body = await response.json() as {
+      camp: {
+        trainingPoints: number;
+        specialization: string;
+        unlockedSpecializations: string[];
+        nextUnlock: { id: string; pointsNeeded: number } | null;
+        dailyBout: { currentStreak: number; longestStreak: number; qualifiedToday: boolean; opponent: { level: number } };
+      };
+    };
+
+    expect(response.status).toBe(200);
+    expect(body.camp.trainingPoints).toBe(58);
+    expect(body.camp.specialization).toBe('opening');
+    expect(body.camp.unlockedSpecializations).toEqual(['opening']);
+    expect(body.camp.nextUnlock).toEqual({ id: 'tactics', unlockCost: 60, pointsNeeded: 2 });
+    expect(body.camp.dailyBout).toMatchObject({
+      currentStreak: 2,
+      longestStreak: 4,
+      qualifiedToday: false,
+    });
+    expect(body.camp.dailyBout.opponent.level).toBeGreaterThanOrEqual(1);
+  });
+
+  it('rejects a locked specialization and activates an unlocked one', async () => {
+    authMocks.getAuthenticatedPlayer.mockResolvedValue({ user: { id: 'user-1' }, guestPlayerId: null });
+    databaseMocks.getCampByOwner.mockResolvedValue(campRecord({ trainingPoints: 20 }));
+
+    const lockedResponse = await fetch(`${baseUrl}/api/camp/specialization`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ specialization: 'endgame' }),
+    });
+    expect(lockedResponse.status).toBe(400);
+    expect(databaseMocks.setCampSpecialization).not.toHaveBeenCalled();
+
+    databaseMocks.getCampByOwner.mockResolvedValue(campRecord({ trainingPoints: 80 }));
+    const unlockedResponse = await fetch(`${baseUrl}/api/camp/specialization`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ specialization: 'endgame' }),
+    });
+    const body = await unlockedResponse.json() as { camp: { specialization: string } };
+
+    expect(unlockedResponse.status).toBe(200);
+    expect(databaseMocks.setCampSpecialization).toHaveBeenCalledWith({ id: 'camp-1', specialization: 'endgame' });
+    expect(body.camp.specialization).toBe('endgame');
+  });
+
+  it('plays a single daily bout and records the daily streak', async () => {
+    authMocks.getAuthenticatedPlayer.mockResolvedValue({ user: { id: 'user-1' }, guestPlayerId: null });
+    databaseMocks.getCampByOwner.mockResolvedValue(campRecord({ specialization: 'endgame' }));
+    databaseMocks.recordCampBout.mockResolvedValue(boutRecord({ mode: 'daily', trainingGained: 15 }));
+    runnerMocks.runCampBoutSimulation.mockResolvedValue(simulationResult());
+
+    const response = await fetch(`${baseUrl}/api/camp/daily-bout`, { method: 'POST' });
+    const body = await response.json() as { bout: { mode: string; trainingGained: number } };
+
+    expect(response.status).toBe(200);
+    expect(body.bout.mode).toBe('daily');
+    expect(body.bout.trainingGained).toBe(15);
+    expect(runnerMocks.runCampBoutSimulation).toHaveBeenCalledWith(expect.objectContaining({
+      campSpecialization: 'endgame',
+    }));
+    expect(databaseMocks.recordCampBout).toHaveBeenCalledWith(expect.objectContaining({
+      mode: 'daily',
+      trainingGained: expect.any(Number),
+    }));
+    expect(databaseMocks.recordCampDailyBout).toHaveBeenCalledWith({
+      campId: 'camp-1',
+      day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    });
+
+    const todayKey = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Bangkok',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    databaseMocks.getCampByOwner.mockResolvedValue(campRecord({ dailyBoutLastDay: todayKey }));
+    const repeat = await fetch(`${baseUrl}/api/camp/daily-bout`, { method: 'POST' });
+    expect(repeat.status).toBe(409);
+  });
+
+  it('serves featured bouts for spectators', async () => {
+    databaseMocks.listFeaturedCampBouts.mockResolvedValue([
+      { ...boutRecord({ mode: 'league', opponentName: 'Rival Camp' }), campId: 'camp-1', campName: 'Golden Elephant' },
+    ]);
+
+    const response = await fetch(`${baseUrl}/api/camp/featured`);
+    const body = await response.json() as { bouts: Array<{ id: string; campName: string; mode: string }> };
+
+    expect(response.status).toBe(200);
+    expect(body.bouts).toHaveLength(1);
+    expect(body.bouts[0]).toMatchObject({ id: 'bout-1', campName: 'Golden Elephant', mode: 'league' });
   });
 });

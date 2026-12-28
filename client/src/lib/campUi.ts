@@ -1,4 +1,29 @@
 import type { CampArchetypeId, CampBoutOutcome } from '@shared/campMode';
+import type { CampSpecializationId } from '@shared/campTraining';
+
+export const SPECIALIZATION_NAME_KEY: Record<CampSpecializationId, string> = {
+  opening: 'camp.specialization_opening_name',
+  endgame: 'camp.specialization_endgame_name',
+  tactics: 'camp.specialization_tactics_name',
+};
+
+export const SPECIALIZATION_DESC_KEY: Record<CampSpecializationId, string> = {
+  opening: 'camp.specialization_opening_desc',
+  endgame: 'camp.specialization_endgame_desc',
+  tactics: 'camp.specialization_tactics_desc',
+};
+
+export const SPECIALIZATION_TRADEOFF_KEY: Record<CampSpecializationId, string> = {
+  opening: 'camp.specialization_opening_tradeoff',
+  endgame: 'camp.specialization_endgame_tradeoff',
+  tactics: 'camp.specialization_tactics_tradeoff',
+};
+
+export const SPECIALIZATION_ACCENT: Record<CampSpecializationId, string> = {
+  opening: 'border-primary/40 bg-primary/10 text-primary-light',
+  endgame: 'border-accent/40 bg-accent/10 text-accent',
+  tactics: 'border-danger/40 bg-danger/10 text-danger',
+};
 
 export const ARCHETYPE_NAME_KEY: Record<CampArchetypeId, string> = {
   mat: 'camp.archetype_mat_name',

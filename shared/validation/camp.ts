@@ -19,3 +19,8 @@ export const CampBoutRequestSchema = z.object({
   opponentLevel: z.number().int().min(1).max(12),
 });
 export type CampBoutRequestPayload = z.infer<typeof CampBoutRequestSchema>;
+
+export const CampSpecializationRequestSchema = z.object({
+  specialization: z.enum(['opening', 'endgame', 'tactics']).nullable(),
+});
+export type CampSpecializationRequestPayload = z.infer<typeof CampSpecializationRequestSchema>;

@@ -9,11 +9,13 @@ import {
   type CampBoutOutcome,
   type CampStyle,
 } from './campMode';
+import type { CampSpecializationId } from './campTraining';
 
 export interface CampBoutCombatant {
   archetype: CampArchetypeId;
   style: CampStyle;
   level: number;
+  specialization?: CampSpecializationId | null;
   /** When set, the house bot persona provides the style instead of the camp sliders. */
   botId?: string;
 }
@@ -55,6 +57,7 @@ export interface CampBoutSimulationOptions {
   campArchetype: CampArchetypeId;
   campStyle: CampStyle;
   campLevel: number;
+  campSpecialization?: CampSpecializationId | null;
   campColor: PieceColor;
   opponentBotId: string;
   opponentLevel: number;
@@ -109,10 +112,10 @@ export function simulateCampVsCampBout(options: CampVsCampSimulationOptions): Ca
 
   const whitePersona = options.white.botId
     ? undefined
-    : campStyleToEnginePersona(options.white.archetype, options.white.style, options.white.level);
+    : campStyleToEnginePersona(options.white.archetype, options.white.style, options.white.level, options.white.specialization ?? null);
   const blackPersona = options.black.botId
     ? undefined
-    : campStyleToEnginePersona(options.black.archetype, options.black.style, options.black.level);
+    : campStyleToEnginePersona(options.black.archetype, options.black.style, options.black.level, options.black.specialization ?? null);
 
   let state = createInitialGameState(0, 0);
   const moves: Move[] = [];
@@ -192,6 +195,7 @@ export function simulateCampBout(options: CampBoutSimulationOptions): CampBoutSi
     archetype: options.campArchetype,
     style: options.campStyle,
     level: options.campLevel,
+    specialization: options.campSpecialization ?? null,
   };
   const opponentCombatant: CampBoutCombatant = {
     archetype: options.campArchetype,
