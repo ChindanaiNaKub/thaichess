@@ -1,4 +1,5 @@
 import type { Move, PieceColor } from '@shared/types';
+import type { ReviewMode } from '../lib/reviewControlTypes';
 import { formatPlayedMove as formatMove, posToAlgebraic } from '@shared/engine';
 import { formatEval } from '@shared/analysis';
 import type { PositionAnalysisResult } from '@shared/engineAdapter';
@@ -7,8 +8,6 @@ import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { MakrukChromeIcon } from './MakrukChromeIcon';
 import GameReviewReport from './GameReviewReport';
-
-type ReviewMode = 'mainLine' | 'analysis';
 
 const NO_MOVES: Move[] = [];
 

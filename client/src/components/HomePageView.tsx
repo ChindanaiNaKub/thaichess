@@ -1,19 +1,13 @@
 import type { RefObject } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 import type { PrivateGameColorPreference } from '@shared/types';
+import type { TimePreset } from './quickPlayTimePresets';
 import Header from './Header';
 import Footer from './Footer';
 import { HomeHeroSection } from './HomeHeroSection';
 import { HomeLiveSection } from './HomeLiveSection';
 import { HomeLearnSection } from './HomeLearnSection';
 import type { HomeLiveSectionProps } from './HomeLiveSection';
-
-type TimePreset = {
-  label: string;
-  nameKey: string;
-  initial: number;
-  increment: number;
-};
 
 export interface HomePageViewProps {
   navigate: NavigateFunction;

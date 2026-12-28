@@ -9,7 +9,7 @@ import {
   resolveGameOverOutcome,
 } from './gameOverClimax';
 
-interface GameOverModalProps {
+export interface GameOverModalProps {
   winner: PieceColor | null;
   reason: string;
   playerColor: PieceColor | null;

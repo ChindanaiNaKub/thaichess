@@ -1,6 +1,8 @@
 import type { CountingState } from '@shared/types';
 
-export type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
+import type { TranslateFn } from './i18n';
+
+export type { TranslateFn };
 
 export function getCountingLabel(
   t: TranslateFn,

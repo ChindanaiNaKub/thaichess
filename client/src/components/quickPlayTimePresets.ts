@@ -1,9 +1,11 @@
-export type QuickPlayTimePreset = {
+import type { TimeControl } from '@shared/types';
+
+export type TimePreset = {
   label: string;
   nameKey: string;
-  initial: number;
-  increment: number;
-};
+} & TimeControl;
+
+export type QuickPlayTimePreset = TimePreset;
 
 export type TimePaceGroup = 'bullet' | 'blitz' | 'rapid' | 'classical';
 

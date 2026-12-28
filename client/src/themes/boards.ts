@@ -54,15 +54,7 @@ export interface BoardThemeValidation {
   weakestPieceContrast: number;
 }
 
-export interface BoardThemeConfig {
-  id: BoardThemeId;
-  label: string;
-  description: string;
-  category: BoardThemeCategory;
-  material: BoardMaterial;
-  baseColor: string;
-  gridColor: string;
-  accent: string;
+export interface BoardThemeConfig extends RawBoardTheme {
   surfaceBackground: string;
   frameBackground: string;
   coordinateColor: string;
@@ -268,11 +260,7 @@ const RAW_BOARD_THEMES: RawBoardTheme[] = [
   },
 ];
 
-export interface CustomBoardColors {
-  baseColor: string;
-  gridColor: string;
-  accent: string;
-}
+export type CustomBoardColors = Pick<RawBoardTheme, 'baseColor' | 'gridColor' | 'accent'>;
 
 export const DEFAULT_CUSTOM_BOARD_COLORS: CustomBoardColors = {
   baseColor: '#d0b285',

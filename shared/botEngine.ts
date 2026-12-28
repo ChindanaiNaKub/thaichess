@@ -1,4 +1,5 @@
 import { Board, PieceColor, PieceType, Position, GameState } from './types';
+import type { ScoredMove } from './analysis';
 import { getLegalMoves, makeMove, getAllLegalMoves, getAllPieces, isInCheck } from './engine';
 import { getBotPersonaById } from './botPersonas';
 import {
@@ -19,12 +20,6 @@ import {
 export { getBotLevelConfig };
 
 export type BotDifficulty = 'easy' | 'medium' | 'hard';
-
-interface ScoredMove {
-  from: Position;
-  to: Position;
-  score: number;
-}
 
 interface SearchResult {
   score: number;

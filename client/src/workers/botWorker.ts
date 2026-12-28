@@ -1,10 +1,11 @@
 import type { GameState } from '@shared/types';
+import type { AnalysisPositionSnapshot } from '@shared/engineAdapter';
 import { createInitialGameState } from '@shared/engine';
 import { getBotMoveForLevel } from '@shared/botEngine';
 
 interface BotMoveMessage {
   type: 'bot-move';
-  state: Pick<GameState, 'board' | 'turn' | 'counting'>;
+  state: AnalysisPositionSnapshot;
   level: number;
   botId?: string;
 }

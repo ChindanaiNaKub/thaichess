@@ -1,9 +1,8 @@
 import type { PieceColor, PieceType, Position } from '@shared/types';
 
-export interface Localized {
-  en: string;
-  th: string;
-}
+import type { Localized } from './localized';
+
+export type { Localized };
 
 export type LocalizedText = string | Localized;
 

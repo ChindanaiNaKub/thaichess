@@ -40,14 +40,14 @@ export function getEditorPositionStatus(board: Board): EditorPositionStatus {
   };
 }
 
-type Translate = (key: string, params?: Record<string, string | number>) => string;
+import type { TranslateFn } from '../lib/i18n';
 
 export function getEditorAnalysisSnapshotKey(snapshot: AnalysisPositionSnapshot): string {
   const serialized = serializeAnalysisPosition(snapshot);
   return `${serialized.position}|${serialized.counting ?? ''}`;
 }
 
-export function getEditorValidationMessage(errorMessage: string, t: Translate): string {
+export function getEditorValidationMessage(errorMessage: string, t: TranslateFn): string {
   const oneKingMatch = errorMessage.match(/^(white|black) must have exactly one king\.$/);
   if (oneKingMatch) {
     return t('analysis.editor.validation.one_king', { color: oneKingMatch[1] });

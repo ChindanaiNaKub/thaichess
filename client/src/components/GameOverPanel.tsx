@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { PieceColor, RatingChangeSummary } from '@shared/types';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../lib/i18n';
 import { useQualifyDailyActivity } from '../lib/dailyStreak';
 import { GameOverOutcomeMark } from './GameOverOutcomeMark';
@@ -10,27 +9,9 @@ import {
   resolveGameOverOutcome,
 } from './gameOverClimax';
 
-interface GameOverPanelProps {
-  winner: PieceColor | null;
-  reason: string;
-  playerColor: PieceColor | null;
-  rated?: boolean;
-  ratingChange?: RatingChangeSummary | null;
-  onRematch: () => void;
-  onNewGame: () => void;
-  onAnalyze?: () => void;
-  onReport?: () => void;
-  reportLabel?: string;
-  reportDisabled?: boolean;
-  reportStatusMessage?: string | null;
-  rematchLabel?: string;
-  rematchDisabled?: boolean;
-  rematchNotice?: string | null;
-  /** Share / review expand peers — visible beside Study (not buried under More). */
-  moreExtras?: ReactNode;
-  /** When Share/Review is expanded, show that path alone (hide Study row). */
-  moreExtrasOnly?: boolean;
-}
+import type { GameOverModalProps } from './GameOverModal';
+
+export type GameOverPanelProps = Omit<GameOverModalProps, 'onClose' | 'conversionCard'>;
 
 export default function GameOverPanel({
   winner,
