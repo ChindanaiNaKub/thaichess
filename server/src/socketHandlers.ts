@@ -271,6 +271,12 @@ function getSocketDisplayName(socket: ServerSocket) {
   return 'Guest';
 }
 
+function getSocketAvatarUrl(socket: ServerSocket) {
+  const authUser = socket.data.authUser;
+  if (!authUser?.image) return null;
+  return `/api/avatars/${encodeURIComponent(authUser.id)}?v=${authUser.updated_at ?? 0}`;
+}
+
 function isRatedEligibleUser(authUser: AuthUser | null): boolean {
   return Boolean(authUser && authUser.fair_play_status === 'clear');
 }
@@ -359,6 +365,7 @@ function tryMatchmakeQueue(deps: SocketHandlerDeps) {
             userId: whiteEntry.userId,
             displayName: whiteEntry.displayName,
             rating: whiteEntry.rating,
+            avatarUrl: whiteEntry.avatarUrl,
           },
           black: {
             socketId: blackId,
@@ -366,6 +373,7 @@ function tryMatchmakeQueue(deps: SocketHandlerDeps) {
             userId: blackEntry.userId,
             displayName: blackEntry.displayName,
             rating: blackEntry.rating,
+            avatarUrl: blackEntry.avatarUrl,
           },
           rated: Boolean(whiteEntry.ratedEligible && blackEntry.ratedEligible),
         });
@@ -421,6 +429,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
           ownerUserId: socket.data.authUser?.id ?? null,
           ownerDisplayName: getSocketDisplayName(socket),
           ownerRating: socket.data.authUser?.rating ?? null,
+          ownerAvatarUrl: getSocketAvatarUrl(socket),
           ownerColorPreference: colorPreference,
           gameMode: 'private',
           rated: false,
@@ -491,6 +500,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
           userId: socket.data.authUser?.id ?? null,
           displayName: getSocketDisplayName(socket),
           rating: socket.data.authUser?.rating ?? null,
+          avatarUrl: getSocketAvatarUrl(socket),
         });
         if (!result) {
           const existingRoom = deps.gameManager.getGame(gameId);
@@ -838,6 +848,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
         ratedEligible: isRatedEligibleUser(socket.data.authUser),
         displayName: getSocketDisplayName(socket),
         rating: socket.data.authUser?.rating ?? null,
+        avatarUrl: getSocketAvatarUrl(socket),
         ip: socketIp,
       });
       if (!queued) {

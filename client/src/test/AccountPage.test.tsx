@@ -10,6 +10,9 @@ const {
   logoutMock,
   refreshUserMock,
   updateProfileMock,
+  updateAvatarMock,
+  removeAvatarMock,
+  createAvatarBlobMock,
   enableTwoFactorMock,
   verifyTotpMock,
   listSessionsMock,
@@ -24,6 +27,9 @@ const {
   logoutMock: vi.fn(),
   refreshUserMock: vi.fn(),
   updateProfileMock: vi.fn(),
+  updateAvatarMock: vi.fn(),
+  removeAvatarMock: vi.fn(),
+  createAvatarBlobMock: vi.fn(),
   enableTwoFactorMock: vi.fn(),
   verifyTotpMock: vi.fn(),
   listSessionsMock: vi.fn(),
@@ -119,8 +125,18 @@ vi.mock('../lib/auth', () => ({
     logout: logoutMock,
     refreshUser: refreshUserMock,
     updateProfile: updateProfileMock,
+    updateAvatar: updateAvatarMock,
+    removeAvatar: removeAvatarMock,
   }),
 }));
+
+vi.mock('../lib/avatarImage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/avatarImage')>();
+  return {
+    ...actual,
+    createAvatarBlob: createAvatarBlobMock,
+  };
+});
 
 vi.mock('../lib/authClient', () => ({
   authClient: {
@@ -178,6 +194,9 @@ describe('AccountPage', () => {
     logoutMock.mockReset();
     refreshUserMock.mockReset();
     updateProfileMock.mockReset();
+    updateAvatarMock.mockReset();
+    removeAvatarMock.mockReset();
+    createAvatarBlobMock.mockReset();
     enableTwoFactorMock.mockReset();
     verifyTotpMock.mockReset();
     listSessionsMock.mockReset();
@@ -436,6 +455,65 @@ describe('AccountPage', () => {
     expect(await screen.findByText('backup-1')).toBeInTheDocument();
     expect(screen.getByText('backup-2')).toBeInTheDocument();
     expect(refreshUserMock).toHaveBeenCalled();
+  });
+
+  it('uploads a new profile picture from the avatar picker', async () => {
+    createAvatarBlobMock.mockResolvedValue(new Blob(['avatar'], { type: 'image/webp' }));
+    updateAvatarMock.mockResolvedValue({
+      ...(authState.user as AuthUser),
+      image: 'data:image/webp;base64,AAAA',
+    });
+
+    render(
+      <MemoryRouter>
+        <AccountPage />
+      </MemoryRouter>
+    );
+
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(['avatar'], 'avatar.png', { type: 'image/png' });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect(await screen.findByText('account.avatar_updated')).toBeInTheDocument();
+    expect(createAvatarBlobMock).toHaveBeenCalledWith(file);
+    expect(updateAvatarMock).toHaveBeenCalledWith(expect.any(Blob));
+  });
+
+  it('removes an existing profile picture', async () => {
+    authState.user = {
+      ...(authState.user as AuthUser),
+      image: 'data:image/png;base64,AAAA',
+    };
+    removeAvatarMock.mockResolvedValue({ ...(authState.user as AuthUser), image: null });
+
+    render(
+      <MemoryRouter>
+        <AccountPage />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'account.avatar_remove' }));
+
+    expect(await screen.findByText('account.avatar_removed')).toBeInTheDocument();
+    expect(removeAvatarMock).toHaveBeenCalled();
+  });
+
+  it('shows a friendly error when the profile picture upload fails', async () => {
+    createAvatarBlobMock.mockRejectedValue(new Error('upload failed'));
+
+    render(
+      <MemoryRouter>
+        <AccountPage />
+      </MemoryRouter>
+    );
+
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(['avatar'], 'avatar.png', { type: 'image/png' })] },
+    });
+
+    expect(await screen.findByText('account.avatar_error_failed')).toBeInTheDocument();
+    expect(screen.queryByText(/upload failed/i)).not.toBeInTheDocument();
   });
 
   it('lists active sessions and can sign out other devices while keeping the current one', async () => {

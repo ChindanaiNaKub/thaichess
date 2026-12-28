@@ -59,6 +59,7 @@ export class GameManager {
       ownerUserId?: string | null;
       ownerDisplayName?: string | null;
       ownerRating?: number | null;
+      ownerAvatarUrl?: string | null;
       ownerColorPreference?: PrivateGameColorPreference;
       gameMode?: GameMode;
       rated?: boolean;
@@ -96,6 +97,8 @@ export class GameManager {
       blackPlayerName: options.ownerSocketId && resolvedOwnerColor === 'black' ? (options.ownerDisplayName ?? null) : null,
       whiteRating: options.ownerSocketId && resolvedOwnerColor === 'white' ? (options.ownerRating ?? null) : null,
       blackRating: options.ownerSocketId && resolvedOwnerColor === 'black' ? (options.ownerRating ?? null) : null,
+      whiteAvatarUrl: options.ownerSocketId && resolvedOwnerColor === 'white' ? (options.ownerAvatarUrl ?? null) : null,
+      blackAvatarUrl: options.ownerSocketId && resolvedOwnerColor === 'black' ? (options.ownerAvatarUrl ?? null) : null,
       spectators: [],
       gameState,
       timeControl,
@@ -136,6 +139,7 @@ export class GameManager {
         userId: string | null;
         displayName: string | null;
         rating: number | null;
+        avatarUrl?: string | null;
       };
       black: {
         socketId: string;
@@ -143,6 +147,7 @@ export class GameManager {
         userId: string | null;
         displayName: string | null;
         rating: number | null;
+        avatarUrl?: string | null;
       };
       rated: boolean;
     },
@@ -162,6 +167,8 @@ export class GameManager {
     room.blackPlayerName = seats.black.displayName;
     room.whiteRating = seats.white.rating;
     room.blackRating = seats.black.rating;
+    room.whiteAvatarUrl = seats.white.avatarUrl ?? null;
+    room.blackAvatarUrl = seats.black.avatarUrl ?? null;
     room.status = 'playing';
     room.gameState.lastMoveTime = Date.now();
 
@@ -176,7 +183,7 @@ export class GameManager {
   async joinGame(
     gameId: string,
     socketId: string,
-    options: { playerId?: string; userId?: string | null; displayName?: string | null; rating?: number | null } = {},
+    options: { playerId?: string; userId?: string | null; displayName?: string | null; rating?: number | null; avatarUrl?: string | null } = {},
   ): Promise<{ room: GameRoom; color: PieceColor; reconnected: boolean; displacedSocketId?: string | null } | null> {
     const previousLock = this.joinGameLocks.get(gameId);
     const waitForPreviousLock = previousLock?.catch(() => undefined) ?? Promise.resolve();
@@ -212,6 +219,7 @@ export class GameManager {
         room.whiteUserId = options.userId ?? room.whiteUserId;
         room.whitePlayerName = options.displayName ?? room.whitePlayerName;
         room.whiteRating = options.rating ?? room.whiteRating;
+        room.whiteAvatarUrl = options.avatarUrl ?? room.whiteAvatarUrl ?? null;
         this.socketGames.set(socketId, gameId);
         this.playerGames.set(playerId, gameId);
         this.clearDisconnectedPlayer(gameId, 'white');
@@ -232,6 +240,7 @@ export class GameManager {
         room.blackUserId = options.userId ?? room.blackUserId;
         room.blackPlayerName = options.displayName ?? room.blackPlayerName;
         room.blackRating = options.rating ?? room.blackRating;
+        room.blackAvatarUrl = options.avatarUrl ?? room.blackAvatarUrl ?? null;
         this.socketGames.set(socketId, gameId);
         this.playerGames.set(playerId, gameId);
         this.clearDisconnectedPlayer(gameId, 'black');
@@ -250,6 +259,7 @@ export class GameManager {
         room.whiteUserId = options.userId ?? null;
         room.whitePlayerName = options.displayName ?? null;
         room.whiteRating = options.rating ?? null;
+        room.whiteAvatarUrl = options.avatarUrl ?? null;
         this.socketGames.set(socketId, gameId);
         this.playerGames.set(playerId, gameId);
         this.clearDisconnectedPlayer(gameId, 'white');
@@ -272,6 +282,7 @@ export class GameManager {
         room.blackUserId = options.userId ?? null;
         room.blackPlayerName = options.displayName ?? null;
         room.blackRating = options.rating ?? null;
+        room.blackAvatarUrl = options.avatarUrl ?? null;
         this.socketGames.set(socketId, gameId);
         this.playerGames.set(playerId, gameId);
         this.clearDisconnectedPlayer(gameId, 'black');
@@ -496,6 +507,8 @@ export class GameManager {
     newRoom.blackPlayerName = oldRoom.whitePlayerName;
     newRoom.whiteRating = oldRoom.blackRating;
     newRoom.blackRating = oldRoom.whiteRating;
+    newRoom.whiteAvatarUrl = oldRoom.blackAvatarUrl ?? null;
+    newRoom.blackAvatarUrl = oldRoom.whiteAvatarUrl ?? null;
     newRoom.gameMode = oldRoom.gameMode;
     newRoom.rated = oldRoom.rated;
 
@@ -583,6 +596,7 @@ export class GameManager {
         room.whiteUserId = null;
         room.whitePlayerName = null;
         room.whiteRating = null;
+        room.whiteAvatarUrl = null;
         room.whitePresence = this.createDisconnectedPresence();
       } else {
         if (room.blackPlayerId) this.playerGames.delete(room.blackPlayerId);
@@ -591,6 +605,7 @@ export class GameManager {
         room.blackUserId = null;
         room.blackPlayerName = null;
         room.blackRating = null;
+        room.blackAvatarUrl = null;
         room.blackPresence = this.createDisconnectedPresence();
       }
       this.touchGame(gameId);
@@ -803,12 +818,14 @@ export class GameManager {
       room.whiteUserId = null;
       room.whitePlayerName = null;
       room.whiteRating = null;
+      room.whiteAvatarUrl = null;
     }
     if (room.status === 'waiting' && leavingBlack) {
       room.blackPlayerId = null;
       room.blackUserId = null;
       room.blackPlayerName = null;
       room.blackRating = null;
+      room.blackAvatarUrl = null;
     }
     room.spectators = room.spectators.filter((spectatorId) => spectatorId !== socketId);
     this.socketGames.delete(socketId);
@@ -847,6 +864,8 @@ export class GameManager {
       blackPlayerName: room.blackPlayerName,
       whiteRating: room.whiteRating,
       blackRating: room.blackRating,
+      whiteAvatarUrl: room.whiteAvatarUrl ?? null,
+      blackAvatarUrl: room.blackAvatarUrl ?? null,
       drawOffer: room.drawOffer,
       gameId: room.id,
       gameMode: room.gameMode,

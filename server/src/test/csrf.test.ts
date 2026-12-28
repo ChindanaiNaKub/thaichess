@@ -218,6 +218,8 @@ describe('trusted write origin middleware', () => {
     routeApp.use(createFeedbackRouter({ requireTrustedWriteOriginMiddleware: writeOrigin }));
 
     const protectedWrites: Array<[string, string]> = [
+      ['PUT', '/api/auth/avatar'],
+      ['DELETE', '/api/auth/avatar'],
       ['DELETE', '/api/auth/user'],
       ['DELETE', '/api/feedback/feedback-1'],
       ['PATCH', '/api/auth/profile'],

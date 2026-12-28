@@ -24,6 +24,7 @@ export {
   getUserByEmail,
   getUserById,
   updateUsername,
+  updateUserAvatar,
   getUsernameChangeCooldown,
   createSession,
   cleanupExpiredSessions,

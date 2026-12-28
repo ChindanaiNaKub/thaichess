@@ -606,6 +606,14 @@ export function useGamePageScreen() {
       ? blackRating
       : null;
   const opponentRating = opponentColor === 'white' ? whiteRating : blackRating;
+  const myAvatarUrl = playerColor === 'white'
+    ? gameState.whiteAvatarUrl ?? null
+    : playerColor === 'black'
+      ? gameState.blackAvatarUrl ?? null
+      : null;
+  const opponentAvatarUrl = opponentColor === 'white'
+    ? gameState.whiteAvatarUrl ?? null
+    : gameState.blackAvatarUrl ?? null;
   const playerSubtitle = t(playerColor === 'white' ? 'common.white' : 'common.black');
   const opponentSubtitle = t(opponentColor === 'white' ? 'common.white' : 'common.black');
   const playerPresence = (playerColor === 'white' ? gameState.whitePresence : gameState.blackPresence) ?? DEFAULT_PRESENCE;
@@ -725,6 +733,8 @@ export function useGamePageScreen() {
       }}
       myDisplayName={myDisplayName}
       opponentDisplayName={opponentDisplayName}
+      myAvatarUrl={myAvatarUrl}
+      opponentAvatarUrl={opponentAvatarUrl}
       playerSubtitle={playerSubtitle}
       opponentSubtitle={opponentSubtitle}
       playerRating={playerRating}

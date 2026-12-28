@@ -101,6 +101,8 @@ export interface GameRoom {
   blackPlayerName: string | null;
   whiteRating: number | null;
   blackRating: number | null;
+  whiteAvatarUrl?: string | null;
+  blackAvatarUrl?: string | null;
   spectators: string[];
   gameState: GameState;
   timeControl: TimeControl;
@@ -136,6 +138,8 @@ export interface ClientGameState {
   blackPlayerName: string | null;
   whiteRating: number | null;
   blackRating: number | null;
+  whiteAvatarUrl?: string | null;
+  blackAvatarUrl?: string | null;
   drawOffer: PieceColor | null;
   gameId: string;
   gameMode: GameMode;
