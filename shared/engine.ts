@@ -199,7 +199,11 @@ const KNIGHT_OFFSETS: ReadonlyArray<readonly [number, number]> = [
   [-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1],
 ];
 
+const flatBoardCache = new WeakMap<Board, Int8Array>();
+
 function boardToFlat(board: Board): Int8Array {
+  const cached = flatBoardCache.get(board);
+  if (cached) return cached;
   const flat = new Int8Array(64);
   for (let row = 0; row < 8; row++) {
     const cells = board[row];
@@ -210,6 +214,7 @@ function boardToFlat(board: Board): Int8Array {
       flat[row * 8 + col] = piece.color === 'white' ? code : -code;
     }
   }
+  flatBoardCache.set(board, flat);
   return flat;
 }
 
@@ -241,14 +246,18 @@ function isSquareAttackedFlat(flat: Int8Array, target: number, byWhite: boolean)
     if (flat[base + targetCol] === 3 * sign) return true;
   }
 
-  for (const [dr, dc] of KING_OFFSETS) {
+  for (let i = 0; i < KING_OFFSETS.length; i++) {
+      const dr = KING_OFFSETS[i][0];
+      const dc = KING_OFFSETS[i][1];
     const r = targetRow + dr;
     const c = targetCol + dc;
     if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
     if (flat[r * 8 + c] === sign) return true;
   }
 
-  for (const [dr, dc] of DIAGONAL_OFFSETS) {
+  for (let i = 0; i < DIAGONAL_OFFSETS.length; i++) {
+      const dr = DIAGONAL_OFFSETS[i][0];
+      const dc = DIAGONAL_OFFSETS[i][1];
     const r = targetRow + dr;
     const c = targetCol + dc;
     if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
@@ -256,7 +265,9 @@ function isSquareAttackedFlat(flat: Int8Array, target: number, byWhite: boolean)
     if (code === 2 * sign || code === 3 * sign || code === 7 * sign) return true;
   }
 
-  for (const [dr, dc] of KNIGHT_OFFSETS) {
+  for (let i = 0; i < KNIGHT_OFFSETS.length; i++) {
+      const dr = KNIGHT_OFFSETS[i][0];
+      const dc = KNIGHT_OFFSETS[i][1];
     const r = targetRow + dr;
     const c = targetCol + dc;
     if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
@@ -297,12 +308,20 @@ function isSquareAttackedFlat(flat: Int8Array, target: number, byWhite: boolean)
   return false;
 }
 
-function isInCheckFlat(flat: Int8Array, white: boolean): boolean {
+function findKingSquare(flat: Int8Array, white: boolean): number {
   const kingCode = white ? 1 : -1;
   for (let square = 0; square < 64; square++) {
-    if (flat[square] === kingCode) return isSquareAttackedFlat(flat, square, !white);
+    if (flat[square] === kingCode) return square;
   }
-  return false;
+  return -1;
+}
+
+function isInCheckAt(flat: Int8Array, kingSquare: number, white: boolean): boolean {
+  return kingSquare >= 0 && isSquareAttackedFlat(flat, kingSquare, !white);
+}
+
+function isInCheckFlat(flat: Int8Array, white: boolean): boolean {
+  return isInCheckAt(flat, findKingSquare(flat, white), white);
 }
 
 function applyFlatMove(flat: Int8Array, from: number, to: number): void {
@@ -314,7 +333,13 @@ function applyFlatMove(flat: Int8Array, from: number, to: number): void {
   else if (piece === -6 && rank === 2) flat[to] = -7;
 }
 
-function isLegalFlatMove(flat: Int8Array, from: number, to: number, white: boolean): boolean {
+function isLegalFlatMove(
+  flat: Int8Array,
+  from: number,
+  to: number,
+  white: boolean,
+  kingSquare: number,
+): boolean {
   const piece = flat[from];
   const captured = flat[to];
   flat[from] = 0;
@@ -322,7 +347,7 @@ function isLegalFlatMove(flat: Int8Array, from: number, to: number, white: boole
   const rank = to >> 3;
   if (piece === 6 && rank === 5) flat[to] = 7;
   else if (piece === -6 && rank === 2) flat[to] = -7;
-  const inCheck = isInCheckFlat(flat, white);
+  const inCheck = isInCheckAt(flat, from === kingSquare ? to : kingSquare, white);
   flat[from] = piece;
   flat[to] = captured;
   return !inCheck;
@@ -339,7 +364,9 @@ function getRawTargets(flat: Int8Array, from: number): number[] {
   const targets: number[] = [];
 
   if (kind === 1) {
-    for (const [dr, dc] of KING_OFFSETS) {
+    for (let i = 0; i < KING_OFFSETS.length; i++) {
+      const dr = KING_OFFSETS[i][0];
+      const dc = KING_OFFSETS[i][1];
       const r = row + dr;
       const c = col + dc;
       if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
@@ -347,7 +374,9 @@ function getRawTargets(flat: Int8Array, from: number): number[] {
       if (canLandOn(flat, target, white)) targets.push(target);
     }
   } else if (kind === 2 || kind === 7) {
-    for (const [dr, dc] of DIAGONAL_OFFSETS) {
+    for (let i = 0; i < DIAGONAL_OFFSETS.length; i++) {
+      const dr = DIAGONAL_OFFSETS[i][0];
+      const dc = DIAGONAL_OFFSETS[i][1];
       const r = row + dr;
       const c = col + dc;
       if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
@@ -355,7 +384,9 @@ function getRawTargets(flat: Int8Array, from: number): number[] {
       if (canLandOn(flat, target, white)) targets.push(target);
     }
   } else if (kind === 3) {
-    for (const [dr, dc] of DIAGONAL_OFFSETS) {
+    for (let i = 0; i < DIAGONAL_OFFSETS.length; i++) {
+      const dr = DIAGONAL_OFFSETS[i][0];
+      const dc = DIAGONAL_OFFSETS[i][1];
       const r = row + dr;
       const c = col + dc;
       if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
@@ -368,7 +399,9 @@ function getRawTargets(flat: Int8Array, from: number): number[] {
       if (canLandOn(flat, target, white)) targets.push(target);
     }
   } else if (kind === 4) {
-    for (const [dr, dc] of ROOK_OFFSETS) {
+    for (let i = 0; i < ROOK_OFFSETS.length; i++) {
+      const dr = ROOK_OFFSETS[i][0];
+      const dc = ROOK_OFFSETS[i][1];
       for (let dist = 1; dist < 8; dist++) {
         const r = row + dr * dist;
         const c = col + dc * dist;
@@ -379,7 +412,9 @@ function getRawTargets(flat: Int8Array, from: number): number[] {
       }
     }
   } else if (kind === 5) {
-    for (const [dr, dc] of KNIGHT_OFFSETS) {
+    for (let i = 0; i < KNIGHT_OFFSETS.length; i++) {
+      const dr = KNIGHT_OFFSETS[i][0];
+      const dc = KNIGHT_OFFSETS[i][1];
       const r = row + dr;
       const c = col + dc;
       if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
@@ -406,19 +441,26 @@ function getRawTargets(flat: Int8Array, from: number): number[] {
   return targets;
 }
 
-function collectLegalTargets(flat: Int8Array, from: number, white: boolean, out: number[]): void {
+function collectLegalTargets(
+  flat: Int8Array,
+  from: number,
+  white: boolean,
+  kingSquare: number,
+  out: number[],
+): void {
   const raw = getRawTargets(flat, from);
   for (const to of raw) {
-    if (isLegalFlatMove(flat, from, to, white)) out.push(to);
+    if (isLegalFlatMove(flat, from, to, white, kingSquare)) out.push(to);
   }
 }
 
 function hasAnyLegalMoveFlat(flat: Int8Array, white: boolean): boolean {
+  const kingSquare = findKingSquare(flat, white);
   for (let square = 0; square < 64; square++) {
     const piece = flat[square];
     if (piece === 0 || (piece > 0) !== white) continue;
     for (const to of getRawTargets(flat, square)) {
-      if (isLegalFlatMove(flat, square, to, white)) return true;
+      if (isLegalFlatMove(flat, square, to, white, kingSquare)) return true;
     }
   }
   return false;
@@ -442,7 +484,8 @@ export function getLegalMoves(board: Board, pos: Position): Position[] {
   const piece = flat[from];
   if (piece === 0) return [];
   const targets: number[] = [];
-  collectLegalTargets(flat, from, piece > 0, targets);
+  const white = piece > 0;
+  collectLegalTargets(flat, from, white, findKingSquare(flat, white), targets);
   return targets.map(flatToPosition);
 }
 
@@ -450,8 +493,23 @@ export function hasAnyLegalMoves(board: Board, color: PieceColor): boolean {
   return hasAnyLegalMoveFlat(boardToFlat(board), color === 'white');
 }
 
-export function moveGivesCheck(board: Board, from: Position, to: Position): boolean {
+export function hasLegalMoveTo(board: Board, color: PieceColor, target: Position): boolean {
+  if (target.row < 0 || target.row > 7 || target.col < 0 || target.col > 7) return false;
   const flat = boardToFlat(board);
+  const targetIndex = target.row * 8 + target.col;
+  const white = color === 'white';
+  const kingSquare = findKingSquare(flat, white);
+  for (let square = 0; square < 64; square++) {
+    const piece = flat[square];
+    if (piece === 0 || (piece > 0) !== white) continue;
+    if (!getRawTargets(flat, square).includes(targetIndex)) continue;
+    if (isLegalFlatMove(flat, square, targetIndex, white, kingSquare)) return true;
+  }
+  return false;
+}
+
+export function moveGivesCheck(board: Board, from: Position, to: Position): boolean {
+  const flat = boardToFlat(board).slice();
   const fromIndex = from.row * 8 + from.col;
   const toIndex = to.row * 8 + to.col;
   const piece = flat[fromIndex];
@@ -470,7 +528,8 @@ export function makeMove(state: GameState, from: Position, to: Position): GameSt
   const fromIndex = from.row * 8 + from.col;
   const toIndex = to.row * 8 + to.col;
   if (!getRawTargets(flat, fromIndex).includes(toIndex)) return null;
-  if (!isLegalFlatMove(flat, fromIndex, toIndex, piece.color === 'white')) return null;
+  const white = piece.color === 'white';
+  if (!isLegalFlatMove(flat, fromIndex, toIndex, white, findKingSquare(flat, white))) return null;
 
   const newBoard = cloneBoard(state.board);
   const captured = newBoard[to.row][to.col];
@@ -735,11 +794,12 @@ export function getAllLegalMoves(board: Board, color: PieceColor): Array<{ from:
   const moves: Array<{ from: Position; to: Position }> = [];
   const flat = boardToFlat(board);
   const white = color === 'white';
+  const kingSquare = findKingSquare(flat, white);
   for (let square = 0; square < 64; square++) {
     const piece = flat[square];
     if (piece === 0 || (piece > 0) !== white) continue;
     const targets: number[] = [];
-    collectLegalTargets(flat, square, white, targets);
+    collectLegalTargets(flat, square, white, kingSquare, targets);
     if (targets.length === 0) continue;
     const from = flatToPosition(square);
     for (const to of targets) {

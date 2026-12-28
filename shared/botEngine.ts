@@ -7,6 +7,7 @@ import {
   getAllPieces,
   getLegalMoves,
   getCheckStatus,
+  hasLegalMoveTo,
   isInCheck,
   makeMove,
   moveGivesCheck as engineMoveGivesCheck,
@@ -461,18 +462,9 @@ function getTacticalOrderingScore(state: GameState, move: ScoredMove): number {
 }
 
 function getBestRecaptureValue(state: GameState, color: PieceColor, target: Position): number {
-  let bestValue = 0;
-
-  for (const reply of getAllMovesForColor(state.board, color)) {
-    if (reply.to.row !== target.row || reply.to.col !== target.col) continue;
-
-    const captured = state.board[target.row][target.col];
-    if (captured && captured.color !== color) {
-      bestValue = Math.max(bestValue, PIECE_VALUES[captured.type]);
-    }
-  }
-
-  return bestValue;
+  const captured = state.board[target.row][target.col];
+  if (!captured || captured.color === color) return 0;
+  return hasLegalMoveTo(state.board, color, target) ? PIECE_VALUES[captured.type] : 0;
 }
 
 function getImmediateMaterialExposure(state: GameState, color: PieceColor): number {
@@ -496,8 +488,7 @@ function getImmediateMaterialExposure(state: GameState, color: PieceColor): numb
   return worstNetLoss;
 }
 
-function getRootSafetyOrderingScore(state: GameState, move: ScoredMove): number {
-  const newState = makeMove(state, move.from, move.to);
+function getRootSafetyOrderingScoreFromState(state: GameState, newState: GameState | null): number {
   if (!newState) return -999999;
 
   const exposure = getImmediateMaterialExposure(newState, state.turn);
@@ -522,7 +513,7 @@ function orderRootMoves(moves: ScoredMove[], state: GameState, profile: BotLevel
       return {
         ...move,
         score: getMoveOrderingScore(state.board, move)
-          + getRootSafetyOrderingScore(state, move)
+          + getRootSafetyOrderingScoreFromState(state, newState)
           + (newState ? personaBonus : -999999),
       };
     })
