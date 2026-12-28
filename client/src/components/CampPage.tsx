@@ -6,10 +6,14 @@ import { useTranslation } from '../lib/i18n';
 import {
   useCampBoutMutation,
   useCampQuery,
+  useDailyBoutMutation,
+  useFeaturedBoutsQuery,
   usePlayFixtureMutation,
   useSaveCampMutation,
+  useSetSpecializationMutation,
   type CampBoutDto,
   type CampDto,
+  type CampFeaturedBoutDto,
   type CampLeagueDto,
   type CampProfileInput,
   type HouseOpponentDto,
@@ -19,6 +23,10 @@ import {
   ARCHETYPE_ACCENT,
   ARCHETYPE_NAME_KEY,
   ARCHETYPE_TAGLINE_KEY,
+  SPECIALIZATION_ACCENT,
+  SPECIALIZATION_DESC_KEY,
+  SPECIALIZATION_NAME_KEY,
+  SPECIALIZATION_TRADEOFF_KEY,
   campOutcomeLabelKey,
   formatStyleValue,
 } from '../lib/campUi';
@@ -28,6 +36,10 @@ import {
   type CampArchetypeId,
   type CampStyle,
 } from '@shared/campMode';
+import {
+  CAMP_SPECIALIZATIONS,
+  type CampSpecializationId,
+} from '@shared/campTraining';
 
 const CAMP_HOW_STEPS = [
   { titleKey: 'camp.how_step1_title', descKey: 'camp.how_step1_desc' },
@@ -330,6 +342,170 @@ function CampHowItWorks() {
   );
 }
 
+function TrainingSection({
+  camp,
+  pending,
+  onSelect,
+}: {
+  camp: CampDto;
+  pending: boolean;
+  onSelect: (specialization: CampSpecializationId | null) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-3">
+      <div>
+        <h2 className="text-base font-bold text-text-bright">{t('camp.training_title')}</h2>
+        <p className="mt-1 text-xs text-text-dim">
+          {t('camp.training_meta', { points: camp.trainingPoints })}
+        </p>
+        <p className="mt-1 text-xs text-text-dim">
+          {camp.nextUnlock
+            ? t('camp.training_next_unlock', {
+              name: t(SPECIALIZATION_NAME_KEY[camp.nextUnlock.id]),
+              points: camp.nextUnlock.pointsNeeded,
+            })
+            : t('camp.training_all_unlocked')}
+        </p>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {CAMP_SPECIALIZATIONS.map((definition) => {
+          const unlocked = camp.unlockedSpecializations.includes(definition.id);
+          const active = camp.specialization === definition.id;
+          return (
+            <button
+              type="button"
+              key={definition.id}
+              onClick={() => onSelect(active ? null : definition.id)}
+              disabled={!unlocked || pending}
+              aria-pressed={active}
+              className={`rounded-lg border px-3 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                active
+                  ? SPECIALIZATION_ACCENT[definition.id]
+                  : 'border-border bg-surface text-text-dim hover:border-primary/30 hover:text-text-bright'
+              }`}
+            >
+              <span className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold">{t(SPECIALIZATION_NAME_KEY[definition.id])}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wide">
+                  {active
+                    ? t('camp.training_active')
+                    : unlocked
+                      ? t('camp.training_available')
+                      : t('camp.training_locked', { cost: definition.unlockCost })}
+                </span>
+              </span>
+              <span className="mt-1 block text-xs opacity-80">{t(SPECIALIZATION_DESC_KEY[definition.id])}</span>
+              <span className="mt-1.5 block text-[11px] leading-4 opacity-75">
+                {t(SPECIALIZATION_TRADEOFF_KEY[definition.id])}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {camp.specialization && (
+        <button
+          type="button"
+          onClick={() => onSelect(null)}
+          disabled={pending}
+          className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-bright hover:bg-surface-hover transition-colors disabled:opacity-60"
+        >
+          {t('camp.training_clear')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function DailyBoutSection({
+  camp,
+  pending,
+  onPlay,
+}: {
+  camp: CampDto;
+  pending: boolean;
+  onPlay: () => void;
+}) {
+  const { t } = useTranslation();
+  const { dailyBout } = camp;
+  return (
+    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="text-base font-bold text-text-bright">{t('camp.daily_title')}</h2>
+          <p className="mt-1 text-xs text-text-dim">
+            {t('camp.daily_opponent', {
+              opponent: dailyBout.opponent.name,
+              level: dailyBout.opponent.level,
+            })}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.daily_streak_label')}</p>
+          <p className="text-sm font-bold text-text-bright">
+            {t('camp.daily_streak_value', { streak: dailyBout.currentStreak, longest: dailyBout.longestStreak })}
+          </p>
+        </div>
+      </div>
+      {dailyBout.qualifiedToday ? (
+        <p className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary-light">
+          {t('camp.daily_done')}
+        </p>
+      ) : (
+        <button
+          type="button"
+          onClick={onPlay}
+          disabled={pending}
+          className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-light transition-colors disabled:opacity-60"
+        >
+          {pending ? t('camp.daily_playing') : t('camp.daily_play')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function FeaturedSection({ bouts }: { bouts: CampFeaturedBoutDto[] }) {
+  const { t } = useTranslation();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = bouts.find((bout) => bout.id === selectedId) ?? bouts[0] ?? null;
+
+  return (
+    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-3">
+      <div>
+        <h2 className="text-base font-bold text-text-bright">{t('camp.featured_title')}</h2>
+        <p className="mt-1 text-xs text-text-dim">{t('camp.featured_desc')}</p>
+      </div>
+      {bouts.length === 0 ? (
+        <p className="text-sm text-text-dim">{t('camp.featured_empty')}</p>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2">
+            {bouts.map((bout) => (
+              <button
+                type="button"
+                key={bout.id}
+                onClick={() => setSelectedId(bout.id)}
+                className={`rounded-lg border px-3 py-1.5 text-left text-xs transition-colors ${
+                  selected?.id === bout.id
+                    ? 'border-primary/40 bg-primary/10 text-text-bright'
+                    : 'border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
+                }`}
+              >
+                <span className="block font-semibold">{bout.campName}</span>
+                <span className="block text-[11px] opacity-80">
+                  {t(campOutcomeLabelKey(bout.outcome))} {t('camp.vs_opponent', { opponent: bout.opponentName })}
+                </span>
+              </button>
+            ))}
+          </div>
+          {selected && <CampBoutReport bout={selected} campName={selected.campName} />}
+        </>
+      )}
+    </div>
+  );
+}
+
 function CampStatusCard({ camp, onEdit }: { camp: CampDto; onEdit: () => void }) {
   const { t } = useTranslation();
   return (
@@ -359,6 +535,11 @@ function CampStatusCard({ camp, onEdit }: { camp: CampDto; onEdit: () => void })
       <p className="text-xs text-text-dim">
         {t('camp.division_value', { division: camp.division })}
       </p>
+      {camp.specialization && (
+        <p className="text-xs text-text-dim">
+          {t('camp.focus_value', { specialization: t(SPECIALIZATION_NAME_KEY[camp.specialization]) })}
+        </p>
+      )}
       <div className="pt-2 border-t border-border">
         <p className="text-xs font-semibold text-text-bright mb-1">{t('camp.style_title')}</p>
         <p className="text-xs text-text-dim">
@@ -484,11 +665,14 @@ function CampDashboard({
   bouts,
   league,
   selectedBout,
+  featuredBouts,
   actionError,
   editing,
   saving,
   sparPendingLevel,
   pendingFixtureId,
+  pendingSpecialization,
+  dailyPending,
   onEdit,
   onCancelEdit,
   onSave,
@@ -496,17 +680,22 @@ function CampDashboard({
   onPlayFixture,
   onOpenBout,
   onSelectBout,
+  onSelectSpecialization,
+  onDailyBout,
 }: {
   camp: CampDto;
   opponents: HouseOpponentDto[];
   bouts: CampBoutDto[];
   league: CampLeagueDto | null;
   selectedBout: CampBoutDto | null;
+  featuredBouts: CampFeaturedBoutDto[];
   actionError: string | null;
   editing: boolean;
   saving: boolean;
   sparPendingLevel: number | null;
   pendingFixtureId: string | null;
+  pendingSpecialization: boolean;
+  dailyPending: boolean;
   onEdit: () => void;
   onCancelEdit: () => void;
   onSave: (profile: CampProfileInput) => void;
@@ -514,6 +703,8 @@ function CampDashboard({
   onPlayFixture: (fixtureId: string) => void;
   onOpenBout: (boutId: string) => void;
   onSelectBout: (boutId: string) => void;
+  onSelectSpecialization: (specialization: CampSpecializationId | null) => void;
+  onDailyBout: () => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -541,6 +732,10 @@ function CampDashboard({
           <CampBoutReport bout={selectedBout} campName={camp.name} />
         )}
 
+        <DailyBoutSection camp={camp} pending={dailyPending} onPlay={onDailyBout} />
+
+        <TrainingSection camp={camp} pending={pendingSpecialization} onSelect={onSelectSpecialization} />
+
         {league && (
           <LeagueSection
             league={league}
@@ -567,6 +762,8 @@ function CampDashboard({
           </div>
         </div>
 
+        <FeaturedSection bouts={featuredBouts} />
+
         <BoutHistoryList bouts={bouts} selectedBoutId={selectedBout?.id ?? null} onSelect={onSelectBout} />
       </div>
     </div>
@@ -579,6 +776,9 @@ export default function CampPage() {
   const saveCamp = useSaveCampMutation();
   const playBout = useCampBoutMutation();
   const playFixture = usePlayFixtureMutation();
+  const setSpecialization = useSetSpecializationMutation();
+  const dailyBout = useDailyBoutMutation();
+  const featured = useFeaturedBoutsQuery();
   const [editing, setEditing] = useState(false);
   const [selectedBoutId, setSelectedBoutId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -587,6 +787,7 @@ export default function CampPage() {
   const opponents = data?.opponents ?? [];
   const bouts = data?.bouts ?? [];
   const league = data?.league ?? null;
+  const featuredBouts = featured.data?.bouts ?? [];
   const selectedBout = bouts.find((bout) => bout.id === selectedBoutId) ?? bouts[0] ?? null;
   const pendingFixtureId = playFixture.isPending ? playFixture.variables ?? null : null;
   const sparPendingLevel = playBout.isPending ? playBout.variables ?? null : null;
@@ -621,6 +822,19 @@ export default function CampPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleSelectSpecialization = (specialization: CampSpecializationId | null) => {
+    setActionError(null);
+    setSpecialization.mutate(specialization, { onError: failWith });
+  };
+
+  const handleDailyBout = () => {
+    setActionError(null);
+    dailyBout.mutate(undefined, {
+      onSuccess: (result) => setSelectedBoutId(result.bout.id),
+      onError: failWith,
+    });
+  };
+
   let content: ReactNode;
   if (isLoading) {
     content = <CampLoadingView />;
@@ -636,11 +850,14 @@ export default function CampPage() {
         bouts={bouts}
         league={league}
         selectedBout={selectedBout}
+        featuredBouts={featuredBouts}
         actionError={actionError}
         editing={editing}
         saving={saveCamp.isPending}
         sparPendingLevel={sparPendingLevel}
         pendingFixtureId={pendingFixtureId}
+        pendingSpecialization={setSpecialization.isPending}
+        dailyPending={dailyBout.isPending}
         onEdit={() => setEditing(true)}
         onCancelEdit={() => setEditing(false)}
         onSave={handleSave}
@@ -648,6 +865,8 @@ export default function CampPage() {
         onPlayFixture={handlePlayFixture}
         onOpenBout={openBout}
         onSelectBout={setSelectedBoutId}
+        onSelectSpecialization={handleSelectSpecialization}
+        onDailyBout={handleDailyBout}
       />
     );
   }

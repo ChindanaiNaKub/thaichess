@@ -178,4 +178,29 @@ describe('botEngine', () => {
       expect(leavesRookCapturable(state, move!)).toBe(false);
     }
   }, 45_000);
+
+  it('avoids repeating a position when ahead on material', () => {
+    const state = buildState('white', [
+      ['e1', 'K', 'white'],
+      ['a1', 'R', 'white'],
+      ['h8', 'K', 'black'],
+    ]);
+    const repeatMove = { from: square('a1'), to: square('a2') };
+    const repeatedState = makeMove(state, repeatMove.from, repeatMove.to);
+    expect(repeatedState).not.toBeNull();
+
+    const positionKey = (position: GameState) => {
+      const board = position.board
+        .map((row) => row.map((piece) => (piece ? `${piece.color[0]}${piece.type}` : '..')).join(''))
+        .join('/');
+      return `${board}|${position.turn}|${position.counting?.type ?? ''}:${position.counting?.currentCount ?? ''}`;
+    };
+
+    const move = getBotMoveForLevel(state, 10, {
+      seenPositionKeys: new Set([positionKey(repeatedState!)]),
+    });
+
+    expect(move).not.toBeNull();
+    expect(moveToUci(move!)).not.toBe(moveToUci(repeatMove));
+  }, 20_000);
 });

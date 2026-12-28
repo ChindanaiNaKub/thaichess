@@ -31,6 +31,7 @@ const VALID_MIGRATION_TABLES = new Set([
   'verifications',
   'camps',
   'camp_bouts',
+  'camp_fixtures',
 ]);
 
 // Valid column names for each table (prevents SQL injection)
@@ -48,8 +49,12 @@ const VALID_MIGRATION_COLUMNS: Record<string, Set<string>> = {
   ]),
   puzzle_progress: new Set(['last_played_at', 'attempts', 'successes', 'failures']),
   twoFactor: new Set(['verified', 'failedVerificationCount', 'lockedUntil']),
-  camps: new Set(['league_division', 'league_week']),
-  camp_bouts: new Set(['mode']),
+  camps: new Set([
+    'league_division', 'league_week', 'training_points', 'specialization',
+    'daily_streak', 'daily_streak_longest', 'daily_bout_last_day',
+  ]),
+  camp_bouts: new Set(['mode', 'training_gained']),
+  camp_fixtures: new Set(['opponent_specialization']),
 };
 
 // Valid SQLite type definitions (prevents SQL injection in column definitions)
@@ -459,6 +464,11 @@ async function runSchemaMigration() {
         draws INTEGER NOT NULL DEFAULT 0,
         league_division INTEGER NOT NULL DEFAULT 1,
         league_week TEXT,
+        training_points INTEGER NOT NULL DEFAULT 0,
+        specialization TEXT,
+        daily_streak INTEGER NOT NULL DEFAULT 0,
+        daily_streak_longest INTEGER NOT NULL DEFAULT 0,
+        daily_bout_last_day TEXT,
         created_at INTEGER DEFAULT (unixepoch()),
         updated_at INTEGER DEFAULT (unixepoch())
       )
@@ -477,6 +487,7 @@ async function runSchemaMigration() {
         rating_before INTEGER NOT NULL,
         rating_after INTEGER NOT NULL,
         mode TEXT NOT NULL DEFAULT 'sparring',
+        training_gained INTEGER NOT NULL DEFAULT 0,
         report_json TEXT NOT NULL,
         created_at INTEGER DEFAULT (unixepoch())
       )
@@ -494,6 +505,7 @@ async function runSchemaMigration() {
         opponent_level INTEGER NOT NULL,
         opponent_rating INTEGER NOT NULL,
         opponent_archetype TEXT,
+        opponent_specialization TEXT,
         opponent_aggression REAL,
         opponent_caution REAL,
         opponent_trickiness REAL,
@@ -642,7 +654,14 @@ async function runSchemaMigration() {
   await ensureColumn('games', 'black_rating_after', 'INTEGER');
   await ensureColumn('camps', 'league_division', 'INTEGER NOT NULL DEFAULT 1');
   await ensureColumn('camps', 'league_week', 'TEXT');
+  await ensureColumn('camps', 'training_points', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('camps', 'specialization', 'TEXT');
+  await ensureColumn('camps', 'daily_streak', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('camps', 'daily_streak_longest', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('camps', 'daily_bout_last_day', 'TEXT');
   await ensureColumn('camp_bouts', 'mode', "TEXT NOT NULL DEFAULT 'sparring'");
+  await ensureColumn('camp_bouts', 'training_gained', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('camp_fixtures', 'opponent_specialization', 'TEXT');
   await ensureColumn('puzzle_progress', 'last_played_at', 'INTEGER');
   await ensureColumn('puzzle_progress', 'attempts', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('puzzle_progress', 'successes', 'INTEGER NOT NULL DEFAULT 0');
