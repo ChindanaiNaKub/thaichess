@@ -29,6 +29,7 @@ import { getCanonicalRedirectUrl } from './urlCanonicalization';
 import { getLegacyRedirectPath } from './legacyRedirects';
 import { createAnalysisRouter } from './routes/analysis';
 import { createAuthRouter } from './routes/auth';
+import { createCampRouter } from './routes/camp';
 import { createAwardsRouter } from './routes/awards';
 import { createClientTelemetryRouter } from './routes/clientTelemetry';
 import { createDailyHabitsRouter } from './routes/dailyHabits';
@@ -399,6 +400,7 @@ app.use(createAwardsRouter());
 app.use(createFriendStreaksRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createClientTelemetryRouter({ monitoring }));
 app.use(createFeedbackRouter({ requireTrustedWriteOriginMiddleware }));
+app.use(createCampRouter({ requireTrustedWriteOriginMiddleware }));
 
 // SPA fallback (must be last before error handler)
 app.use(createSpaRouter({ clientDist }));

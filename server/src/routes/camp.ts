@@ -1,0 +1,610 @@
+import { Router, type RequestHandler } from 'express';
+import { randomUUID } from 'node:crypto';
+import { getAuthenticatedPlayer } from '../auth';
+import {
+  createCamp,
+  createCampFixtures,
+  getCampById,
+  getCampByOwner,
+  getCampFixtureById,
+  getDivisionStandings,
+  listCampBouts,
+  listCampFixtures,
+  listOtherCampsInDivision,
+  markCampFixturePlayed,
+  recordCampBout,
+  saveCompletedGame,
+  updateCampLeague,
+  updateCampProfile,
+  type CampBoutRecord,
+  type CampFixtureRecord,
+  type CampRecord,
+  type CampStandingRow,
+} from '../database';
+import {
+  CAMP_HOUSE_OPPONENTS,
+  CAMP_STARTING_RATING,
+  campLevelForRating,
+  computeCampEloChange,
+  normalizeCampStyle,
+  type CampArchetypeId,
+  type CampBoutOutcome,
+} from '../../../shared/campMode';
+import {
+  CAMP_LEAGUE_FIXTURES_PER_WEEK,
+  divisionAfterWeek,
+  getIsoWeekKey,
+} from '../../../shared/campLeague';
+import { campResultFromVsCampResult, type CampBoutSimulationResult } from '../../../shared/campBout';
+import { getBotPersonaById } from '../../../shared/botPersonas';
+import { getBotDisplayedStrength } from '../../../shared/botStrength';
+import { runCampBoutSimulation, runCampVsCampBoutSimulation } from '../campBoutRunner';
+import { CampBoutRequestSchema, CampProfileSchema } from '../../../shared/validation';
+import { logError } from '../logger';
+import type { PieceColor } from '../../../shared/types';
+
+export interface CampRouterDeps {
+  requireTrustedWriteOriginMiddleware?: RequestHandler;
+}
+
+const HOUSE_OPPONENT_BY_LEVEL = new Map(CAMP_HOUSE_OPPONENTS.map((opponent) => [opponent.level, opponent]));
+
+function ownerKeyFor(player: { user: { id: string } | null; guestPlayerId: string | null }): string | null {
+  if (player.user) return `user:${player.user.id}`;
+  if (player.guestPlayerId) return `guest:${player.guestPlayerId}`;
+  return null;
+}
+
+function campToDto(camp: CampRecord) {
+  const level = campLevelForRating(camp.rating);
+  return {
+    id: camp.id,
+    name: camp.name,
+    archetype: camp.archetype,
+    style: camp.style,
+    rating: camp.rating,
+    level,
+    division: camp.leagueDivision,
+    wins: camp.wins,
+    losses: camp.losses,
+    draws: camp.draws,
+    createdAt: camp.createdAt,
+    updatedAt: camp.updatedAt,
+  };
+}
+
+function houseOpponents() {
+  return CAMP_HOUSE_OPPONENTS.map((opponent) => {
+    const persona = getBotPersonaById(opponent.botId);
+    const strength = getBotDisplayedStrength(opponent.level);
+    return {
+      botId: opponent.botId,
+      level: opponent.level,
+      name: persona.name,
+      rating: strength.rating,
+      label: strength.label,
+    };
+  });
+}
+
+function boutToDto(bout: CampBoutRecord) {
+  return {
+    id: bout.id,
+    gameId: bout.gameId,
+    opponentBotId: bout.opponentBotId,
+    opponentName: bout.opponentName,
+    opponentLevel: bout.opponentLevel,
+    opponentRating: bout.opponentRating,
+    campSide: bout.campSide,
+    outcome: bout.outcome,
+    ratingBefore: bout.ratingBefore,
+    ratingAfter: bout.ratingAfter,
+    mode: bout.mode,
+    report: bout.report,
+    createdAt: bout.createdAt,
+  };
+}
+
+function fixtureToDto(fixture: CampFixtureRecord) {
+  return {
+    id: fixture.id,
+    slot: fixture.slot,
+    weekKey: fixture.weekKey,
+    division: fixture.division,
+    opponentCampId: fixture.opponentCampId,
+    opponentBotId: fixture.opponentBotId,
+    opponentName: fixture.opponentName,
+    opponentLevel: fixture.opponentLevel,
+    opponentRating: fixture.opponentRating,
+    status: fixture.status,
+    gameId: fixture.gameId,
+    boutId: fixture.boutId,
+    outcome: fixture.outcome,
+  };
+}
+
+function standingsToDto(rows: CampStandingRow[]) {
+  return rows.map((row) => ({
+    campId: row.campId,
+    name: row.name,
+    rating: row.rating,
+    played: row.played,
+    wins: row.wins,
+    losses: row.losses,
+    draws: row.draws,
+    points: row.points,
+    rank: row.rank,
+  }));
+}
+
+async function generateLeagueFixtures(camp: CampRecord, weekKey: string): Promise<CampFixtureRecord[]> {
+  const campLevel = campLevelForRating(camp.rating);
+  const division = camp.leagueDivision;
+  const otherCamps = await listOtherCampsInDivision(division, camp.id, CAMP_LEAGUE_FIXTURES_PER_WEEK - 1);
+
+  const fixtures: Array<Parameters<typeof createCampFixtures>[0][number]> = [];
+  let slot = 1;
+
+  for (const other of otherCamps) {
+    fixtures.push({
+      campId: camp.id,
+      weekKey,
+      division,
+      slot,
+      opponentCampId: other.id,
+      opponentBotId: null,
+      opponentName: other.name,
+      opponentLevel: campLevelForRating(other.rating),
+      opponentRating: other.rating,
+      opponentArchetype: other.archetype,
+      opponentStyle: other.style,
+    });
+    slot += 1;
+  }
+
+  const houses = [...CAMP_HOUSE_OPPONENTS].sort(
+    (a, b) => Math.abs(a.level - campLevel) - Math.abs(b.level - campLevel),
+  );
+  let houseIndex = 0;
+  while (slot <= CAMP_LEAGUE_FIXTURES_PER_WEEK) {
+    const house = houses[houseIndex % houses.length];
+    const persona = getBotPersonaById(house.botId);
+    fixtures.push({
+      campId: camp.id,
+      weekKey,
+      division,
+      slot,
+      opponentCampId: null,
+      opponentBotId: house.botId,
+      opponentName: persona.name,
+      opponentLevel: house.level,
+      opponentRating: getBotDisplayedStrength(house.level).rating,
+      opponentArchetype: null,
+      opponentStyle: null,
+    });
+    slot += 1;
+    houseIndex += 1;
+  }
+
+  await createCampFixtures(fixtures);
+  return await listCampFixtures(camp.id, weekKey);
+}
+
+async function ensureCampLeague(currentCamp: CampRecord) {
+  const weekKey = getIsoWeekKey(new Date());
+  let camp = currentCamp;
+
+  if (camp.leagueWeek !== weekKey) {
+    let division = camp.leagueDivision;
+    if (camp.leagueWeek) {
+      const previousStandings = await getDivisionStandings(camp.leagueWeek, division);
+      const ownRow = previousStandings.find((row) => row.campId === camp.id);
+      if (ownRow) {
+        division = divisionAfterWeek({
+          division,
+          rank: ownRow.rank,
+          total: previousStandings.length,
+        }).division;
+      }
+    }
+    await updateCampLeague({ id: camp.id, division, weekKey });
+    camp = {
+      ...camp,
+      leagueDivision: division,
+      leagueWeek: weekKey,
+    };
+  }
+
+  let fixtures = await listCampFixtures(camp.id, weekKey);
+  if (fixtures.length === 0) {
+    fixtures = await generateLeagueFixtures(camp, weekKey);
+  }
+  const standings = await getDivisionStandings(weekKey, divisionForCamp(camp));
+
+  return {
+    camp,
+    league: {
+      weekKey,
+      division: divisionForCamp(camp),
+      fixtures: fixtures.map(fixtureToDto),
+      standings: standingsToDto(standings),
+    },
+  };
+}
+
+function divisionForCamp(camp: CampRecord): number {
+  return camp.leagueDivision;
+}
+
+export function createCampRouter(deps: CampRouterDeps = {}) {
+  const router = Router();
+  const writeMiddleware = deps.requireTrustedWriteOriginMiddleware ?? ((_req, _res, next) => next());
+  const boutsInFlight = new Set<string>();
+
+  router.get('/api/camp', async (req, res) => {
+    const player = await getAuthenticatedPlayer(req);
+    const ownerKey = player ? ownerKeyFor(player) : null;
+    if (!ownerKey) {
+      res.status(401).json({ error: 'Sign in or start a guest session to run a camp.' });
+      return;
+    }
+
+    try {
+      const storedCamp = await getCampByOwner(ownerKey);
+      if (!storedCamp) {
+        res.json({
+          camp: null,
+          opponents: houseOpponents(),
+          bouts: [],
+          league: null,
+        });
+        return;
+      }
+      const { camp, league } = await ensureCampLeague(storedCamp);
+      const bouts = await listCampBouts(camp.id, 8);
+      res.json({
+        camp: campToDto(camp),
+        opponents: houseOpponents(),
+        bouts: bouts.map(boutToDto),
+        league,
+      });
+    } catch (error) {
+      logError('camp_load_failed', error, { ownerKey });
+      res.status(500).json({ error: 'Failed to load camp' });
+    }
+  });
+
+  router.post('/api/camp', writeMiddleware, async (req, res) => {
+    const player = await getAuthenticatedPlayer(req);
+    const ownerKey = player ? ownerKeyFor(player) : null;
+    if (!ownerKey) {
+      res.status(401).json({ error: 'Sign in or start a guest session to run a camp.' });
+      return;
+    }
+
+    const parsed = CampProfileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const flattened = parsed.error.flatten();
+      const fieldError = Object.values(flattened.fieldErrors).find((errors) => errors && errors.length > 0)?.[0];
+      res.status(400).json({ error: fieldError || flattened.formErrors[0] || 'Invalid camp profile' });
+      return;
+    }
+
+    const archetype = parsed.data.archetype as CampArchetypeId;
+    const style = normalizeCampStyle(archetype, {
+      aggression: parsed.data.aggression,
+      caution: parsed.data.caution,
+      trickiness: parsed.data.trickiness,
+    });
+
+    try {
+      const existing = await getCampByOwner(ownerKey);
+      const camp = existing
+        ? await updateCampProfile({
+          id: existing.id,
+          name: parsed.data.name,
+          archetype,
+          style,
+        })
+        : await createCamp({
+          ownerKey,
+          name: parsed.data.name,
+          archetype,
+          style,
+          rating: CAMP_STARTING_RATING,
+        });
+      if (!camp) {
+        res.status(500).json({ error: 'Failed to save camp' });
+        return;
+      }
+      const bouts = await listCampBouts(camp.id, 8);
+      res.json({ camp: campToDto(camp), bouts: bouts.map(boutToDto) });
+    } catch (error) {
+      logError('camp_save_failed', error, { ownerKey });
+      res.status(500).json({ error: 'Failed to save camp' });
+    }
+  });
+
+  router.get('/api/camp/profile/:campId', async (req, res) => {
+    try {
+      const camp = await getCampById(req.params.campId);
+      if (!camp) {
+        res.status(404).json({ error: 'Camp not found' });
+        return;
+      }
+      const bouts = await listCampBouts(camp.id, 8);
+      res.json({ camp: campToDto(camp), bouts: bouts.map(boutToDto) });
+    } catch (error) {
+      logError('camp_profile_failed', error, { campId: req.params.campId });
+      res.status(500).json({ error: 'Failed to load camp profile' });
+    }
+  });
+
+  router.post('/api/camp/bout', writeMiddleware, async (req, res) => {
+    const player = await getAuthenticatedPlayer(req);
+    const ownerKey = player ? ownerKeyFor(player) : null;
+    if (!ownerKey) {
+      res.status(401).json({ error: 'Sign in or start a guest session to run a camp.' });
+      return;
+    }
+
+    const parsed = CampBoutRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Choose a valid sparring opponent' });
+      return;
+    }
+
+    const opponent = HOUSE_OPPONENT_BY_LEVEL.get(parsed.data.opponentLevel);
+    if (!opponent) {
+      res.status(400).json({ error: 'Choose a valid sparring opponent' });
+      return;
+    }
+
+    const camp = await getCampByOwner(ownerKey);
+    if (!camp) {
+      res.status(400).json({ error: 'Create a camp before scheduling a bout.' });
+      return;
+    }
+
+    if (boutsInFlight.has(camp.id)) {
+      res.status(409).json({ error: 'Your camp already has a bout in progress.' });
+      return;
+    }
+    boutsInFlight.add(camp.id);
+
+    try {
+      const persona = getBotPersonaById(opponent.botId);
+      const opponentRating = getBotDisplayedStrength(opponent.level).rating;
+      const campLevel = campLevelForRating(camp.rating);
+      const campSide: PieceColor = (camp.wins + camp.losses + camp.draws) % 2 === 0 ? 'white' : 'black';
+
+      const simulation = await runCampBoutSimulation({
+        campArchetype: camp.archetype,
+        campStyle: camp.style,
+        campLevel,
+        campColor: campSide,
+        opponentBotId: opponent.botId,
+        opponentLevel: opponent.level,
+        seed: Math.floor(Math.random() * 2 ** 31),
+      });
+
+      const outcome: CampBoutOutcome = simulation.outcome;
+      const { ratingBefore, ratingAfter } = computeCampEloChange(camp.rating, opponentRating, outcome);
+      const winner: 'white' | 'black' | 'draw' = outcome === 'draw'
+        ? 'draw'
+        : outcome === 'win'
+          ? campSide
+          : campSide === 'white' ? 'black' : 'white';
+      const botColor: PieceColor = campSide === 'white' ? 'black' : 'white';
+      const gameId = randomUUID();
+      const userId = player?.user?.id ?? null;
+      const whiteName = campSide === 'white' ? camp.name : persona.name;
+      const blackName = campSide === 'black' ? camp.name : persona.name;
+
+      await saveCompletedGame({
+        id: gameId,
+        result: winner,
+        resultReason: simulation.resultReason,
+        whiteName,
+        blackName,
+        whiteUserId: campSide === 'white' ? userId : null,
+        blackUserId: campSide === 'black' ? userId : null,
+        rated: false,
+        gameMode: 'camp',
+        gameType: 'bot',
+        opponentType: 'bot',
+        opponentName: persona.name,
+        botLevel: opponent.level,
+        botColor,
+        botId: opponent.botId,
+        timeControl: { initial: 0, increment: 0 },
+        moves: simulation.moves,
+        finalBoard: simulation.finalBoard,
+        moveCount: simulation.moveCount,
+      });
+
+      const bout = await recordCampBout({
+        campId: camp.id,
+        gameId,
+        opponentBotId: opponent.botId,
+        opponentName: persona.name,
+        opponentLevel: opponent.level,
+        opponentRating,
+        campSide,
+        outcome,
+        ratingBefore,
+        ratingAfter,
+        mode: 'sparring',
+        report: {
+          campSide: simulation.campSide,
+          outcome,
+          resultReason: simulation.resultReason,
+          moveCount: simulation.moveCount,
+          campStats: simulation.campStats,
+          opponentStats: simulation.opponentStats,
+          turningPoint: simulation.turningPoint,
+          moves: simulation.moves,
+        },
+      });
+
+      const updatedCamp = await getCampByOwner(ownerKey);
+      res.json({
+        bout: boutToDto(bout),
+        camp: updatedCamp ? campToDto(updatedCamp) : campToDto(camp),
+      });
+    } catch (error) {
+      logError('camp_bout_failed', error, { ownerKey, campId: camp.id });
+      res.status(500).json({ error: 'The bout could not be simulated' });
+    } finally {
+      boutsInFlight.delete(camp.id);
+    }
+  });
+
+  router.post('/api/camp/league/:fixtureId/play', writeMiddleware, async (req, res) => {
+    const player = await getAuthenticatedPlayer(req);
+    const ownerKey = player ? ownerKeyFor(player) : null;
+    if (!ownerKey) {
+      res.status(401).json({ error: 'Sign in or start a guest session to run a camp.' });
+      return;
+    }
+
+    const camp = await getCampByOwner(ownerKey);
+    if (!camp) {
+      res.status(400).json({ error: 'Create a camp before playing a league fixture.' });
+      return;
+    }
+
+    const fixtureId = String(req.params.fixtureId ?? '');
+    const fixture = await getCampFixtureById(fixtureId);
+    if (!fixture || fixture.campId !== camp.id) {
+      res.status(404).json({ error: 'League fixture not found' });
+      return;
+    }
+    if (fixture.status !== 'pending') {
+      res.status(400).json({ error: 'This fixture has already been played.' });
+      return;
+    }
+    if (fixture.weekKey !== getIsoWeekKey(new Date())) {
+      res.status(400).json({ error: 'This fixture belongs to a past week.' });
+      return;
+    }
+    if (boutsInFlight.has(camp.id)) {
+      res.status(409).json({ error: 'Your camp already has a bout in progress.' });
+      return;
+    }
+    boutsInFlight.add(camp.id);
+
+    try {
+      const campLevel = campLevelForRating(camp.rating);
+      const campSide: PieceColor = (camp.wins + camp.losses + camp.draws) % 2 === 0 ? 'white' : 'black';
+
+      let simulation: CampBoutSimulationResult;
+      if (fixture.opponentCampId && fixture.opponentArchetype && fixture.opponentStyle) {
+        const campCombatant = { archetype: camp.archetype, style: camp.style, level: campLevel };
+        const opponentCombatant = {
+          archetype: fixture.opponentArchetype,
+          style: fixture.opponentStyle,
+          level: fixture.opponentLevel,
+        };
+        const raw = await runCampVsCampBoutSimulation({
+          white: campSide === 'white' ? campCombatant : opponentCombatant,
+          black: campSide === 'white' ? opponentCombatant : campCombatant,
+          seed: Math.floor(Math.random() * 2 ** 31),
+        });
+        simulation = campResultFromVsCampResult(raw, campSide);
+      } else {
+        simulation = await runCampBoutSimulation({
+          campArchetype: camp.archetype,
+          campStyle: camp.style,
+          campLevel,
+          campColor: campSide,
+          opponentBotId: fixture.opponentBotId ?? CAMP_HOUSE_OPPONENTS[0].botId,
+          opponentLevel: fixture.opponentLevel,
+          seed: Math.floor(Math.random() * 2 ** 31),
+        });
+      }
+
+      const outcome: CampBoutOutcome = simulation.outcome;
+      const { ratingBefore, ratingAfter } = computeCampEloChange(camp.rating, fixture.opponentRating, outcome);
+      const winner: 'white' | 'black' | 'draw' = outcome === 'draw'
+        ? 'draw'
+        : outcome === 'win'
+          ? campSide
+          : campSide === 'white' ? 'black' : 'white';
+      const botColor: PieceColor = campSide === 'white' ? 'black' : 'white';
+      const gameId = randomUUID();
+      const userId = player?.user?.id ?? null;
+      const whiteName = campSide === 'white' ? camp.name : fixture.opponentName;
+      const blackName = campSide === 'black' ? camp.name : fixture.opponentName;
+
+      await saveCompletedGame({
+        id: gameId,
+        result: winner,
+        resultReason: simulation.resultReason,
+        whiteName,
+        blackName,
+        whiteUserId: campSide === 'white' ? userId : null,
+        blackUserId: campSide === 'black' ? userId : null,
+        rated: false,
+        gameMode: 'camp',
+        gameType: 'bot',
+        opponentType: 'bot',
+        opponentName: fixture.opponentName,
+        botLevel: fixture.opponentLevel,
+        botColor,
+        botId: fixture.opponentBotId,
+        timeControl: { initial: 0, increment: 0 },
+        moves: simulation.moves,
+        finalBoard: simulation.finalBoard,
+        moveCount: simulation.moveCount,
+      });
+
+      const bout = await recordCampBout({
+        campId: camp.id,
+        gameId,
+        opponentBotId: fixture.opponentBotId ?? fixture.opponentCampId ?? 'camp',
+        opponentName: fixture.opponentName,
+        opponentLevel: fixture.opponentLevel,
+        opponentRating: fixture.opponentRating,
+        campSide,
+        outcome,
+        ratingBefore,
+        ratingAfter,
+        mode: 'league',
+        report: {
+          campSide: simulation.campSide,
+          outcome,
+          resultReason: simulation.resultReason,
+          moveCount: simulation.moveCount,
+          campStats: simulation.campStats,
+          opponentStats: simulation.opponentStats,
+          turningPoint: simulation.turningPoint,
+          moves: simulation.moves,
+        },
+      });
+
+      await markCampFixturePlayed({
+        id: fixture.id,
+        gameId,
+        boutId: bout.id,
+        outcome,
+      });
+
+      const updatedCamp = (await getCampByOwner(ownerKey)) ?? camp;
+      const { league } = await ensureCampLeague(updatedCamp);
+      const freshCamp = (await getCampByOwner(ownerKey)) ?? updatedCamp;
+      res.json({
+        bout: boutToDto(bout),
+        camp: campToDto(freshCamp),
+        league,
+      });
+    } catch (error) {
+      logError('camp_league_bout_failed', error, { ownerKey, campId: camp.id, fixtureId });
+      res.status(500).json({ error: 'The league fixture could not be simulated' });
+    } finally {
+      boutsInFlight.delete(camp.id);
+    }
+  });
+
+  return router;
+}
