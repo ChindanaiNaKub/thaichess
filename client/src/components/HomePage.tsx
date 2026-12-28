@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getDailyPuzzleNumber } from '@shared/dailyPuzzle';
+import { toLocalDayKey } from '@shared/dailyStreak';
 import { captureProductEvent } from '../lib/analytics';
+import { useDailyStreak } from '../lib/dailyStreak';
 import { isValidGameCode, liveGameRoute, routes } from '../lib/routes';
 import { connectSocket, socket } from '../lib/socket';
 import { useTranslation } from '../lib/i18n';
@@ -26,6 +29,9 @@ export default function HomePage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { prefetchGames, prefetchLeaderboard } = usePrefetchQueries();
+  const dailyStreak = useDailyStreak();
+  const [todayDayKey] = useState(() => toLocalDayKey());
+  const dailyPuzzleNumber = getDailyPuzzleNumber(todayDayKey);
 
   const [selectedTime, setSelectedTime] = useState(TIME_PRESETS[3]);
   const [selectedColor, setSelectedColor] = useState<PrivateGameColorPreference>('random');
@@ -275,6 +281,8 @@ export default function HomePage() {
       joinError={joinError}
       timePresets={TIME_PRESETS}
       learnCards={learnCards}
+      dailyPuzzleNumber={dailyPuzzleNumber}
+      dailyStreak={dailyStreak}
       openCreatePanel={openCreatePanel}
       openJoinPanel={openJoinPanel}
       closePrivatePanel={closePrivatePanel}

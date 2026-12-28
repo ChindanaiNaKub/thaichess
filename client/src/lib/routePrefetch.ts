@@ -11,3 +11,4 @@ function once<TModule>(loader: Loader<TModule>): Loader<TModule> {
 export const loadQuickPlayRoute = once(() => import('../components/QuickPlay'));
 export const loadLocalGameRoute = once(() => import('../components/LocalGame'));
 export const loadBotGameRoute = once(() => import('../components/BotGame'));
+export const loadDailyPuzzleRoute = once(() => import('../routes/DailyPuzzleRoute'));
