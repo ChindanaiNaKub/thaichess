@@ -30,6 +30,7 @@ import { getLegacyRedirectPath } from './legacyRedirects';
 import { createAnalysisRouter } from './routes/analysis';
 import { createAuthRouter } from './routes/auth';
 import { createClientTelemetryRouter } from './routes/clientTelemetry';
+import { createDailyHabitsRouter } from './routes/dailyHabits';
 import { createFairPlayRouter } from './routes/fairPlay';
 import { createFeedbackRouter } from './routes/feedback';
 import { createGamesRouter } from './routes/games';
@@ -390,6 +391,7 @@ app.use(createLeaderboardRouter({
 app.use(createAuthRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createFairPlayRouter({ gameManager, requireTrustedWriteOriginMiddleware }));
 app.use(createPuzzlesRouter({ requireTrustedWriteOriginMiddleware }));
+app.use(createDailyHabitsRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createClientTelemetryRouter({ monitoring }));
 app.use(createFeedbackRouter({ requireTrustedWriteOriginMiddleware }));
 

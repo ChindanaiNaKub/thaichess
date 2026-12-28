@@ -6,6 +6,7 @@ import { routes } from '../lib/routes';
 import { usePrefetchQueries } from '../hooks/usePrefetchQueries';
 import PieceSVG from './PieceSVG';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
+import DailyStreakBadge from './DailyStreakBadge';
 
 type NavKey = 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools';
 
@@ -127,6 +128,7 @@ function MobileMenuSection({
                 >
                   {user.username || user.email.split('@')[0]}
                 </button>
+                <DailyStreakBadge className="h-9 justify-center px-3 text-sm" />
               </>
             ) : (
               <button
@@ -305,6 +307,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                   >
                     {user.username || user.email.split('@')[0]}
                   </button>
+                  <DailyStreakBadge className="h-7 px-2" />
                 </>
               ) : (
                 <button type="button"

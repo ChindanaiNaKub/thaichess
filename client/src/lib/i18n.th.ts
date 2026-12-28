@@ -1645,4 +1645,12 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'footer.privacy': 'นโยบายความเป็นส่วนตัว',
   'footer.terms': 'ข้อกำหนดการใช้งาน',
   'footer.and': 'และ',
+  // Daily streak and daily puzzle
+  'streak.badge_aria': 'สตรีคประจำวัน: {count} วัน',
+  'streak.badge_title': 'สตรีคประจำวัน: {count} วัน',
+  'streak.badge_paused_hint': 'สตรีคพักไว้ที่ {count} วัน — แก้ปริศนาวันนี้เพื่อรักษาไว้',
+  'streak.badge_paused_short': 'พักไว้',
+  'account.streak_title': 'สตรีคประจำวัน',
+  'account.streak_desc': 'สตรีคจะนับวันที่คุณเล่นเกม แก้ปริศนา หรือเรียนจบบทเรียน ถ้าซ่อนไว้ สตรีคก็ยังนับต่ออยู่เบื้องหลัง',
+  'account.streak_show': 'แสดงสตรีคประจำวันในส่วนหัวของหน้าเว็บ',
 };

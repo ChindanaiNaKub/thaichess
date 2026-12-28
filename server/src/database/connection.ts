@@ -372,6 +372,16 @@ async function runSchemaMigration() {
       )
     `,
     `
+      CREATE TABLE IF NOT EXISTS daily_streak (
+        user_id TEXT PRIMARY KEY,
+        current_streak INTEGER NOT NULL DEFAULT 0,
+        longest_streak INTEGER NOT NULL DEFAULT 0,
+        last_day TEXT,
+        hidden INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
       CREATE TABLE IF NOT EXISTS login_codes (
         id TEXT PRIMARY KEY,
         email TEXT NOT NULL,

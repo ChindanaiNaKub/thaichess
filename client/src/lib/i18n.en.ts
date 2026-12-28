@@ -1643,4 +1643,12 @@ export const EN_TRANSLATIONS: Record<string, string> = {
 
   // Language
   'lang.switch': 'TH',
+  // Daily streak and daily puzzle
+  'streak.badge_aria': 'Daily streak: {count} days',
+  'streak.badge_title': 'Daily streak: {count} days',
+  'streak.badge_paused_hint': 'Streak paused at {count} days — solve today to keep it',
+  'streak.badge_paused_short': 'paused',
+  'account.streak_title': 'Daily streak',
+  'account.streak_desc': 'Your streak counts the days you played a game, solved a puzzle, or finished a lesson. Hiding it keeps it counting in the background.',
+  'account.streak_show': 'Show my daily streak in the header',
 };

@@ -100,3 +100,10 @@ export {
   mergeCompletedPuzzles,
   type PuzzleProgressRecord,
 } from './database/puzzleProgress';
+
+export {
+  getDailyStreakRecord,
+  qualifyDailyStreak,
+  setDailyStreakHidden,
+  type DailyStreakRecord,
+} from './database/dailyHabits';
