@@ -20,3 +20,7 @@ export const DailyPuzzleCompleteSchema = z.object({
   day: DailyStreakDaySchema,
   puzzleId: z.number().int().positive(),
 });
+
+export const AcceptFriendStreakSchema = z.object({
+  code: z.string().trim().min(8).max(64).regex(/^[a-z0-9]+$/),
+});

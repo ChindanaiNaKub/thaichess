@@ -13,6 +13,7 @@ import {
   QualifyDailyStreakSchema,
 } from '../../../shared/validation';
 import {
+  advanceFriendStreaksForUser,
   getDailyPuzzleCompletions,
   getDailyStreakRecord,
   markDailyPuzzleSolved,
@@ -64,6 +65,9 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
 
     const { day } = parseResult.data;
     const record = await qualifyDailyStreak(user.id, day);
+    if (record) {
+      await advanceFriendStreaksForUser(user.id, day);
+    }
     if (!record) {
       res.status(500).json({ error: 'Could not record the streak day.' });
       return;
@@ -125,6 +129,9 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
     const { day, puzzleId } = parseResult.data;
     const completion = await markDailyPuzzleSolved(user.id, day, puzzleId);
     const record = await qualifyDailyStreak(user.id, day);
+    if (record) {
+      await advanceFriendStreaksForUser(user.id, day);
+    }
     if (!record) {
       res.status(500).json({ error: 'Could not record the daily puzzle.' });
       return;

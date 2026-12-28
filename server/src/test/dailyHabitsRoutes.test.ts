@@ -8,6 +8,7 @@ const databaseMocks = vi.hoisted(() => ({
   setDailyStreakHidden: vi.fn(),
   markDailyPuzzleSolved: vi.fn(),
   getDailyPuzzleCompletions: vi.fn(),
+  advanceFriendStreaksForUser: vi.fn(),
 }));
 
 const authMocks = vi.hoisted(() => ({

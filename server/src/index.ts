@@ -34,6 +34,7 @@ import { createClientTelemetryRouter } from './routes/clientTelemetry';
 import { createDailyHabitsRouter } from './routes/dailyHabits';
 import { createFairPlayRouter } from './routes/fairPlay';
 import { createFeedbackRouter } from './routes/feedback';
+import { createFriendStreaksRouter } from './routes/friendStreaks';
 import { createGamesRouter } from './routes/games';
 import { createLeaderboardRouter } from './routes/leaderboard';
 import { createPuzzlesRouter } from './routes/puzzles';
@@ -394,6 +395,7 @@ app.use(createFairPlayRouter({ gameManager, requireTrustedWriteOriginMiddleware 
 app.use(createPuzzlesRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createDailyHabitsRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createAwardsRouter());
+app.use(createFriendStreaksRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createClientTelemetryRouter({ monitoring }));
 app.use(createFeedbackRouter({ requireTrustedWriteOriginMiddleware }));
 
