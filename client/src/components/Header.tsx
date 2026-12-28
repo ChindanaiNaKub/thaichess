@@ -8,10 +8,10 @@ import PieceSVG from './PieceSVG';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
 import DailyStreakBadge from './DailyStreakBadge';
 
-type NavKey = 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools';
+type NavKey = 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools' | 'camp';
 
 interface HeaderProps {
-  active?: 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools' | null;
+  active?: 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools' | 'camp' | null;
   subtitle?: string;
   right?: ReactNode;
 }
@@ -67,6 +67,12 @@ function MobileMenuSection({
 
             <button
               type="button"
+              onClick={() => onNavigate(routes.camp)}
+              className="ui-btn-secondary min-h-11 w-full px-3 py-2 text-left text-sm"
+            >
+              {t('nav.camp')}
+            </button>
+            <button type="button"
               onClick={() => onNavigate(routes.bot)}
               className="ui-btn-secondary px-3 py-2 text-left text-sm"
             >
@@ -180,7 +186,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
     setMenuOpen(true);
   };
 
-  const navItem = (key: 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools', path: string, label: string, onHover?: () => void) => {
+  const navItem = (key: NavKey, path: string, label: string, onHover?: () => void) => {
     const isActive = active === key || (key === 'tools' && active === 'watch');
     return (
     <button type="button"
@@ -246,6 +252,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
           {active !== undefined && (
             <nav className="hidden sm:flex items-center gap-4 lg:gap-5">
               {navItem('play', routes.home, t('nav.play'), prefetchLeaderboard)}
+              {navItem('camp', routes.camp, t('nav.camp'))}
               {navItem('lessons', routes.lessons, t('nav.lessons'))}
               <div
                 className="relative"

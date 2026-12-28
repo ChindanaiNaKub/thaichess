@@ -7,6 +7,7 @@ const STATIC_APP_PATHS = new Set([
   '/',
   '/local',
   '/bot',
+  '/camp',
   '/puzzles',
   '/puzzles/daily',
   '/puzzles/random',
@@ -49,6 +50,7 @@ const DYNAMIC_APP_PATH_PATTERNS: RegExp[] = [
   /^\/game\/[^/]+$/,
   /^\/spectate\/[^/]+$/,
   /^\/analysis\/[^/]+$/,
+  /^\/camp\/[^/]+$/,
 ];
 
 export function isKnownAppPath(pathname: string): boolean {

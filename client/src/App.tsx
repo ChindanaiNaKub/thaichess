@@ -41,6 +41,8 @@ const TermsPage = lazy(() => import('./routes/TermsRoute'));
 const DonatePage = lazy(() => import('./routes/DonateRoute'));
 const GameDatabasePage = lazy(() => import('./routes/GameDatabaseRoute'));
 const OpeningExplorerPage = lazy(() => import('./routes/OpeningExplorerRoute'));
+const CampPage = lazy(() => import('./routes/CampRoute'));
+const CampProfilePage = lazy(() => import('./routes/CampProfileRoute'));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
 
 function RouteFallback() {
@@ -134,6 +136,8 @@ export default function App() {
           <Route path={routes.watch} element={<LiveGamesPage />} />
           <Route path={routes.local} element={<LocalGame />} />
           <Route path={routes.bot} element={<BotGame />} />
+          <Route path={routes.camp} element={<CampPage />} />
+          <Route path={routes.campProfilePattern} element={<CampProfilePage />} />
           <Route path={routes.puzzles} element={<PuzzleListPage />} />
           <Route path={routes.puzzleRandom} element={<RandomPuzzleRedirect />} />
           <Route path={routes.puzzleStreak} element={<PuzzleStreakPage />} />
