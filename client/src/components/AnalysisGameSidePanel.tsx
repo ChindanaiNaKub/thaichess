@@ -126,19 +126,19 @@ export function AnalysisGameSidePanel({
           />
         </div>
       ) : null}
-      <div className="flex shrink-0 flex-col rounded-xl border border-white/10 bg-surface overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
-        <div className="shrink-0 px-3 py-2 border-b border-surface-hover flex items-center justify-between gap-2">
+      <div className="flex shrink-0 flex-col rounded-xl border border-white/10 bg-surface overflow-hidden shadow-raised">
+        <div className="shrink-0 px-3 py-2 border-b border-border flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-sm font-semibold text-text-bright">{t('moves.title')}</h3>
               {review.mode === 'analysis' && (
-                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-light">
+                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-eyebrow text-primary-light">
                   {reviewT('review.analysis_branch')}
                 </span>
               )}
           </div>
           <div className="flex items-center gap-1.5">
             {analysis && (
-              <label className="flex items-center gap-1.5 text-[11px] text-text cursor-pointer whitespace-nowrap">
+              <label className="flex items-center gap-1.5 text-micro text-text cursor-pointer whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={showBestMove}
@@ -151,7 +151,7 @@ export function AnalysisGameSidePanel({
             <div className="hidden sm:flex items-center gap-1">
               <button type="button"
                 onClick={onNavigateToStart}
-                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
               
                 aria-label={t('moves.first_position')}
               >
@@ -159,7 +159,7 @@ export function AnalysisGameSidePanel({
               </button>
               <button type="button"
                 onClick={onNavigateBackward}
-                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
               
                 aria-label={t('moves.previous_move')}
               >
@@ -167,7 +167,7 @@ export function AnalysisGameSidePanel({
               </button>
               <button type="button"
                 onClick={onNavigateForward}
-                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
               
                 aria-label={t('moves.next_move')}
               >
@@ -175,7 +175,7 @@ export function AnalysisGameSidePanel({
               </button>
               <button type="button"
                 onClick={onNavigateToEnd}
-                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
               
                 aria-label={t('moves.last_move')}
               >
@@ -192,7 +192,7 @@ export function AnalysisGameSidePanel({
           {movePairs.length === 0 ? (
             <div className="text-text-dim text-sm text-center py-4">{t('moves.empty')}</div>
           ) : (
-            <div className="grid grid-cols-[auto_1fr_1fr] gap-x-2 text-[15px] leading-6">
+            <div className="grid grid-cols-[auto_1fr_1fr] gap-x-2 text-base leading-6">
               {renderVariationLine(-1)}
               {movePairs.map(({ num, white, black, whiteIdx, blackIdx, whiteClass, blackClass }, pairIndex) => (
                 <div key={num} className="contents">
@@ -252,12 +252,12 @@ export function AnalysisGameSidePanel({
             </div>
           )}
         </div>
-        <div className="shrink-0 border-t border-surface-hover px-2.5 py-2 flex flex-wrap items-center gap-2">
+        <div className="shrink-0 border-t border-border px-2.5 py-2 flex flex-wrap items-center gap-2">
           {review.mode === 'analysis' ? (
             <>
               <button type="button"
                 onClick={review.returnToMainLine}
-                className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+                className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
               >
                 {reviewT('review.return_to_game')}
               </button>
@@ -287,7 +287,7 @@ export function AnalysisGameSidePanel({
         data-testid="analysis-engine-toggle"
         aria-expanded={engineOpen}
         onClick={() => setEngineOpen((open) => !open)}
-        className="flex w-full shrink-0 items-center justify-between rounded-xl border border-surface-hover/60 bg-surface-alt/40 px-3 py-2 text-[11px] font-semibold text-text-dim transition-colors hover:border-surface-hover hover:bg-surface-hover/30 hover:text-text-bright"
+        className="flex w-full shrink-0 items-center justify-between rounded-xl border border-border bg-surface-alt/40 px-3 py-2 text-micro font-semibold text-text-dim transition-colors hover:border-border hover:bg-surface-hover/30 hover:text-text-bright"
       >
         <span>{reviewT('review.engine')}</span>
         <span aria-hidden="true" className={`transition-transform ${engineOpen ? 'rotate-180' : ''}`}>⌄</span>

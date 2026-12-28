@@ -40,7 +40,7 @@ export default function ResignConfirmControls({
         onClick={() => setShowConfirm(true)}
         className={
           className
-          || 'py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors'
+          || 'py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors'
         }
         title={t(resignLabelKey)}
       >
@@ -68,7 +68,7 @@ export default function ResignConfirmControls({
         <button
           type="button"
           onClick={() => setShowConfirm(false)}
-          className="flex-1 rounded-xl border border-surface-hover/70 bg-surface px-3 py-2.5 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60"
+          className="flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60"
         >
           {t('common.cancel')}
         </button>

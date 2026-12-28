@@ -74,12 +74,12 @@ export default function GameOverModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[oklch(0.12_0.02_65_/_0.72)] p-4 animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center ui-scrim p-4 animate-fadeIn"
       onClick={onClose}
       data-testid="game-over-modal-scrim"
     >
       <div
-        className="relative w-full max-w-sm rounded-2xl border border-surface-hover/80 bg-surface-alt p-6 sm:p-8 animate-slideUp shadow-[0_10px_24px_oklch(0.10_0.02_65_/_0.14)]"
+        className="relative w-full max-w-sm ui-card rounded-panel p-6 sm:p-8 animate-slideUp shadow-overlay"
         onClick={e => e.stopPropagation()}
         data-testid="game-over-modal"
       >
@@ -106,7 +106,7 @@ export default function GameOverModal({
           <div className="mb-6 flex flex-col items-center gap-2">
             <span
               data-testid="game-over-rated-chip"
-              className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] ${
+              className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-eyebrow ${
                 rated
                   ? 'border border-primary/25 bg-primary/10 text-primary-light'
                   : 'bg-surface text-text-dim'
@@ -138,7 +138,7 @@ export default function GameOverModal({
               data-testid="game-over-modal-rematch"
               onClick={onRematch}
               disabled={rematchDisabled}
-              className="button-accent-contrast w-full rounded-lg px-6 py-3 font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+              className="button-accent-contrast w-full px-6 py-3 font-semibold disabled:cursor-not-allowed disabled:opacity-60"
             >
               {rematchLabel ?? t('gameover.rematch')}
             </button>
@@ -151,13 +151,13 @@ export default function GameOverModal({
               {t('common.new_game')}
             </button>
             {moreExtrasOnly ? (
-              <div className="flex flex-col gap-2 border-t border-surface-hover/60 pt-3 text-left" data-testid="game-over-modal-peak-path">
+              <div className="flex flex-col gap-2 border-t border-border pt-3 text-left" data-testid="game-over-modal-peak-path">
                 {moreExtras}
               </div>
             ) : null}
             {hasPeakSecondary ? (
               <div
-                className="flex flex-col gap-2 border-t border-surface-hover/60 pt-3 text-left"
+                className="flex flex-col gap-2 border-t border-border pt-3 text-left"
                 data-testid="game-over-modal-peak-secondary"
               >
                 {onAnalyze ? (
@@ -174,7 +174,7 @@ export default function GameOverModal({
               </div>
             ) : null}
             {hasReportTools ? (
-              <div className="border-t border-surface-hover/60 pt-3 text-left">
+              <div className="border-t border-border pt-3 text-left">
                 <button
                   type="button"
                   data-testid="game-over-modal-more-toggle"
@@ -197,7 +197,7 @@ export default function GameOverModal({
                       </button>
                     )}
                     {reportStatusMessage && (
-                      <div className="rounded-lg border border-surface-hover bg-surface px-3 py-2 text-center text-sm text-text-dim">
+                      <div className="rounded-lg border border-border bg-surface px-3 py-2 text-center text-sm text-text-dim">
                         {reportStatusMessage}
                       </div>
                     )}

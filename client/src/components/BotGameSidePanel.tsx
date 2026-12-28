@@ -280,15 +280,15 @@ export function BotGameSidePanel({
           </div>
         ) : null
       ) : (
-        <div className="rounded-2xl border border-surface-hover/80 bg-surface-alt/90 p-4">
+        <div className="rounded-card border border-border bg-surface-alt/90 p-4">
           <div className="flex items-start gap-3">
             <BotAvatar avatar={selectedBot.avatar} size={56} className="shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="text-lg font-semibold text-text-bright">{selectedBot.name}</div>
               <div className="truncate text-xs text-text-dim sm:text-sm">{getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title}</div>
-              <div className="mt-2 flex flex-wrap gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">
-                <span className="rounded-full border border-surface-hover bg-surface px-2 py-1">{levelLabel}</span>
-                <span className="rounded-full border border-surface-hover bg-surface px-2 py-1">{difficultyLabel}</span>
+              <div className="mt-2 flex flex-wrap gap-1.5 text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">
+                <span className="ui-chip">{levelLabel}</span>
+                <span className="ui-chip">{difficultyLabel}</span>
               </div>
             </div>
           </div>
@@ -307,12 +307,12 @@ export function BotGameSidePanel({
           </button>
 
           {showLore ? (
-            <div className="mt-3 border-t border-surface-hover/60 pt-3">
+            <div className="mt-3 border-t border-border pt-3">
               <div className="text-xs leading-6 text-text-dim">{selectedBotTranslation.backstory || selectedBot.shortBackstory}</div>
               <div className="mt-2 text-xs text-text-dim">{estimatedEloLabel}</div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {selectedBot.personalityTraits.map((trait) => (
-                  <span key={trait} className="rounded-full border border-surface-hover bg-surface px-2 py-1 text-xs text-text-dim">
+                  <span key={trait} className="ui-chip">
                     {t(`bot.trait.${trait}`) || trait}
                   </span>
                 ))}
@@ -323,9 +323,9 @@ export function BotGameSidePanel({
           {showBotChat && botChat ? (
             <div
               data-testid="bot-chat-toast"
-              className={`mt-2 rounded-xl border border-surface-hover/70 bg-surface/70 px-3 py-2 text-sm leading-5 text-text transition-opacity duration-300 ${botChatFading ? 'opacity-0' : 'opacity-100'}`}
+              className={`mt-2 rounded-xl border border-border bg-surface/70 px-3 py-2 text-sm leading-5 text-text transition-opacity duration-300 ${botChatFading ? 'opacity-0' : 'opacity-100'}`}
             >
-              <div className="mb-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-text-dim">
+              <div className="mb-0.5 text-eyebrow font-semibold uppercase tracking-[0.16em] text-text-dim">
                 {botChat.category === 'thinking' ? t('bot.chat_thinking') : selectedBot.name}
               </div>
               <div className="text-text-bright">{botChat.text}</div>
@@ -409,7 +409,7 @@ export function BotGameSidePanel({
                 resignLabelKey="bot.resign"
                 confirmMessageKey="bot.resign_confirm"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
               />
             </CountingLeaveDisclosure>
           ) : (
@@ -418,7 +418,7 @@ export function BotGameSidePanel({
               resignLabelKey="bot.resign"
               confirmMessageKey="bot.resign_confirm"
               fullWidth
-              className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+              className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
             />
           )}
         </div>
@@ -446,7 +446,7 @@ export function BotGameSidePanel({
         gameState.gameOver,
         viewMoveIndex != null,
       ) && (
-        <div className="text-center text-[11px] text-text-dim">{t('game.nav_hint')}</div>
+        <div className="text-center text-micro text-text-dim">{t('game.nav_hint')}</div>
       )}
 
       {/* Mid-play: escape lives in the header only — don't undercut resign confirm. */}
@@ -455,7 +455,7 @@ export function BotGameSidePanel({
           type="button"
           onClick={onHome}
           data-testid="bot-side-panel-home"
-          className="w-full py-2.5 px-4 rounded-xl border border-surface-hover bg-surface-alt/85 text-text text-sm font-semibold transition-colors hover:bg-surface-hover"
+          className="w-full py-2.5 px-4 rounded-xl border border-border bg-surface-alt/85 text-text text-sm font-semibold transition-colors hover:bg-surface-hover"
         >
           {t('common.back_home')}
         </button>

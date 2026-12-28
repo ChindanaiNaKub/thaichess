@@ -76,7 +76,7 @@ export default function FriendStreakPanel({ inviteCode }: FriendStreakPanelProps
             type="button"
             onClick={() => { void handleInvite(); }}
             disabled={busy}
-            className="ui-btn-secondary shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold disabled:opacity-60"
+            className="ui-btn-secondary shrink-0 px-2.5 py-1.5 text-xs font-semibold disabled:opacity-60"
           >
             {t('friends.invite')}
           </button>

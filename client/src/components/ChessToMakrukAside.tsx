@@ -127,7 +127,7 @@ export default function ChessToMakrukAside({
           </div>
         )}
         {feedback === 'success' && (
-          <p className="mt-2 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/80">
+          <p className="mt-2 text-center text-micro font-semibold uppercase tracking-[0.16em] text-emerald-300/80">
             {copy.boardDone}
           </p>
         )}
@@ -142,7 +142,7 @@ export default function ChessToMakrukAside({
   return (
     <div className="space-y-4">
       <CheatSheet lang={lang} copy={copy} />
-      <figure className="overflow-hidden rounded-[18px] border border-surface-hover/60 bg-surface-alt/60 p-3">
+      <figure className="overflow-hidden rounded-board border border-border bg-surface-alt/60 p-3">
         <div className="mx-auto w-full max-w-[260px]">
           <Board
             board={initialBoard}

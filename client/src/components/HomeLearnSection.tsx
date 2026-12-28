@@ -34,9 +34,9 @@ export function HomeLearnSection({ learnCards }: HomeLearnSectionProps) {
               <li key={card.href}>
                 <a
                   href={card.href}
-                  className="group flex items-start gap-4 rounded-xl border border-surface-hover/70 bg-surface-alt/70 px-4 py-4 transition-colors hover:border-accent/40 hover:bg-surface-hover/40"
+                  className="group flex items-start gap-4 rounded-xl border border-border bg-surface-alt/70 px-4 py-4 transition-colors hover:border-accent/40 hover:bg-surface-hover/40"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-surface-hover/70 bg-surface font-display text-sm font-bold text-text-bright">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface font-display text-sm font-bold text-text-bright">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <span className="min-w-0 flex-1">

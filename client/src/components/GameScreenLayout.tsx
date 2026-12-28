@@ -3,7 +3,7 @@ import { useTranslation } from '../lib/i18n';
 
 /** Felt plane under the board — soft lift off cloth, not a SaaS card shell. */
 const GAME_BOARD_FRAME_CLASS =
-  'rounded-xl border border-surface-hover/35 bg-surface/45 p-1 shadow-[0_10px_24px_oklch(0.10_0.02_65_/_0.14)]';
+  'rounded-xl border border-border bg-surface/45 p-1 shadow-[0_10px_24px_oklch(0.10_0.02_65_/_0.14)]';
 
 interface GameScreenLayoutProps {
   topPanel: ReactNode;
@@ -54,11 +54,11 @@ export default function GameScreenLayout({
         <div className="flex min-h-0 min-w-0 flex-col items-center gap-1.5 w-full">
           <div
             data-testid="game-table"
-            className="game-table relative mt-1.5 flex w-full min-w-0 flex-col items-center gap-1.5 rounded-[1.35rem] p-1.5 sm:p-2"
+            className="game-table relative mt-1.5 flex w-full min-w-0 flex-col items-center gap-1.5 rounded-panel p-1.5 sm:p-2"
           >
             <div
               data-testid="game-table-plaque"
-              className="pointer-events-none absolute left-1/2 top-0 z-10 flex max-w-[calc(100%-1.75rem)] -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-surface-hover/80 bg-surface-alt px-3 py-0.5 shadow-[0_6px_16px_oklch(0.08_0.02_65_/_0.35)]"
+              className="pointer-events-none absolute left-1/2 top-0 z-10 flex max-w-[calc(100%-1.75rem)] -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-surface-alt px-3 py-0.5 shadow-[0_6px_16px_oklch(0.08_0.02_65_/_0.35)]"
             >
               <span className="truncate font-display text-[0.66rem] font-bold uppercase tracking-[0.24em] text-text-bright">
                 {tableTitle ?? t('app.name')}
@@ -66,7 +66,7 @@ export default function GameScreenLayout({
               {tableMeta ? (
                 <>
                   <span aria-hidden="true" className="h-1 w-1 shrink-0 rounded-full bg-text-dim/60" />
-                  <span className="truncate text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-text-dim">
+                  <span className="truncate text-micro font-semibold uppercase tracking-[0.16em] text-text-dim">
                     {tableMeta}
                   </span>
                 </>
@@ -84,7 +84,7 @@ export default function GameScreenLayout({
                 <div className="min-w-0 flex-1 truncate text-sm font-semibold text-text-bright">
                   {isViewingHistory ? t('game.reviewing_history') : statusText}
                   {showCheckBadge && !isViewingHistory ? (
-                    <span className="ml-2 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-gold">
+                    <span className="ml-2 text-eyebrow font-semibold uppercase tracking-eyebrow text-gold">
                       {t('game.check_status')}
                     </span>
                   ) : null}
@@ -92,7 +92,7 @@ export default function GameScreenLayout({
                     <span className="ml-2 inline-flex align-middle">{statusHelp}</span>
                   ) : null}
                 </div>
-                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
                   {toolbar}
                   <span data-testid="game-move-count" className="tabular-nums text-text-dim">
                     {t('moves.title')} {moveCount}

@@ -146,7 +146,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
           {/* Stats Panel */}
           <div className="lg:col-span-1">
             <div className="ui-card p-3 sm:p-4">
-              <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-text-dim mb-3">
+              <h3 className="text-sm font-semibold uppercase tracking-eyebrow text-text-dim mb-3">
                 {t('openings.move_statistics')}
               </h3>
 
@@ -233,7 +233,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
             {/* Games for selected move */}
             {selectedMoveUci && (
               <div className="ui-card p-3 sm:p-4 mt-4">
-                <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-text-dim mb-3">
+                <h3 className="text-sm font-semibold uppercase tracking-eyebrow text-text-dim mb-3">
                   {t('openings.games_for_move', { move: selectedMoveUci })}
                 </h3>
 
@@ -268,7 +268,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                     </div>
 
                     {gamesData.total > 10 && (
-                      <div className="flex items-center justify-between mt-3 pt-2 border-t border-surface-hover/30">
+                      <div className="flex items-center justify-between mt-3 pt-2 border-t border-border">
                         <button type="button"
                           onClick={() => setGamesPage(p => Math.max(0, p - 1))}
                           disabled={gamesPage === 0}

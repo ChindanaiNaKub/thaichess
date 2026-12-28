@@ -11,14 +11,14 @@ export default function AwardsSection() {
   const earnedCount = data.awards.filter(award => award.earned).length;
 
   return (
-    <section className="space-y-4 border-t border-surface-hover/70 pt-8" data-testid="awards-section">
+    <section className="space-y-4 border-t border-border pt-8" data-testid="awards-section">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-text-bright">{t('awards.title')}</h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-text-dim">{t('awards.desc')}</p>
         </div>
         <span
-          className="rounded-full border border-surface-hover bg-surface px-3 py-1 text-xs font-semibold text-text-dim"
+          className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-dim"
           data-testid="awards-summary"
         >
           {t('awards.summary', { earned: earnedCount, total: data.awards.length })}
@@ -27,7 +27,7 @@ export default function AwardsSection() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {AWARD_CATEGORIES.map(category => (
-          <div key={category} className="rounded-xl border border-surface-hover/70 bg-surface/55 p-4">
+          <div key={category} className="rounded-xl border border-border bg-surface/55 p-4">
             <h3 className="text-sm font-semibold text-text-bright">{t(`awards.category.${category}`)}</h3>
             <ul className="mt-3 space-y-2">
               {data.awards.filter(award => award.category === category).map(award => (

@@ -25,7 +25,7 @@ export default function ChessToMakrukReadyPanel({
         <button
           type="button"
           onClick={() => onNavigate(routes.bot)}
-          className="button-accent-contrast rounded-md px-5 py-3 text-sm font-bold"
+          className="button-accent-contrast px-5 py-3 text-sm font-bold"
         >
           {copy.readyPlayBot}
         </button>

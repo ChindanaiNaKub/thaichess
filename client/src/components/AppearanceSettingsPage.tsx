@@ -108,8 +108,8 @@ export default function AppearanceSettingsPage() {
 
       <main id="main-content" className="flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto grid w-full max-w-7xl gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
-          <section className="rounded-[1.75rem] border border-surface-hover bg-surface-alt/90 p-5 shadow-[0_26px_70px_rgba(0,0,0,0.18)] sm:p-6">
-            <div className="flex flex-col gap-4 border-b border-surface-hover pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <section className="ui-card rounded-panel p-5 shadow-panel sm:p-6">
+            <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent">{t('appearance.title')}</p>
                 <h1 className="mt-2 text-3xl font-bold text-text-bright">{t('appearance.board_and_pieces')}</h1>
@@ -126,14 +126,14 @@ export default function AppearanceSettingsPage() {
                     setBoardFilter('all');
                     setPieceFilter('all');
                   }}
-                  className="rounded-full border border-surface-hover bg-surface px-3 py-1.5 text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
+                  className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
                 >
                   {t('appearance.reset_defaults')}
                 </button>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2 border-b border-surface-hover pb-4" role="tablist" aria-label={t('appearance.title')}>
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-b border-border pb-4" role="tablist" aria-label={t('appearance.title')}>
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -141,7 +141,7 @@ export default function AppearanceSettingsPage() {
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${activeTab === tab.id ? 'bg-primary text-white shadow-sm' : 'border border-surface-hover bg-surface text-text-dim hover:text-text-bright'}`}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${activeTab === tab.id ? 'bg-primary text-white shadow-sm' : 'border border-border bg-surface text-text-dim hover:text-text-bright'}`}
                 >
                   {tab.label}
                 </button>

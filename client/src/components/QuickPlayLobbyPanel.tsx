@@ -52,7 +52,7 @@ function TimePresetButton({
       <div className="font-bold">{preset.label}</div>
       <div className="text-xs opacity-70">{label}</div>
       {waitingCount > 0 && (
-        <div className="mt-1 text-[11px] font-semibold text-success">
+        <div className="mt-1 text-micro font-semibold text-success">
           {t('quick.waiting_count', { count: waitingCount })}
         </div>
       )}
@@ -96,12 +96,12 @@ export default function QuickPlayLobbyPanel({
   return (
     <div
       data-testid="quick-play-lobby"
-      className="w-full max-w-lg animate-slideUp overflow-hidden rounded-2xl border border-surface-hover/80 bg-surface-alt/90 p-5 sm:p-6"
+      className="w-full max-w-lg animate-slideUp overflow-hidden rounded-card border border-border bg-surface-alt/90 p-5 sm:p-6"
     >
       <div className="mb-5 flex flex-col items-center text-center">
         <div
           data-testid="quick-play-makruk-mark"
-          className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-surface-hover/70 bg-surface/70 text-text-bright"
+          className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface/70 text-text-bright"
           aria-hidden
         >
           <PieceSVG type="K" color="white" size={28} />
@@ -114,7 +114,7 @@ export default function QuickPlayLobbyPanel({
           <div
             data-testid="lobby-online-status"
             role="status"
-            className="mt-3 inline-flex items-center gap-2 rounded-full border border-surface-hover/70 bg-surface/60 px-3 py-1 text-xs font-medium text-text-dim"
+            className="mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-3 py-1 text-xs font-medium text-text-dim"
           >
             <span
               className={`h-2 w-2 rounded-full ${lobbyStatus.onlinePlayers > 1 ? 'bg-success' : 'bg-text-dim/40'}`}
@@ -127,13 +127,13 @@ export default function QuickPlayLobbyPanel({
         )}
       </div>
 
-      <div className="mb-6 rounded-xl border border-surface-hover/70 bg-surface/55 px-4 py-3 text-center">
-        <div className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] ${
+      <div className="mb-6 rounded-xl border border-border bg-surface/55 px-4 py-3 text-center">
+        <div className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-eyebrow ${
           user && ratedEligible
-            ? 'border border-surface-hover bg-surface-hover text-text-bright'
+            ? 'border border-border bg-surface-hover text-text-bright'
             : user
               ? 'border border-danger/30 bg-danger/10 text-danger'
-              : 'border border-surface-hover bg-surface-hover text-text-dim'
+              : 'border border-border bg-surface-hover text-text-dim'
         }`}>
           {user
             ? ratedEligible
@@ -219,7 +219,7 @@ export default function QuickPlayLobbyPanel({
         type="button"
         onClick={onFindGame}
         disabled={requestPending}
-        className="button-accent-contrast w-full rounded-lg px-6 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70"
+        className="button-accent-contrast w-full px-6 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70"
       >
         {requestPending ? t('common.sending') : t('quick.find')}
       </button>

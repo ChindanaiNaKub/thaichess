@@ -72,14 +72,14 @@ function DailyPuzzleSolvedSide({ puzzleNumber, copied, isGuest, onShare, onPlayS
         <button
           type="button"
           onClick={onShare}
-          className="button-accent-contrast rounded-lg px-3 py-2 text-sm font-semibold"
+          className="button-accent-contrast px-3 py-2 text-sm font-semibold"
         >
           {copied ? t('daily.share_again') : t('daily.share')}
         </button>
         <button
           type="button"
           onClick={onPlayStreak}
-          className="ui-btn-secondary rounded-lg px-3 py-2 text-sm"
+          className="ui-btn-secondary px-3 py-2 text-sm"
         >
           {t('daily.play_streak')}
         </button>
@@ -90,7 +90,7 @@ function DailyPuzzleSolvedSide({ puzzleNumber, copied, isGuest, onShare, onPlayS
           <button
             type="button"
             onClick={() => onSignIn('daily_puzzle_solved')}
-            className="mt-3 block w-full rounded-lg button-accent-contrast px-3 py-2 text-center text-sm font-semibold"
+            className="mt-3 block w-full button-accent-contrast px-3 py-2 text-center text-sm font-semibold"
           >
             {t('daily.signin_cta')}
           </button>
@@ -209,7 +209,7 @@ export function DailyPuzzleSummaryPanel(props: DailyPuzzleSummaryPanelProps) {
         <p className="mt-3 text-sm text-text-dim">{t('daily.streak_paused', { count: props.streak.currentStreak })}</p>
       ) : null}
 
-      <div className="mt-4 border-t border-surface-hover/70 pt-3">
+      <div className="mt-4 border-t border-border pt-3">
         {props.status === 'solved' ? (
           <DailyPuzzleSolvedSide
             puzzleNumber={props.puzzleNumber}
@@ -261,7 +261,7 @@ export function DailyPuzzleCalendarSection({ days, completedDays, today, weekday
               key={calendarDay}
               className={`
                 flex flex-col items-center gap-1 rounded-lg border py-2 text-xs
-                ${solved ? 'border-accent/40 bg-accent/10 text-text-bright' : 'border-surface-hover/70 text-text-dim'}
+                ${solved ? 'border-accent/40 bg-accent/10 text-text-bright' : 'border-border text-text-dim'}
                 ${isToday ? 'ring-1 ring-primary/50' : ''}
               `}
               title={calendarDay}

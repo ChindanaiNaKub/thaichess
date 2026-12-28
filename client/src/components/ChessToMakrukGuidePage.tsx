@@ -211,7 +211,7 @@ export default function ChessToMakrukGuidePage() {
             {copy.badges.map((badge) => (
               <span
                 key={badge}
-                className="rounded-full border border-surface-hover/70 bg-surface-alt/70 px-3 py-1 text-xs font-medium text-text-dim"
+                className="rounded-full border border-border bg-surface-alt/70 px-3 py-1 text-xs font-medium text-text-dim"
               >
                 {badge}
               </span>
@@ -231,11 +231,11 @@ export default function ChessToMakrukGuidePage() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] lg:items-start">
           <section className="ui-card p-5 sm:p-7">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent-text">
+              <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-micro font-bold uppercase tracking-[0.14em] text-accent-text">
                 {stepIndex + 1}/{GUIDE_STEPS.length}
               </span>
               {(solvedSteps.has(step.id) || doneSteps.has(step.id)) && (
-                <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
+                <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-micro font-semibold text-emerald-200">
                   {copy.completed}
                 </span>
               )}
@@ -245,16 +245,16 @@ export default function ChessToMakrukGuidePage() {
               {pick(step.title, lang)}
             </h2>
 
-            <div className="mt-4 space-y-3 text-[15px] leading-7 text-text sm:text-base">
+            <div className="mt-4 space-y-3 text-base leading-7 text-text sm:text-base">
               {step.body.map((paragraph) => (
                 <p key={paragraph.en}>{pick(paragraph, lang)}</p>
               ))}
             </div>
 
             {step.bullets && (
-              <ul className="mt-5 divide-y divide-surface-hover/50 border-y border-surface-hover/50">
+              <ul className="mt-5 divide-y divide-surface-hover/50 border-y border-border">
                 {step.bullets.map((bullet) => (
-                  <li key={bullet.en} className="flex items-start gap-3 py-2.5 text-sm leading-6 text-text sm:text-[15px]">
+                  <li key={bullet.en} className="flex items-start gap-3 py-2.5 text-sm leading-6 text-text sm:text-base">
                     <span aria-hidden className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-accent/70" />
                     <span>{pick(bullet, lang)}</span>
                   </li>
@@ -283,7 +283,7 @@ export default function ChessToMakrukGuidePage() {
             )}
 
             {!isLastStep && (
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-surface-hover/60 pt-5">
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
                 <button
                   type="button"
                   onClick={() => setStepIndex((index) => Math.max(index - 1, 0))}
@@ -296,7 +296,7 @@ export default function ChessToMakrukGuidePage() {
                   type="button"
                   onClick={goNext}
                   disabled={!canAdvance}
-                  className="button-accent-contrast rounded-md px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                  className="button-accent-contrast px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {copy.next}
                 </button>

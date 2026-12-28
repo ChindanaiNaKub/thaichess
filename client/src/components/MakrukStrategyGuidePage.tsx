@@ -36,7 +36,7 @@ function DiagramBoard({ spec, className = '' }: { spec: DiagramSpec; className?:
 
   return (
     <div
-      className={`relative aspect-square overflow-hidden rounded-xl border border-surface-hover/60 shadow-[0_6px_18px_rgba(0,0,0,0.12)] ${className}`}
+      className={`relative aspect-square overflow-hidden rounded-xl border border-border shadow-[0_6px_18px_rgba(0,0,0,0.12)] ${className}`}
       aria-hidden="true"
     >
       <div className="grid h-full w-full" style={{ gridTemplateColumns: 'repeat(8, minmax(0, 1fr))' }}>
@@ -83,7 +83,7 @@ function MoveTileDiagram({ piece }: { piece: PieceType }) {
   return (
     <svg
       viewBox={`0 0 ${pattern.size * 20} ${pattern.size * 20}`}
-      className="h-20 w-20 shrink-0 rounded-lg border border-surface-hover/60"
+      className="h-20 w-20 shrink-0 rounded-lg border border-border"
       role="img"
       aria-label=""
       aria-hidden="true"
@@ -131,7 +131,7 @@ export default function MakrukStrategyGuidePage() {
       <Header active="about" subtitle={pick(copy.eyebrow, lang)} />
 
       <main id="main-content" className="flex-1">
-        <header className="border-b border-surface-hover/50">
+        <header className="border-b border-border">
           <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
             <p className="ui-eyebrow text-accent-text">{pick(copy.eyebrow, lang)}</p>
             <h1 className="ui-title mt-2 max-w-3xl font-display text-3xl font-bold leading-[1.1] tracking-tight text-text-bright sm:text-5xl">
@@ -142,7 +142,7 @@ export default function MakrukStrategyGuidePage() {
               {copy.badges.map((badge) => (
                 <span
                   key={pick(badge, 'en')}
-                  className="rounded-full border border-surface-hover/70 bg-surface-alt/70 px-3 py-1 text-xs font-medium text-text-dim"
+                  className="rounded-full border border-border bg-surface-alt/70 px-3 py-1 text-xs font-medium text-text-dim"
                 >
                   {pick(badge, lang)}
                 </span>
@@ -164,15 +164,15 @@ export default function MakrukStrategyGuidePage() {
 
         <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
           {/* 1. The one big shift */}
-          <section className="border-b border-surface-hover/60 py-12">
+          <section className="border-b border-border py-12">
             <SectionHeading id="shift" title={pick(copy.shift.title, lang)} />
             <p className="mt-3 max-w-3xl text-base leading-8 text-text-dim">{pick(copy.shift.intro, lang)}</p>
-            <div className="mt-5 max-w-3xl space-y-4 text-[15px] leading-8 text-text sm:text-base">
+            <div className="mt-5 max-w-3xl space-y-4 text-base leading-8 text-text sm:text-base">
               {copy.shift.paragraphs.map((paragraph) => (
                 <p key={pick(paragraph, 'en')}>{pick(paragraph, lang)}</p>
               ))}
             </div>
-            <dl className="mt-8 grid gap-6 border-y border-surface-hover/60 py-6 sm:grid-cols-3">
+            <dl className="mt-8 grid gap-6 border-y border-border py-6 sm:grid-cols-3">
               {copy.shift.stats.map((stat) => (
                 <div key={pick(stat.label, 'en')}>
                   <dt className="text-sm text-text-dim">{pick(stat.label, lang)}</dt>
@@ -186,7 +186,7 @@ export default function MakrukStrategyGuidePage() {
           </section>
 
           {/* 2. Know the pieces */}
-          <section className="border-b border-surface-hover/60 py-12">
+          <section className="border-b border-border py-12">
             <SectionHeading id="pieces" title={pick(copy.pieces.title, lang)} />
             <p className="mt-3 max-w-3xl text-base leading-8 text-text-dim">{pick(copy.pieces.intro, lang)}</p>
             <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -209,7 +209,7 @@ export default function MakrukStrategyGuidePage() {
               {copy.pieces.values.map((row) => (
                 <div
                   key={`${row.value}-${pick(row.name, 'en')}`}
-                  className="grid grid-cols-[minmax(0,1fr)_56px] items-center gap-4 border-b border-surface-hover/50 py-3 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)_64px]"
+                  className="grid grid-cols-[minmax(0,1fr)_56px] items-center gap-4 border-b border-border py-3 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)_64px]"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-text-bright">{pick(row.name, lang)}</p>
@@ -229,10 +229,10 @@ export default function MakrukStrategyGuidePage() {
           </section>
 
           {/* 3. Opening */}
-          <section className="border-b border-surface-hover/60 py-12">
+          <section className="border-b border-border py-12">
             <SectionHeading id="opening" title={pick(copy.opening.title, lang)} />
             <p className="mt-3 max-w-3xl text-base leading-8 text-text-dim">{pick(copy.opening.intro, lang)}</p>
-            <p className="mt-4 max-w-3xl text-[15px] leading-8 text-text sm:text-base">
+            <p className="mt-4 max-w-3xl text-base leading-8 text-text sm:text-base">
               {pick(copy.opening.paragraph, lang)}
             </p>
             <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -270,7 +270,7 @@ export default function MakrukStrategyGuidePage() {
           </section>
 
           {/* 4. Middlegame */}
-          <section className="border-b border-surface-hover/60 py-12">
+          <section className="border-b border-border py-12">
             <SectionHeading id="middlegame" title={pick(copy.middlegame.title, lang)} />
             <p className="mt-3 max-w-3xl text-base leading-8 text-text-dim">{pick(copy.middlegame.intro, lang)}</p>
             <div className="mt-7 grid gap-7 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:items-start">
@@ -278,7 +278,7 @@ export default function MakrukStrategyGuidePage() {
                 <DiagramBoard spec={HIGH_PAWN_DIAGRAM} />
                 <figcaption className="mt-3 text-sm leading-6 text-text-dim">{pick(copy.middlegame.caption, lang)}</figcaption>
               </figure>
-              <div className="space-y-4 text-[15px] leading-8 text-text sm:text-base">
+              <div className="space-y-4 text-base leading-8 text-text sm:text-base">
                 <p>{pick(copy.middlegame.paragraph1, lang)}</p>
                 <p>{pick(copy.middlegame.paragraph2, lang)}</p>
               </div>
@@ -286,9 +286,9 @@ export default function MakrukStrategyGuidePage() {
             <h3 className="mt-10 font-display text-xl font-bold tracking-tight text-text-bright">
               {pick(copy.middlegame.plansTitle, lang)}
             </h3>
-            <ol className="mt-4 max-w-3xl divide-y divide-surface-hover/50 border-y border-surface-hover/50">
+            <ol className="mt-4 max-w-3xl divide-y divide-surface-hover/50 border-y border-border">
               {copy.middlegame.plans.map((plan, index) => (
-                <li key={pick(plan, 'en')} className="flex items-start gap-3.5 py-3 text-[15px] leading-7 text-text sm:text-base">
+                <li key={pick(plan, 'en')} className="flex items-start gap-3.5 py-3 text-base leading-7 text-text sm:text-base">
                   <span aria-hidden className="mt-2 font-display text-xs font-bold text-accent-text">
                     {String(index + 1).padStart(2, '0')}
                   </span>
@@ -303,7 +303,7 @@ export default function MakrukStrategyGuidePage() {
           </section>
 
           {/* 5. Endgame */}
-          <section className="border-b border-surface-hover/60 py-12">
+          <section className="border-b border-border py-12">
             <SectionHeading id="endgame" title={pick(copy.endgame.title, lang)} />
             <p className="mt-3 max-w-3xl text-base leading-8 text-text-dim">{pick(copy.endgame.intro, lang)}</p>
             <div className="mt-7 grid gap-7 sm:grid-cols-2">
@@ -324,14 +324,14 @@ export default function MakrukStrategyGuidePage() {
             <div className="mt-8 max-w-xl overflow-x-auto">
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-surface-hover/60 text-left text-text-dim">
+                  <tr className="border-b border-border text-left text-text-dim">
                     <th className="py-2 pr-4 font-medium">{pick(copy.endgame.materialHead, lang)}</th>
                     <th className="py-2 text-right font-medium">{pick(copy.endgame.limitHead, lang)}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {copy.endgame.limits.map((limit, index) => (
-                    <tr key={pick(limit, 'en')} className="border-b border-surface-hover/40 last:border-b-0">
+                    <tr key={pick(limit, 'en')} className="border-b border-border last:border-b-0">
                       <td className="py-2.5 pr-4 text-text">{pick(limit, lang)}</td>
                       <td className="py-2.5 text-right font-semibold tabular-nums text-text-bright">
                         {COUNT_LIMITS[index]}
@@ -351,9 +351,9 @@ export default function MakrukStrategyGuidePage() {
                 <DiagramBoard spec={ROOK_CHASE_DIAGRAM} />
                 <figcaption className="mt-3 text-sm leading-6 text-text-dim">{pick(copy.endgame.chaseCaption, lang)}</figcaption>
               </figure>
-              <ul className="divide-y divide-surface-hover/50 border-y border-surface-hover/50">
+              <ul className="divide-y divide-surface-hover/50 border-y border-border">
                 {copy.endgame.bullets.map((bullet) => (
-                  <li key={pick(bullet, 'en')} className="flex items-start gap-3.5 py-3 text-[15px] leading-7 text-text sm:text-base">
+                  <li key={pick(bullet, 'en')} className="flex items-start gap-3.5 py-3 text-base leading-7 text-text sm:text-base">
                     <span aria-hidden className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-accent/70" />
                     <span>{pick(bullet, lang)}</span>
                   </li>
@@ -363,20 +363,20 @@ export default function MakrukStrategyGuidePage() {
           </section>
 
           {/* 6. Translation */}
-          <section className="border-b border-surface-hover/60 py-12">
+          <section className="border-b border-border py-12">
             <SectionHeading id="translation" title={pick(copy.translation.title, lang)} />
             <p className="mt-3 max-w-3xl text-base leading-8 text-text-dim">{pick(copy.translation.intro, lang)}</p>
             <div className="mt-7 overflow-x-auto">
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-surface-hover/60 text-left text-text-dim">
+                  <tr className="border-b border-border text-left text-text-dim">
                     <th className="py-2 pr-6 font-medium">{pick(copy.translation.chessHead, lang)}</th>
                     <th className="py-2 font-medium text-accent-text">{pick(copy.translation.makrukHead, lang)}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {copy.translation.rows.map((row) => (
-                    <tr key={pick(row.chess, 'en')} className="border-b border-surface-hover/40 align-top last:border-b-0">
+                    <tr key={pick(row.chess, 'en')} className="border-b border-border align-top last:border-b-0">
                       <td className="w-1/3 py-3 pr-6 text-text-dim">{pick(row.chess, lang)}</td>
                       <td className="py-3 text-text">{pick(row.makruk, lang)}</td>
                     </tr>
@@ -387,7 +387,7 @@ export default function MakrukStrategyGuidePage() {
 
             <div className="mt-10 grid gap-4 sm:grid-cols-4">
               {copy.phases.map((phase) => (
-                <div key={pick(phase.title, 'en')} className="border-t-2 border-surface-hover/70 pt-3">
+                <div key={pick(phase.title, 'en')} className="border-t-2 border-border pt-3">
                   <p className="text-sm font-semibold text-text-bright">{pick(phase.title, lang)}</p>
                   <p className="mt-1 text-sm leading-6 text-text-dim">{pick(phase.desc, lang)}</p>
                 </div>
@@ -396,7 +396,7 @@ export default function MakrukStrategyGuidePage() {
           </section>
 
           <section className="py-12">
-            <div className="flex flex-col items-start gap-5 rounded-xl border border-surface-hover/60 bg-surface-alt/60 px-6 py-7 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col items-start gap-5 rounded-xl border border-border bg-surface-alt/60 px-6 py-7 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="font-display text-xl font-bold tracking-tight text-text-bright">
                   {pick(copy.ctaTitle, lang)}
@@ -406,11 +406,11 @@ export default function MakrukStrategyGuidePage() {
               <div className="flex shrink-0 flex-wrap gap-3">
                 <a
                   href={routes.bot}
-                  className="button-accent-contrast inline-flex items-center rounded-md px-5 py-2.5 text-sm font-bold"
+                  className="button-accent-contrast inline-flex items-center px-5 py-2.5 text-sm font-bold"
                 >
                   {pick(copy.ctaPlay, lang)}
                 </a>
-                <a href={routes.puzzles} className="ui-btn-secondary inline-flex items-center rounded-md px-5 py-2.5 text-sm">
+                <a href={routes.puzzles} className="ui-btn-secondary inline-flex items-center px-5 py-2.5 text-sm">
                   {pick(copy.ctaPuzzles, lang)}
                 </a>
                 <a

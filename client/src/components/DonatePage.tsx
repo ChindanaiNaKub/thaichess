@@ -12,7 +12,7 @@ export default function DonatePage() {
         <h1 className="text-xl font-bold tracking-tight text-text-bright">{t('donate.title')}</h1>
         <div className="mt-4 max-w-sm space-y-4">
           <p className="text-sm leading-relaxed text-text-dim">{t('donate.desc')}</p>
-          <div className="inline-block border-2 border-surface-hover p-4">
+          <div className="inline-block border-2 border-border p-4">
             <PromptPayQr label={t('donate.qr_alt')} />
           </div>
         </div>

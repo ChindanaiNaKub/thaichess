@@ -51,7 +51,7 @@ export function InviteActionCard({ inviteCode, isSignedIn, busy, onSignIn, onAcc
         <button
           type="button"
           onClick={onSignIn}
-          className="mt-2 rounded-lg button-accent-contrast px-3 py-1.5 text-xs font-semibold"
+          className="mt-2 button-accent-contrast px-3 py-1.5 text-xs font-semibold"
         >
           {t('friends.signin')}
         </button>
@@ -74,7 +74,7 @@ export function InviteActionCard({ inviteCode, isSignedIn, busy, onSignIn, onAcc
         type="button"
         onClick={onAccept}
         disabled={busy}
-        className="mt-2 rounded-lg button-accent-contrast px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+        className="mt-2 button-accent-contrast px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
       >
         {t('friends.accept')}
       </button>
@@ -115,19 +115,19 @@ export function PendingInviteList({ invites, buildInviteLink, onCopy }: PendingI
   return (
     <ul className="mt-3 space-y-2">
       {invites.map(invite => (
-        <li key={invite.code} className="rounded-lg border border-surface-hover/70 bg-surface/60 p-2">
+        <li key={invite.code} className="rounded-lg border border-border bg-surface/60 p-2">
           <p className="text-xs text-text-dim">{t('friends.pending_hint')}</p>
           <div className="mt-1 flex gap-2">
             <input
               readOnly
               value={buildInviteLink(invite.code)}
               aria-label={t('friends.copy')}
-              className="min-w-0 flex-1 rounded border border-surface-hover bg-surface px-2 py-1 text-[11px] text-text-dim"
+              className="min-w-0 flex-1 rounded border border-border bg-surface px-2 py-1 text-micro text-text-dim"
             />
             <button
               type="button"
               onClick={() => onCopy(invite.code)}
-              className="ui-btn-secondary shrink-0 rounded px-2 py-1 text-[11px]"
+              className="ui-btn-secondary shrink-0 rounded px-2 py-1 text-micro"
             >
               {t('friends.copy')}
             </button>

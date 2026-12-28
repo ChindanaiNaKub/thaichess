@@ -79,11 +79,11 @@ export default function BoardSnapshot({
 
   return (
     <div
-      className={`relative aspect-square overflow-hidden rounded-[18px] bg-[#14100d] shadow-[0_10px_28px_rgba(0,0,0,0.16)] ${className ?? ''}`}
+      className={`relative aspect-square overflow-hidden rounded-board bg-[#14100d] shadow-[0_10px_28px_rgba(0,0,0,0.16)] ${className ?? ''}`}
       style={size ? { width: `${size}px`, height: `${size}px` } : undefined}
     >
       <div
-        className="relative grid h-full w-full grid-cols-8 overflow-hidden rounded-[18px]"
+        className="relative grid h-full w-full grid-cols-8 overflow-hidden rounded-board"
         style={{
           background: boardTheme.surfaceBackground,
           boxShadow: `inset 0 0 0 1px ${boardTheme.gridColor}`,

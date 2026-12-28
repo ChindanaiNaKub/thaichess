@@ -527,7 +527,7 @@ function usePuzzleStreakPageScreen() {
           {streakIdentityBadges.join(' · ')}
         </p>
       )}
-      <div className="mt-3 border-t border-surface-hover/70 pt-3">
+      <div className="mt-3 border-t border-border pt-3">
         <p className="text-sm leading-relaxed text-text-dim">{streakMessage}</p>
 
         {streakSubMessage && (
@@ -589,7 +589,7 @@ function usePuzzleStreakPageScreen() {
                   type="button"
                   onClick={handleStreakHint}
                   disabled={status !== 'playing' || !currentPuzzle}
-                  className="button-accent-contrast rounded-[0.6rem] px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
+                  className="button-accent-contrast px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {t('puzzle.hint')}
                 </button>
@@ -648,7 +648,7 @@ function usePuzzleStreakPageScreen() {
                     <button type="button"
                       onClick={handleStreakHint}
                       disabled={status !== 'playing' || !currentPuzzle}
-                      className="button-accent-contrast rounded-[0.6rem] px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
+                      className="button-accent-contrast px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {t('puzzle.hint')}
                     </button>
@@ -662,7 +662,7 @@ function usePuzzleStreakPageScreen() {
                       <button
                         type="button"
                         onClick={handleAdvanceStreak}
-                        className="button-accent-contrast rounded-[0.6rem] px-3 py-2 text-sm font-bold"
+                        className="button-accent-contrast px-3 py-2 text-sm font-bold"
                       >
                         {t('puzzle.next')} →
                       </button>

@@ -3,11 +3,11 @@ import type { TranslateFn } from './botGameHelpers';
 
 export function BotRecordLine({ stats, t }: { stats?: BotRecordStats; t: TranslateFn }) {
   if (!stats || stats.gamesCount === 0) {
-    return <span className="text-[0.7rem] text-text-dim">{t('bot.record_no_games_short')}</span>;
+    return <span className="text-eyebrow text-text-dim">{t('bot.record_no_games_short')}</span>;
   }
 
   return (
-    <span className="text-[0.7rem] font-medium text-text-dim">
+    <span className="text-eyebrow font-medium text-text-dim">
       {t('bot.record_card_line', {
         rate: stats.botWinRate,
         wins: stats.botWins,
@@ -20,8 +20,8 @@ export function BotRecordLine({ stats, t }: { stats?: BotRecordStats; t: Transla
 export function BotRecordPanel({ stats, t }: { stats?: BotRecordStats; t: TranslateFn }) {
   if (!stats || stats.gamesCount === 0) {
     return (
-      <div className="mt-4 rounded-xl border border-surface-hover/70 bg-surface/60 px-3 py-3">
-        <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('bot.record_title')}</div>
+      <div className="mt-4 rounded-xl border border-border bg-surface/60 px-3 py-3">
+        <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.record_title')}</div>
         <p className="mt-1 text-xs leading-5 text-text-dim">{t('bot.record_no_games')}</p>
       </div>
     );
@@ -41,13 +41,13 @@ export function BotRecordPanel({ stats, t }: { stats?: BotRecordStats; t: Transl
   ];
 
   return (
-    <div className="mt-4 rounded-xl border border-surface-hover/70 bg-surface/60 px-3 py-3">
-      <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('bot.record_title')}</div>
+    <div className="mt-4 rounded-xl border border-border bg-surface/60 px-3 py-3">
+      <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.record_title')}</div>
       <div className="mt-2 grid grid-cols-4 gap-2">
         {items.map((item) => (
           <div key={item.label} className="text-center">
             <div className="text-sm font-semibold text-text-bright">{item.value}</div>
-            <div className="mt-0.5 text-[0.65rem] leading-4 text-text-dim">{item.label}</div>
+            <div className="mt-0.5 text-micro leading-4 text-text-dim">{item.label}</div>
           </div>
         ))}
       </div>

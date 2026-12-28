@@ -23,7 +23,7 @@ export default function GuestWinConversion() {
       <a
         href={routes.login}
         data-testid="guest-win-conversion-cta"
-        className="mt-3 block rounded-lg button-accent-contrast px-3 py-2 text-center text-sm font-semibold"
+        className="mt-3 block button-accent-contrast px-3 py-2 text-center text-sm font-semibold"
       >
         {t('gameover.guest_win_cta')}
       </a>

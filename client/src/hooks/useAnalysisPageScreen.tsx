@@ -576,7 +576,7 @@ export function useAnalysisPageScreen() {
 
     return [{
       pos: analyzed.move.to,
-      icon: <ClassificationIcon classification={cls} className="h-[62%] w-[62%]" strokeWidth={2.4} />,
+      icon: <ClassificationIcon classification={cls} className="h-[62%] w-[62%]" strokeWidth={1.75} />,
       bgColor: getClassificationColor(cls),
     }];
   }, [analysis, currentPlyIndex, review.mode]);

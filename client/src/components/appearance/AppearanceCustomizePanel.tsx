@@ -35,7 +35,7 @@ export default function AppearanceCustomizePanel({
 
   return (
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
-      <div className="rounded-2xl border border-surface-hover bg-surface p-4">
+      <div className="rounded-card border border-border bg-surface p-4">
         <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-text-dim">
           {t('appearance.board_colors')}
         </h2>
@@ -58,7 +58,7 @@ export default function AppearanceCustomizePanel({
           />
         </div>
         {boardThemeId === 'custom' && (
-          <div className="mt-3 rounded-xl border border-surface-hover bg-surface-alt/70 px-3 py-2 text-xs text-text-dim">
+          <div className="mt-3 rounded-xl border border-border bg-surface-alt/70 px-3 py-2 text-xs text-text-dim">
             {t('appearance.grid_contrast')}: {' '}
             <span className="font-semibold text-text-bright">{boardTheme.validation.gridContrast.toFixed(2)}:1</span>
             {' · '}
@@ -68,7 +68,7 @@ export default function AppearanceCustomizePanel({
         )}
       </div>
 
-      <div className="rounded-2xl border border-surface-hover bg-surface p-4">
+      <div className="rounded-card border border-border bg-surface p-4">
         <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-text-dim">
           {t('appearance.piece_colors')}
         </h2>
@@ -90,12 +90,12 @@ export default function AppearanceCustomizePanel({
         <p className="mt-3 text-xs text-text-dim">{t('appearance.piece_colors_sprite_hint')}</p>
       </div>
 
-      <div className="rounded-2xl border border-surface-hover bg-surface p-4 sm:col-span-2">
+      <div className="rounded-card border border-border bg-surface p-4 sm:col-span-2">
         <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-text-dim">
           {t('appearance.display_options')}
         </h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-surface-hover bg-surface-alt/60 px-3 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
             <div>
               <div className="text-sm font-medium text-text-bright">{t('appearance.show_coordinates')}</div>
               <div className="mt-0.5 text-xs text-text-dim">{t('appearance.show_coordinates_desc')}</div>
@@ -113,7 +113,7 @@ export default function AppearanceCustomizePanel({
               />
             </button>
           </div>
-          <div className="rounded-xl border border-surface-hover bg-surface-alt/60 px-3 py-3">
+          <div className="rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
             <div className="flex items-center justify-between gap-3">
               <div className="text-sm font-medium text-text-bright">{t('appearance.piece_size')}</div>
               <span className="font-mono text-xs text-text-dim">{pieceScale}%</span>

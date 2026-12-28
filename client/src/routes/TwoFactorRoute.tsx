@@ -53,7 +53,7 @@ export default function TwoFactorRoute() {
 
   return (
     <main id="main-content" className="min-h-screen bg-surface px-4 py-12">
-      <div className="mx-auto max-w-md rounded-3xl border border-surface-hover/60 bg-surface-alt p-6 shadow-[0_24px_80px_rgba(0,0,0,0.22)] sm:p-8">
+      <div className="mx-auto max-w-md rounded-panel border border-border bg-surface-alt p-6 shadow-overlay sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary-light">
           {t('two_factor.eyebrow')}
         </p>
@@ -69,7 +69,7 @@ export default function TwoFactorRoute() {
             <span className="mb-2 block text-sm font-medium text-text-bright">{label}</span>
             <input
               autoComplete="one-time-code"
-              className="w-full rounded-xl border border-surface-hover bg-surface px-4 py-3 text-text-bright outline-none transition-colors placeholder:text-text-dim/70 focus:border-primary"
+              className="ui-input"
               inputMode={mode === 'totp' ? 'numeric' : 'text'}
               onChange={(event) => setCode(event.target.value)}
               placeholder={mode === 'totp' ? '123456' : 'XXXX-XXXX'}
@@ -80,7 +80,7 @@ export default function TwoFactorRoute() {
           <label className="flex items-center gap-3 text-sm text-text-bright">
             <input
               checked={trustDevice}
-              className="h-4 w-4 rounded border border-surface-hover bg-surface"
+              className="ui-checkbox"
               onChange={(event) => setTrustDevice(event.target.checked)}
               type="checkbox"
             />

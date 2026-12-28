@@ -5,7 +5,7 @@ export default function Footer() {
   const { t } = useTranslation();
 
   return (
-    <footer className="border-t border-surface-hover/70 bg-surface-alt/80 py-8 px-4">
+    <footer className="border-t border-border bg-surface-alt/80 py-8 px-4">
       <div className="mx-auto max-w-3xl">
         <p className="text-center text-xs leading-relaxed text-text-dim">
           {t('footer.support_desc')}{' '}

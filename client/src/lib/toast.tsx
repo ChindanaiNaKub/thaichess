@@ -93,7 +93,7 @@ function ToastContainer({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id
 const toastSurfaceClass: Record<ToastType, string> = {
   success: 'border-success/30 bg-success/10 text-success',
   error: 'border-danger/30 bg-danger/10 text-danger',
-  info: 'border-surface-hover/80 bg-surface-alt text-text-bright',
+  info: 'border-border bg-surface-alt text-text-bright',
 };
 
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string) => void }) {

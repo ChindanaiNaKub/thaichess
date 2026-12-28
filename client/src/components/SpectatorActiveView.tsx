@@ -88,13 +88,13 @@ export function SpectatorActiveView({
         onHome={onHome}
         headerMeta={
           <>
-            <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-primary-light">
+            <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-eyebrow font-semibold uppercase tracking-eyebrow text-primary-light">
               {t('game.spectator_mode')}
             </span>
-            <span className={`rounded-full px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] ${
+            <span className={`rounded-full px-2.5 py-1 text-eyebrow font-semibold uppercase tracking-eyebrow ${
               gameState.status === 'playing'
                 ? 'border border-danger/25 bg-danger/10 text-danger'
-                : 'border border-surface-hover bg-surface text-text-dim'
+                : 'border border-border bg-surface text-text-dim'
             }`}>
               <span className="inline-flex items-center gap-1.5">
                 <span className={`h-2 w-2 rounded-full ${gameState.status === 'playing' ? 'bg-danger animate-pulse' : 'bg-text-dim/50'}`} />
@@ -111,7 +111,7 @@ export function SpectatorActiveView({
                 {copied ? t('game.copied') : t('game.share')}
               </button>
               {gameId ? (
-                <div className="px-3 py-2 text-[0.7rem] uppercase tracking-[0.16em] text-text-dim">
+                <div className="px-3 py-2 text-eyebrow uppercase tracking-[0.16em] text-text-dim">
                   {t('game.game_label')}{' '}
                   <span className="font-mono normal-case tracking-normal text-text-bright">{gameId}</span>
                 </div>
@@ -173,12 +173,12 @@ export function SpectatorActiveView({
         boardCaption={<BoardActionCaption caption={actionCaption} />}
         toolbar={
           <>
-            <span className="rounded-full border border-surface-hover bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal">
+            <span className="rounded-full border border-border bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal">
               {t('game.read_only')}
             </span>
             <button type="button"
               onClick={() => setBoardOrientation((current) => current === 'white' ? 'black' : 'white')}
-              className="rounded-full border border-surface-hover bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal transition-colors hover:text-text-bright"
+              className="rounded-full border border-border bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal transition-colors hover:text-text-bright"
             >
               {t('game.flip_board')}
             </button>
@@ -186,36 +186,36 @@ export function SpectatorActiveView({
         }
         sidePanel={
           <>
-            <div className="rounded-xl border border-surface-hover bg-surface-alt/90 px-4 py-3 shadow-[0_12px_28px_rgba(0,0,0,0.14)]">
+            <div className="rounded-xl border border-border bg-surface-alt/90 px-4 py-3 shadow-[0_12px_28px_rgba(0,0,0,0.14)]">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary-light">
+                  <div className="text-micro font-semibold uppercase tracking-eyebrow text-primary-light">
                     {t('game.spectator_mode')}
                   </div>
                   <div className="mt-1 text-lg font-bold text-text-bright">{t('game.watching_live_game')}</div>
                   <p className="mt-1 text-sm text-text-dim">{t('game.spectator_desc')}</p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                <span className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-eyebrow ${
                   gameState.status === 'playing'
                     ? 'border border-danger/25 bg-danger/10 text-danger'
-                    : 'border border-surface-hover bg-surface text-text-dim'
+                    : 'border border-border bg-surface text-text-dim'
                 }`}>
                   {gameState.status === 'playing' ? t('game.live_now') : t('game.final_position')}
                 </span>
               </div>
 
-              <div className="mt-3 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.18em] text-text-dim">
-                <span className="rounded-full border border-surface-hover bg-surface px-2.5 py-1">
+              <div className="mt-3 flex flex-wrap gap-2 text-micro uppercase tracking-eyebrow text-text-dim">
+                <span className="rounded-full border border-border bg-surface px-2.5 py-1">
                   {gameState.rated ? t('game.rated') : t('game.casual')}
                 </span>
-                <span className="rounded-full border border-surface-hover bg-surface px-2.5 py-1">
+                <span className="rounded-full border border-border bg-surface px-2.5 py-1">
                   {boardOrientation === 'white' ? t('game.white_perspective') : t('game.black_perspective')}
                 </span>
               </div>
             </div>
 
             {!gameState.gameOver && (
-              <div className="rounded-xl border border-surface-hover bg-surface-alt/90 px-4 py-3 text-sm text-text-dim">
+              <div className="rounded-xl border border-border bg-surface-alt/90 px-4 py-3 text-sm text-text-dim">
                 <div className="font-semibold text-text-bright">{t('game.spectator_controls_hidden')}</div>
                 <div className="mt-1">{t('game.live_position_locked')}</div>
               </div>
@@ -233,7 +233,7 @@ export function SpectatorActiveView({
             />
 
             {gameState.gameOver && gameState.moveHistory.length > 0 && (
-              <div className="text-center text-[11px] text-text-dim">
+              <div className="text-center text-micro text-text-dim">
                 {t('game.nav_hint')}
               </div>
             )}

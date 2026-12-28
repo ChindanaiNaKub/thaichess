@@ -114,7 +114,7 @@ function PlayerIdentity({ data }: { data: GameShareCardData }) {
 
   return (
     <div className="max-w-[420px]">
-      <div className="text-[11px] uppercase tracking-[0.24em] text-[#aa9888]">{t('sharecard.player_label')}</div>
+      <div className="text-micro uppercase tracking-[0.24em] text-[#aa9888]">{t('sharecard.player_label')}</div>
       <div className="mt-5 truncate text-[56px] font-semibold leading-[0.9] text-[#fff6ed]">{data.userName}</div>
       <div className="mt-4 text-[22px] leading-[1.18] text-[#d8c7b8]">
         {t('sharecard.versus', { opponent: data.opponentName })}
@@ -195,17 +195,17 @@ function RatingHero({
       {data.ratingChange && (
         <div className="mt-5 flex items-end gap-6 text-[#eadbcc]">
           <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-[#a89686]">{t('sharecard.before')}</div>
+            <div className="text-[10px] uppercase tracking-eyebrow text-[#a89686]">{t('sharecard.before')}</div>
             <div className="mt-2 text-[28px] leading-none">{data.ratingChange.before}</div>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-[#a89686]">{t('sharecard.delta')}</div>
+            <div className="text-[10px] uppercase tracking-eyebrow text-[#a89686]">{t('sharecard.delta')}</div>
             <div className="mt-2 text-[32px] font-semibold leading-none">
               {data.ratingChange.delta >= 0 ? '+' : ''}{data.ratingChange.delta}
             </div>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-[#a89686]">{t('sharecard.after')}</div>
+            <div className="text-[10px] uppercase tracking-eyebrow text-[#a89686]">{t('sharecard.after')}</div>
             <div className="mt-2 text-[28px] leading-none">{data.ratingChange.after}</div>
           </div>
         </div>
@@ -224,7 +224,7 @@ function BoardStage({
   return (
     <div className="flex flex-col items-center justify-center">
       <div className="flex w-full max-w-[320px] items-center justify-between">
-        <div className="text-[11px] uppercase tracking-[0.24em] text-[#aa9888]">{t('sharecard.final_position')}</div>
+        <div className="text-micro uppercase tracking-[0.24em] text-[#aa9888]">{t('sharecard.final_position')}</div>
       </div>
       <div className="mt-4">
         <BoardSnapshot

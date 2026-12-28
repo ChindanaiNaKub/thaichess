@@ -48,14 +48,14 @@ function MobileMenuSection({
   );
 
   return (
-    <div id="mobile-site-menu" className="border-t border-surface-hover/60 bg-surface-alt/95 sm:hidden">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4">
+    <div id="mobile-site-menu" className="border-t border-border bg-surface-alt/95 sm:hidden">
+      <div className="ui-page flex flex-col gap-3 py-4">
         {active !== undefined && (
           <nav className="flex flex-col gap-2" aria-label={t('header.menu')}>
             <button
               type="button"
               onClick={() => onNavigate(`${routes.quickPlay}?autostart=1`)}
-              className="button-accent-contrast w-full rounded-lg px-4 py-3 text-sm font-bold"
+              className="button-accent-contrast w-full px-4 py-3 text-sm font-bold"
             >
               {t('home.quick_play')}
             </button>
@@ -73,7 +73,7 @@ function MobileMenuSection({
               {t('nav.bot')}
             </button>
 
-            <div className="overflow-hidden rounded-lg border border-surface-hover/70">
+            <div className="overflow-hidden rounded-lg border border-border">
               <button
                 type="button"
                 onClick={() => setMobileMoreOpen((open) => !open)}
@@ -86,7 +86,7 @@ function MobileMenuSection({
                 </span>
               </button>
               {mobileMoreOpen && (
-                <div className="grid gap-1 border-t border-surface-hover/60 bg-surface-alt p-2">
+                <div className="grid gap-1 border-t border-border bg-surface-alt p-2">
                   {mobileNavItem('puzzles', routes.puzzleRandom, t('nav.puzzles_random'))}
                   {mobileNavItem('puzzles', routes.puzzleStreak, t('nav.puzzles_streak'))}
                   {mobileNavItem('watch', routes.watch, t('nav.watch'))}
@@ -223,8 +223,8 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
   const editorPath = `${routes.analysisRoot}?mode=editor`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-surface-hover/60 bg-surface-alt/95 sm:bg-surface-alt/88">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface-alt/95 sm:bg-surface-alt/88">
+      <div className="ui-page flex h-14 items-center justify-between">
         <div className="flex items-center gap-3">
           <button type="button"
             onClick={() => handleNavigate('/')}
@@ -236,7 +236,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
             </span>
           </button>
           {subtitle && (
-            <span className="text-text-dim text-sm hidden sm:inline border-l border-surface-hover pl-3 ml-1">
+            <span className="text-text-dim text-sm hidden sm:inline border-l border-border pl-3 ml-1">
               {subtitle}
             </span>
           )}
@@ -255,7 +255,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                 {navItem('puzzles', routes.puzzles, t('nav.puzzles'))}
                 {puzzleMenuOpen && (
                   <div className="absolute left-0 top-full z-50 min-w-[200px] pt-2">
-                    <div className="overflow-hidden rounded-xl border border-surface-hover bg-surface-alt shadow-xl">
+                    <div className="overflow-hidden rounded-xl border border-border bg-surface-alt shadow-xl">
                       {dropdownMenuItem('daily', routes.dailyPuzzle, t('nav.puzzles_daily'))}
                       {dropdownMenuItem('practice', routes.puzzles, t('nav.puzzles_practice'))}
                       {dropdownMenuItem('random', routes.puzzleRandom, t('nav.puzzles_random'))}
@@ -272,7 +272,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                 {navItem('tools', editorPath, t('nav.tools'))}
                 {toolsMenuOpen && (
                   <div className="absolute left-0 top-full z-50 min-w-[200px] pt-2">
-                    <div className="overflow-hidden rounded-xl border border-surface-hover bg-surface-alt shadow-xl">
+                    <div className="overflow-hidden rounded-xl border border-border bg-surface-alt shadow-xl">
                       {dropdownMenuItem('watch', routes.watch, t('nav.watch'))}
                       {dropdownMenuItem('editor', editorPath, t('nav.tools_editor'))}
                       {dropdownMenuItem('analysis', routes.analysisRoot, t('nav.tools_analysis'))}

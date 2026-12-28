@@ -46,7 +46,7 @@ export default function StreakReminderSetting() {
   if (!settings) return null;
 
   return (
-    <section className="space-y-3 border-t border-surface-hover/70 pt-8" data-testid="streak-reminder-setting">
+    <section className="space-y-3 border-t border-border pt-8" data-testid="streak-reminder-setting">
       <h2 className="text-xl font-bold text-text-bright">{t('account.reminder_title')}</h2>
       <p className="max-w-2xl text-sm leading-6 text-text-dim">{t('account.reminder_desc')}</p>
       <label className="flex cursor-pointer items-center gap-2 text-sm text-text-bright">
@@ -67,7 +67,7 @@ export default function StreakReminderSetting() {
             onChange={(event) => {
               void save({ ...settings, hour: Number(event.target.value) });
             }}
-            className="rounded-lg border border-surface-hover bg-surface px-2 py-1 text-sm text-text-bright"
+            className="rounded-lg border border-border bg-surface px-2 py-1 text-sm text-text-bright"
           >
             {Array.from({ length: 24 }, (_, hour) => (
               <option key={hour} value={hour}>

@@ -47,7 +47,7 @@ export default function QuickPlaySearchingPanel({
             <button
               type="button"
               onClick={onPlayBot}
-              className="button-accent-contrast rounded-lg px-4 py-2 text-sm font-bold"
+              className="button-accent-contrast px-4 py-2 text-sm font-bold"
             >
               {t('quick.play_bot_now')}
             </button>

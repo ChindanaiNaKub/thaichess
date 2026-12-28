@@ -85,7 +85,7 @@ export default function FeedbackMessagesPage() {
         px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors duration-150
         ${filter === type
           ? 'bg-primary text-white shadow-sm'
-          : 'bg-surface-alt border border-surface-hover text-text-dim hover:text-text-bright hover:bg-surface-hover'
+          : 'bg-surface-alt border border-border text-text-dim hover:text-text-bright hover:bg-surface-hover'
         }
       `}
     >
@@ -132,7 +132,7 @@ export default function FeedbackMessagesPage() {
                 return (
                   <div
                     key={item.id}
-                    className="bg-surface-alt rounded-xl border border-surface-hover p-4 hover:border-surface-hover/80 transition-colors duration-150 cursor-pointer"
+                    className="bg-surface-alt rounded-xl border border-border p-4 hover:border-border transition-colors duration-150 cursor-pointer"
                   >
                     <button
                       type="button"
@@ -150,7 +150,7 @@ export default function FeedbackMessagesPage() {
                         </p>
 
                         {isExpanded && (
-                          <div className="mt-3 pt-3 border-t border-surface-hover/50 space-y-1.5">
+                          <div className="mt-3 pt-3 border-t border-border space-y-1.5">
                             <div className="flex items-center gap-2 text-xs text-text-dim">
                               <span className="font-medium">{t('feedback_page.detail_page')}:</span>
                               <span className="font-mono">{item.page || '—'}</span>
@@ -192,7 +192,7 @@ export default function FeedbackMessagesPage() {
                 <button type="button"
                   onClick={() => setPage(p => Math.max(0, p - 1))}
                   disabled={page === 0}
-                  className="px-3 py-1.5 bg-surface-alt border border-surface-hover rounded text-sm disabled:opacity-30 hover:bg-surface-hover transition-colors text-text"
+                  className="px-3 py-1.5 bg-surface-alt border border-border rounded text-sm disabled:opacity-30 hover:bg-surface-hover transition-colors text-text"
                 >
                   ← {t('games.prev')}
                 </button>
@@ -202,7 +202,7 @@ export default function FeedbackMessagesPage() {
                 <button type="button"
                   onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
                   disabled={page >= totalPages - 1}
-                  className="px-3 py-1.5 bg-surface-alt border border-surface-hover rounded text-sm disabled:opacity-30 hover:bg-surface-hover transition-colors text-text"
+                  className="px-3 py-1.5 bg-surface-alt border border-border rounded text-sm disabled:opacity-30 hover:bg-surface-hover transition-colors text-text"
                 >
                   {t('games.next')} →
                 </button>

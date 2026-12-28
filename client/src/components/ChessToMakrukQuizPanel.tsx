@@ -23,7 +23,7 @@ function getOptionClass(selected: boolean, showCorrect: boolean, showWrong: bool
   if (showCorrect) return 'border-emerald-400/60 bg-emerald-400/10 text-emerald-200';
   if (showWrong) return 'border-red-400/60 bg-red-400/10 text-red-200';
   if (selected) return 'border-accent/60 bg-accent/10 text-text-bright';
-  return 'border-surface-hover/70 bg-surface/60 text-text hover:border-accent/35 hover:bg-surface-hover/40';
+  return 'border-border bg-surface/60 text-text hover:border-accent/35 hover:bg-surface-hover/40';
 }
 
 export default function ChessToMakrukQuizPanel({
@@ -53,8 +53,8 @@ export default function ChessToMakrukQuizPanel({
               <span
                 aria-hidden
                 className={[
-                  'flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[11px] font-bold',
-                  selected ? 'border-accent bg-accent text-surface' : 'border-surface-hover bg-surface',
+                  'flex h-5 w-5 shrink-0 items-center justify-center rounded border text-micro font-bold',
+                  selected ? 'border-accent bg-accent text-surface' : 'border-border bg-surface',
                 ].join(' ')}
               >
                 {selected ? '✓' : ''}
@@ -70,7 +70,7 @@ export default function ChessToMakrukQuizPanel({
           type="button"
           onClick={onCheckQuiz}
           disabled={quizSelected.size === 0 || quizResult === 'success'}
-          className="button-accent-contrast rounded-md px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
+          className="button-accent-contrast px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
         >
           {quizResult === 'error' ? copy.quizTryAgain : copy.quizCheck}
         </button>
