@@ -1,4 +1,4 @@
-import { Flame } from 'lucide-react';
+import { Flame } from './icons';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../lib/i18n';
 import { useDailyStreak } from '../lib/dailyStreak';
