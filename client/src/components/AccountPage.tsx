@@ -8,6 +8,7 @@ import { authClient } from '../lib/authClient';
 import { useTranslation } from '../lib/i18n';
 import { AccountSecondaryAction } from './AccountSecondaryAction';
 import { DeleteAccountSection } from './DeleteAccountSection';
+import DailyStreakSetting from './DailyStreakSetting';
 import { usePuzzleProgressSummary } from '../lib/puzzleProgress';
 import { puzzleRoute, routes } from '../lib/routes';
 import { getPublicPuzzleTitle } from './PuzzleShared';
@@ -528,6 +529,8 @@ function useAccountPageScreen() {
               </div>
             </div>
           </section>
+
+          <DailyStreakSetting />
 
           {underStress && (
             <div className="max-w-sm space-y-2">
