@@ -1,6 +1,6 @@
 import { Board, Piece, PieceColor, Position, Move, GameState } from './types';
 import {
-  getLegalMoves, makeMove, getAllLegalMoves, getAllPieces, isInCheck,
+  getLegalMoves, makeMove, getAllLegalMoves, getAllPieces, getCheckStatus, isInCheck,
   createInitialBoard, createInitialGameState, getBoardAtMove,
 } from './engine';
 import type { AnalysisPositionSnapshot, EngineStats, PositionAnalysisResult } from './engineAdapter';
@@ -64,32 +64,19 @@ const ACCURACY_OFFSET = 3.1669;
 const WIN_PERCENT_CP_CLAMP = 1000;
 
 
-function countMobility(board: Board, color: PieceColor): number {
+function getMobilityAndPressure(board: Board, color: PieceColor): { mobility: number; pressure: number } {
   let mobility = 0;
-  const pieces = getAllPieces(board, color);
-
-  for (const { pos } of pieces) {
-    mobility += getLegalMoves(board, pos).length;
-  }
-
-  return mobility;
-}
-
-function getCapturePressure(board: Board, color: PieceColor): number {
   let pressure = 0;
-  const pieces = getAllPieces(board, color);
 
-  for (const { pos } of pieces) {
-    const legalMoves = getLegalMoves(board, pos);
-    for (const move of legalMoves) {
-      const captured = board[move.row][move.col];
-      if (captured && captured.color !== color) {
-        pressure += PIECE_VALUES[captured.type];
-      }
+  for (const { to } of getAllLegalMoves(board, color)) {
+    mobility += 1;
+    const captured = board[to.row][to.col];
+    if (captured && captured.color !== color) {
+      pressure += PIECE_VALUES[captured.type];
     }
   }
 
-  return pressure;
+  return { mobility, pressure };
 }
 
 export function evaluatePosition(board: Board, perspective: PieceColor): number {
@@ -134,12 +121,14 @@ export function evaluatePosition(board: Board, perspective: PieceColor): number 
   }
 
   const opponent = perspective === 'white' ? 'black' : 'white';
-  const perspectiveMobility = countMobility(board, perspective);
-  const opponentMobility = countMobility(board, opponent);
+  const perspectiveStats = getMobilityAndPressure(board, perspective);
+  const opponentStats = getMobilityAndPressure(board, opponent);
+  const perspectiveMobility = perspectiveStats.mobility;
+  const opponentMobility = opponentStats.mobility;
   score += (perspectiveMobility - opponentMobility) * 4;
 
-  const perspectivePressure = getCapturePressure(board, perspective);
-  const opponentPressure = getCapturePressure(board, opponent);
+  const perspectivePressure = perspectiveStats.pressure;
+  const opponentPressure = opponentStats.pressure;
   score += (perspectivePressure - opponentPressure) * 0.12;
 
   const materialLead = perspective === 'white'
@@ -149,8 +138,9 @@ export function evaluatePosition(board: Board, perspective: PieceColor): number 
     score += perspectiveMobility * 2;
   }
 
-  if (isInCheck(board, opponent)) score += 50;
-  if (isInCheck(board, perspective)) score -= 50;
+  const checkStatus = getCheckStatus(board);
+  if (opponent === 'white' ? checkStatus.white : checkStatus.black) score += 50;
+  if (perspective === 'white' ? checkStatus.white : checkStatus.black) score -= 50;
 
   return Math.round(score);
 }
