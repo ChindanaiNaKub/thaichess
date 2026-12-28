@@ -11,14 +11,18 @@ export default function AwardsSection() {
   const earnedCount = data.awards.filter(award => award.earned).length;
 
   return (
-    <section className="space-y-4 border-t border-border pt-8" data-testid="awards-section">
+    <section
+      id="account-awards"
+      className="ui-card scroll-mt-24 space-y-4 p-5 sm:p-6"
+      data-testid="awards-section"
+    >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-text-bright">{t('awards.title')}</h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-text-dim">{t('awards.desc')}</p>
         </div>
         <span
-          className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-dim"
+          className="ui-chip"
           data-testid="awards-summary"
         >
           {t('awards.summary', { earned: earnedCount, total: data.awards.length })}
