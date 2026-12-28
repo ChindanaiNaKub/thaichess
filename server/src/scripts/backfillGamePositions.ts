@@ -104,6 +104,12 @@ async function backfill() {
       const insertSql = `
         INSERT INTO game_positions (game_id, ply, position_hash, move_uci, result, white_rating, black_rating)
         VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(game_id, ply) DO UPDATE SET
+          position_hash = excluded.position_hash,
+          move_uci = excluded.move_uci,
+          result = excluded.result,
+          white_rating = excluded.white_rating,
+          black_rating = excluded.black_rating
       `;
 
       const transaction = await db.transaction('write');
