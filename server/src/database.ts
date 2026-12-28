@@ -16,14 +16,12 @@ export {
   INITIAL_USER_RATING,
   getLeaderboard,
   getLeaderboardCount,
-  createLoginCode,
   getLoginCodeByEmail,
-  markLoginCodeAttempt,
-  consumeLoginCode,
   upsertUserByEmail,
   getUserByEmail,
   getUserById,
   updateUsername,
+  updateUserAvatar,
   getUsernameChangeCooldown,
   createSession,
   cleanupExpiredSessions,
@@ -99,3 +97,71 @@ export {
   mergeCompletedPuzzles,
   type PuzzleProgressRecord,
 } from './database/puzzleProgress';
+
+export {
+  getDailyStreakRecord,
+  qualifyDailyStreak,
+  setDailyStreakHidden,
+  markDailyPuzzleSolved,
+  getDailyPuzzleCompletions,
+  type DailyStreakRecord,
+  type DailyPuzzleCompletion,
+} from './database/dailyHabits';
+
+export { getAwardStats } from './database/awards';
+
+export {
+  createFriendStreakInvite,
+  getFriendStreakByInviteCode,
+  acceptFriendStreakInvite,
+  listFriendStreaksForUser,
+  getFriendStreakById,
+  advanceFriendStreaksForUser,
+  type FriendStreakRecord,
+  type AcceptFriendStreakResult,
+} from './database/friendStreaks';
+
+export {
+  getCampByOwner,
+  getCampById,
+  createCamp,
+  updateCampProfile,
+  updateCampLeague,
+  setCampSpecialization,
+  recordCampDailyBout,
+  listOtherCampsInDivision,
+  recordCampBout,
+  listCampBouts,
+  listFeaturedCampBouts,
+  createCampFixtures,
+  listCampFixtures,
+  getCampFixtureById,
+  markCampFixturePlayed,
+  getDivisionStandings,
+  listCampPointLedger,
+  addCampSitePoints,
+  deductCampSitePoints,
+  getCampFixtureBet,
+  listCampFixtureBets,
+  createCampFixtureBet,
+  settleCampFixtureBet,
+  type CampPointLedgerRecord,
+  type CampFixtureBetRecord,
+  type CampRecord,
+  type CampBoutRecord,
+  type CampFeaturedBoutRecord,
+  type CampBoutMode,
+  type CampFixtureRecord,
+  type CampStandingRow,
+  type StoredCampBoutReport,
+} from './database/camps';
+
+export {
+  getStreakReminderRecord,
+  setStreakReminderSettings,
+  listStreakReminderCandidates,
+  markStreakReminderSent,
+  getDefaultStreakReminderSettings,
+  type StreakReminderRecord,
+  type StreakReminderCandidate,
+} from './database/streakReminders';

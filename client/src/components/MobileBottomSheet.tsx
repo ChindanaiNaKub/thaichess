@@ -3,6 +3,7 @@ import type { BotPersona } from '@shared/botPersonas';
 import type { PieceColor } from '@shared/types';
 import BotAvatar from './BotAvatar';
 import PieceSVG from './PieceSVG';
+import { getBotTranslation } from './botGameHelpers';
 
 interface MobileBottomSheetProps {
   bot: BotPersona;
@@ -81,7 +82,7 @@ export default function MobileBottomSheet({
         transform: `translateY(${isExpanded ? dragY : Math.max(dragY, 0)}px)`,
       }}
     >
-      <div className="rounded-t-3xl border-x border-t border-surface-hover bg-surface/95 backdrop-blur-lg">
+      <div className="rounded-t-3xl border-x border-t border-border bg-surface/95 backdrop-blur-lg">
         <button
           type="button"
           className="flex w-full cursor-grab flex-col items-center border-0 bg-transparent pb-2 pt-3 active:cursor-grabbing"
@@ -107,9 +108,9 @@ export default function MobileBottomSheet({
             />
             <div className="min-w-0 flex-1">
               <h3 className="text-xl font-bold text-text-bright">{bot.name}</h3>
-              <p className="truncate text-sm text-text-dim">{bot.title}</p>
+              <p className="truncate text-sm text-text-dim">{getBotTranslation(t, bot.id, 'title') || bot.title}</p>
               <div className="mt-1">
-                <span className="rounded-full border border-surface-hover bg-surface px-2 py-0.5 text-xs font-semibold text-text-dim">{levelLabel}</span>
+                <span className="ui-chip">{levelLabel}</span>
               </div>
             </div>
           </div>
@@ -148,7 +149,7 @@ export default function MobileBottomSheet({
             type="button"
             onClick={onPlay}
             data-testid="start-game-button"
-            className="button-accent-contrast flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-bold"
+            className="button-accent-contrast flex w-full items-center justify-center gap-2 px-6 py-4 text-lg font-bold"
           >
             <span aria-hidden="true">▶</span>
             <span>{t('bot.start')}</span>
@@ -161,12 +162,12 @@ export default function MobileBottomSheet({
           }`}
         >
           {isExpanded ? (
-          <div className="border-t border-surface-hover/50 px-5 pb-6 pt-4">
+          <div className="border-t border-border px-5 pb-6 pt-4">
             <p className="mb-3 text-base font-medium italic text-text">
               "{botTranslation.hook || bot.personalityHook}"
             </p>
             <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-text-dim">
-              <span className="rounded-full border border-surface-hover bg-surface px-2 py-0.5 font-semibold">{difficultyLabel}</span>
+              <span className="rounded-full border border-border bg-surface px-2 py-0.5 font-semibold">{difficultyLabel}</span>
               <span>{estimatedEloLabel}</span>
             </div>
             <p className="mb-3 text-xs leading-5 text-text-dim">{t('bot.estimated_elo_note')}</p>
@@ -174,20 +175,20 @@ export default function MobileBottomSheet({
 
             <div className="mb-4 space-y-3">
               <div>
-                <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('bot.opening_preference')}</div>
+                <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.opening_preference')}</div>
                 <div className="mt-1 text-sm text-text">{botTranslation.opening || bot.openingPreference}</div>
               </div>
               <div>
-                <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('bot.signature_style')}</div>
+                <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.signature_style')}</div>
                 <div className="mt-1 text-sm text-text">{botTranslation.signature || bot.signatureStyle}</div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('bot.tactical_bias')}</div>
+                  <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.tactical_bias')}</div>
                   <div className="mt-1 text-sm text-text">{botTranslation.tactical || bot.tacticalBias}</div>
                 </div>
                 <div>
-                  <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('bot.strategic_weakness')}</div>
+                  <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.strategic_weakness')}</div>
                   <div className="mt-1 text-sm text-text">{botTranslation.weakness || bot.strategicWeakness}</div>
                 </div>
               </div>
@@ -195,14 +196,14 @@ export default function MobileBottomSheet({
 
             <div className="mb-4 flex flex-wrap gap-1.5">
               {bot.personalityTraits.map((trait) => (
-                <span key={trait} className="rounded-full border border-surface-hover bg-surface px-2 py-1 text-xs text-text-dim">
+                <span key={trait} className="ui-chip">
                   {t(`bot.trait.${trait}`) || trait}
                 </span>
               ))}
             </div>
 
             <div className="mb-4">
-              <div className="mb-2 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('bot.dialogue_preview')}</div>
+              <div className="mb-2 text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.dialogue_preview')}</div>
               <p className="text-sm italic text-text">"{setupIntroPreview}"</p>
               <p className="mt-2 text-xs text-text-dim">{botTranslation.chatStyle || bot.chatStyle}</p>
             </div>
@@ -210,7 +211,7 @@ export default function MobileBottomSheet({
             <button
               type="button"
               onClick={onBack}
-              className="w-full rounded-xl border border-surface-hover bg-surface-alt/85 px-6 py-3 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
+              className="w-full rounded-xl border border-border bg-surface-alt/85 px-6 py-3 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
             >
               {t('common.back_home')}
             </button>

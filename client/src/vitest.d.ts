@@ -3,9 +3,9 @@
 import 'vitest';
 
 declare module 'vitest' {
-  interface Matchers<R = any> {
+  interface Matchers<R = unknown> {
     toBeInTheDocument(): R;
-    toHaveAttribute(name: string, value?: any): R;
+    toHaveAttribute(name: string, value?: string | RegExp | number): R;
     toHaveClass(...classNames: string[]): R;
     toHaveStyle(style: Partial<CSSStyleDeclaration>): R;
     toHaveTextContent(text: string | RegExp): R;
@@ -20,6 +20,6 @@ declare module 'vitest' {
     toBeDisabled(): R;
     toContainElement(element: HTMLElement | null): R;
     toHaveFocus(): R;
-    toHaveFormValues(expectedValues: Record<string, any>): R;
+    toHaveFormValues(expectedValues: Record<string, unknown>): R;
   }
 }

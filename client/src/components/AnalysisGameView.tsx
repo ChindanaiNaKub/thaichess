@@ -98,7 +98,7 @@ export function AnalysisGameView({
 
   return (
     <div data-testid="analysis-game-view" className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>
-      <Header subtitle={t('analysis.title')} />
+      <Header subtitle={t('game.show_review')} />
 
       <main id="main-content" className="flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
         <div className="grid w-full max-w-[1400px] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(30rem,36rem)] xl:grid-cols-[minmax(0,1fr)_38rem] lg:items-start">
@@ -109,7 +109,7 @@ export function AnalysisGameView({
 
             <div className="flex flex-col items-center gap-2 flex-1 min-w-0">
               {/* View controls */}
-              <div className="flex items-center gap-2 text-sm w-full justify-between rounded-lg border border-surface-hover bg-surface-alt/80 px-2.5 py-1.5">
+              <div className="flex items-center gap-2 text-sm w-full justify-between rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5">
                 <div className="flex items-center gap-2">
                   <span className="text-text-dim text-xs">{t('local.view_as')}</span>
                   <button type="button"
@@ -153,10 +153,10 @@ export function AnalysisGameView({
               </BoardErrorBoundary>
 
               {/* Nav buttons */}
-              <div className="flex items-center justify-center gap-1 rounded-lg border border-surface-hover bg-surface-alt/80 px-2 py-1.5">
+              <div className="flex items-center justify-center gap-1 rounded-lg border border-border bg-surface-alt/80 px-2 py-1.5">
                 <button type="button"
                   onClick={onNavigateToStart}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                 
                   aria-label={t('moves.first_position')}
                 >
@@ -164,7 +164,7 @@ export function AnalysisGameView({
                 </button>
                 <button type="button"
                   onClick={onNavigateBackward}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                 
                   aria-label={t('moves.previous_move')}
                 >
@@ -172,7 +172,7 @@ export function AnalysisGameView({
                 </button>
                 <button type="button"
                   onClick={onNavigateForward}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                 
                   aria-label={t('moves.next_move')}
                 >
@@ -180,7 +180,7 @@ export function AnalysisGameView({
                 </button>
                 <button type="button"
                   onClick={onNavigateToEnd}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                 
                   aria-label={t('moves.last_move')}
                 >
@@ -199,6 +199,7 @@ export function AnalysisGameView({
             analyzing={analyzing}
             gameAnalysisError={gameAnalysisError}
             progress={progress}
+            viewAs={viewAs}
             showBestMove={showBestMove}
             currentPlyIndex={currentPlyIndex}
             highlightedMainLineMoveIndex={highlightedMainLineMoveIndex}

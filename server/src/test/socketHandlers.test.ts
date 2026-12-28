@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSocketConnectionHandler } from '../socketHandlers';
 import { GameManager } from '../gameManager';
 import { MatchmakingQueue } from '../matchmaking';
+import { OnlinePresence } from '../presence';
 import { SocketRateLimiter } from '../security';
 import { MonitoringStore } from '../monitoring';
 import type { TimeControl } from '../../../shared/types';
@@ -10,11 +11,11 @@ import type { AuthUser } from '../database';
 const timeControl: TimeControl = { initial: 300, increment: 0 };
 
  
-type Handler = (...args: [] | [any]) => void | Promise<void>;
+type Handler = (...args: unknown[]) => void | Promise<void>;
 
 function createIoMock() {
    
-  type IoTarget = { emit: (...args: any[]) => unknown; emitMock: ReturnType<typeof vi.fn> };
+  type IoTarget = { emit: (...args: unknown[]) => unknown; emitMock: ReturnType<typeof vi.fn> };
   const targets = new Map<string, IoTarget>();
 
   return {
@@ -23,7 +24,7 @@ function createIoMock() {
       if (!targets.has(id)) {
         const emitMock = vi.fn();
         targets.set(id, {
-          emit: (...args: any[]) => emitMock(...args),
+          emit: (...args: unknown[]) => emitMock(...args),
           emitMock,
         });
       }
@@ -53,7 +54,7 @@ function createSocketMock(id: string, authUser: AuthUser | null = null, playerId
       handlers.set(event, handler);
       return undefined;
     }),
-    trigger(event: string, payload?: any) {
+    trigger(event: string, payload?: unknown): unknown {
       const handler = handlers.get(event);
       if (!handler) {
         throw new Error(`Missing handler for ${event}`);
@@ -94,10 +95,12 @@ describe('socket entry handlers', () => {
   let ipRateLimiter: SocketRateLimiter;
   let monitoring: MonitoringStore;
   let ioMock: ReturnType<typeof createIoMock>;
+  let onlinePresence: OnlinePresence;
 
   beforeEach(() => {
     gameManager = new GameManager();
     matchmaking = new MatchmakingQueue();
+    onlinePresence = new OnlinePresence();
     socketRateLimiter = new SocketRateLimiter();
     ipRateLimiter = new SocketRateLimiter();
     monitoring = new MonitoringStore();
@@ -110,6 +113,7 @@ describe('socket entry handlers', () => {
       io: ioMock,
       gameManager,
       matchmaking,
+      onlinePresence,
       socketRateLimiter,
       ipRateLimiter,
       monitoring,
@@ -120,10 +124,43 @@ describe('socket entry handlers', () => {
     return socket;
   }
 
+  it('sends lobby presence and waiting queue counts to each connecting socket', () => {
+    const first = connectSocket('socket-lobby-1');
+
+    expect(first.emit).toHaveBeenCalledWith('lobby_status', {
+      onlinePlayers: 1,
+      waiting: [],
+    });
+
+    const second = connectSocket('socket-lobby-2');
+    expect(second.emit).toHaveBeenCalledWith('lobby_status', {
+      onlinePlayers: 2,
+      waiting: [],
+    });
+
+    void second.trigger('find_game', { timeControl });
+
+    const third = connectSocket('socket-lobby-3');
+    expect(third.emit).toHaveBeenCalledWith('lobby_status', {
+      onlinePlayers: 3,
+      waiting: [{ initial: 300, increment: 0, count: 1 }],
+    });
+  });
+
+  it('counts a player with multiple open tabs once', () => {
+    connectSocket('socket-tab-1', null, 'player-multi-tab');
+    const secondTab = connectSocket('socket-tab-2', null, 'player-multi-tab');
+
+    expect(secondTab.emit).toHaveBeenCalledWith('lobby_status', {
+      onlinePlayers: 1,
+      waiting: [],
+    });
+  });
+
   it('rejects invalid find_game payloads through the live socket handler', async () => {
     const socket = connectSocket('socket-invalid-find');
 
-    socket.trigger('find_game', { timeControl: { initial: 5, increment: 0 } });
+    void socket.trigger('find_game', { timeControl: { initial: 5, increment: 0 } });
 
     expect(socket.emit).toHaveBeenCalledWith('error', { message: expect.stringContaining('Invalid fields:') });
   });
@@ -131,11 +168,11 @@ describe('socket entry handlers', () => {
   it('creates private games with a reserved color preference and lets waiting rooms be left', async () => {
     const socket = connectSocket('socket-private', createAuthUser('user-private', 'private@example.com', 'private_user'));
 
-    socket.trigger('create_game', { timeControl, colorPreference: 'black' });
+    void socket.trigger('create_game', { timeControl, colorPreference: 'black' });
 
     expect(socket.emit).toHaveBeenCalledWith('game_created', { gameId: expect.any(String) });
 
-    const createdCall = socket.emit.mock.calls.find((call: any[]) => call[0] === 'game_created');
+    const createdCall = socket.emit.mock.calls.find((call) => call[0] === 'game_created');
     const createdGameId = createdCall?.[1]?.gameId;
     expect(createdGameId).toBeTypeOf('string');
 
@@ -147,7 +184,7 @@ describe('socket entry handlers', () => {
     expect(createdRoom.rated).toBe(false);
 
     socket.emit.mockClear();
-    socket.trigger('leave_game', { gameId: createdGameId });
+    void socket.trigger('leave_game', { gameId: createdGameId });
 
     expect(socket.emit).toHaveBeenCalledWith('game_left', { gameId: createdGameId });
     expect(gameManager.getGame(createdGameId)).toBeNull();
@@ -156,14 +193,14 @@ describe('socket entry handlers', () => {
   it('prevents duplicate matchmaking entries and emits cancellation when removed', async () => {
     const socket = connectSocket('socket-queue', createAuthUser('user-queue', 'queue@example.com', 'queue_user'));
 
-    socket.trigger('find_game', { timeControl });
-    socket.trigger('find_game', { timeControl });
+    void socket.trigger('find_game', { timeControl });
+    void socket.trigger('find_game', { timeControl });
 
     expect(socket.emit).toHaveBeenCalledWith('matchmaking_started');
     expect(socket.emit).toHaveBeenCalledWith('error', { message: 'You are already in the matchmaking queue.' });
 
     socket.emit.mockClear();
-    socket.trigger('cancel_matchmaking');
+    void socket.trigger('cancel_matchmaking');
 
     expect(socket.emit).toHaveBeenCalledWith('matchmaking_cancelled');
   });
@@ -172,11 +209,11 @@ describe('socket entry handlers', () => {
     const whiteSocket = connectSocket('socket-a', createAuthUser('user-a', 'a@example.com', 'user_a'));
     const blackSocket = connectSocket('socket-b', createAuthUser('user-b', 'b@example.com', 'user_b'));
 
-    whiteSocket.trigger('find_game', { timeControl });
-    blackSocket.trigger('find_game', { timeControl });
+    void whiteSocket.trigger('find_game', { timeControl });
+    void blackSocket.trigger('find_game', { timeControl });
 
-    const createdGameId = (ioMock.to('socket-a').emitMock.mock.calls.find((call: any[]) => call[0] === 'matchmaking_found')?.[1]?.gameId
-      ?? ioMock.to('socket-b').emitMock.mock.calls.find((call: any[]) => call[0] === 'matchmaking_found')?.[1]?.gameId) as string;
+    const createdGameId = (ioMock.to('socket-a').emitMock.mock.calls.find((call) => call[0] === 'matchmaking_found')?.[1]?.gameId
+      ?? ioMock.to('socket-b').emitMock.mock.calls.find((call) => call[0] === 'matchmaking_found')?.[1]?.gameId) as string;
     const room = gameManager.getGame(createdGameId)!;
 
     expect(room.gameMode).toBe('quick_play');
@@ -188,11 +225,11 @@ describe('socket entry handlers', () => {
     const signedInSocket = connectSocket('socket-a', createAuthUser('user-a', 'a@example.com', 'user_a'));
     const anonymousSocket = connectSocket('socket-b');
 
-    signedInSocket.trigger('find_game', { timeControl });
-    anonymousSocket.trigger('find_game', { timeControl });
+    void signedInSocket.trigger('find_game', { timeControl });
+    void anonymousSocket.trigger('find_game', { timeControl });
 
-    const createdGameId = (ioMock.to('socket-a').emitMock.mock.calls.find((call: any[]) => call[0] === 'matchmaking_found')?.[1]?.gameId
-      ?? ioMock.to('socket-b').emitMock.mock.calls.find((call: any[]) => call[0] === 'matchmaking_found')?.[1]?.gameId) as string;
+    const createdGameId = (ioMock.to('socket-a').emitMock.mock.calls.find((call) => call[0] === 'matchmaking_found')?.[1]?.gameId
+      ?? ioMock.to('socket-b').emitMock.mock.calls.find((call) => call[0] === 'matchmaking_found')?.[1]?.gameId) as string;
     const room = gameManager.getGame(createdGameId)!;
 
     expect(room.gameMode).toBe('quick_play');
@@ -204,11 +241,11 @@ describe('socket entry handlers', () => {
     const restrictedSocket = connectSocket('socket-a', createAuthUser('user-a', 'a@example.com', 'user_a', 'restricted'));
     const clearSocket = connectSocket('socket-b', createAuthUser('user-b', 'b@example.com', 'user_b'));
 
-    restrictedSocket.trigger('find_game', { timeControl });
-    clearSocket.trigger('find_game', { timeControl });
+    void restrictedSocket.trigger('find_game', { timeControl });
+    void clearSocket.trigger('find_game', { timeControl });
 
-    const createdGameId = (ioMock.to('socket-a').emitMock.mock.calls.find((call: any[]) => call[0] === 'matchmaking_found')?.[1]?.gameId
-      ?? ioMock.to('socket-b').emitMock.mock.calls.find((call: any[]) => call[0] === 'matchmaking_found')?.[1]?.gameId) as string;
+    const createdGameId = (ioMock.to('socket-a').emitMock.mock.calls.find((call) => call[0] === 'matchmaking_found')?.[1]?.gameId
+      ?? ioMock.to('socket-b').emitMock.mock.calls.find((call) => call[0] === 'matchmaking_found')?.[1]?.gameId) as string;
     const room = gameManager.getGame(createdGameId)!;
 
     expect(room.rated).toBe(false);
@@ -221,7 +258,7 @@ describe('socket entry handlers', () => {
     await gameManager.joinGame(room.id, 'black-socket');
 
     const socket = connectSocket('white-socket');
-    socket.trigger('request_rematch');
+    void socket.trigger('request_rematch');
 
     expect(ioMock.targets.size).toBe(0);
   });
@@ -235,13 +272,13 @@ describe('socket entry handlers', () => {
     const whiteSocket = connectSocket('white-socket');
     const blackSocket = connectSocket('black-socket');
 
-    whiteSocket.trigger('request_rematch');
+    void whiteSocket.trigger('request_rematch');
 
     expect(ioMock.to('black-socket').emitMock).toHaveBeenCalledWith('rematch_offered', { by: 'white' });
     expect(ioMock.to('white-socket').emitMock).not.toHaveBeenCalledWith('game_created', expect.anything());
     expect(ioMock.to('black-socket').emitMock).not.toHaveBeenCalledWith('game_created', expect.anything());
 
-    blackSocket.trigger('request_rematch');
+    void blackSocket.trigger('request_rematch');
 
     expect(ioMock.to('white-socket').emitMock).toHaveBeenCalledWith('game_created', { gameId: expect.any(String) });
     expect(ioMock.to('black-socket').emitMock).toHaveBeenCalledWith('game_created', { gameId: expect.any(String) });
@@ -256,15 +293,15 @@ describe('socket entry handlers', () => {
     const whiteSocket = connectSocket('white-socket');
     const blackSocket = connectSocket('black-socket');
 
-    whiteSocket.trigger('request_rematch');
+    void whiteSocket.trigger('request_rematch');
     whiteSocket.emit.mockClear();
 
-    whiteSocket.trigger('leave_game', { gameId: room.id });
+    void whiteSocket.trigger('leave_game', { gameId: room.id });
 
     expect(whiteSocket.emit).toHaveBeenCalledWith('game_left', { gameId: room.id });
     expect(gameManager.getPlayerGame('white-socket')).toBeNull();
 
-    blackSocket.trigger('request_rematch');
+    void blackSocket.trigger('request_rematch');
 
     expect(blackSocket.emit).toHaveBeenCalledWith('error', { message: 'Your opponent already left the finished game.' });
     expect(ioMock.to('white-socket').emitMock).not.toHaveBeenCalledWith('game_created', expect.anything());
@@ -277,7 +314,7 @@ describe('socket entry handlers', () => {
     await gameManager.joinGame(room.id, 'black-socket');
 
     const socket = connectSocket('white-socket');
-    socket.trigger('disconnect');
+    void socket.trigger('disconnect');
 
     expect(ioMock.to('black-socket').emitMock).toHaveBeenCalledWith('opponent_disconnected');
   });
@@ -299,7 +336,7 @@ describe('socket entry handlers', () => {
     whiteSocket.emit.mockClear();
     ioMock.to('black-socket').emitMock.mockClear();
 
-    whiteSocket.trigger('presence_heartbeat', {
+    void whiteSocket.trigger('presence_heartbeat', {
       gameId: room.id,
       sentAt: 1234,
       clientStatus: 'idle',
@@ -319,7 +356,7 @@ describe('socket entry handlers', () => {
     );
 
     ioMock.to('black-socket').emitMock.mockClear();
-    whiteSocket.trigger('disconnect');
+    void whiteSocket.trigger('disconnect');
 
     expect(ioMock.to('black-socket').emitMock).toHaveBeenCalledWith('opponent_disconnected');
     expect(ioMock.to('black-socket').emitMock).toHaveBeenCalledWith(
@@ -342,7 +379,7 @@ describe('socket entry handlers', () => {
     await gameManager.joinGame(room.id, 'black-old', { playerId: 'guest_black' });
 
     const disconnectedSocket = connectSocket('white-old', null, 'guest_white');
-    disconnectedSocket.trigger('disconnect');
+    void disconnectedSocket.trigger('disconnect');
 
     const reconnectedSocket = connectSocket('white-new', null, 'guest_white');
     await reconnectedSocket.trigger('join_game', { gameId: room.id });
@@ -380,7 +417,7 @@ describe('socket entry handlers', () => {
     await gameManager.joinGame(room.id, 'black-socket');
 
     const spectatorSocket = connectSocket('spectator-socket');
-    spectatorSocket.trigger('spectate_game', { gameId: room.id });
+    void spectatorSocket.trigger('spectate_game', { gameId: room.id });
 
     expect(spectatorSocket.join).toHaveBeenCalledWith(room.id);
     expect(spectatorSocket.emit).toHaveBeenCalledWith(
@@ -390,7 +427,7 @@ describe('socket entry handlers', () => {
     expect(gameManager.getGame(room.id)?.spectators).toContain('spectator-socket');
 
     const whiteSocket = connectSocket('white-socket');
-    whiteSocket.trigger('make_move', {
+    void whiteSocket.trigger('make_move', {
       from: { row: 2, col: 0 },
       to: { row: 3, col: 0 },
     });
@@ -406,8 +443,12 @@ describe('socket entry handlers', () => {
       }),
     );
 
+    const spectatorMovePayload = ioMock.to('spectator-socket').emitMock.mock.calls
+      .find((call) => call[0] === 'move_made')?.[1]?.gameState;
+    expect(spectatorMovePayload).not.toHaveProperty('moveHistory');
+
     spectatorSocket.emit.mockClear();
-    spectatorSocket.trigger('make_move', {
+    void spectatorSocket.trigger('make_move', {
       from: { row: 2, col: 1 },
       to: { row: 3, col: 1 },
     });
@@ -445,11 +486,11 @@ describe('socket entry handlers', () => {
     const friendHost = connectSocket('friend-host', null, 'player-host');
     const laterOpponent = connectSocket('later-opponent', null, 'player-later');
 
-    queuedSocket.trigger('find_game', { timeControl });
+    void queuedSocket.trigger('find_game', { timeControl });
     expect(matchmaking.isInQueue('queued-socket')).toBe(true);
 
-    friendHost.trigger('create_game', { timeControl, colorPreference: 'white' });
-    const friendGameId = friendHost.emit.mock.calls.find((call: any[]) => call[0] === 'game_created')?.[1]?.gameId as string;
+    void friendHost.trigger('create_game', { timeControl, colorPreference: 'white' });
+    const friendGameId = friendHost.emit.mock.calls.find((call) => call[0] === 'game_created')?.[1]?.gameId as string;
     expect(friendGameId).toBeTypeOf('string');
 
     queuedSocket.emit.mockClear();
@@ -459,13 +500,13 @@ describe('socket entry handlers', () => {
     expect(queuedSocket.emit).toHaveBeenCalledWith('matchmaking_cancelled');
     expect(gameManager.getBlockingPlayerGame('player-queued')).toBe(friendGameId);
 
-    laterOpponent.trigger('find_game', { timeControl });
+    void laterOpponent.trigger('find_game', { timeControl });
 
     expect(matchmaking.isInQueue('later-opponent')).toBe(true);
     expect(gameManager.getBlockingPlayerGame('player-queued')).toBe(friendGameId);
     expect(gameManager.getPlayerGame('player-later')).toBeNull();
-    expect(ioMock.to('queued-socket').emitMock.mock.calls.some((call: any[]) => call[0] === 'matchmaking_found')).toBe(false);
-    expect(ioMock.to('later-opponent').emitMock.mock.calls.some((call: any[]) => call[0] === 'matchmaking_found')).toBe(false);
+    expect(ioMock.to('queued-socket').emitMock.mock.calls.some((call) => call[0] === 'matchmaking_found')).toBe(false);
+    expect(ioMock.to('later-opponent').emitMock.mock.calls.some((call) => call[0] === 'matchmaking_found')).toBe(false);
   });
 
   it('prevents an active player from spectating a different live game on the same session', async () => {
@@ -478,7 +519,7 @@ describe('socket entry handlers', () => {
     await gameManager.joinGame(roomB.id, 'black-b', { playerId: 'player-4' });
 
     const activePlayerSocket = connectSocket('white-socket', null, 'player-1');
-    activePlayerSocket.trigger('spectate_game', { gameId: roomB.id });
+    void activePlayerSocket.trigger('spectate_game', { gameId: roomB.id });
 
     expect(activePlayerSocket.emit).toHaveBeenCalledWith('error', {
       message: 'Leave your current game before spectating another one.',
@@ -503,7 +544,7 @@ describe('socket entry handlers', () => {
     };
 
     const socket = connectSocket('white-socket');
-    socket.trigger('start_counting');
+    void socket.trigger('start_counting');
 
     expect(ioMock.to('white-socket').emitMock).toHaveBeenCalledWith(
       'game_state',
@@ -526,6 +567,57 @@ describe('socket entry handlers', () => {
           finalAttackPending: false,
         }),
       }),
+    );
+  });
+
+  it('holds the quick-play clock until both matched players have joined', async () => {
+    const whiteSocket = connectSocket('socket-a', createAuthUser('user-a', 'a@example.com', 'user_a'));
+    const blackSocket = connectSocket('socket-b', createAuthUser('user-b', 'b@example.com', 'user_b'));
+
+    void whiteSocket.trigger('find_game', { timeControl });
+    void blackSocket.trigger('find_game', { timeControl });
+
+    const gameId = (ioMock.to('socket-a').emitMock.mock.calls.find((call) => call[0] === 'matchmaking_found')?.[1]?.gameId
+      ?? ioMock.to('socket-b').emitMock.mock.calls.find((call) => call[0] === 'matchmaking_found')?.[1]?.gameId) as string;
+    expect(gameId).toBeTruthy();
+
+    await whiteSocket.trigger('join_game', { gameId });
+    expect((gameManager as unknown as { clockSubscribers: Map<string, unknown> }).clockSubscribers.has(gameId)).toBe(false);
+
+    await blackSocket.trigger('join_game', { gameId });
+    expect((gameManager as unknown as { clockSubscribers: Map<string, unknown> }).clockSubscribers.has(gameId)).toBe(true);
+  });
+
+  it('evicts the older tab when the same player searches for a game from a second tab', () => {
+    const tabA = connectSocket('tab-a', createAuthUser('user-tab', 'tab@example.com', 'tab_user'));
+    const tabB = connectSocket('tab-b', createAuthUser('user-tab', 'tab@example.com', 'tab_user'));
+
+    void tabA.trigger('find_game', { timeControl });
+    void tabB.trigger('find_game', { timeControl });
+
+    expect(ioMock.to('tab-a').emitMock).toHaveBeenCalledWith('matchmaking_cancelled');
+    expect(matchmaking.isInQueue('tab-a')).toBe(false);
+    expect(matchmaking.isInQueue('tab-b')).toBe(true);
+    expect(matchmaking.findMatch('tab-b')).toBeNull();
+  });
+
+  it('emits game over instead of a move event when the flag falls during a move request', async () => {
+    const room = gameManager.createGame(timeControl);
+    await gameManager.joinGame(room.id, 'white-socket', { playerId: 'player-w' });
+    await gameManager.joinGame(room.id, 'black-socket', { playerId: 'player-b' });
+
+    const liveRoom = gameManager.getGame(room.id)!;
+    liveRoom.gameState.whiteTime = 0;
+
+    const whiteSocket = connectSocket('white-socket', null, 'player-w');
+    void whiteSocket.trigger('make_move', { from: { row: 6, col: 0 }, to: { row: 5, col: 0 } });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(ioMock.to('white-socket').emitMock).not.toHaveBeenCalledWith('move_made', expect.anything());
+    expect(ioMock.to('white-socket').emitMock).toHaveBeenCalledWith(
+      'game_over',
+      expect.objectContaining({ reason: 'timeout' }),
     );
   });
 });

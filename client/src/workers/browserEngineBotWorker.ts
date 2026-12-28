@@ -1,5 +1,5 @@
 import { normalizeEngineFen, serializeAnalysisPosition, uciToMove } from '@shared/engineAdapter';
-import type { GameState } from '@shared/types';
+import type { AnalysisPositionSnapshot } from '@shared/engineAdapter';
 import {
   ensureEngineWorker,
   getEngineWorker,
@@ -8,7 +8,7 @@ import {
 
 interface BrowserEngineBotMoveMessage {
   type: 'browser-engine-bot-move';
-  state: Pick<GameState, 'board' | 'turn' | 'counting'>;
+  state: AnalysisPositionSnapshot;
   movetimeMs: number;
   skillLevel: number;
 }

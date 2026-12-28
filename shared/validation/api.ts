@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MoveSchema } from './types';
+import { MoveSchema, TimeControlSchema } from './types';
 
 /**
  * API Endpoint Validation Schemas
@@ -116,10 +116,7 @@ export const SaveBotGameSchema = z.object({
   moves: z.array(MoveSchema).max(240, 'Too many moves for one game'),
   finalBoard: z.array(z.any()).min(1, 'Final board is required'),
   moveCount: z.number().int().min(0).optional(),
-  timeControl: z.object({
-    initial: z.number().int().min(10).max(7200),
-    increment: z.number().int().min(0).max(60),
-  }),
+  timeControl: TimeControlSchema,
   playerName: z.string()
     .max(50, 'Player name too long')
     .optional()
@@ -145,10 +142,7 @@ export const SaveLocalGameSchema = z.object({
   moves: z.array(MoveSchema).max(240, 'Too many moves for one game'),
   finalBoard: z.array(z.any()).min(1, 'Final board is required'),
   moveCount: z.number().int().min(0).optional(),
-  timeControl: z.object({
-    initial: z.number().int().min(10).max(7200),
-    increment: z.number().int().min(0).max(60),
-  }),
+  timeControl: TimeControlSchema,
 });
 export type SaveLocalGamePayload = z.infer<typeof SaveLocalGameSchema>;
 

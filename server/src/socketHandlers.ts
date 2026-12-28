@@ -1,9 +1,10 @@
 import type { Socket } from 'socket.io';
 import type { ZodError } from 'zod';
 import { logInfo, logWarn } from './logger';
-import type { ServerToClientEvents, ClientToServerEvents, GameRoom, RatingChangeSummary } from '../../shared/types';
+import type { ServerToClientEvents, ClientToServerEvents, GameRoom, RatingChangeSummary, ClientGameState, ClientMoveGameState } from '../../shared/types';
 import type { GameManager } from './gameManager';
 import type { MatchmakingQueue, QueueEntry } from './matchmaking';
+import { buildLobbyStatus, type OnlinePresence } from './presence';
 import type { MonitoringStore } from './monitoring';
 import type { AuthUser } from './database';
 import {
@@ -66,10 +67,11 @@ export interface AuthenticatedSocketData {
 
 type ServerSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, AuthenticatedSocketData>;
 export type IoLike = {
-   
   to: (roomOrSocketId: string) => {
-     
-    emit: (...args: any[]) => unknown;
+    emit: <Ev extends keyof ServerToClientEvents>(
+      event: Ev,
+      ...args: Parameters<ServerToClientEvents[Ev]>
+    ) => unknown;
   };
 };
 
@@ -126,16 +128,22 @@ function emitGameStateToParticipants(io: IoLike, gameManager: GameManager, room:
   }
 }
 
+function toMoveGameState(state: ClientGameState): ClientMoveGameState {
+  const moveState: ClientMoveGameState & { moveHistory?: ClientGameState['moveHistory'] } = { ...state };
+  delete moveState.moveHistory;
+  return moveState;
+}
+
 function emitMoveToParticipants(io: IoLike, gameManager: GameManager, room: GameRoom, move: GameRoom['gameState']['moveHistory'][number]) {
   for (const playerSocketId of getPlayerSocketIds(room)) {
     io.to(playerSocketId).emit('move_made', {
       move,
-      gameState: gameManager.getClientGameState(room, playerSocketId),
+      gameState: toMoveGameState(gameManager.getClientGameState(room, playerSocketId)),
     });
   }
 
   if (room.spectators.length > 0) {
-    const spectatorPayload = { move, gameState: gameManager.getClientGameState(room, room.spectators[0]!) };
+    const spectatorPayload = { move, gameState: toMoveGameState(gameManager.getClientGameState(room, room.spectators[0]!)) };
     for (const spectatorSocketId of room.spectators) {
       io.to(spectatorSocketId).emit('move_made', spectatorPayload);
     }
@@ -187,6 +195,7 @@ interface SocketHandlerDeps {
   io: IoLike;
   gameManager: GameManager;
   matchmaking: MatchmakingQueue;
+  onlinePresence: OnlinePresence;
   socketRateLimiter: SocketRateLimiter;
   ipRateLimiter: SocketRateLimiter;
   monitoring: MonitoringStore;
@@ -260,6 +269,12 @@ function getSocketDisplayName(socket: ServerSocket) {
   }
 
   return 'Guest';
+}
+
+function getSocketAvatarUrl(socket: ServerSocket) {
+  const authUser = socket.data.authUser;
+  if (!authUser?.image) return null;
+  return `/api/avatars/${encodeURIComponent(authUser.id)}?v=${authUser.updated_at ?? 0}`;
 }
 
 function isRatedEligibleUser(authUser: AuthUser | null): boolean {
@@ -350,6 +365,7 @@ function tryMatchmakeQueue(deps: SocketHandlerDeps) {
             userId: whiteEntry.userId,
             displayName: whiteEntry.displayName,
             rating: whiteEntry.rating,
+            avatarUrl: whiteEntry.avatarUrl,
           },
           black: {
             socketId: blackId,
@@ -357,6 +373,7 @@ function tryMatchmakeQueue(deps: SocketHandlerDeps) {
             userId: blackEntry.userId,
             displayName: blackEntry.displayName,
             rating: blackEntry.rating,
+            avatarUrl: blackEntry.avatarUrl,
           },
           rated: Boolean(whiteEntry.ratedEligible && blackEntry.ratedEligible),
         });
@@ -382,6 +399,9 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
     const socketIp = getSocketIp(socket);
     deps.monitoring.increment('socket.connected');
     logInfo('socket_connected', { socketId: socket.id, ip: socketIp });
+
+    deps.onlinePresence.connect(socket.data.playerId, socket.id);
+    socket.emit('lobby_status', buildLobbyStatus(deps.onlinePresence, deps.matchmaking));
 
     socket.on('create_game', (payload) => {
       if (!enforceSocketRateLimit(socket, 'create_game', deps, ['socket', 'ip'])) return;
@@ -409,6 +429,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
           ownerUserId: socket.data.authUser?.id ?? null,
           ownerDisplayName: getSocketDisplayName(socket),
           ownerRating: socket.data.authUser?.rating ?? null,
+          ownerAvatarUrl: getSocketAvatarUrl(socket),
           ownerColorPreference: colorPreference,
           gameMode: 'private',
           rated: false,
@@ -479,6 +500,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
           userId: socket.data.authUser?.id ?? null,
           displayName: getSocketDisplayName(socket),
           rating: socket.data.authUser?.rating ?? null,
+          avatarUrl: getSocketAvatarUrl(socket),
         });
         if (!result) {
           const existingRoom = deps.gameManager.getGame(gameId);
@@ -504,7 +526,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
         }
 
         const { room, color, reconnected, displacedSocketId } = result;
-        socket.join(gameId);
+        void socket.join(gameId);
 
         if (displacedSocketId) {
           deps.io.to(displacedSocketId).emit('error', { message: 'Seat taken by another tab.' });
@@ -528,7 +550,13 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
         }
 
         if (room.status === 'playing') {
-          deps.gameManager.startClock(gameId, (updatedRoom) => {
+          const bothPlayersReady = Boolean(room.white && room.black)
+            && room.whitePresence.status !== 'disconnected'
+            && room.blackPresence.status !== 'disconnected';
+          if (bothPlayersReady && room.gameState.moveHistory.length === 0) {
+            room.gameState.lastMoveTime = Date.now();
+          }
+          if (bothPlayersReady) deps.gameManager.startClock(gameId, (updatedRoom) => {
             if (updatedRoom.gameState.gameOver) {
               const reason = updatedRoom.gameState.whiteTime <= 0 || updatedRoom.gameState.blackTime <= 0 ? 'timeout' : 'unknown';
               void deps.saveGameToDb(updatedRoom, reason).then(({ ratingChange }) => {
@@ -595,7 +623,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
         return;
       }
 
-      socket.join(gameId);
+      void socket.join(gameId);
       socket.emit('game_joined', { color: null, gameState: deps.gameManager.getClientGameState(room, socket.id) });
     });
 
@@ -660,7 +688,9 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       }
 
       const room = result.room!;
-      emitMoveToParticipants(deps.io, deps.gameManager, room, result.move!);
+      if (result.move) {
+        emitMoveToParticipants(deps.io, deps.gameManager, room, result.move);
+      }
 
       if (room.gameState.gameOver) {
         const reason = room.gameState.resultReason ?? 'draw';
@@ -803,6 +833,11 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
         rejectSocketEvent(deps.monitoring, socket, 'find_game', 'You are already in the matchmaking queue.');
         return;
       }
+      const existingEntryForPlayer = deps.matchmaking.getEntryForPlayer(socket.data.playerId);
+      if (existingEntryForPlayer && existingEntryForPlayer.socketId !== socket.id) {
+        deps.matchmaking.removeFromQueue(existingEntryForPlayer.socketId);
+        deps.io.to(existingEntryForPlayer.socketId).emit('matchmaking_cancelled');
+      }
 
       deps.monitoring.increment('matchmakingStarted');
       logInfo('matchmaking_started', { socketId: socket.id, timeControl });
@@ -813,6 +848,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
         ratedEligible: isRatedEligibleUser(socket.data.authUser),
         displayName: getSocketDisplayName(socket),
         rating: socket.data.authUser?.rating ?? null,
+        avatarUrl: getSocketAvatarUrl(socket),
         ip: socketIp,
       });
       if (!queued) {
@@ -839,6 +875,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       deps.socketRateLimiter.clearPrefix(`socket:${socket.id}:`);
       deps.monitoring.increment('socket.disconnected');
       logInfo('socket_disconnected', { socketId: socket.id, ip: socketIp });
+      deps.onlinePresence.disconnect(socket.id);
 
       const removedFromQueue = deps.matchmaking.removeFromQueue(socket.id);
       if (removedFromQueue) {

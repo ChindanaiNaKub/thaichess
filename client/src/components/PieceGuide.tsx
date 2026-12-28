@@ -22,9 +22,9 @@ export default function PieceGuide({ show, onClose }: PieceGuideProps) {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 animate-fadeIn p-4" onClick={onClose}>
+    <div className="fixed inset-0 ui-scrim flex items-center justify-center z-50 animate-fadeIn p-4" onClick={onClose}>
       <div
-        className="bg-surface-alt border border-surface-hover rounded-xl p-5 sm:p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto animate-slideUp"
+        className="ui-card rounded-panel p-5 sm:p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto animate-slideUp"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">

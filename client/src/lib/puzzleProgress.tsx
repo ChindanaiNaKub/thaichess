@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { captureProductEvent } from './analytics';
 import { useAuth } from './auth';
+import { qualifyDailyActivity } from './dailyStreak';
 import {
   getPuzzleProgressSummary,
   normalizePuzzleProgressRecords,
@@ -303,7 +304,7 @@ export function PuzzleProgressProvider({ children }: { children: ReactNode }) {
 
     const nextRecords = recordPuzzleCompletion(progressRecordsRef.current, normalizedPuzzleId);
     applyRecords(nextRecords);
-    captureProductEvent('puzzle_complete', { puzzle_id: normalizedPuzzleId });
+    void captureProductEvent('puzzle_complete', { puzzle_id: normalizedPuzzleId });
 
     if (!user) {
       writeGuestPuzzleProgressRecords(nextRecords);
@@ -318,6 +319,7 @@ export function PuzzleProgressProvider({ children }: { children: ReactNode }) {
       });
       const data = await readJsonOrThrow(response);
       applyRecords(parseRemoteProgress(data));
+      void qualifyDailyActivity('puzzle');
     } catch {
       applyRecords(nextRecords);
     }

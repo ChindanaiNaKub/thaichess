@@ -65,14 +65,14 @@ vi.mock('../components/BoardErrorBoundary', () => ({
 }));
 
 vi.mock('../components/Board', () => ({
-  default: (props: any) => {
+  default: (props: Record<string, unknown>) => {
     boardPropsMock(props);
     return <div data-testid="board" />;
   },
 }));
 
 vi.mock('../components/Clock', () => ({
-  default: (props: any) => <div data-testid="clock">{props.playerName}</div>,
+  default: (props: { playerName?: string }) => <div data-testid="clock">{props.playerName}</div>,
 }));
 
 vi.mock('../components/MoveHistory', () => ({
@@ -80,21 +80,29 @@ vi.mock('../components/MoveHistory', () => ({
 }));
 
 vi.mock('../components/GameOverModal', () => ({
-  default: (props: any) => {
+  default: (props: Record<string, unknown>) => {
     gameOverModalPropsMock(props);
     return <div data-testid="game-over-modal" />;
   },
 }));
 
 vi.mock('../components/GameOverPanel', () => ({
-  default: (props: any) => {
+  default: (props: Record<string, unknown>) => {
     gameOverPanelPropsMock(props);
     return <div data-testid="game-over-panel" />;
   },
 }));
 
 vi.mock('../components/InGameShell', () => ({
-  default: (props: any) => {
+  default: (props: {
+    headerMeta?: ReactNode;
+    topPanel?: ReactNode;
+    boardNotice?: ReactNode;
+    board?: ReactNode;
+    bottomPanel?: ReactNode;
+    boardActions?: ReactNode;
+    sidePanel?: ReactNode;
+  }) => {
     shellPropsMock(props);
     return (
       <div data-testid="in-game-shell">

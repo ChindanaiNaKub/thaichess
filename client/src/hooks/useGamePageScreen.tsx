@@ -1,13 +1,15 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import type { Position, PieceColor, ClientGameState, Move, PlayerPresence, RatingChangeSummary, TimeControl } from '@shared/types';
+import type { Position, PieceColor, ClientGameState, ClientMoveGameState, Move, PlayerPresence, RatingChangeSummary, TimeControl } from '@shared/types';
+import { applyMoveUpdate } from '../lib/liveGameState';
 import { getLastMoveForView, getLegalMoves } from '@shared/engine';
 import { socket, connectSocket } from '../lib/socket';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound, playGameStartSound } from '../lib/sounds';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { useAuth } from '../lib/auth';
+import { getGuestProfile } from '../lib/guestProfile';
 import { liveGameRoute, routes, savedGameAnalysisRoute, spectatorGameRoute } from '../lib/routes';
 import {
   getCheckSquareForView,
@@ -65,7 +67,7 @@ export function useGamePageScreen() {
   const [liveError, setLiveError] = useState<string | null>(null);
   const [showGuide, setShowGuide] = useState(false);
   const [showGameOverModal, setShowGameOverModal] = useState(false);
-  const [rematchState, setRematchState] = useState<'idle' | 'sent' | 'received'>('idle');
+  const [rematchState, setRematchState] = useState<'idle' | 'sent' | 'received' | 'unavailable'>('idle');
   const [connectionState, setConnectionState] = useState<LocalConnectionState>(socket.connected ? 'connected' : 'reconnecting');
   const [localLatencyMs, setLocalLatencyMs] = useState<number | null>(null);
   const [initialInteractionAt] = useState(() => Date.now());
@@ -154,9 +156,14 @@ export function useGamePageScreen() {
       setConnectionState('reconnecting');
     };
 
+    const syncDrawOfferFromState = (gs: Pick<ClientGameState, 'drawOffer' | 'playerColor'>) => {
+      setDrawOffered(Boolean(gs.drawOffer && gs.drawOffer !== gs.playerColor));
+    };
+
     const handleJoined = ({ color, gameState: gs }: { color: PieceColor | null; gameState: ClientGameState }) => {
       setPlayerColor(color);
       setGameState(gs);
+      syncDrawOfferFromState(gs);
       setConnectionState('connected');
       setError(null);
       setLiveError(null);
@@ -165,6 +172,7 @@ export function useGamePageScreen() {
 
     const handleGameState = (gs: ClientGameState) => {
       setConnectionState('connected');
+      syncDrawOfferFromState(gs);
       setGameState(prev => {
         if (prev?.status === 'waiting' && gs.status === 'playing') {
           playGameStartSound();
@@ -173,9 +181,10 @@ export function useGamePageScreen() {
       });
     };
 
-    const handleMoveMade = ({ move, gameState: gs }: { move: Move; gameState: ClientGameState }) => {
+    const handleMoveMade = ({ move, gameState: gs }: { move: Move; gameState: ClientMoveGameState }) => {
       setConnectionState('connected');
-      setGameState(gs);
+      setGameState(prev => applyMoveUpdate(prev, gs, move));
+      syncDrawOfferFromState(gs);
       setLiveError(null);
       clearSelection();
       setArrows([]);
@@ -216,6 +225,7 @@ export function useGamePageScreen() {
 
     const handleOpponentDisconnected = () => {
       setGameState((prev) => updateOpponentPresenceStatus(prev, 'disconnected'));
+      setRematchState((current) => (current === 'sent' || current === 'received' ? 'unavailable' : current));
     };
 
     const handleOpponentReconnected = () => {
@@ -263,16 +273,18 @@ export function useGamePageScreen() {
       cancelPremove();
       setArrows([]);
       setViewMoveIndex(null);
-      navigate(liveGameRoute(newGameId));
+      void navigate(liveGameRoute(newGameId));
     };
 
     const handleError = ({ message }: { message: string }) => {
       if (message === GAME_FULL_SPECTATOR_MESSAGE && gameId) {
-        navigate(spectatorPath, { replace: true });
+        void navigate(spectatorPath, { replace: true });
         return;
       }
       const mapped = mapGameplayErrorMessage(message, latestTRef.current, 'game.load_failed');
-      setRematchState('idle');
+      setRematchState(
+        message === 'Your opponent already left the finished game.' ? 'unavailable' : 'idle',
+      );
       if (
         message === 'Game not found'
         || message === 'Seat taken by another tab.'
@@ -457,14 +469,14 @@ export function useGamePageScreen() {
     if (gameState?.status === 'waiting') {
       socket.emit('leave_game', { gameId: gameState.gameId });
     }
-    navigate(routes.home);
+    void navigate(routes.home);
   };
 
   const handlePlayBotWhileWaiting = () => {
     if (gameState?.status === 'waiting') {
       socket.emit('leave_game', { gameId: gameState.gameId });
     }
-    navigate(routes.bot);
+    void navigate(routes.bot);
   };
 
   const handleReportOpponent = async () => {
@@ -482,7 +494,7 @@ export function useGamePageScreen() {
 
   const copyGameLink = () => {
     const link = window.location.href;
-    navigator.clipboard.writeText(link).then(() => {
+    void navigator.clipboard.writeText(link).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
@@ -504,11 +516,23 @@ export function useGamePageScreen() {
 
   const getVisibleMoves = () => getVisibleMovesForView(gameState?.moveHistory, viewMoveIndex);
 
+  const guestDisplayName = t('common.guest_player', { number: getGuestProfile().number });
+  const localPlayerName = user?.username?.trim()
+    || (user?.email ? user.email.split('@')[0] : '')
+    || guestDisplayName;
+  const resolveMyName = (serverName?: string | null) => {
+    const trimmed = serverName?.trim() ?? '';
+    if (!user && (!trimmed || trimmed === 'Guest' || trimmed === t('common.guest'))) {
+      return localPlayerName;
+    }
+    return trimmed || localPlayerName;
+  };
+
   // Waiting room
   if (gameState && gameState.status === 'waiting') {
     const waitingPlayerName = playerColor === 'white'
-      ? gameState.whitePlayerName?.trim() || user?.username?.trim() || (user?.email ? user.email.split('@')[0] : '') || t('common.you')
-      : gameState.blackPlayerName?.trim() || user?.username?.trim() || (user?.email ? user.email.split('@')[0] : '') || t('common.you');
+      ? resolveMyName(gameState.whitePlayerName)
+      : resolveMyName(gameState.blackPlayerName);
     const waitingPlayerRating = playerColor === 'white'
       ? gameState.whiteRating
       : playerColor === 'black'
@@ -571,8 +595,8 @@ export function useGamePageScreen() {
   const blackRating = gameState.blackRating
     ?? (gameOverInfo?.ratingChange ? gameOverInfo.ratingChange.blackBefore : null);
   const myDisplayName = playerColor === 'white'
-    ? whitePlayerName || user?.username?.trim() || (user?.email ? user.email.split('@')[0] : '') || t('common.you')
-    : blackPlayerName || user?.username?.trim() || (user?.email ? user.email.split('@')[0] : '') || t('common.you');
+    ? resolveMyName(whitePlayerName)
+    : resolveMyName(blackPlayerName);
   const opponentDisplayName = opponentColor === 'white'
     ? whitePlayerName || t('game.opponent')
     : blackPlayerName || t('game.opponent');
@@ -582,6 +606,14 @@ export function useGamePageScreen() {
       ? blackRating
       : null;
   const opponentRating = opponentColor === 'white' ? whiteRating : blackRating;
+  const myAvatarUrl = playerColor === 'white'
+    ? gameState.whiteAvatarUrl ?? null
+    : playerColor === 'black'
+      ? gameState.blackAvatarUrl ?? null
+      : null;
+  const opponentAvatarUrl = opponentColor === 'white'
+    ? gameState.whiteAvatarUrl ?? null
+    : gameState.blackAvatarUrl ?? null;
   const playerSubtitle = t(playerColor === 'white' ? 'common.white' : 'common.black');
   const opponentSubtitle = t(opponentColor === 'white' ? 'common.white' : 'common.black');
   const playerPresence = (playerColor === 'white' ? gameState.whitePresence : gameState.blackPresence) ?? DEFAULT_PRESENCE;
@@ -632,12 +664,14 @@ export function useGamePageScreen() {
     ? t('gameover.rematch_incoming')
     : rematchState === 'sent'
       ? t('gameover.rematch_waiting')
-      : null;
+      : rematchState === 'unavailable'
+        ? t('gameover.rematch_opponent_left')
+        : null;
   const reportLabel = reportMutation.isPending
-    ? t('fair_play.report_sending')
+    ? t('common.sending')
     : reportMutation.isSuccess
       ? t('fair_play.report_sent')
-      : t('fair_play.report_opponent');
+      : t('fair_play.report_action');
   const modalReportLabel = reportMutation.isPending
     ? t('common.sending')
     : reportMutation.isSuccess
@@ -681,7 +715,7 @@ export function useGamePageScreen() {
       rematch={{
         label: rematchLabel,
         notice: rematchNotice,
-        disabled: rematchState === 'sent',
+        disabled: rematchState === 'sent' || rematchState === 'unavailable',
       }}
       reporting={{
         allowed: canReportOpponent,
@@ -699,6 +733,8 @@ export function useGamePageScreen() {
       }}
       myDisplayName={myDisplayName}
       opponentDisplayName={opponentDisplayName}
+      myAvatarUrl={myAvatarUrl}
+      opponentAvatarUrl={opponentAvatarUrl}
       playerSubtitle={playerSubtitle}
       opponentSubtitle={opponentSubtitle}
       playerRating={playerRating}

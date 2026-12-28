@@ -5,6 +5,7 @@ import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { routes } from '../lib/routes';
 import { leaderboardQueryOptions, type LeaderboardEntry } from '../queries/leaderboard';
+import { JellyStar } from './jelly/jelly-icons';
 
 function formatRecord(player: LeaderboardEntry): string {
   return `${player.wins}-${player.losses}-${player.draws}`;
@@ -35,7 +36,7 @@ export default function LeaderboardPage() {
       <Header active="games" subtitle={t('leaderboard.title')} />
 
       <main id="main-content" className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 w-full">
-        <div className="rounded-2xl border border-surface-hover bg-surface-alt/80 px-4 py-4 sm:px-5 sm:py-5 mb-6">
+        <div className="rounded-card border border-border bg-surface-alt/80 px-4 py-4 sm:px-5 sm:py-5 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-light">{t('leaderboard.eyebrow')}</p>
@@ -46,7 +47,7 @@ export default function LeaderboardPage() {
               <span className="text-text-dim text-xs sm:text-sm">{t('leaderboard.count', { count: total })}</span>
               <button type="button"
                 onClick={() => navigate(routes.games)}
-                className="px-3 py-2 rounded-lg border border-surface-hover bg-surface text-text-bright text-sm font-semibold hover:bg-surface-hover transition-colors"
+                className="px-3 py-2 rounded-lg border border-border bg-surface text-text-bright text-sm font-semibold hover:bg-surface-hover transition-colors"
               >
                 {t('leaderboard.view_recent')}
               </button>
@@ -59,7 +60,7 @@ export default function LeaderboardPage() {
             <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
         ) : isError ? (
-          <div className="text-center py-16 rounded-2xl border border-danger/30 bg-danger/10 px-6">
+          <div className="text-center py-16 rounded-card border border-danger/30 bg-danger/10 px-6">
             <p className="text-danger">{error?.message || t('error.generic')}</p>
             <button type="button"
               onClick={() => window.location.reload()}
@@ -69,8 +70,8 @@ export default function LeaderboardPage() {
             </button>
           </div>
         ) : players.length === 0 ? (
-          <div className="text-center py-16 rounded-2xl border border-surface-hover bg-surface-alt px-6">
-            <div className="text-4xl mb-4">🏆</div>
+          <div className="text-center py-16 rounded-card border border-border bg-surface-alt px-6">
+            <JellyStar size={44} className="mx-auto mb-4 jelly-bounce-hover" />
             <p className="text-text-bright text-lg font-semibold">{t('leaderboard.empty')}</p>
             <p className="text-text-dim text-sm mt-2">{t('leaderboard.empty_desc')}</p>
             <p className="text-text-dim text-sm mt-3">{user ? t('quick.rated_signed_in') : t('quick.rated_sign_in')}</p>
@@ -83,15 +84,15 @@ export default function LeaderboardPage() {
               </button>
               <button type="button"
                 onClick={() => navigate(user ? routes.puzzles : routes.login)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-surface-hover bg-surface text-text-bright font-semibold hover:bg-surface-hover transition-colors"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-border bg-surface text-text-bright font-semibold hover:bg-surface-hover transition-colors"
               >
                 {user ? t('nav.puzzles') : t('auth.sign_in')}
               </button>
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-surface-hover bg-surface-alt overflow-hidden">
-            <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[80px_1.5fr_120px_120px_140px_100px] gap-3 px-4 py-3 border-b border-surface-hover text-[11px] sm:text-xs uppercase tracking-[0.18em] text-text-dim font-semibold">
+          <div className="rounded-card border border-border bg-surface-alt overflow-hidden">
+            <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[80px_1.5fr_120px_120px_140px_100px] gap-3 px-4 py-3 border-b border-border text-micro sm:text-xs uppercase tracking-eyebrow text-text-dim font-semibold">
               <span>{t('leaderboard.col_rank')}</span>
               <span>{t('leaderboard.col_player')}</span>
               <span className="text-right">{t('leaderboard.col_rating')}</span>
@@ -131,7 +132,7 @@ export default function LeaderboardPage() {
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="font-semibold text-text-bright truncate">{player.display_name}</span>
                         {isCurrentUser && (
-                          <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] bg-primary/15 text-primary-light">
+                          <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-eyebrow bg-primary/15 text-primary-light">
                             {t('leaderboard.you')}
                           </span>
                         )}

@@ -30,6 +30,9 @@ import { useSaveLocalGameMutation } from '../queries/localGames';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
+import BoardActionCaption from './BoardActionCaption';
+import { useBoardActionCaption } from '../hooks/useBoardActionCaption';
+import { formatTimeControl } from '../lib/gamePresentation';
 import type { Arrow } from './Board';
 import CountingHelpDisclosure from './CountingHelpDisclosure';
 import CountingLeaveDisclosure from './CountingLeaveDisclosure';
@@ -114,7 +117,7 @@ function useLocalGameScreen() {
   // Helper to save local game and navigate to analysis
   const handleAnalyzeGame = useCallback(() => {
     if (gameState.moveHistory.length === 0) {
-      navigate('/analysis');
+      void navigate('/analysis');
       return;
     }
 
@@ -133,11 +136,11 @@ function useLocalGameScreen() {
     // Save to database first, then navigate to analysis with real game ID
     saveLocalGameMutation.mutate(gameResult, {
       onSuccess: () => {
-        navigate(`/analysis/${currentGameId}`);
+        void navigate(`/analysis/${currentGameId}`);
       },
       onError: () => {
         // Fallback: navigate to inline analysis if save fails
-        navigate(buildInlineAnalysisRoute({
+        void navigate(buildInlineAnalysisRoute({
           source: 'local',
           moves: gameState.moveHistory,
           result: gameState.winner || 'draw',
@@ -403,6 +406,12 @@ function useLocalGameScreen() {
       ? reviewT('review.analysis_status')
       : reviewT('review.main_status')
     : t('local.turn', { color: colorName(gameState.turn) });
+  const showCheck = reviewActive ? review.currentState.isCheck : isViewingHistory ? false : gameState.isCheck;
+  const actionCaption = useBoardActionCaption({
+    t,
+    isCheck: showCheck,
+    counting: reviewActive ? null : gameState.counting,
+  });
 
   const handleStartCounting = () => {
     const newState = startCounting(gameState);
@@ -420,7 +429,7 @@ function useLocalGameScreen() {
       onHome={() => navigate('/')}
       headerMeta={
         <>
-          <span className="rounded-full px-2 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] bg-surface text-text-dim border border-surface-hover">
+          <span className="rounded-full px-2 py-1 text-eyebrow font-semibold uppercase tracking-eyebrow bg-surface text-text-dim border border-border">
             {t('local.title')}
           </span>
           <AppearanceSettingsButton compact mode="popover" />
@@ -471,7 +480,9 @@ function useLocalGameScreen() {
         statusText={statusText}
         moveCount={moveCount}
         isViewingHistory={isViewingHistory}
-        showCheckBadge={gameState.isCheck}
+        showCheckBadge={showCheck}
+        tableMeta={`${formatTimeControl(LOCAL_GAME_TIME_CONTROL.initial, LOCAL_GAME_TIME_CONTROL.increment)} · ${t('local.title')}`}
+        boardCaption={<BoardActionCaption caption={actionCaption} />}
         statusHelp={
           shouldOfferPieceGuideStatusHelp(moveCount, gameState.isCheck, gameState.gameOver)
             ? <PieceGuideStatusHelp t={t} onShowGuide={() => setShowGuide(true)} />
@@ -511,15 +522,15 @@ function useLocalGameScreen() {
           <>
             <div
               data-testid="local-side-meta"
-              className="rounded-2xl border border-surface-hover/80 bg-surface-alt/90 px-3 py-2.5"
-            >              <div className="flex items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+              className="rounded-card border border-border bg-surface-alt/90 px-3 py-2.5"
+            >              <div className="flex items-center justify-between gap-3 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
                 <span>{t('local.title')}</span>
-                <span className="rounded-full px-2 py-1 bg-surface text-text-dim border border-surface-hover normal-case tracking-normal">
+                <span className="rounded-full px-2 py-1 bg-surface text-text-dim border border-border normal-case tracking-normal">
                   {viewAs === 'white' ? t('common.white') : t('common.black')}
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between gap-2 border-t border-surface-hover/80 pt-3">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3">
+                <span className="text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
                   {t('local.view_as')}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -637,6 +648,12 @@ function useLocalGameScreen() {
                           engineAnalysis={reviewEngine.analysis}
                           engineAnalyzing={reviewEngine.analyzing}
                           engineError={reviewEngine.error}
+                          moves={gameState.moveHistory}
+                          analysisId={`local-${gameState.moveHistory.length}`}
+                          playerColor={viewAs}
+                          whitePlayerName={t('common.white')}
+                          blackPlayerName={t('common.black')}
+                          onJumpToMainLine={review.jumpToMainLine}
                         />
                       </div>
                     ) : null}
@@ -691,7 +708,7 @@ function useLocalGameScreen() {
                       resignLabelKey="game.resign"
                       confirmMessageKey="game.resign_confirm"
                       fullWidth
-                      className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                      className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
                     />
                   </CountingLeaveDisclosure>
                 ) : (
@@ -700,7 +717,7 @@ function useLocalGameScreen() {
                     resignLabelKey="game.resign"
                     confirmMessageKey="game.resign_confirm"
                     fullWidth
-                    className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                    className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
                   />
                 )}
               </div>
@@ -727,7 +744,7 @@ function useLocalGameScreen() {
               gameState.gameOver,
               viewMoveIndex != null,
             ) && (
-              <div className="text-center text-[11px] text-text-dim">
+              <div className="text-center text-micro text-text-dim">
                 {t('game.nav_hint')}
               </div>
             )}
@@ -796,8 +813,8 @@ function useLocalGameScreen() {
                 onClick={() => setShareOpen(true)}
                 className={
                   isPersonalWin
-                    ? 'button-accent-contrast w-full rounded-lg px-3 py-2 text-sm font-semibold'
-                    : 'ui-btn-secondary w-full rounded-lg px-3 py-2 text-sm font-semibold'
+                    ? 'button-accent-contrast w-full px-3 py-2 text-sm font-semibold'
+                    : 'ui-btn-secondary w-full px-3 py-2 text-sm font-semibold'
                 }
               >
                 {isPersonalWin ? t('gameover.share_win') : t('game.show_share')}

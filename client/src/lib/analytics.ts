@@ -1,6 +1,13 @@
 import { hasAnalyticsConsent } from './cookieConsent';
 
-export type ProductAnalyticsEvent = 'game_start' | 'puzzle_complete' | 'signup' | 'win_share_opened';
+export type ProductAnalyticsEvent =
+  | 'game_start'
+  | 'puzzle_complete'
+  | 'signup'
+  | 'win_share_opened'
+  | 'streak_day'
+  | 'daily_puzzle_complete'
+  | 'streak_cta_click';
 
 type PostHogClient = typeof import('posthog-js')['default'];
 

@@ -43,10 +43,10 @@ function formatModeLabel(game: PublicLiveGameSummary, t: ReturnType<typeof useTr
 function MetaChip({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'live' | 'primary' }) {
   const toneClass = tone === 'live' || tone === 'primary'
     ? 'border-primary/25 bg-primary/10 text-primary-light'
-    : 'border-surface-hover bg-surface text-text-dim';
+    : 'border-border bg-surface text-text-dim';
 
   return (
-    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] ${toneClass}`}>
+    <span className={`inline-flex rounded-full border px-2 py-0.5 text-eyebrow font-semibold uppercase tracking-eyebrow ${toneClass}`}>
       {children}
     </span>
   );
@@ -99,7 +99,7 @@ export default function LiveGamesPanel({
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
         </div>
       ) : games.length === 0 ? (
-        <div className={`${omitSectionChrome ? '' : 'mt-5 '}rounded-xl border border-dashed border-surface-hover/80 px-5 py-8 text-center`}>
+        <div className={`${omitSectionChrome ? '' : 'mt-5 '}rounded-xl border border-dashed border-border px-5 py-8 text-center`}>
           <p className="text-lg font-semibold text-text-bright">{emptyTitle}</p>
           <p className="mt-2 text-sm text-text-dim">{emptyDesc}</p>
           {showEmptyPlayActions ? (
@@ -107,7 +107,7 @@ export default function LiveGamesPanel({
               <button
                 type="button"
                 onClick={() => navigate(routes.quickPlay)}
-                className="button-accent-contrast w-full rounded-lg px-5 py-2.5 text-sm font-bold sm:w-auto sm:px-6 sm:py-3"
+                className="button-accent-contrast w-full px-5 py-2.5 text-sm font-bold sm:w-auto sm:px-6 sm:py-3"
               >
                 {t('live.empty_find')}
               </button>
@@ -122,7 +122,7 @@ export default function LiveGamesPanel({
           ) : null}
         </div>
       ) : (
-        <ul className={`${omitSectionChrome ? '' : 'mt-5 '}divide-y divide-surface-hover/70 border-y border-surface-hover/70`}>
+        <ul className={`${omitSectionChrome ? '' : 'mt-5 '}divide-y divide-surface-hover/70 border-y border-border`}>
           {games.map((game) => (
             <li
               key={game.id}
@@ -154,7 +154,7 @@ export default function LiveGamesPanel({
               <button
                 type="button"
                 onClick={() => navigate(spectatorGameRoute(game.id))}
-                className="ui-btn-secondary shrink-0 rounded-[0.6rem] px-4 py-2 text-sm font-semibold"
+                className="ui-btn-secondary shrink-0 px-4 py-2 text-sm font-semibold"
               >
                 {compact ? t('live.watch') : t('live.view_spectator')}
               </button>

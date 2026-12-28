@@ -12,17 +12,19 @@
     "audit:puzzle-candidates": "nub src/scripts/auditPuzzleCandidates.ts",
     "export:puzzle-sources": "nub src/scripts/exportPuzzleSources.ts",
     "generate:puzzle-candidates": "nub src/scripts/generatePuzzleCandidates.ts",
+    "generate:game-puzzles": "nub src/scripts/generateGamePuzzles.ts",
     "generate:selfplay": "nub src/scripts/generateSelfPlayGames.ts",
+    "measure:conversion": "nub src/scripts/measureBotConversion.ts",
     "generate:puzzle-loop": "nub src/scripts/runPuzzleLoop.ts",
     "validate:puzzles": "nub src/scripts/validatePuzzles.ts",
     "validate:puzzle-candidates": "nub src/scripts/validatePuzzleCandidates.ts",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint": "oxlint .",
+    "lint:fix": "oxlint . --fix",
+    "drive:room": "nub src/scripts/driveRoom.ts"
   },
   "dependencies": {
-    "@better-auth/core": "^1.6.25",
-    "@better-auth/drizzle-adapter": "^1.6.25",
-    "@better-auth/utils": "0.4.2",
+    "@better-auth/core": "^1.7.32",
+    "@better-auth/utils": "0.5.3",
     "@libsql/client": "^0.17.2",
     "better-auth": "^1.7.32",
     "cors": "^2.8.5",
@@ -30,7 +32,6 @@
     "express": "^4.22.3",
     "express-rate-limit": "^8.6.1",
     "socket.io": "^4.8.0",
-    "uuid": "^14.0.1",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -38,9 +39,7 @@
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.0",
-    "@types/uuid": "^10.0.0",
-    "typescript": "^5.7.0",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "optionalDependencies": {
     "@libsql/linux-x64-gnu": "^0.5.28"

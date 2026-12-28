@@ -134,7 +134,7 @@ export async function getFeedbackForAdmin(limit: number = 20, offset: number = 0
 
 export async function moderateFeedback(feedbackId: number, actorUserId: string, note?: string): Promise<boolean> {
   try {
-    await db.execute({
+    const result = await db.execute({
       sql: `
         UPDATE feedback
         SET visible = 0,
@@ -145,7 +145,7 @@ export async function moderateFeedback(feedbackId: number, actorUserId: string, 
       `,
       args: [actorUserId, note ?? null, feedbackId],
     });
-    return true;
+    return result.rowsAffected > 0;
   } catch (err) {
     logError('database_moderate_feedback_failed', err, { feedbackId, actorUserId });
     return false;

@@ -29,6 +29,9 @@ const VALID_MIGRATION_TABLES = new Set([
   'auth_sessions',
   'twoFactor',
   'verifications',
+  'camps',
+  'camp_bouts',
+  'camp_fixtures',
 ]);
 
 // Valid column names for each table (prevents SQL injection)
@@ -41,11 +44,17 @@ const VALID_MIGRATION_COLUMNS: Record<string, Set<string>> = {
   ]),
   games: new Set([
     'white_user_id', 'black_user_id', 'rated', 'game_mode', 'game_type',
-    'opponent_type', 'opponent_name', 'bot_level', 'bot_color',
+    'opponent_type', 'opponent_name', 'bot_level', 'bot_color', 'bot_id',
     'white_rating_before', 'black_rating_before', 'white_rating_after', 'black_rating_after'
   ]),
   puzzle_progress: new Set(['last_played_at', 'attempts', 'successes', 'failures']),
   twoFactor: new Set(['verified', 'failedVerificationCount', 'lockedUntil']),
+  camps: new Set([
+    'league_division', 'league_week', 'training_points', 'specialization',
+    'daily_streak', 'daily_streak_longest', 'daily_bout_last_day', 'site_points',
+  ]),
+  camp_bouts: new Set(['mode', 'training_gained']),
+  camp_fixtures: new Set(['opponent_specialization']),
 };
 
 // Valid SQLite type definitions (prevents SQL injection in column definitions)
@@ -93,6 +102,11 @@ async function ensureColumn(table: string, column: string, definition: string) {
     // The table will be created in the main migration
     if (error instanceof Error && error.message.includes('no such table')) {
       logInfo('ensureColumn_skipped_table_not_exists', { table });
+      return;
+    }
+    // Another process may have added the column between PRAGMA and ALTER
+    if (error instanceof Error && error.message.toLowerCase().includes('duplicate column name')) {
+      logInfo('ensureColumn_already_added', { table, column });
       return;
     }
     throw error;
@@ -221,6 +235,12 @@ async function runSchemaMigration() {
   // First pass: Create all tables
   const tableStatements: InStatement[] = [
     'PRAGMA foreign_keys = ON',
+    `
+      CREATE TABLE IF NOT EXISTS schema_migrations (
+        id TEXT PRIMARY KEY,
+        applied_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
     `
       CREATE TABLE IF NOT EXISTS games (
         id TEXT PRIMARY KEY,
@@ -372,6 +392,49 @@ async function runSchemaMigration() {
       )
     `,
     `
+      CREATE TABLE IF NOT EXISTS daily_streak (
+        user_id TEXT PRIMARY KEY,
+        current_streak INTEGER NOT NULL DEFAULT 0,
+        longest_streak INTEGER NOT NULL DEFAULT 0,
+        last_day TEXT,
+        hidden INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS daily_puzzle_completions (
+        user_id TEXT NOT NULL,
+        day TEXT NOT NULL,
+        puzzle_id INTEGER NOT NULL,
+        created_at INTEGER DEFAULT (unixepoch()),
+        PRIMARY KEY (user_id, day)
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS friend_streaks (
+        id TEXT PRIMARY KEY,
+        invite_code TEXT NOT NULL UNIQUE,
+        creator_user_id TEXT NOT NULL,
+        partner_user_id TEXT,
+        current_streak INTEGER NOT NULL DEFAULT 0,
+        longest_streak INTEGER NOT NULL DEFAULT 0,
+        last_day TEXT,
+        created_at INTEGER DEFAULT (unixepoch()),
+        accepted_at INTEGER,
+        updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS streak_reminders (
+        user_id TEXT PRIMARY KEY,
+        enabled INTEGER NOT NULL DEFAULT 0,
+        hour INTEGER NOT NULL DEFAULT 19,
+        timezone_offset_minutes INTEGER NOT NULL DEFAULT 420,
+        last_sent_day TEXT,
+        updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
       CREATE TABLE IF NOT EXISTS login_codes (
         id TEXT PRIMARY KEY,
         email TEXT NOT NULL,
@@ -395,6 +458,98 @@ async function runSchemaMigration() {
         analysis_json TEXT NOT NULL,
         created_at INTEGER DEFAULT (unixepoch()),
         updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS camps (
+        id TEXT PRIMARY KEY,
+        owner_key TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        archetype TEXT NOT NULL,
+        aggression REAL NOT NULL,
+        caution REAL NOT NULL,
+        trickiness REAL NOT NULL,
+        rating INTEGER NOT NULL DEFAULT 760,
+        wins INTEGER NOT NULL DEFAULT 0,
+        losses INTEGER NOT NULL DEFAULT 0,
+        draws INTEGER NOT NULL DEFAULT 0,
+        league_division INTEGER NOT NULL DEFAULT 1,
+        league_week TEXT,
+        training_points INTEGER NOT NULL DEFAULT 0,
+        specialization TEXT,
+        daily_streak INTEGER NOT NULL DEFAULT 0,
+        daily_streak_longest INTEGER NOT NULL DEFAULT 0,
+        daily_bout_last_day TEXT,
+        site_points INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER DEFAULT (unixepoch()),
+        updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS camp_bouts (
+        id TEXT PRIMARY KEY,
+        camp_id TEXT NOT NULL,
+        game_id TEXT NOT NULL,
+        opponent_bot_id TEXT NOT NULL,
+        opponent_name TEXT NOT NULL,
+        opponent_level INTEGER NOT NULL,
+        opponent_rating INTEGER NOT NULL,
+        camp_side TEXT NOT NULL,
+        outcome TEXT NOT NULL,
+        rating_before INTEGER NOT NULL,
+        rating_after INTEGER NOT NULL,
+        mode TEXT NOT NULL DEFAULT 'sparring',
+        training_gained INTEGER NOT NULL DEFAULT 0,
+        report_json TEXT NOT NULL,
+        created_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS camp_fixtures (
+        id TEXT PRIMARY KEY,
+        camp_id TEXT NOT NULL,
+        week_key TEXT NOT NULL,
+        division INTEGER NOT NULL,
+        slot INTEGER NOT NULL,
+        opponent_camp_id TEXT,
+        opponent_bot_id TEXT,
+        opponent_name TEXT NOT NULL,
+        opponent_level INTEGER NOT NULL,
+        opponent_rating INTEGER NOT NULL,
+        opponent_archetype TEXT,
+        opponent_specialization TEXT,
+        opponent_aggression REAL,
+        opponent_caution REAL,
+        opponent_trickiness REAL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        game_id TEXT,
+        bout_id TEXT,
+        outcome TEXT,
+        created_at INTEGER DEFAULT (unixepoch()),
+        played_at INTEGER
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS camp_point_ledger (
+        id TEXT PRIMARY KEY,
+        camp_id TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        reason TEXT NOT NULL,
+        reference_id TEXT,
+        balance_after INTEGER NOT NULL,
+        created_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS camp_fixture_bets (
+        id TEXT PRIMARY KEY,
+        fixture_id TEXT NOT NULL UNIQUE,
+        camp_id TEXT NOT NULL,
+        stake INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        payout INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER DEFAULT (unixepoch()),
+        settled_at INTEGER
       )
     `,
     `
@@ -445,6 +600,9 @@ async function runSchemaMigration() {
     'CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at)',
     'CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id)',
     'CREATE INDEX IF NOT EXISTS idx_puzzle_progress_user_id ON puzzle_progress(user_id, completed_at DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_daily_puzzle_completions_user_day ON daily_puzzle_completions(user_id, day DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_friend_streaks_creator ON friend_streaks(creator_user_id)',
+    'CREATE INDEX IF NOT EXISTS idx_friend_streaks_partner ON friend_streaks(partner_user_id)',
     'CREATE INDEX IF NOT EXISTS idx_login_codes_email ON login_codes(email)',
     'CREATE INDEX IF NOT EXISTS idx_login_codes_expires_at ON login_codes(expires_at)',
     'CREATE INDEX IF NOT EXISTS idx_game_analyses_game_id ON game_analyses(game_id, updated_at DESC)',
@@ -452,6 +610,12 @@ async function runSchemaMigration() {
     'CREATE INDEX IF NOT EXISTS idx_game_positions_hash ON game_positions(position_hash)',
     'CREATE INDEX IF NOT EXISTS idx_game_positions_game ON game_positions(game_id, ply)',
     'CREATE INDEX IF NOT EXISTS idx_game_positions_move ON game_positions(position_hash, move_uci)',
+    'CREATE INDEX IF NOT EXISTS idx_camps_owner_key ON camps(owner_key)',
+    'CREATE INDEX IF NOT EXISTS idx_camp_bouts_camp ON camp_bouts(camp_id, created_at DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_camp_fixtures_camp_week ON camp_fixtures(camp_id, week_key)',
+    'CREATE INDEX IF NOT EXISTS idx_camp_fixtures_week_division ON camp_fixtures(week_key, division)',
+    'CREATE INDEX IF NOT EXISTS idx_camp_point_ledger_camp ON camp_point_ledger(camp_id, created_at DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_camp_fixture_bets_camp ON camp_fixture_bets(camp_id)',
   ];
 
   for (const statement of indexStatements) {
@@ -520,17 +684,29 @@ async function runSchemaMigration() {
   await ensureColumn('games', 'opponent_name', 'TEXT');
   await ensureColumn('games', 'bot_level', 'INTEGER');
   await ensureColumn('games', 'bot_color', 'TEXT');
+  await ensureColumn('games', 'bot_id', 'TEXT');
   await ensureColumn('games', 'white_rating_before', 'INTEGER');
   await ensureColumn('games', 'black_rating_before', 'INTEGER');
   await ensureColumn('games', 'white_rating_after', 'INTEGER');
   await ensureColumn('games', 'black_rating_after', 'INTEGER');
+  await ensureColumn('camps', 'league_division', 'INTEGER NOT NULL DEFAULT 1');
+  await ensureColumn('camps', 'league_week', 'TEXT');
+  await ensureColumn('camps', 'training_points', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('camps', 'specialization', 'TEXT');
+  await ensureColumn('camps', 'daily_streak', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('camps', 'daily_streak_longest', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('camps', 'daily_bout_last_day', 'TEXT');
+  await ensureColumn('camps', 'site_points', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('camp_bouts', 'mode', "TEXT NOT NULL DEFAULT 'sparring'");
+  await ensureColumn('camp_bouts', 'training_gained', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureColumn('camp_fixtures', 'opponent_specialization', 'TEXT');
   await ensureColumn('puzzle_progress', 'last_played_at', 'INTEGER');
   await ensureColumn('puzzle_progress', 'attempts', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('puzzle_progress', 'successes', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('puzzle_progress', 'failures', 'INTEGER NOT NULL DEFAULT 0');
 
-  try {
-    await db.execute(`
+  await runMigrationOnce('users-name-backfill-v1', async (executor) => {
+    await executor.execute(`
       UPDATE users
       SET name = COALESCE(
             NULLIF(TRIM(name), ''),
@@ -542,61 +718,88 @@ async function runSchemaMigration() {
           )
       WHERE name IS NULL OR TRIM(name) = ''
     `);
-  } catch (error) {
-    // Skip if table doesn't exist or has no data (fresh database)
-    if (error instanceof Error && error.message.includes('no such table')) {
-      logInfo('migration_update_users_name_skipped');
-    } else {
-      throw error;
-    }
-  }
+  });
 
-  try {
-    await db.execute(`
+  await runMigrationOnce('users-email-verified-backfill-v1', async (executor) => {
+    await executor.execute(`
       UPDATE users
       SET email_verified = 1
       WHERE email_verified = 0
         AND email IS NOT NULL
         AND email != ''
     `);
-  } catch (error) {
-    // Skip if table doesn't exist or has no data (fresh database)
-    if (error instanceof Error && error.message.includes('no such table')) {
-      logInfo('migration_update_users_email_verified_skipped');
-    } else {
-      throw error;
-    }
-  }
+  });
 
-  try {
-    await db.execute(`
+  await runMigrationOnce('puzzle-progress-timestamps-backfill-v1', async (executor) => {
+    await executor.execute(`
       UPDATE puzzle_progress
       SET last_played_at = COALESCE(last_played_at, completed_at, unixepoch())
       WHERE last_played_at IS NULL
     `);
-  } catch (error) {
-    // Skip if table doesn't exist or has no data (fresh database)
-    if (error instanceof Error && error.message.includes('no such table')) {
-      logInfo('migration_update_puzzle_progress_last_played_skipped');
-    } else {
-      throw error;
-    }
-  }
+  });
 
-  try {
-    await db.execute(`
+  await runMigrationOnce('puzzle-progress-counters-backfill-v1', async (executor) => {
+    await executor.execute(`
       UPDATE puzzle_progress
       SET attempts = COALESCE(attempts, 0),
           successes = COALESCE(successes, CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END),
           failures = COALESCE(failures, 0)
     `);
-  } catch (error) {
-    // Skip if table doesn't exist or has no data (fresh database)
-    if (error instanceof Error && error.message.includes('no such table')) {
-      logInfo('migration_update_puzzle_progress_attempts_skipped');
-    } else {
-      throw error;
+  });
+
+  await runMigrationOnce('game-positions-unique-ply-v1', async (executor) => {
+    await executor.execute(`
+      DELETE FROM game_positions
+      WHERE id NOT IN (
+        SELECT MIN(id) FROM game_positions GROUP BY game_id, ply
+      )
+    `);
+    await executor.execute(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_game_positions_game_ply_unique ON game_positions(game_id, ply)',
+    );
+  });
+
+  await runMigrationOnce('fair-play-single-open-case-v1', async (executor) => {
+    await executor.execute(`
+      UPDATE fair_play_cases
+      SET status = 'reviewed',
+          note = COALESCE(note, 'Merged duplicate open case'),
+          updated_at = unixepoch()
+      WHERE status = 'open'
+        AND id NOT IN (
+          SELECT MAX(id) FROM fair_play_cases WHERE status = 'open' GROUP BY user_id
+        )
+    `);
+    await executor.execute(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_fair_play_cases_one_open_per_user
+      ON fair_play_cases(user_id)
+      WHERE status = 'open'
+    `);
+  });
+}
+
+async function runMigrationOnce(
+  id: string,
+  migrate: (executor: SqlExecutor) => Promise<void>,
+): Promise<void> {
+  const transaction = await db.transaction('write');
+  try {
+    const claim = await transaction.execute({
+      sql: 'INSERT OR IGNORE INTO schema_migrations (id, applied_at) VALUES (?, unixepoch())',
+      args: [id],
+    });
+    if (claim.rowsAffected > 0) {
+      await migrate(transaction);
+      logInfo('schema_migration_applied', { id });
     }
+    await transaction.commit();
+  } catch (error) {
+    if (!transaction.closed) {
+      await transaction.rollback().catch(() => undefined);
+    }
+    throw error;
+  } finally {
+    transaction.close();
   }
 }
 
@@ -640,7 +843,7 @@ export async function initDatabase(): Promise<void> {
   const config = getDatabaseConfig();
   db = config.client;
 
-  await runSchemaMigration();
+  await withDatabaseWriteLock(() => runSchemaMigration());
 
   logInfo('database_initialized', {
     mode: config.mode,
@@ -680,4 +883,21 @@ export async function pingDatabase(): Promise<void> {
 
 export function isSqliteBusyError(error: unknown) {
   return error instanceof Error && error.message.includes('SQLITE_BUSY');
+}
+
+let databaseWriteQueue: Promise<void> = Promise.resolve();
+
+export async function withDatabaseWriteLock<T>(work: () => Promise<T>): Promise<T> {
+  let release!: () => void;
+  const queued = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const previous = databaseWriteQueue;
+  databaseWriteQueue = queued;
+  await previous;
+  try {
+    return await work();
+  } finally {
+    release();
+  }
 }

@@ -1,12 +1,17 @@
+import type { CaptureSummary } from '../lib/capturedSummary';
 import type { BotPersona } from '@shared/botPersonas';
 import type { Move, PieceColor, Position, GameState } from '@shared/types';
 import { useState } from 'react';
 import type { BotChatMessage } from '../lib/botDialogue';
 import { useLgUp } from '../hooks/useLgUp';
 import { useAuth } from '../lib/auth';
+import { getGuestProfile } from '../lib/guestProfile';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
+import BoardActionCaption from './BoardActionCaption';
+import { useBoardActionCaption } from '../hooks/useBoardActionCaption';
+import { formatTimeControl } from '../lib/gamePresentation';
 import type { Arrow } from './Board';
 import Clock from './Clock';
 import CountingBoardStrip from './CountingBoardStrip';
@@ -23,11 +28,6 @@ import { BOT_GAME_TIME_CONTROL, type BotTranslationFields, type TranslateFn } fr
 import { CLOCK_CRITICAL_MS, gameMetaChipClass, gameMetaChipInteractiveClass, shouldOfferPieceGuideStatusHelp } from './gamePageHelpers';
 import { MoveAnnouncer } from './MoveAnnouncer';
 import PieceGuideStatusHelp from './PieceGuideStatusHelp';
-
-type CaptureSummary = {
-  pieces: ReturnType<typeof import('../lib/capturedSummary').getCapturedSummary>['pieces'];
-  material: number | null;
-};
 
 export type BotGameActiveViewProps = {
   t: TranslateFn;
@@ -144,6 +144,7 @@ export function BotGameActiveView({
   const lgUp = useLgUp();
   const { user, loading: authLoading } = useAuth();
   const [peakShareOpen, setPeakShareOpen] = useState(false);
+  const playerAvatarSeed = user?.id ?? getGuestProfile().seed;
   const isPersonalWin = Boolean(
     modalGameOverInfo && modalGameOverInfo.winner && modalGameOverInfo.winner === playerColor,
   );
@@ -152,6 +153,12 @@ export function BotGameActiveView({
     playerColor === 'white' ? gameState.whiteTime : gameState.blackTime
   ) < CLOCK_CRITICAL_MS;
   const showCounting = Boolean(!gameState.gameOver && counting.label);
+  const showCheck = reviewActive ? review.currentState.isCheck : gameState.isCheck;
+  const actionCaption = useBoardActionCaption({
+    t,
+    isCheck: showCheck && !viewingHistory,
+    counting: reviewActive ? null : gameState.counting,
+  });
 
   return (
     <>
@@ -160,7 +167,7 @@ export function BotGameActiveView({
         onHome={onHome}
         headerMeta={
           <>
-            <span className="rounded-full px-2 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] bg-surface text-text-dim border border-surface-hover">
+            <span className="rounded-full px-2 py-1 text-eyebrow font-semibold uppercase tracking-eyebrow bg-surface text-text-dim border border-border">
               {levelLabel}
             </span>
             <AppearanceSettingsButton compact mode="popover" />
@@ -173,7 +180,7 @@ export function BotGameActiveView({
             color={botColor}
             playerName={botName}
             botAvatar={selectedBot.avatar}
-            subtitle={botClockSubtitle}
+            detail={botClockSubtitle}
             capturedPieces={botCaptureSummary.pieces}
             materialDelta={botCaptureSummary.material}
           />
@@ -204,8 +211,10 @@ export function BotGameActiveView({
             time={playerColor === 'white' ? gameState.whiteTime : gameState.blackTime}
             isActive={turnStatus.playerToMove && !turnStatus.botThinking && !gameState.gameOver}
             color={playerColor}
-            playerName={`${t('common.you')} (${t(playerColor === 'white' ? 'common.white' : 'common.black')})`}
+            playerName={`${playerDisplayName} (${t(playerColor === 'white' ? 'common.white' : 'common.black')})`}
             subtitle={t(playerColor === 'white' ? 'common.white' : 'common.black')}
+            avatarUrl={user?.image ?? null}
+            avatarSeed={playerAvatarSeed}
             capturedPieces={playerCaptureSummary.pieces}
             materialDelta={playerCaptureSummary.material}
           />
@@ -213,7 +222,9 @@ export function BotGameActiveView({
         statusText={statusText}
         moveCount={moveCount}
         isViewingHistory={viewingHistory}
-        showCheckBadge={reviewActive ? review.currentState.isCheck : gameState.isCheck}
+        showCheckBadge={showCheck}
+        tableMeta={`${formatTimeControl(BOT_GAME_TIME_CONTROL.initial, BOT_GAME_TIME_CONTROL.increment)} · ${levelLabel}`}
+        boardCaption={<BoardActionCaption caption={actionCaption} />}
         statusHelp={
           !reviewActive
           && shouldOfferPieceGuideStatusHelp(moveCount, gameState.isCheck, gameState.gameOver)
@@ -264,7 +275,7 @@ export function BotGameActiveView({
               </span>
               <button type="button"
                 onClick={onCancelPremove}
-                className="rounded-full border border-surface-hover bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal transition-colors hover:text-text-bright"
+                className="rounded-full border border-border bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal transition-colors hover:text-text-bright"
               >
                 {t('common.cancel')}
               </button>
@@ -357,8 +368,8 @@ export function BotGameActiveView({
                 onClick={() => setPeakShareOpen(true)}
                 className={
                   isPersonalWin
-                    ? 'button-accent-contrast w-full rounded-lg px-3 py-2 text-sm font-semibold'
-                    : 'ui-btn-secondary w-full rounded-lg px-3 py-2 text-sm font-semibold'
+                    ? 'button-accent-contrast w-full px-3 py-2 text-sm font-semibold'
+                    : 'ui-btn-secondary w-full px-3 py-2 text-sm font-semibold'
                 }
               >
                 {isPersonalWin ? t('gameover.share_win') : t('game.show_share')}

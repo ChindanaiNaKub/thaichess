@@ -143,7 +143,7 @@ export default function LoginPage() {
     try {
       const result = await verifyCode(email, code);
       if (!result.twoFactorRedirect) {
-        navigate('/account', { replace: true });
+        void navigate('/account', { replace: true });
       }
     } catch (err) {
       setError(getErrorMessage(err, t('auth.sign_in_failed')));
@@ -192,7 +192,7 @@ export default function LoginPage() {
           </div>
 
           {/* Consent Checkbox - Required by PDPA */}
-          <div className={`mb-6 rounded-xl border ${consentError ? 'border-danger bg-danger/5' : 'border-surface-hover bg-surface-alt/50'} p-4 transition-colors`}>
+          <div className={`mb-6 rounded-xl border ${consentError ? 'border-danger bg-danger/5' : 'border-border bg-surface-alt/50'} p-4 transition-colors`}>
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -201,7 +201,7 @@ export default function LoginPage() {
                   setConsentChecked(e.target.checked);
                   if (e.target.checked) setConsentError(false);
                 }}
-                className="mt-0.5 h-4 w-4 rounded border-surface-hover text-primary focus:ring-primary"
+                className="ui-checkbox mt-0.5"
               />
               <span className="text-sm text-text-dim">
                 {lang === 'th' ? 'ฉันยอมรับ' : 'I agree to the'}{' '}
@@ -263,7 +263,7 @@ export default function LoginPage() {
           {/* Email Form - Collapsible */}
           {showEmailFallback && (
             <div className="mt-6 animate-slideUp">
-              <div className="rounded-xl border border-surface-hover bg-surface-alt p-5">
+              <div className="rounded-xl border border-border bg-surface-alt p-5">
                 {step === 'email' ? (
                   <form onSubmit={handleEmailSubmit} className="space-y-4">
                     <input
@@ -273,7 +273,7 @@ export default function LoginPage() {
                       required
                       autoComplete="email"
                       placeholder={t('auth.email_placeholder')}
-                      className="w-full rounded-lg border border-surface-hover bg-surface px-4 py-3 text-text-bright outline-none transition-colors placeholder:text-text-dim/60 focus:border-primary"
+                      className="ui-input"
                     />
                     <button
                       type="submit"
@@ -297,7 +297,7 @@ export default function LoginPage() {
                       inputMode="numeric"
                       pattern="\d{6}"
                       placeholder={t('auth.code_placeholder')}
-                      className="w-full rounded-lg border border-surface-hover bg-surface px-4 py-3 text-text-bright outline-none tracking-[0.3em] text-center font-mono text-lg transition-colors placeholder:text-text-dim/60 placeholder:tracking-normal placeholder:font-sans placeholder:text-sm focus:border-primary"
+                      className="ui-input text-center font-mono text-lg tracking-[0.3em] placeholder:font-sans placeholder:text-sm placeholder:tracking-normal"
                     />
                     <button
                       type="submit"

@@ -189,6 +189,12 @@ export const BOOTSTRAP_TRANSLATIONS: TranslationCatalog = {
   'home.color_white': 'White',
   'home.create_private': 'Create a Private Game',
   'home.creating': 'Creating...',
+  'home.daily_cta': "Start today's puzzle",
+  'home.daily_desc': 'One board a day, the same puzzle for everyone. Takes under a minute — no signup, no waiting for an opponent.',
+  'home.daily_issue': 'Daily puzzle #{number}',
+  'home.daily_streak_kept': '{count}-day streak · done today',
+  'home.daily_streak_waiting': '{count}-day streak · solve today to keep it',
+  'home.daily_title': 'The daily Makruk puzzle',
   'home.find_opponent': 'Find Opponent',
   'home.free_to_play': 'Free to play',
   'home.games_played': '{count} games played',
@@ -212,6 +218,8 @@ export const BOOTSTRAP_TRANSLATIONS: TranslationCatalog = {
   'home.hero_eyebrow': 'Makruk · Thai chess',
   'home.hero_title': 'Play Makruk — Thai chess, right now',
   'home.join': 'Join',
+  'home.play_makruk': 'Play Makruk',
+  'home.train_weak_spots': 'Train your weak spots',
   'home.join_desc': 'Open a shared game with a code from a friend.',
   'home.join_placeholder': 'Enter game code...',
   'home.join_title': 'Join a Game',
@@ -325,15 +333,14 @@ let thaiTranslationsPromise: Promise<TranslationCatalog> | null = null;
 export const shouldEagerlyLoadEnglish = import.meta.env.MODE === 'test';
 
 export function detectLanguage(): Language {
-  if (typeof window === 'undefined') return 'en';
+  if (typeof window === 'undefined') return 'th';
 
   const saved = localStorage.getItem('thaichess-lang');
   if (saved === 'th' || saved === 'en') return saved;
 
-  const browserLang = navigator.language || (navigator as Navigator & { userLanguage?: string }).userLanguage || '';
-  if (browserLang.startsWith('th')) return 'th';
-
-  return 'en';
+  // Thai-primary site. First visits stay Thai so Googlebot sees the same
+  // language as the HTML titles. English remains a saved header choice.
+  return 'th';
 }
 
 async function loadEnglishTranslations(): Promise<TranslationCatalog> {

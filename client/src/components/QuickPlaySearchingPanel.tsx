@@ -21,20 +21,22 @@ export default function QuickPlaySearchingPanel({
   onCancel,
 }: QuickPlaySearchingPanelProps) {
   const { t } = useTranslation();
+  // The server counts this socket in the queue; show only the other waiting players.
+  const otherPlayersWaiting = Math.max(queueSize - 1, 0);
 
   return (
     <div className="ui-card w-full max-w-md p-6 text-center animate-slideUp sm:p-8">
       <div className="mx-auto mb-6 h-16 w-16 animate-spin rounded-full border-4 border-accent/45 border-t-transparent" />
-      <h2 className="text-2xl font-bold text-text-bright mb-2">{t('quick.searching')}</h2>
+      <h1 className="text-2xl font-bold text-text-bright mb-2">{t('quick.searching')}</h1>
       <p className="text-text-dim mb-1">
         {selectedTime.label} {t(selectedTime.nameKey)}
       </p>
       <p className="text-text-dim text-sm mb-1">
         {t('quick.search_time', { time: formatSearchTime(searchTime) })}
       </p>
-      {queueSize > 0 && (
+      {otherPlayersWaiting > 0 && (
         <p className="text-text-dim text-xs mb-4">
-          {t('quick.queue', { count: queueSize })}
+          {t('quick.queue', { count: otherPlayersWaiting })}
         </p>
       )}
       {showBotFallback && (
@@ -45,7 +47,7 @@ export default function QuickPlaySearchingPanel({
             <button
               type="button"
               onClick={onPlayBot}
-              className="button-accent-contrast rounded-lg px-4 py-2 text-sm font-bold"
+              className="button-accent-contrast px-4 py-2 text-sm font-bold"
             >
               {t('quick.play_bot_now')}
             </button>

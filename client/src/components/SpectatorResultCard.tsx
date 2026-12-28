@@ -32,10 +32,10 @@ export function SpectatorResultCard({
     : '';
 
   return (
-    <div className="rounded-xl border border-surface-hover bg-surface-alt/95 px-4 py-3 shadow-[0_12px_28px_rgba(0,0,0,0.14)]">
+    <div className="rounded-xl border border-border bg-surface-alt/95 px-4 py-3 shadow-[0_12px_28px_rgba(0,0,0,0.14)]">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+          <div className="text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
             {t('game.final_position')}
           </div>
           <div className="mt-1 text-lg font-bold text-text-bright">{score}</div>
@@ -43,7 +43,7 @@ export function SpectatorResultCard({
             {resultText}{reason ? ` · ${reason}` : ''}
           </div>
         </div>
-        <div className="rounded-full border border-surface-hover bg-surface px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+        <div className="rounded-full border border-border bg-surface px-3 py-1 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
           {orientation === 'white' ? t('game.white_perspective') : t('game.black_perspective')}
         </div>
       </div>

@@ -1,13 +1,7 @@
 import type { PrivateGameColorPreference } from '@shared/types';
+import type { TimePreset } from './quickPlayTimePresets';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from '../lib/i18n';
-
-type TimePreset = {
-  label: string;
-  nameKey: string;
-  initial: number;
-  increment: number;
-};
 
 const FEATURED_TIME_LABELS = new Set(['3+0', '5+0', '10+0', '15+10']);
 
@@ -74,7 +68,7 @@ export function HomeFriendPanel({
 
   return (
     <div
-      className="mt-6 max-w-md space-y-4 rounded-xl border border-surface-hover/70 bg-surface-alt/90 p-4 backdrop-blur-sm"
+      className="mt-6 max-w-md space-y-4 rounded-xl border border-border bg-surface-alt/90 p-4 backdrop-blur-sm"
       role="region"
       aria-labelledby={titleId}
     >
@@ -83,7 +77,7 @@ export function HomeFriendPanel({
           <h2 id={titleId} className="text-base font-semibold text-text-bright">
             {t('home.play_friend')}
           </h2>
-          <div className="grid max-w-xs grid-cols-2 rounded-lg border border-surface-hover/70 bg-surface p-1">
+          <div className="grid max-w-xs grid-cols-2 rounded-lg border border-border bg-surface p-1">
             <button
               type="button"
               onClick={openCreatePanel}
@@ -178,7 +172,7 @@ export function HomeFriendPanel({
             type="button"
             onClick={handleCreateGame}
             disabled={isCreating}
-            className="button-accent-contrast w-full rounded-lg px-4 py-2.5 text-sm font-bold disabled:opacity-60"
+            className="button-accent-contrast w-full px-4 py-2.5 text-sm font-bold disabled:opacity-60"
           >
             {isCreating ? t('home.creating') : t('home.play_with_friend')}
           </button>
@@ -198,7 +192,7 @@ export function HomeFriendPanel({
               onChange={(e) => setJoinId(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleJoinGame()}
               placeholder={t('home.join_placeholder')}
-              className="min-h-10 flex-1 rounded-lg border border-surface-hover/80 bg-surface px-3 py-2 text-sm text-text-bright"
+              className="min-h-10 flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-bright"
               autoFocus
               aria-invalid={Boolean(joinError)}
               aria-describedby={joinError ? 'home-join-error' : undefined}
@@ -206,7 +200,7 @@ export function HomeFriendPanel({
             <button
               type="button"
               onClick={handleJoinGame}
-              className="button-accent-contrast rounded-lg px-4 py-2 text-sm font-semibold"
+              className="button-accent-contrast px-4 py-2 text-sm font-semibold"
             >
               {t('home.join')}
             </button>

@@ -10,6 +10,7 @@ import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
 import { puzzleRoute, routes } from '../lib/routes';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
+import BoardActionCaption, { type BoardActionCaptionData } from './BoardActionCaption';
 import Header from './Header';
 import Board from './Board';
 import MoveHistory from './MoveHistory';
@@ -49,7 +50,6 @@ function usePuzzlePlayerScreen() {
   const navigationPool = puzzle?.reviewStatus === 'ship' ? PUZZLES : (puzzle ? [puzzle] : PUZZLES);
   const isRandomMode = new URLSearchParams(location.search).get('mode') === 'random';
   const autoReplyTimeoutRef = useRef<number | null>(null);
-  const autoAdvanceTimeoutRef = useRef<number | null>(null);
   const [randomResultHistory, setRandomResultHistory] = useState<RandomResultEntry[]>([]);
   const recordedOutcomeRef = useRef<string | null>(null);
   const resolvedPuzzleIdRef = useRef<number | null>(null);
@@ -58,10 +58,14 @@ function usePuzzlePlayerScreen() {
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [legalMoves, setLegalMoves] = useState<Position[]>([]);
   const [status, setStatus] = useState<PuzzleStatus>('playing');
+  const [boardCaption, setBoardCaption] = useState<BoardActionCaptionData | null>(null);
+  const captionCounterRef = useRef(0);
+  const previousStatusRef = useRef<PuzzleStatus>('playing');
   const [hintUsed, setHintUsed] = useState(false);
   const [hintStage, setHintStage] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [failureDetail, setFailureDetail] = useState<string | null>(null);
+  const [wrongAttemptDetail, setWrongAttemptDetail] = useState<string | null>(null);
   const [reviewMoveIndex, setReviewMoveIndex] = useState<number | null>(null);
   const [randomNextPuzzleId, setRandomNextPuzzleId] = useState<number | null>(null);
 
@@ -70,11 +74,6 @@ function usePuzzlePlayerScreen() {
       window.clearTimeout(autoReplyTimeoutRef.current);
       autoReplyTimeoutRef.current = null;
     }
-    if (autoAdvanceTimeoutRef.current !== null) {
-      window.clearTimeout(autoAdvanceTimeoutRef.current);
-      autoAdvanceTimeoutRef.current = null;
-    }
-
     if (puzzle) {
       setGameState(createGameStateFromPuzzle(puzzle));
       setSelectedSquare(null);
@@ -84,6 +83,7 @@ function usePuzzlePlayerScreen() {
       setHintStage(0);
       setShowHint(false);
       setFailureDetail(null);
+      setWrongAttemptDetail(null);
       setReviewMoveIndex(null);
     }
     if (isRandomMode) {
@@ -105,10 +105,6 @@ function usePuzzlePlayerScreen() {
         window.clearTimeout(autoReplyTimeoutRef.current);
         autoReplyTimeoutRef.current = null;
       }
-      if (autoAdvanceTimeoutRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimeoutRef.current);
-        autoAdvanceTimeoutRef.current = null;
-      }
     };
   }, [isRandomMode, puzzle, puzzleId]);
 
@@ -129,6 +125,29 @@ function usePuzzlePlayerScreen() {
     playGameOverSound();
   }, [markCompleted, puzzleId]);
 
+  useEffect(() => {
+    const previous = previousStatusRef.current;
+    previousStatusRef.current = status;
+    if (status === previous) return;
+    if (status === 'success') {
+      captionCounterRef.current += 1;
+      setBoardCaption({
+        id: captionCounterRef.current,
+        title: t('puzzle.caption_solved'),
+        detail: hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'),
+        tone: 'state',
+      });
+    } else if (status === 'failed') {
+      captionCounterRef.current += 1;
+      setBoardCaption({
+        id: captionCounterRef.current,
+        title: t('puzzle.caption_failed'),
+        detail: failureDetail ? translatePuzzleContent(failureDetail, t) : null,
+        tone: 'neutral',
+      });
+    }
+  }, [status, t, hintUsed, failureDetail]);
+
   const failPuzzle = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
     if (!puzzle) return;
 
@@ -136,6 +155,13 @@ function usePuzzlePlayerScreen() {
     void recordPuzzleFailed(puzzleId);
     setFailureDetail(getPuzzleFailureDetail(puzzle, attemptedMove));
     setStatus('failed');
+  }, [puzzle, puzzleId, recordPuzzleFailed]);
+
+  const registerWrongAttempt = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
+    if (!puzzle) return;
+
+    void recordPuzzleFailed(puzzleId);
+    setWrongAttemptDetail(getPuzzleFailureDetail(puzzle, attemptedMove));
   }, [puzzle, puzzleId, recordPuzzleFailed]);
 
   const queueOpponentReply = useCallback((stateAfterPlayerMove: GameState) => {
@@ -215,6 +241,8 @@ function usePuzzlePlayerScreen() {
             setReviewMoveIndex(null);
             setSelectedSquare(null);
             setLegalMoves([]);
+            setWrongAttemptDetail(null);
+            setShowHint(false);
 
             const lastMove = newState.moveHistory[newState.moveHistory.length - 1];
             if (newState.isCheck) playCheckSound();
@@ -224,7 +252,7 @@ function usePuzzlePlayerScreen() {
             queueOpponentReply(newState);
           }
         } else {
-          failPuzzle({ from: selectedSquare, to: pos });
+          registerWrongAttempt({ from: selectedSquare, to: pos });
           setSelectedSquare(null);
           setLegalMoves([]);
         }
@@ -239,7 +267,7 @@ function usePuzzlePlayerScreen() {
       setSelectedSquare(null);
       setLegalMoves([]);
     }
-  }, [failPuzzle, gameState, legalMoves, puzzle, queueOpponentReply, reviewMoveIndex, selectedSquare, status]);
+  }, [gameState, legalMoves, puzzle, queueOpponentReply, registerWrongAttempt, reviewMoveIndex, selectedSquare, status]);
 
   const handlePieceDrop = useCallback((from: Position, to: Position) => {
     if (!gameState || !puzzle || status !== 'playing' || reviewMoveIndex !== null) return;
@@ -265,6 +293,8 @@ function usePuzzlePlayerScreen() {
         setReviewMoveIndex(null);
         setSelectedSquare(null);
         setLegalMoves([]);
+        setWrongAttemptDetail(null);
+        setShowHint(false);
 
         const lastMove = newState.moveHistory[newState.moveHistory.length - 1];
         if (newState.isCheck) playCheckSound();
@@ -274,11 +304,11 @@ function usePuzzlePlayerScreen() {
         queueOpponentReply(newState);
       }
     } else {
-      failPuzzle({ from, to });
+      registerWrongAttempt({ from, to });
       setSelectedSquare(null);
       setLegalMoves([]);
     }
-  }, [failPuzzle, gameState, puzzle, queueOpponentReply, reviewMoveIndex, status]);
+  }, [gameState, puzzle, queueOpponentReply, registerWrongAttempt, reviewMoveIndex, status]);
 
   const handleRetry = useCallback(() => {
     if (autoReplyTimeoutRef.current !== null) {
@@ -293,6 +323,7 @@ function usePuzzlePlayerScreen() {
       setHintStage(0);
       setShowHint(false);
       setFailureDetail(null);
+      setWrongAttemptDetail(null);
       setReviewMoveIndex(null);
     }
   }, [puzzle]);
@@ -303,7 +334,6 @@ function usePuzzlePlayerScreen() {
     setHintUsed(true);
     setHintStage(nextHintStage);
     setShowHint(true);
-    window.setTimeout(() => setShowHint(false), 3000);
   }, [hintStage, puzzle, status]);
 
   const jumpToMove = useCallback((index: number) => {
@@ -337,7 +367,7 @@ function usePuzzlePlayerScreen() {
 
   const openRandomResultPuzzle = useCallback((targetPuzzleId: number) => {
     if (!isRandomMode || targetPuzzleId === puzzleId) return;
-    navigate(getPuzzleUrl(targetPuzzleId));
+    void navigate(getPuzzleUrl(targetPuzzleId));
   }, [getPuzzleUrl, isRandomMode, navigate, puzzleId]);
 
   const getNextPuzzle = (): number | null => {
@@ -381,32 +411,6 @@ function usePuzzlePlayerScreen() {
   }, [isRandomMode, puzzle, status]);
 
   useEffect(() => {
-    if (
-      !isRandomMode ||
-      status !== 'success' ||
-      !nextPuzzle
-    ) {
-      if (autoAdvanceTimeoutRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimeoutRef.current);
-        autoAdvanceTimeoutRef.current = null;
-      }
-      return;
-    }
-
-    autoAdvanceTimeoutRef.current = window.setTimeout(() => {
-      navigate(getPuzzleUrl(nextPuzzle));
-      autoAdvanceTimeoutRef.current = null;
-    }, 900);
-
-    return () => {
-      if (autoAdvanceTimeoutRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimeoutRef.current);
-        autoAdvanceTimeoutRef.current = null;
-      }
-    };
-  }, [getPuzzleUrl, isRandomMode, navigate, nextPuzzle, status]);
-
-  useEffect(() => {
     if (!puzzle) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -442,7 +446,7 @@ function usePuzzlePlayerScreen() {
 
       if ((event.key === 'n' || event.key === 'N') && nextPuzzle) {
         event.preventDefault();
-        navigate(getPuzzleUrl(nextPuzzle));
+        void navigate(getPuzzleUrl(nextPuzzle));
       }
     };
 
@@ -505,6 +509,7 @@ function usePuzzlePlayerScreen() {
   ].filter((entry): entry is { label: string; text: string } => Boolean(entry && (entry.text ?? '').trim().length > 0));
   const lessonIdentityBadges = getPuzzleIdentityBadges(puzzle, t);
   const verificationLabel = getVerificationLabel(puzzle, t);
+  const showWrongAttempt = status === 'playing' && wrongAttemptDetail !== null;
 
   return (
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
@@ -517,22 +522,25 @@ function usePuzzlePlayerScreen() {
         <div className="mx-auto flex h-full min-h-0 w-full max-w-[1280px] flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-stretch">
           <div className="flex min-h-0 flex-col items-center justify-center gap-3 lg:overflow-hidden">
             {activeGameState && (
-              <BoardErrorBoundary onRetry={handleRetry}>
-                <Board
-                  board={activeGameState.board}
-                  className="max-w-full lg:h-full lg:w-auto lg:max-h-[calc(100dvh-9.5rem)]"
-                  playerColor={puzzle.sideToMove}
-                  isMyTurn={status === 'playing' && !isReviewingPosition && activeGameState.turn === puzzle.sideToMove}
-                  legalMoves={legalMoves}
-                  selectedSquare={selectedSquare || hintSquare}
-                  lastMove={getLastMove(activeGameState)}
-                  isCheck={activeGameState.isCheck}
-                  checkSquare={getCheckSquare(activeGameState)}
-                  onSquareClick={handleSquareClick}
-                  onPieceDrop={handlePieceDrop}
-                  disabled={status !== 'playing' || isReviewingPosition || activeGameState.turn !== puzzle.sideToMove}
-                />
-              </BoardErrorBoundary>
+              <div className="relative flex min-h-0 min-w-0 max-w-full items-center justify-center">
+                <BoardErrorBoundary onRetry={handleRetry}>
+                  <Board
+                    board={activeGameState.board}
+                    className="max-w-full lg:h-full lg:w-auto lg:max-h-[calc(100dvh-9.5rem)]"
+                    playerColor={puzzle.sideToMove}
+                    isMyTurn={status === 'playing' && !isReviewingPosition && activeGameState.turn === puzzle.sideToMove}
+                    legalMoves={legalMoves}
+                    selectedSquare={selectedSquare || hintSquare}
+                    lastMove={getLastMove(activeGameState)}
+                    isCheck={activeGameState.isCheck}
+                    checkSquare={getCheckSquare(activeGameState)}
+                    onSquareClick={handleSquareClick}
+                    onPieceDrop={handlePieceDrop}
+                    disabled={status !== 'playing' || isReviewingPosition || activeGameState.turn !== puzzle.sideToMove}
+                  />
+                </BoardErrorBoundary>
+                <BoardActionCaption caption={boardCaption} />
+              </div>
             )}
             <div className="flex w-full max-w-[520px] flex-wrap gap-2 px-1 lg:hidden">
               <button
@@ -546,7 +554,7 @@ function usePuzzlePlayerScreen() {
               <button
                 type="button"
                 onClick={handleRetry}
-                className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm font-semibold text-text"
+                className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text"
               >
                 ↺ {t('common.retry')}
               </button>
@@ -607,16 +615,22 @@ function usePuzzlePlayerScreen() {
             </div>
 
             <CoachSection
-              label={status === 'playing' ? t('puzzle.move_now_label') : status === 'success' ? t('puzzle.solved_label') : t('puzzle.try_again_label')}
-              title={status === 'success' ? t('puzzle.correct') : status === 'failed' ? t('puzzle.wrong') : null}
+              label={showWrongAttempt
+                ? t('puzzle.try_again_label')
+                : status === 'playing' ? t('puzzle.move_now_label') : status === 'success' ? t('puzzle.solved_label') : t('puzzle.try_again_label')}
+              title={showWrongAttempt
+                ? t('puzzle.wrong')
+                : status === 'success' ? t('puzzle.correct') : status === 'failed' ? t('puzzle.wrong') : null}
               body={status === 'failed'
-                ? (failureDetail ?? t('puzzle.wrong_desc'))
-                : status === 'success'
-                  ? (hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'))
-                  : (isSolverTurn
-                    ? t('puzzle.find_best', { color: solverColorLabel })
-                    : t('puzzle.to_move', { color: currentTurnLabel }))}
-              tone={status === 'failed' ? 'danger' : status === 'success' ? 'gold' : 'primary'}
+                ? (failureDetail ? translatePuzzleContent(failureDetail, t) : t('puzzle.wrong_desc'))
+                : showWrongAttempt
+                  ? translatePuzzleContent(wrongAttemptDetail ?? '', t)
+                  : status === 'success'
+                    ? (hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'))
+                    : (isSolverTurn
+                      ? t('puzzle.find_best', { color: solverColorLabel })
+                      : t('puzzle.to_move', { color: currentTurnLabel }))}
+              tone={showWrongAttempt || status === 'failed' ? 'danger' : status === 'success' ? 'gold' : 'primary'}
             >
               {status !== 'playing' && (
                 <div className="flex items-center gap-3 mt-3">
@@ -641,7 +655,7 @@ function usePuzzlePlayerScreen() {
               )}
             </CoachSection>
 
-            <section className="sticky top-2 z-10 rounded-2xl border border-surface-hover bg-surface/95 p-3 backdrop-blur">
+            <section className="sticky top-2 z-10 rounded-card border border-border bg-surface/95 p-3 backdrop-blur">
               <div className="flex flex-wrap gap-2">
                 <button type="button"
                   onClick={handleHint}
@@ -652,14 +666,14 @@ function usePuzzlePlayerScreen() {
                 </button>
                 <button type="button"
                   onClick={handleRetry}
-                  className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
+                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
                 >
                   ↺ {t('common.retry')}
                 </button>
                 {nextPuzzle && (
                   <button type="button"
                     onClick={() => navigate(getPuzzleUrl(nextPuzzle))}
-                    className="button-accent-contrast rounded-[0.6rem] px-3 py-2 text-sm font-bold"
+                    className="button-accent-contrast px-3 py-2 text-sm font-bold"
                   >
                     {t('puzzle.next')} →
                   </button>
@@ -712,6 +726,7 @@ function usePuzzlePlayerScreen() {
               </p>
             </div>
 
+            {status !== 'playing' && (
             <details className="ui-card-soft p-4">
                 <summary className="cursor-pointer text-sm font-semibold text-text-bright">{t('puzzle.more_details')}</summary>
                 <div className="mt-3 space-y-3">
@@ -771,7 +786,7 @@ function usePuzzlePlayerScreen() {
                         <button type="button"
                           key={relatedPuzzle.id}
                           onClick={() => navigate(puzzleRoute(String(relatedPuzzle.id)))}
-                          className="w-full rounded-xl border border-surface-hover bg-surface px-3 py-2 text-left transition-colors hover:bg-surface-hover"
+                          className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-left transition-colors hover:bg-surface-hover"
                         >
                           <div className="text-sm font-medium text-text-bright">
                             #{relatedPuzzle.id} · {getPublicPuzzleTitle(relatedPuzzle.title)}
@@ -788,27 +803,28 @@ function usePuzzlePlayerScreen() {
                   )}
                 </div>
             </details>
+            )}
 
             {status !== 'playing' && (
               <div className="flex gap-2 flex-wrap sm:flex-nowrap">
               {prevPuzzle && (
                 <button type="button"
                   onClick={() => navigate(puzzleRoute(String(prevPuzzle)))}
-                  className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-surface-hover transition-colors"
+                  className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
                 >
                   ← {t('puzzle.previous')}
                 </button>
               )}
               <button type="button"
                 onClick={() => navigate(routes.lessons)}
-                className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-surface-hover transition-colors"
+                className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
               >
                 {t('puzzle.all_lessons')}
               </button>
               {nextPuzzle && (
                 <button type="button"
                   onClick={() => navigate(getPuzzleUrl(nextPuzzle))}
-                  className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-surface-hover transition-colors"
+                  className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
                 >
                   {t('puzzle.next')} →
                 </button>

@@ -6,7 +6,7 @@ import { createInitialBoard, posToAlgebraic } from '@shared/engine';
 import {
   GameAnalysis, AnalyzedMove,
   centipawnToWinPercent,
-  getClassificationColor, getClassificationIcon,
+  getClassificationColor,
   AnalysisProgress,
 } from '@shared/analysis';
 import {
@@ -17,7 +17,7 @@ import {
   type PositionAnalysisResult,
 } from '@shared/engineAdapter';
 import { buildEditorAnalysisRoute, readInlineAnalysisPayload, requestPositionAnalysis } from '../lib/analysis';
-import { requestBrowserPositionAnalysis } from '../lib/browserEngineAnalysis';
+import { requestBrowserPositionAnalysis, warmBrowserEngine } from '../lib/browserEngineAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { resolveAnalysisRouteMode } from '../lib/analysisMode';
@@ -25,6 +25,7 @@ import { useBoardNavKeyboard } from './useBoardNavKeyboard';
 import { usePostGameReview } from './usePostGameReview';
 import { useReviewEngineAnalysis } from './useReviewEngineAnalysis';
 import type { Arrow, SquareHighlight, SquareAnnotation } from '../components/Board';
+import { ClassificationIcon } from '../components/ReviewOrnaments';
 import {
   getEditorAnalysisSnapshotKey,
   getEditorPositionStatus,
@@ -91,6 +92,10 @@ export function useAnalysisPageScreen() {
   const activeMoveRef = useRef<HTMLElement | null>(null);
   const setActiveMoveElement = useCallback((node: HTMLElement | null) => {
     activeMoveRef.current = node;
+  }, []);
+
+  useEffect(() => {
+    warmBrowserEngine();
   }, []);
 
   // Load game from URL params (local) or API
@@ -232,18 +237,6 @@ export function useAnalysisPageScreen() {
   useEffect(() => {
     if (mode !== 'game' || !gameData || analysis) return;
     if (authLoading) return;
-
-    if (!user) {
-      workerRef.current?.terminate();
-      workerRef.current = null;
-      analysisRunKeyRef.current = null;
-      setAnalyzing(false);
-      setGameAnalysisError(t('analysis.sign_in_required'));
-      setProgress(null);
-      setAnalysisStartedAt(null);
-      setAnalysisElapsedMs(0);
-      return;
-    }
 
     const cacheKey = getAnalysisCacheKey(gameData, REVIEW_MOVETIME_MS);
 
@@ -568,44 +561,25 @@ export function useAnalysisPageScreen() {
   const analysisHighlights = useMemo((): SquareHighlight[] => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return [];
     const analyzed = analysis.moves[currentPlyIndex];
-    const cls = analyzed.classification;
-    const color = getClassificationColor(cls);
+    const color = getClassificationColor(analyzed.classification);
 
-    const highlights: SquareHighlight[] = [
+    return [
       { pos: analyzed.move.to, color: `${color}40` },
       { pos: analyzed.move.from, color: `${color}25` },
     ];
-
-    if (showBestMove && analyzed.bestMove && (cls === 'inaccuracy' || cls === 'mistake' || cls === 'blunder')) {
-      highlights.push({ pos: analyzed.bestMove.to, color: '#56b33030' });
-    }
-
-    return highlights;
-  }, [analysis, currentPlyIndex, review.mode, showBestMove]);
+  }, [analysis, currentPlyIndex, review.mode]);
 
   const analysisAnnotations = useMemo((): SquareAnnotation[] => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return [];
     const analyzed = analysis.moves[currentPlyIndex];
     const cls = analyzed.classification;
-    const primaryIcon = getClassificationIcon(cls);
-    const primaryColor = getClassificationColor(cls);
 
-    const annotations: SquareAnnotation[] = [{
+    return [{
       pos: analyzed.move.to,
-      icon: primaryIcon,
-      bgColor: primaryColor,
+      icon: <ClassificationIcon classification={cls} className="h-[62%] w-[62%]" strokeWidth={1.75} />,
+      bgColor: getClassificationColor(cls),
     }];
-
-    if (showBestMove && analyzed.bestMove && (cls === 'inaccuracy' || cls === 'mistake' || cls === 'blunder')) {
-      annotations.push({
-        pos: analyzed.bestMove.to,
-        icon: '⭐',
-        bgColor: '#56b330',
-      });
-    }
-
-    return annotations;
-  }, [analysis, currentPlyIndex, review.mode, showBestMove]);
+  }, [analysis, currentPlyIndex, review.mode]);
 
   const currentAnalyzedMove = useMemo((): AnalyzedMove | null => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return null;

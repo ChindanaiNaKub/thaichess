@@ -7,7 +7,9 @@ import type { EditorTool } from './AnalysisEditorLogic';
 
 export type AnalysisMode = 'game' | 'editor' | 'quick';
 
-export type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
+import type { TranslateFn } from '../lib/i18n';
+
+export type { TranslateFn };
 
 export const DEFAULT_EDITOR_TOOL: EditorTool = 'move';
 export const REVIEW_MOVETIME_MS = DEFAULT_GAME_ANALYSIS_MOVETIME_MS;

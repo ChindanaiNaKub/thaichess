@@ -1,15 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { AnalysisProgress, GameAnalysis } from '@shared/analysis';
-import type { Move } from '@shared/types';
+import type { AnalysisProgress, GameAnalysis, GameAnalysisRequest } from '@shared/analysis';
 import { DEFAULT_GAME_ANALYSIS_MOVETIME_MS, getGameAnalysisCacheKey, readCachedGameAnalysis, writeCachedGameAnalysis } from '../lib/analysisCache';
 import type { WorkerResponse } from '../workers/analysisWorker';
 
-interface UseGameAnalysisOptions {
+interface UseGameAnalysisOptions extends GameAnalysisRequest {
   enabled: boolean;
-  analysisId?: string | null;
-  moves: Move[];
-  movetimeMs?: number;
-  depth?: number;
 }
 
 interface UseGameAnalysisResult {

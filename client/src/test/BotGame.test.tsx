@@ -123,7 +123,7 @@ vi.mock('../components/BoardErrorBoundary', () => ({
 }));
 
 vi.mock('../components/Board', () => ({
-  default: (props: any) => {
+  default: (props: Record<string, unknown>) => {
     boardPropsMock(props);
     return <div data-testid="board" />;
   },
@@ -134,7 +134,7 @@ vi.mock('../components/Header', () => ({
 }));
 
 vi.mock('../components/Clock', () => ({
-  default: (props: any) => {
+  default: (props: { showTimer?: boolean; playerName?: string }) => {
     clockPropsMock(props);
     return (
       <div data-testid="clock" data-show-timer={String(props.showTimer !== false)}>
@@ -247,8 +247,12 @@ describe('BotGame', () => {
     expect(clockPropsMock.mock.calls[0]?.[0].showTimer).not.toBe(false);
     expect(clockPropsMock.mock.calls[1]?.[0].showTimer).not.toBe(false);
     expect(screen.getAllByText('Panya Suman').length).toBeGreaterThan(0);
-    expect(screen.getByText('common.you (common.white)')).toBeInTheDocument();
-    expect(screen.getByText('Scholar of Lantern Cloister')).toBeInTheDocument();
+    expect(screen.getByText('Player One (common.white)')).toBeInTheDocument();
+    const botClockProps = clockPropsMock.mock.calls
+      .map(([props]) => props as { botAvatar?: unknown; detail?: string })
+      .reverse()
+      .find((props) => props.botAvatar);
+    expect(botClockProps?.detail).toContain('Scholar of Lantern Cloister');
     // Mid-play lore stays gated — quiet header contract (Level + Theme only)
     expect(screen.queryByRole('button', { name: /bot\.learn_more/i })).not.toBeInTheDocument();
   });
@@ -267,7 +271,11 @@ describe('BotGame', () => {
     fireEvent.click(screen.getAllByTestId('start-game-button')[0]);
 
     expect(screen.getAllByText('Mekhala Saeng').length).toBeGreaterThan(0);
-    expect(screen.getByText('Matron of Riverlight Sala')).toBeInTheDocument();
+    const botClockProps = clockPropsMock.mock.calls
+      .map(([props]) => props as { botAvatar?: unknown; detail?: string })
+      .reverse()
+      .find((props) => props.botAvatar);
+    expect(botClockProps?.detail).toContain('Matron of Riverlight Sala');
   });
 
   it('shows level on the Start face and parks difficulty plus elo behind expand', () => {
@@ -398,9 +406,13 @@ describe('BotGame', () => {
     expect(requestBotMoveMock).not.toHaveBeenCalled();
   });
 
-  it('does not wait for a slow server engine before using local high-level fallback', async () => {
+  it('waits for the server engine for high-level bots instead of racing the local fallback', async () => {
     vi.useFakeTimers();
-    requestBotMoveMock.mockImplementation(() => new Promise(() => undefined));
+    requestBotMoveMock.mockImplementation((_state: unknown, _level: unknown, options?: { signal?: AbortSignal }) => (
+      new Promise((_resolve, reject) => {
+        options?.signal?.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+      })
+    ));
 
     renderBotGame();
 
@@ -418,6 +430,12 @@ describe('BotGame', () => {
     });
 
     expect(requestBotMoveMock).toHaveBeenCalledTimes(1);
+    expect(requestLocalBotMoveMock).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(11000);
+    });
+
     expect(requestLocalBotMoveMock).toHaveBeenCalled();
   });
 

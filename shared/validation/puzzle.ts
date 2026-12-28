@@ -1,5 +1,14 @@
 import { z } from 'zod';
-import { BoardSchema, CountingStateSchema, PieceColorSchema, PositionSchema } from './types';
+import {
+  BoardSchema,
+  CountingStateSchema,
+  PieceColorSchema,
+  PieceTypeSchema,
+  PositionSchema,
+  ResultReasonSchema,
+} from './types';
+import type { Puzzle, PuzzleMoveReference, PuzzleOutcomeReason, PuzzleStreakTier } from '../puzzleTypes';
+import type { PuzzleGenerationSource } from '../puzzleGeneration';
 
 /**
  * Puzzle Validation Schemas
@@ -20,21 +29,12 @@ export const PuzzleReviewChecklistSchema = z.object({
 
 export const PuzzleGoalResultSchema = z.enum(['white-win', 'black-win', 'draw']);
 
-export const PuzzleOutcomeReasonSchema = z.enum([
-  'checkmate',
-  'stalemate',
-  'insufficient_material',
-  'counting_rule',
-  'draw_agreement',
-  'resignation',
-  'timeout',
-  'material_win',
-  'promotion',
-  'draw_saved',
-  'win_before_count',
+export const PuzzleOutcomeReasonSchema: z.ZodType<PuzzleOutcomeReason> = z.union([
+  ResultReasonSchema.unwrap(),
+  z.enum(['material_win', 'promotion', 'draw_saved', 'win_before_count']),
 ]);
 
-export const PuzzleMoveReferenceSchema = z.object({
+export const PuzzleMoveReferenceSchema: z.ZodType<PuzzleMoveReference> = z.object({
   from: PositionSchema,
   to: PositionSchema,
 });
@@ -87,12 +87,18 @@ export const PuzzleVerificationSchema = z.object({
 export const PuzzlePositionAuthoritySchema = z.enum(['explicit_piece_list', 'replay_validated']);
 export const PuzzleSolutionAuthoritySchema = z.enum(['engine_confirmed', 'authoritative_line']);
 export const PuzzleProgressionStageSchema = z.enum(['early', 'mid', 'late']);
+export const PuzzleStreakTierSchema: z.ZodType<PuzzleStreakTier> = z.enum([
+  'foundation',
+  'practical_attack',
+  'forcing_conversion',
+  'mate_pressure',
+]);
 export const PuzzlePoolSchema = z.enum(['standard', 'advanced_only']);
 export const PuzzleSourcePermissionStatusSchema = z.enum(['unknown', 'position-only', 'permission-requested', 'permission-granted']);
 
 export const PuzzlePiecePlacementSchema = z.object({
   square: z.string().regex(/^[a-h][1-8]$/),
-  type: z.enum(['K', 'M', 'S', 'R', 'N', 'P', 'PM']),
+  type: PieceTypeSchema,
   color: PieceColorSchema,
 });
 
@@ -105,7 +111,7 @@ export const PuzzleOriginSchema = z.enum([
   'engine-generated',
 ]);
 
-export const PuzzleSchema = z.object({
+export const PuzzleSchema: z.ZodType<Puzzle> = z.object({
   id: z.number().int().positive(),
   title: z.string().min(1),
   description: z.string(),
@@ -128,6 +134,7 @@ export const PuzzleSchema = z.object({
   difficulty: z.enum(['beginner', 'intermediate', 'advanced']),
   difficultyProfile: PuzzleDifficultyProfileSchema,
   progressionStage: PuzzleProgressionStageSchema,
+  streakTier: PuzzleStreakTierSchema,
   pool: PuzzlePoolSchema,
   minimumStreakRequired: z.number().int().min(0),
   reviewStatus: z.enum(['ship', 'quarantine']),
@@ -161,7 +168,7 @@ export const PuzzleSchema = z.object({
   solution: z.array(PuzzleMoveReferenceSchema),
 });
 
-export type Puzzle = z.infer<typeof PuzzleSchema>;
+export type { Puzzle } from '../puzzleTypes';
 
 /**
  * Puzzle Generation Source Schema
@@ -169,19 +176,13 @@ export type Puzzle = z.infer<typeof PuzzleSchema>;
  * Validates puzzle generation sources at import/generation time.
  * This is a lighter-weight schema for sources before they become full puzzles.
  */
-export const PuzzleGenerationSourceSchema = z.object({
+export const PuzzleGenerationSourceSchema: z.ZodType<PuzzleGenerationSource> = z.object({
   id: z.string().min(1),
   source: z.string().min(1),
-  moves: z.array(z.object({
-    from: PositionSchema,
-    to: PositionSchema,
-  })),
+  moves: z.array(PuzzleMoveReferenceSchema),
   initialBoard: BoardSchema.optional(),
   startingTurn: PieceColorSchema.optional(),
-  setupMoves: z.array(z.object({
-    from: PositionSchema,
-    to: PositionSchema,
-  })).optional(),
+  setupMoves: z.array(PuzzleMoveReferenceSchema).optional(),
   positionSourceType: z.enum(['real-game', 'engine-generated', 'constructed']).optional(),
   startingPlyNumber: z.number().int().min(1).optional(),
   moveCount: z.number().int().min(0).optional(),
@@ -192,7 +193,7 @@ export const PuzzleGenerationSourceSchema = z.object({
   sourceGameUrl: z.string().nullable().optional(),
 });
 
-export type PuzzleGenerationSource = z.infer<typeof PuzzleGenerationSourceSchema>;
+export type { PuzzleGenerationSource } from '../puzzleGeneration';
 
 /**
  * Validates a puzzle object at runtime.

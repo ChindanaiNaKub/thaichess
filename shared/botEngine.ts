@@ -1,6 +1,19 @@
 import { Board, PieceColor, PieceType, Position, GameState } from './types';
-import { getLegalMoves, makeMove, getAllLegalMoves, getAllPieces, isInCheck } from './engine';
-import { getBotPersonaById } from './botPersonas';
+import type { ScoredMove } from './analysis';
+import {
+  createInitialGameState,
+  findKing,
+  getAllLegalMoves,
+  getAllPieces,
+  getLegalMoves,
+  getCheckStatus,
+  hasLegalMoveTo,
+  isInCheck,
+  makeMove,
+  moveGivesCheck as engineMoveGivesCheck,
+} from './engine';
+import { getBotPersonaById, type BotEnginePersona } from './botPersonas';
+import { getEndgameTablebaseMove } from './endgameTablebase';
 import {
   clampBotLevel,
   getBotDisplayedStrength,
@@ -20,12 +33,6 @@ export { getBotLevelConfig };
 
 export type BotDifficulty = 'easy' | 'medium' | 'hard';
 
-interface ScoredMove {
-  from: Position;
-  to: Position;
-  score: number;
-}
-
 interface SearchResult {
   score: number;
   completed: boolean;
@@ -36,7 +43,10 @@ export interface BotSearchOptions {
   maxNodes?: number;
   maxMs?: number | null;
   botId?: string;
+  campStyle?: BotEnginePersona;
   randomFn?: () => number;
+  /** Internal: positions already seen in this game, used to avoid shuffling when ahead. */
+  seenPositionKeys?: ReadonlySet<string>;
 }
 
 interface SearchContext {
@@ -98,14 +108,53 @@ function evaluateBoard(board: Board, color: PieceColor): number {
     }
   }
 
-  if (isInCheck(board, opponent)) {
+  const checkStatus = getCheckStatus(board);
+  if (opponent === 'white' ? checkStatus.white : checkStatus.black) {
     score += 50;
   }
-  if (isInCheck(board, color)) {
+  if (color === 'white' ? checkStatus.white : checkStatus.black) {
     score -= 50;
   }
 
   return score;
+}
+
+function getKingEdgeDistance(row: number, col: number): number {
+  return Math.min(row, 7 - row) + Math.min(col, 7 - col);
+}
+
+function getEndgameProgressScore(board: Board, color: PieceColor): number {
+  const opponent = color === 'white' ? 'black' : 'white';
+  const opponentKing = findKing(board, opponent);
+  if (!opponentKing) return 0;
+
+  let progress = 0;
+  progress += (6 - getKingEdgeDistance(opponentKing.row, opponentKing.col)) * 10;
+
+  const ownKing = findKing(board, color);
+  if (ownKing) {
+    const distance = Math.abs(ownKing.row - opponentKing.row) + Math.abs(ownKing.col - opponentKing.col);
+    progress += Math.max(0, 14 - distance) * 3;
+  }
+
+  if (isInCheck(board, opponent)) progress += 18;
+  progress += Math.max(0, 8 - getLegalMoves(board, opponentKing).length) * 5;
+
+  for (let row = 0; row < 8; row += 1) {
+    for (let col = 0; col < 8; col += 1) {
+      const piece = board[row][col];
+      if (!piece || piece.color !== color || piece.type !== 'P') continue;
+      progress += piece.color === 'white' ? row * 5 : (7 - row) * 5;
+    }
+  }
+
+  return progress;
+}
+
+function evaluateSearchPosition(state: GameState, botColor: PieceColor, profile: BotLevelConfig): number {
+  const staticScore = evaluateBoard(state.board, botColor);
+  if (staticScore <= 150) return staticScore;
+  return staticScore + getEndgameProgressScore(state.board, botColor) * profile.conversionTechnique * 5;
 }
 
 function getAllMovesForColor(board: Board, color: PieceColor): ScoredMove[] {
@@ -196,16 +245,21 @@ function getGamePhase(state: GameState): 'opening' | 'middlegame' | 'endgame' {
   return 'middlegame';
 }
 
+function resolveStylePersona(options?: BotSearchOptions): BotEnginePersona | null {
+  if (options?.campStyle) return options.campStyle;
+  return options?.botId ? getBotPersonaById(options.botId).engine : null;
+}
+
 function getPersonaMoveBonus(
   state: GameState,
   newState: GameState,
   move: ScoredMove,
   profile: BotLevelConfig,
-  botId?: string,
+  styleOverride?: BotEnginePersona,
 ): number {
-  if (!botId) return 0;
+  if (!styleOverride) return 0;
 
-  const persona = getBotPersonaById(botId);
+  const persona = { engine: styleOverride };
   const piece = state.board[move.from.row][move.from.col];
   if (!piece) return 0;
 
@@ -260,7 +314,36 @@ function getPersonaMoveBonus(
     bonus += persona.engine.caution * 1.5;
   }
 
-  return clamp(bonus * profile.styleInfluence, -profile.styleCap, profile.styleCap);
+  let specializationBonus = 0;
+  const specialization = styleOverride.specialization;
+  if (specialization === 'opening') {
+    if (state.moveCount < 20) {
+      specializationBonus += centerGain * 7 + development * 6;
+    } else if (endgame) {
+      specializationBonus -= 4 + kingActivity * 4;
+    }
+  } else if (specialization === 'tactics') {
+    specializationBonus += (captured ? (PIECE_VALUES[captured.type] / 100) * 8 : 0)
+      + (newState.isCheck ? 10 : 0)
+      + threatValue * 6;
+    if (isHanging) specializationBonus += 7;
+    else if (isLoose) specializationBonus += 3;
+  } else if (specialization === 'endgame') {
+    const evalForMover = evaluateBoard(state.board, piece.color);
+    if (endgame) {
+      specializationBonus += pawnAdvance * 4 + mobilityGain * 1.2 + (newState.isCheck ? 5 : 0);
+      if (piece.type === 'K') specializationBonus += kingActivity * 6;
+      if (evalForMover > 80) {
+        specializationBonus += (captured ? 4 : 0) + (newState.isCheck ? 4 : 0);
+        if (!captured && centerGain <= 0) specializationBonus -= 5;
+      }
+    } else if (state.moveCount < 20) {
+      specializationBonus -= 5;
+    }
+  }
+
+  const base = clamp(bonus * profile.styleInfluence, -profile.styleCap, profile.styleCap);
+  return clamp(base + specializationBonus, -profile.styleCap - 24, profile.styleCap + 24);
 }
 
 function getStrengthMoveBias(
@@ -305,10 +388,37 @@ function getStrengthMoveBias(
   if (phase === 'endgame') {
     const evalForMover = evaluateBoard(state.board, piece.color);
     const quietShuffle = !captured && centerDelta <= 0 ? 1 : 0;
-    if (evalForMover > 180) {
-      bias += quietShuffle * (1 - profile.conversionTechnique) * 12;
+    const conversion = profile.conversionTechnique;
+    if (evalForMover > 100) {
+      bias += quietShuffle * (1 - conversion) * 12;
+      bias -= quietShuffle * conversion * 12;
+      const pawnProgress = piece.type === 'P'
+        ? Math.max(0, piece.color === 'white' ? move.to.row - move.from.row : move.from.row - move.to.row)
+        : 0;
+      bias += pawnProgress * conversion * 9;
+      if (newState.isCheck) bias += conversion * 6;
+      if (captured) bias += (PIECE_VALUES[captured.type] / 100) * conversion * 6;
+      if (piece.type === 'K') {
+        const enemyKing = findKing(newState.board, opponent);
+        if (enemyKing) {
+          const beforeDistance = Math.abs(move.from.row - enemyKing.row) + Math.abs(move.from.col - enemyKing.col);
+          const afterDistance = Math.abs(move.to.row - enemyKing.row) + Math.abs(move.to.col - enemyKing.col);
+          bias += Math.max(0, beforeDistance - afterDistance) * conversion * 5;
+        }
+      }
     } else {
       bias -= quietShuffle * profile.endgameAccuracy * 4;
+    }
+  } else {
+    const evalForMover = evaluateBoard(state.board, piece.color);
+    if (evalForMover > 150) {
+      const conversion = profile.conversionTechnique;
+      const pawnProgress = piece.type === 'P'
+        ? Math.max(0, piece.color === 'white' ? move.to.row - move.from.row : move.from.row - move.to.row)
+        : 0;
+      bias += pawnProgress * conversion * 5;
+      if (newState.isCheck) bias += conversion * 3;
+      if (!captured && !newState.isCheck && centerDelta <= 0) bias -= conversion * 3;
     }
   }
 
@@ -341,10 +451,9 @@ function getMoveOrderingScore(board: Board, move: ScoredMove): number {
 function getTacticalOrderingScore(state: GameState, move: ScoredMove): number {
   const captured = state.board[move.to.row][move.to.col];
   const movingPiece = state.board[move.from.row][move.from.col];
-  const nextState = makeMove(state, move.from, move.to);
   let score = getMoveOrderingScore(state.board, move);
 
-  if (nextState?.isCheck) score += 900;
+  if (engineMoveGivesCheck(state.board, move.from, move.to)) score += 900;
   if (captured && movingPiece) {
     score += (PIECE_VALUES[captured.type] - PIECE_VALUES[movingPiece.type] * 0.08) * 4;
   }
@@ -353,18 +462,9 @@ function getTacticalOrderingScore(state: GameState, move: ScoredMove): number {
 }
 
 function getBestRecaptureValue(state: GameState, color: PieceColor, target: Position): number {
-  let bestValue = 0;
-
-  for (const reply of getAllMovesForColor(state.board, color)) {
-    if (reply.to.row !== target.row || reply.to.col !== target.col) continue;
-
-    const captured = state.board[target.row][target.col];
-    if (captured && captured.color !== color) {
-      bestValue = Math.max(bestValue, PIECE_VALUES[captured.type]);
-    }
-  }
-
-  return bestValue;
+  const captured = state.board[target.row][target.col];
+  if (!captured || captured.color === color) return 0;
+  return hasLegalMoveTo(state.board, color, target) ? PIECE_VALUES[captured.type] : 0;
 }
 
 function getImmediateMaterialExposure(state: GameState, color: PieceColor): number {
@@ -388,8 +488,7 @@ function getImmediateMaterialExposure(state: GameState, color: PieceColor): numb
   return worstNetLoss;
 }
 
-function getRootSafetyOrderingScore(state: GameState, move: ScoredMove): number {
-  const newState = makeMove(state, move.from, move.to);
+function getRootSafetyOrderingScoreFromState(state: GameState, newState: GameState | null): number {
   if (!newState) return -999999;
 
   const exposure = getImmediateMaterialExposure(newState, state.turn);
@@ -397,22 +496,24 @@ function getRootSafetyOrderingScore(state: GameState, move: ScoredMove): number 
 }
 
 function orderMoves(moves: ScoredMove[], board: Board, state?: GameState): ScoredMove[] {
-  return moves.sort((a, b) => {
-    const scoreA = state ? getTacticalOrderingScore(state, a) : getMoveOrderingScore(board, a);
-    const scoreB = state ? getTacticalOrderingScore(state, b) : getMoveOrderingScore(board, b);
-    return scoreB - scoreA;
-  });
+  return moves
+    .map((move) => ({
+      move,
+      score: state ? getTacticalOrderingScore(state, move) : getMoveOrderingScore(board, move),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.move);
 }
 
-function orderRootMoves(moves: ScoredMove[], state: GameState, profile: BotLevelConfig, botId?: string): ScoredMove[] {
+function orderRootMoves(moves: ScoredMove[], state: GameState, profile: BotLevelConfig, style?: BotEnginePersona | null): ScoredMove[] {
   return moves
     .map((move) => {
       const newState = makeMove(state, move.from, move.to);
-      const personaBonus = newState && botId ? getPersonaMoveBonus(state, newState, move, profile, botId) : 0;
+      const personaBonus = newState ? getPersonaMoveBonus(state, newState, move, profile, style ?? undefined) : 0;
       return {
         ...move,
         score: getMoveOrderingScore(state.board, move)
-          + getRootSafetyOrderingScore(state, move)
+          + getRootSafetyOrderingScoreFromState(state, newState)
           + (newState ? personaBonus : -999999),
       };
     })
@@ -470,8 +571,7 @@ function isCaptureMove(state: GameState, move: ScoredMove): boolean {
 }
 
 function moveGivesCheck(state: GameState, move: ScoredMove): boolean {
-  const nextState = makeMove(state, move.from, move.to);
-  return Boolean(nextState?.isCheck);
+  return engineMoveGivesCheck(state.board, move.from, move.to);
 }
 
 function createSearchBudget(maxDepth: number, maxNodes: number, maxMs: number | null): SearchBudget {
@@ -630,6 +730,48 @@ function getBoardKey(state: GameState, botColor: PieceColor, depth: number, maxi
   return `${board}|${state.turn}|${botColor}|${depth}|${maximizing ? 1 : 0}|${state.counting?.type ?? ''}:${state.counting?.currentCount ?? ''}`;
 }
 
+function getPositionKey(state: GameState): string {
+  const board = state.board
+    .map((row) => row.map((piece) => (piece ? `${piece.color[0]}${piece.type}` : '..')).join(''))
+    .join('/');
+  return `${board}|${state.turn}|${state.counting?.type ?? ''}:${state.counting?.currentCount ?? ''}`;
+}
+
+function collectSeenPositionKeys(state: GameState): Set<string> {
+  const keys = new Set<string>();
+  let replay = createInitialGameState(0, 0);
+  keys.add(getPositionKey(replay));
+  for (const move of state.moveHistory) {
+    const next = makeMove(replay, move.from, move.to);
+    if (!next) break;
+    keys.add(getPositionKey(next));
+    replay = next;
+  }
+  keys.add(getPositionKey(state));
+  return keys;
+}
+
+function isAheadRepetition(
+  state: GameState,
+  move: ScoredMove,
+  seenPositionKeys?: ReadonlySet<string>,
+): boolean {
+  if (!seenPositionKeys || seenPositionKeys.size === 0) return false;
+  const newState = makeMove(state, move.from, move.to);
+  if (!newState) return false;
+  if (!seenPositionKeys.has(getPositionKey(newState))) return false;
+  return evaluateBoard(state.board, state.turn) > 80;
+}
+
+function withRepetitionAdjustment(
+  state: GameState,
+  move: ScoredMove,
+  score: number,
+  seenPositionKeys?: ReadonlySet<string>,
+): number {
+  return isAheadRepetition(state, move, seenPositionKeys) ? Math.min(score, 0) : score;
+}
+
 function minimax(
   state: GameState,
   depth: number,
@@ -649,11 +791,11 @@ function minimax(
       return { score: 0, completed: true };
     }
 
-    return { score: evaluateBoard(state.board, botColor), completed: true };
+    return { score: evaluateSearchPosition(state, botColor, profile), completed: true };
   }
 
   if (isBudgetExceeded(context)) {
-    return { score: evaluateBoard(state.board, botColor), completed: false };
+    return { score: evaluateSearchPosition(state, botColor, profile), completed: false };
   }
 
   const cacheKey = context.transpositions ? getBoardKey(state, botColor, depth, maximizing) : null;
@@ -678,7 +820,7 @@ function minimax(
 
     for (const move of moves) {
       if (isBudgetExceeded(context)) {
-        return { score: maxEval === -Infinity ? evaluateBoard(state.board, botColor) : maxEval, completed: false };
+        return { score: maxEval === -Infinity ? evaluateSearchPosition(state, botColor, profile) : maxEval, completed: false };
       }
 
       context.nodes += 1;
@@ -696,7 +838,7 @@ function minimax(
       if (beta <= alpha) break;
     }
 
-    const result = { score: maxEval === -Infinity ? evaluateBoard(state.board, botColor) : maxEval, completed: true };
+    const result = { score: maxEval === -Infinity ? evaluateSearchPosition(state, botColor, profile) : maxEval, completed: true };
     if (cacheKey) context.transpositions?.set(cacheKey, { ...result, depth });
     return result;
   }
@@ -705,7 +847,7 @@ function minimax(
 
   for (const move of moves) {
     if (isBudgetExceeded(context)) {
-      return { score: minEval === Infinity ? evaluateBoard(state.board, botColor) : minEval, completed: false };
+      return { score: minEval === Infinity ? evaluateSearchPosition(state, botColor, profile) : minEval, completed: false };
     }
 
     context.nodes += 1;
@@ -723,7 +865,7 @@ function minimax(
     if (beta <= alpha) break;
   }
 
-  const result = { score: minEval === Infinity ? evaluateBoard(state.board, botColor) : minEval, completed: true };
+  const result = { score: minEval === Infinity ? evaluateSearchPosition(state, botColor, profile) : minEval, completed: true };
   if (cacheKey) context.transpositions?.set(cacheKey, { ...result, depth });
   return result;
 }
@@ -833,11 +975,12 @@ function chooseMove(
   const ranked = candidates
     .map((move) => {
       const newState = makeMove(state, move.from, move.to);
-      const styleBonus = newState ? getPersonaMoveBonus(state, newState, move, profile, options?.botId) : 0;
+      const styleBonus = newState ? getPersonaMoveBonus(state, newState, move, profile, resolveStylePersona(options) ?? undefined) : 0;
       const habitBias = newState ? getStrengthMoveBias(state, newState, move, profile) : 0;
+      const adjustedScore = withRepetitionAdjustment(state, move, move.score, options?.seenPositionKeys);
       return {
         ...move,
-        score: (move.score * profile.evaluationSharpness) + styleBonus + habitBias,
+        score: (adjustedScore * profile.evaluationSharpness) + styleBonus + habitBias,
       };
     })
     .sort((a, b) => b.score - a.score);
@@ -851,7 +994,7 @@ function chooseMove(
 }
 
 function getHeuristicFallbackMove(state: GameState, profile: BotLevelConfig, options?: BotSearchOptions): ScoredMove | null {
-  const moves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, options?.botId)
+  const moves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, resolveStylePersona(options))
     .slice(0, Math.max(1, profile.rootBreadth));
 
   const scoredMoves = moves.map((move) => {
@@ -872,7 +1015,7 @@ function searchBestMove(
   profile: BotLevelConfig,
   options?: BotSearchOptions,
 ): ScoredMove | null {
-  let rootMoves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, options?.botId);
+  let rootMoves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, resolveStylePersona(options));
   if (rootMoves.length === 0) return null;
 
   const context: SearchContext = {
@@ -939,7 +1082,7 @@ function searchBestMoveHighLevel(
   profile: BotLevelConfig,
   options?: BotSearchOptions,
 ): ScoredMove | null {
-  const rootMoves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, options?.botId);
+  const rootMoves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, resolveStylePersona(options));
   if (rootMoves.length === 0) return null;
 
   const plan = getHighLevelSearchPlan(state, level, profile, options);
@@ -952,7 +1095,12 @@ function searchBestMoveHighLevel(
     .map((move) => ({
       from: move.from,
       to: move.to,
-      score: scoreMoveWithBudget(state, move, profile, splitSearchBudget(plan.primary, rootLimit)),
+      score: withRepetitionAdjustment(
+        state,
+        move,
+        scoreMoveWithBudget(state, move, profile, splitSearchBudget(plan.primary, rootLimit)),
+        options?.seenPositionKeys,
+      ),
     }))
     .sort((a, b) => b.score - a.score);
 
@@ -961,11 +1109,29 @@ function searchBestMoveHighLevel(
     .map((move) => ({
       from: move.from,
       to: move.to,
-      score: scoreMoveWithBudget(state, move, profile, splitSearchBudget(plan.validation, Math.min(plan.candidateCount, primaryScores.length))),
+      score: withRepetitionAdjustment(
+        state,
+        move,
+        scoreMoveWithBudget(state, move, profile, splitSearchBudget(plan.validation, Math.min(plan.candidateCount, primaryScores.length))),
+        options?.seenPositionKeys,
+      ),
     }))
     .sort((a, b) => b.score - a.score);
 
-  return finalists[0] ?? primaryScores[0] ?? null;
+  const style = resolveStylePersona(options) ?? undefined;
+  const ranked = finalists
+    .map((move) => {
+      const newState = makeMove(state, move.from, move.to);
+      const styleBonus = newState ? getPersonaMoveBonus(state, newState, move, profile, style) : 0;
+      const habitBias = newState ? getStrengthMoveBias(state, newState, move, profile) : 0;
+      return {
+        ...move,
+        score: withRepetitionAdjustment(state, move, move.score, options?.seenPositionKeys) + styleBonus + habitBias,
+      };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  return ranked[0] ?? primaryScores[0] ?? null;
 }
 
 export function scoreBotMoveCandidate(
@@ -999,11 +1165,18 @@ export function getBotMoveForLevel(
 ): { from: Position; to: Position } | null {
   if (state.gameOver) return null;
 
+  const tablebaseMove = getEndgameTablebaseMove(state);
+  if (tablebaseMove) return tablebaseMove;
+
   const normalizedLevel = clampBotLevel(level);
   const profile = getBotLevelConfig(normalizedLevel);
+  const searchOptions: BotSearchOptions = {
+    ...options,
+    seenPositionKeys: options?.seenPositionKeys ?? collectSeenPositionKeys(state),
+  };
   const move = normalizedLevel >= 10
-    ? searchBestMoveHighLevel(state, normalizedLevel, profile, options)
-    : searchBestMove(state, profile, options);
+    ? searchBestMoveHighLevel(state, normalizedLevel, profile, searchOptions)
+    : searchBestMove(state, profile, searchOptions);
   if (!move) return null;
 
   return { from: move.from, to: move.to };
@@ -1025,18 +1198,26 @@ export function getBotMove(
   state: GameState,
   difficulty: BotDifficulty,
 ): { from: Position; to: Position } | null {
+  if (state.gameOver) return null;
+
+  const tablebaseMove = getEndgameTablebaseMove(state);
+  if (tablebaseMove) return tablebaseMove;
+
   const legacyLevel = difficulty === 'easy' ? 2 : difficulty === 'medium' ? 6 : 10;
   const profile = getBotLevelConfig(legacyLevel);
+  const seenPositionKeys = collectSeenPositionKeys(state);
   const move = legacyLevel >= 10
     ? searchBestMoveHighLevel(state, legacyLevel, profile, {
       maxDepth: profile.maxDepth,
       maxNodes: profile.maxNodes,
       maxMs: null,
+      seenPositionKeys,
     })
     : searchBestMove(state, profile, {
       maxDepth: profile.maxDepth,
       maxNodes: profile.maxNodes,
       maxMs: null,
+      seenPositionKeys,
     });
 
   if (!move) return null;

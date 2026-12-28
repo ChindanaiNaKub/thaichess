@@ -1,5 +1,6 @@
 import { io, Socket } from 'socket.io-client';
 import type { ServerToClientEvents, ClientToServerEvents } from '@shared/types';
+import type { GuestCredentials as SharedGuestCredentials } from '@shared/contracts';
 
 /**
  * Socket.IO base URL.
@@ -18,11 +19,9 @@ function getSocketUrl() {
 
 const GUEST_CREDENTIALS_STORAGE_KEY = 'thaichess_guest_player_id';
 
-interface GuestCredentials {
-  playerId: string;
-  token: string;
+type GuestCredentials = Omit<SharedGuestCredentials, 'expiresAt'> & {
   expiresAt?: number;
-}
+};
 
 function isGuestCredentials(value: unknown): value is GuestCredentials {
   if (typeof value !== 'object' || value === null) return false;
@@ -87,7 +86,7 @@ export function ensureGuestCredentials(): Promise<GuestCredentials | null> {
 
 export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(getSocketUrl(), {
   autoConnect: false,
-  transports: ['websocket', 'polling'],
+  transports: ['websocket'],
   reconnection: true,
   reconnectionAttempts: 10,
   reconnectionDelay: 1000,

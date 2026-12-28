@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { getBoardFileLabel, getBoardRankLabel } from '../lib/boardNotation';
 import {
   applyHomeDemoPly,
@@ -56,7 +56,7 @@ function startWhenIdle(callback: () => void): () => void {
  * board scrolls out of view or the tab is hidden.
  */
 export default function HomeHeroBoard({ className }: { className?: string }) {
-  const { boardTheme } = useBoardAppearance();
+  const { boardTheme, showCoordinates = true } = useBoardAppearance();
   const lang = useCurrentLanguage();
   const reducedMotion = useMemo(prefersReducedMotion, []);
   const [pieces, setPieces] = useState<HomeDemoPiece[]>(() => createDemoPieces());
@@ -188,13 +188,14 @@ export default function HomeHeroBoard({ className }: { className?: string }) {
   return (
     <div
       ref={boardRef}
-      className={`home-demo-board relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#14100d] ${className ?? ''}`}
+      className={`home-demo-board relative aspect-square w-full overflow-hidden rounded-board bg-[#14100d] ${className ?? ''}`}
       data-testid="home-hero-board"
       data-animating={active ? 'true' : 'false'}
       aria-hidden="true"
+      style={{ '--board-coordinates-display': showCoordinates ? 'block' : 'none' } as CSSProperties}
     >
       <div
-        className="relative grid h-full w-full grid-cols-8 overflow-hidden rounded-[18px]"
+        className="relative grid h-full w-full grid-cols-8 overflow-hidden rounded-board"
         style={{
           background: boardTheme.surfaceBackground,
           boxShadow: `inset 0 0 0 1px ${boardTheme.gridColor}`,

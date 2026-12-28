@@ -359,6 +359,29 @@ describe('GameManager', () => {
     expect(manager.getBlockingPlayerGame('creator-socket')).toBeNull();
   });
 
+  it('releases a waiting-room seat when the host disconnects so the next joiner does not start against them', async () => {
+    const manager = new GameManager();
+    const room = manager.createGame(timeControl, {
+      ownerSocketId: 'host-socket',
+      ownerPlayerId: 'host-player',
+      ownerColorPreference: 'white',
+    });
+
+    const result = manager.handleDisconnect('host-socket');
+    expect(result).toEqual({ gameId: room.id, color: 'white' });
+
+    const waitingRoom = manager.getGame(room.id);
+    expect(waitingRoom).not.toBeNull();
+    expect(waitingRoom?.status).toBe('waiting');
+    expect(waitingRoom?.white).toBeNull();
+    expect(waitingRoom?.whitePlayerId).toBeNull();
+    expect(manager.getPlayerGame('host-player')).toBeNull();
+
+    const joined = await manager.joinGame(room.id, 'friend-socket', { playerId: 'friend-player' });
+    expect(joined?.color).toBe('white');
+    expect(joined?.room.status).toBe('waiting');
+  });
+
   it('starts and stops counting only for the current player and active counting state', async () => {
     const manager = new GameManager();
     const room = manager.createGame(timeControl);

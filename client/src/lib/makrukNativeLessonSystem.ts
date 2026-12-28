@@ -1,7 +1,7 @@
 import { createInitialBoard } from '@shared/engine';
 import type { Board, Piece, PieceColor, PieceType, Position } from '@shared/types';
 
-type Placement = [square: string, type: PieceType, color: PieceColor];
+import type { Placement } from '@shared/puzzlePosition';
 
 export type NativeLessonTrackId =
   | 'foundations'
@@ -27,11 +27,11 @@ export interface NativeBoardHighlight {
   tone: 'focus' | 'target' | 'support' | 'warning';
 }
 
-export interface NativeBoardArrow {
-  from: Position;
-  to: Position;
+import type { Arrow } from './boardTypes';
+
+export type NativeBoardArrow = Omit<Arrow, 'color'> & {
   tone: 'plan' | 'move' | 'threat';
-}
+};
 
 export interface NativeBoardLabel {
   square: Position;

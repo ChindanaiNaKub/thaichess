@@ -134,7 +134,7 @@ function usePuzzleLessonsPageScreen() {
             <button
               type="button"
               onClick={() => navigate(puzzleRoute(String(recommendedPuzzle.id)))}
-              className="button-accent-contrast mt-5 rounded-[0.6rem] px-5 py-3 text-sm font-bold"
+              className="button-accent-contrast mt-5 px-5 py-3 text-sm font-bold"
             >
               {completedPuzzleSet.has(recommendedPuzzle.id) ? t('common.retry') : t('puzzle.start_here')}
             </button>
@@ -147,7 +147,8 @@ function usePuzzleLessonsPageScreen() {
               type="button"
               key={f}
               onClick={() => setFilter(f)}
-              className={`rounded-[0.6rem] px-3 py-2 text-sm font-medium transition-colors ${
+              aria-pressed={filter === f}
+              className={`rounded-control px-3 py-2 text-sm font-medium transition-colors ${
                 filter === f
                   ? 'border border-accent/40 bg-accent/15 text-text-bright'
                   : 'ui-btn-secondary'
@@ -164,10 +165,11 @@ function usePuzzleLessonsPageScreen() {
             <button
               type="button"
               onClick={() => setThemeFilter('all')}
-              className={`rounded-[0.6rem] px-3 py-1.5 text-sm transition-colors ${
+              aria-pressed={themeFilter === 'all'}
+              className={`rounded-control px-3 py-1.5 text-sm transition-colors ${
                 themeFilter === 'all'
                   ? 'border border-accent/40 bg-accent/15 text-text-bright'
-                  : 'border border-surface-hover bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
+                  : 'border border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
               }`}
             >
               {t('puzzle.theme_all')}
@@ -177,10 +179,11 @@ function usePuzzleLessonsPageScreen() {
                 type="button"
                 key={theme}
                 onClick={() => setThemeFilter(theme)}
-                className={`rounded-[0.6rem] px-3 py-1.5 text-sm transition-colors ${
+                aria-pressed={themeFilter === theme}
+                className={`rounded-control px-3 py-1.5 text-sm transition-colors ${
                   themeFilter === theme
                     ? 'border border-accent/40 bg-accent/15 text-text-bright'
-                    : 'border border-surface-hover bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
+                    : 'border border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
                 }`}
               >
                 {t(`theme.${theme}`)}
@@ -196,12 +199,12 @@ function usePuzzleLessonsPageScreen() {
           </h2>
 
           {filteredPuzzles.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-surface-hover/80 px-5 py-8 text-center">
+            <div className="mt-4 rounded-xl border border-dashed border-border px-5 py-8 text-center">
               <p className="text-lg font-semibold text-text-bright">{emptyTitle}</p>
               <p className="mt-2 text-sm text-text-dim">{emptyDesc}</p>
             </div>
           ) : (
-            <ul className="mt-4 divide-y divide-surface-hover/70 border-y border-surface-hover/70">
+            <ul className="mt-4 divide-y divide-surface-hover/70 border-y border-border">
               {sortedFilteredPuzzles.map((puzzle) => {
                 const isCompleted = completedPuzzleSet.has(puzzle.id);
                 const isRecommended = recommendedPuzzle?.id === puzzle.id && !isCompleted;

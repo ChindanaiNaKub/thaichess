@@ -9,6 +9,11 @@ import { randomUUID } from 'crypto';
 import { GameManager } from './gameManager';
 import { MatchmakingQueue } from './matchmaking';
 import {
+  OnlinePresence,
+  buildLobbyStatus,
+  LOBBY_STATUS_BROADCAST_INTERVAL_MS,
+} from './presence';
+import {
   initDatabase,
   saveCompletedGame,
   runAllCleanupJobs,
@@ -24,14 +29,19 @@ import { getCanonicalRedirectUrl } from './urlCanonicalization';
 import { getLegacyRedirectPath } from './legacyRedirects';
 import { createAnalysisRouter } from './routes/analysis';
 import { createAuthRouter } from './routes/auth';
+import { createCampRouter } from './routes/camp';
+import { createAwardsRouter } from './routes/awards';
 import { createClientTelemetryRouter } from './routes/clientTelemetry';
+import { createDailyHabitsRouter } from './routes/dailyHabits';
 import { createFairPlayRouter } from './routes/fairPlay';
 import { createFeedbackRouter } from './routes/feedback';
+import { createFriendStreaksRouter } from './routes/friendStreaks';
 import { createGamesRouter } from './routes/games';
 import { createLeaderboardRouter } from './routes/leaderboard';
 import { createPuzzlesRouter } from './routes/puzzles';
 import { createSeoRouter } from './routes/seo';
 import { createSpaRouter } from './routes/spa';
+import { startStreakReminderJob } from './streakReminderJob';
 import { findWorkspaceRoot } from './workspaceRoot';
 
 const app = express();
@@ -158,6 +168,7 @@ const botMoveLimiter = rateLimit({
 
 const gameManager = new GameManager();
 const matchmaking = new MatchmakingQueue();
+const onlinePresence = new OnlinePresence();
 const socketRateLimiter = new SocketRateLimiter();
 const ipRateLimiter = new SocketRateLimiter();
 const monitoring = new MonitoringStore();
@@ -201,6 +212,18 @@ app.use(express.static(clientDist, {
     }
 
     if (/\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|js|wasm)$/.test(filePath)) {
+      const normalizedPath = filePath.replace(/\\/g, '/');
+      if (normalizedPath.includes('/engines/')) {
+        if (normalizedPath.endsWith('.wasm')) {
+          // The WASM URL is requested with ?v=<package version>, so the bytes at
+          // a given URL never change and can be cached indefinitely.
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else {
+          res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        }
+        return;
+      }
+
       res.setHeader('Cache-Control', 'public, max-age=3600');
     }
   },
@@ -236,7 +259,28 @@ cleanupIntervals.push(setInterval(() => {
   });
 }, 1800000));
 // Cleanup stale matchmaking entries every minute
-cleanupIntervals.push(setInterval(() => matchmaking.cleanupStale(), 60000));
+cleanupIntervals.push(setInterval(() => {
+  const dropped = matchmaking.cleanupStale();
+  if (dropped.length === 0) return;
+  for (const entry of dropped) {
+    logInfo('matchmaking_stale_dropped', { socketId: entry.socketId, playerId: entry.playerId });
+    io.to(entry.socketId).emit('matchmaking_cancelled');
+  }
+  for (const entry of matchmaking.getEntries()) {
+    io.to(entry.socketId).emit('queue_status', {
+      playersInQueue: matchmaking.getQueueSizeForTimeControl(entry.timeControl),
+    });
+  }
+}, 60000));
+// Broadcast lobby presence only when the snapshot actually changed.
+let lastLobbyStatusSignature = '';
+cleanupIntervals.push(setInterval(() => {
+  const status = buildLobbyStatus(onlinePresence, matchmaking);
+  const signature = JSON.stringify(status);
+  if (signature === lastLobbyStatusSignature) return;
+  lastLobbyStatusSignature = signature;
+  io.emit('lobby_status', status);
+}, LOBBY_STATUS_BROADCAST_INTERVAL_MS));
 // Cleanup rate limiter buckets every minute
 cleanupIntervals.push(setInterval(() => {
   socketRateLimiter.cleanup();
@@ -324,6 +368,7 @@ io.on('connection', createSocketConnectionHandler({
   io,
   gameManager,
   matchmaking,
+  onlinePresence,
   socketRateLimiter,
   ipRateLimiter,
   monitoring,
@@ -350,8 +395,12 @@ app.use(createLeaderboardRouter({
 app.use(createAuthRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createFairPlayRouter({ gameManager, requireTrustedWriteOriginMiddleware }));
 app.use(createPuzzlesRouter({ requireTrustedWriteOriginMiddleware }));
+app.use(createDailyHabitsRouter({ requireTrustedWriteOriginMiddleware }));
+app.use(createAwardsRouter());
+app.use(createFriendStreaksRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createClientTelemetryRouter({ monitoring }));
 app.use(createFeedbackRouter({ requireTrustedWriteOriginMiddleware }));
+app.use(createCampRouter({ requireTrustedWriteOriginMiddleware }));
 
 // SPA fallback (must be last before error handler)
 app.use(createSpaRouter({ clientDist }));
@@ -481,6 +530,7 @@ async function startServer() {
     startupState = 'ready';
     startupError = null;
     void warmUpReviewEngine();
+    startStreakReminderJob();
     logInfo('server_ready', {
       port: normalizedPort,
       host: HOST || '0.0.0.0',

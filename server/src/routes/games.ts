@@ -197,7 +197,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
     const botColor: PieceColor = playerColor === 'white' ? 'black' : 'white';
     const botName = buildBotName(level, botId);
 
-    await saveCompletedGame({
+    const saved = await saveCompletedGame({
       id,
       result,
       resultReason,
@@ -212,11 +212,17 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       opponentName: botName,
       botLevel: level,
       botColor,
+      botId: botId ?? null,
       timeControl,
       moves,
       finalBoard,
       moveCount: moveCount ?? moves.length,
     });
+
+    if (saved.persistence === 'failed') {
+      res.status(503).json({ error: 'Could not save game. Please try again.', code: 'GAME_SAVE_FAILED' });
+      return;
+    }
 
     res.json({
       ok: true,
@@ -261,7 +267,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       return;
     }
 
-    await saveCompletedGame({
+    const saved = await saveCompletedGame({
       id,
       result,
       resultReason,
@@ -280,11 +286,21 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       moveCount: moveCount ?? moves.length,
     });
 
+    if (saved.persistence === 'failed') {
+      res.status(503).json({ error: 'Could not save game. Please try again.', code: 'GAME_SAVE_FAILED' });
+      return;
+    }
+
     res.json({
       ok: true,
       id,
       gameType: 'local',
     });
+  });
+
+  router.get('/api/bots/stats', async (_req, res) => {
+    const stats = await getCachedBotPerformanceStats();
+    res.json({ bots: stats.bots });
   });
 
   router.get('/api/games/recent', async (_req, res) => {

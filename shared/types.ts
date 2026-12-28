@@ -38,13 +38,9 @@ export interface Move {
   promotion?: PieceType | null;
 }
 
-export interface LastMove {
-  from: Position;
-  to: Position;
+export type LastMove = Pick<Move, 'from' | 'to' | 'capturedPiece' | 'promotion'> & {
   movedPiece: Piece;
-  capturedPiece?: Piece | null;
-  promotion?: PieceType | null;
-}
+};
 
 export type Board = (Piece | null)[][];
 
@@ -101,6 +97,8 @@ export interface GameRoom {
   blackPlayerName: string | null;
   whiteRating: number | null;
   blackRating: number | null;
+  whiteAvatarUrl?: string | null;
+  blackAvatarUrl?: string | null;
   spectators: string[];
   gameState: GameState;
   timeControl: TimeControl;
@@ -114,28 +112,15 @@ export interface GameRoom {
   blackPresence: PlayerPresence;
 }
 
-export interface ClientGameState {
-  board: Board;
-  turn: PieceColor;
-  moveHistory: Move[];
-  lastMove: LastMove | null;
-  isCheck: boolean;
-  isCheckmate: boolean;
-  isStalemate: boolean;
-  isDraw: boolean;
-  gameOver: boolean;
-  winner: PieceColor | null;
-  resultReason: ResultReason;
-  counting: CountingState | null;
-  whiteTime: number;
-  blackTime: number;
-  moveCount: number;
+export interface ClientGameState extends Omit<GameState, 'lastMoveTime'> {
   status: 'waiting' | 'playing' | 'finished';
   playerColor: PieceColor | null;
   whitePlayerName: string | null;
   blackPlayerName: string | null;
   whiteRating: number | null;
   blackRating: number | null;
+  whiteAvatarUrl?: string | null;
+  blackAvatarUrl?: string | null;
   drawOffer: PieceColor | null;
   gameId: string;
   gameMode: GameMode;
@@ -144,6 +129,10 @@ export interface ClientGameState {
   blackPresence: PlayerPresence;
 }
 
+// Per-move payload omits moveHistory: the client already holds it and appends
+// the single new Move, which keeps the payload small as games get longer.
+export type ClientMoveGameState = Omit<ClientGameState, 'moveHistory'>;
+
 export interface RatingChangeSummary {
   whiteBefore: number;
   blackBefore: number;
@@ -151,20 +140,37 @@ export interface RatingChangeSummary {
   blackAfter: number;
 }
 
-export interface PublicLiveGameSummary {
-  id: string;
+export type PublicLiveGameSummary = Omit<
+  Pick<
+    GameRoom,
+    | 'id'
+    | 'status'
+    | 'whitePlayerName'
+    | 'blackPlayerName'
+    | 'whiteRating'
+    | 'blackRating'
+    | 'timeControl'
+    | 'gameMode'
+    | 'rated'
+    | 'createdAt'
+  >,
+  'status'
+> & {
   status: 'playing' | 'finished';
-  whitePlayerName: string | null;
-  blackPlayerName: string | null;
-  whiteRating: number | null;
-  blackRating: number | null;
-  timeControl: TimeControl;
   moveCount: number;
   spectatorCount: number;
-  rated: boolean;
-  gameMode: GameMode;
-  createdAt: number;
   lastMoveAt: number;
+};
+
+export interface LobbyQueueCount {
+  initial: number;
+  increment: number;
+  count: number;
+}
+
+export interface LobbyStatus {
+  onlinePlayers: number;
+  waiting: LobbyQueueCount[];
 }
 
 // Socket.IO Event types
@@ -174,7 +180,7 @@ export interface ServerToClientEvents {
   game_state: (data: ClientGameState) => void;
   presence_update: (data: { gameId: string; whitePresence: PlayerPresence; blackPresence: PlayerPresence }) => void;
   heartbeat_ack: (data: { sentAt: number }) => void;
-  move_made: (data: { move: Move; gameState: ClientGameState }) => void;
+  move_made: (data: { move: Move; gameState: ClientMoveGameState }) => void;
   game_over: (data: { reason: string; winner: PieceColor | null; gameState: ClientGameState; ratingChange: RatingChangeSummary | null }) => void;
   clock_update: (data: { whiteTime: number; blackTime: number }) => void;
   draw_offered: (data: { by: PieceColor }) => void;
@@ -187,6 +193,7 @@ export interface ServerToClientEvents {
   matchmaking_found: (data: { gameId: string; color: PieceColor }) => void;
   matchmaking_cancelled: () => void;
   queue_status: (data: { playersInQueue: number }) => void;
+  lobby_status: (data: LobbyStatus) => void;
   game_left: (data: { gameId: string }) => void;
 }
 

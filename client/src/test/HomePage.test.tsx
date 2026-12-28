@@ -127,6 +127,7 @@ function createWrapper() {
 describe('HomePage', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem('thaichess-lang', 'en');
     navigateMock.mockReset();
     connectSocketMock.mockReset();
     socketMock.connected = false;
@@ -148,29 +149,39 @@ describe('HomePage', () => {
     vi.stubGlobal('fetch', fetchMock);
   });
 
-  it('leads with one clear Play now action and shows every main way to play', () => {
+  it('leads with the daily puzzle and keeps live play as a secondary action', () => {
     const Wrapper = createWrapper();
     render(<HomePage />, { wrapper: Wrapper });
 
-    expect(screen.getByRole('heading', { level: 1, name: /play makruk/i })).toBeInTheDocument();
-    expect(screen.getByText(/thailand's own chess/i)).toBeInTheDocument();
-    expect(screen.getByText(/a bot game starts instantly/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /the daily makruk puzzle/i })).toBeInTheDocument();
+    expect(screen.getByText(/one board a day/i)).toBeInTheDocument();
     expect(screen.queryByText(/phone or desktop/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/get paired instantly/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/games played/i)).not.toBeInTheDocument();
 
     const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
-    expect(ctaQueries.getByRole('button', { name: /^play now$/i })).toBeInTheDocument();
-    expect(ctaQueries.getByRole('button', { name: /play vs bot/i })).toBeInTheDocument();
+    expect(ctaQueries.getByRole('button', { name: /^start today's puzzle$/i })).toBeInTheDocument();
+    expect(ctaQueries.getByRole('button', { name: /^play makruk$/i })).toBeInTheDocument();
+    expect(ctaQueries.getByRole('button', { name: /^train your weak spots$/i })).toBeInTheDocument();
 
     const ways = document.getElementById('home-ways');
     expect(ways).not.toBeNull();
     const waysQueries = within(ways as HTMLElement);
     expect(waysQueries.getByRole('button', { name: /play a friend/i })).toBeInTheDocument();
-    expect(waysQueries.getByRole('button', { name: /puzzles/i })).toBeInTheDocument();
+    expect(waysQueries.getByRole('button', { name: /play vs bot/i })).toBeInTheDocument();
     expect(waysQueries.getByRole('button', { name: /lessons/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /play locally/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /more ways to play/i })).not.toBeInTheDocument();
+  });
+
+  it('lets a guest enter the daily puzzle in one click', () => {
+    const Wrapper = createWrapper();
+    render(<HomePage />, { wrapper: Wrapper });
+
+    const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
+    fireEvent.click(ctaQueries.getByRole('button', { name: /^start today's puzzle$/i }));
+
+    expect(navigateMock).toHaveBeenCalledWith('/puzzles/daily');
   });
 
   it('renders the self-playing hero board as a decorative, still-at-first-paint figure', () => {
@@ -216,8 +227,8 @@ describe('HomePage', () => {
     expect(socketMock.on).toHaveBeenCalledWith('game_created', expect.any(Function));
     expect(socketMock.once).toHaveBeenCalledWith('connect', expect.any(Function));
 
-    const createdHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'game_created')?.[1];
-    const connectHandler = socketMock.once.mock.calls.find((call: any[]) => call[0] === 'connect')?.[1];
+    const createdHandler = socketMock.on.mock.calls.find((call) => call[0] === 'game_created')?.[1];
+    const connectHandler = socketMock.once.mock.calls.find((call) => call[0] === 'connect')?.[1];
 
     unmount();
 
@@ -256,7 +267,7 @@ describe('HomePage', () => {
       expect(socketMock.on).toHaveBeenCalledWith('error', expect.any(Function));
     });
 
-    const errorHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'error')?.[1];
+    const errorHandler = socketMock.on.mock.calls.find((call) => call[0] === 'error')?.[1];
     expect(errorHandler).toBeTypeOf('function');
 
     act(() => {
@@ -315,7 +326,7 @@ describe('HomePage', () => {
       expect(socketMock.on).toHaveBeenCalledWith('game_created', expect.any(Function));
     });
 
-    const createdHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'game_created')?.[1];
+    const createdHandler = socketMock.on.mock.calls.find((call) => call[0] === 'game_created')?.[1];
     expect(createdHandler).toBeTypeOf('function');
 
     act(() => {
@@ -334,16 +345,32 @@ describe('HomePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /join a game/i }));
 
     const input = screen.getByPlaceholderText(/enter game code/i);
-    fireEvent.change(input, { target: { value: '  room-abc  ' } });
+    fireEvent.change(input, { target: { value: '  efe4bfd9  ' } });
     fireEvent.click(screen.getByRole('button', { name: /^join$/i }));
 
-    expect(navigateMock).toHaveBeenCalledWith('/game/room-abc');
+    expect(navigateMock).toHaveBeenCalledWith('/game/efe4bfd9');
 
     navigateMock.mockClear();
-    fireEvent.change(input, { target: { value: '  room-enter  ' } });
+    fireEvent.change(input, { target: { value: '  a1b2c3d4-e5f6-4a7b-8c9d-e0f1a2b3c4d5  ' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
-    expect(navigateMock).toHaveBeenCalledWith('/game/room-enter');
+    expect(navigateMock).toHaveBeenCalledWith('/game/a1b2c3d4-e5f6-4a7b-8c9d-e0f1a2b3c4d5');
+  });
+
+  it('shows an inline error instead of navigating for an invalid join code', () => {
+    const Wrapper = createWrapper();
+    render(<HomePage />, { wrapper: Wrapper });
+
+    openCreatePanel();
+    fireEvent.click(screen.getByRole('button', { name: /join a game/i }));
+
+    const input = screen.getByPlaceholderText(/enter game code/i);
+    fireEvent.change(input, { target: { value: 'zzzzzzzz' } });
+    fireEvent.click(screen.getByRole('button', { name: /^join$/i }));
+
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('That game code does not look right. Check it and try again.');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('ignores blank join ids and routes the other main actions', async () => {
@@ -359,17 +386,17 @@ describe('HomePage', () => {
     expect(navigateMock).not.toHaveBeenCalled();
     expect(screen.getByText('Have a game code?')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /^play now$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^play makruk$/i }));
     expect(navigateMock).toHaveBeenCalledWith('/quick-play');
 
     const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
     const waysQueries = within(document.getElementById('home-ways') as HTMLElement);
 
-    fireEvent.click(ctaQueries.getByRole('button', { name: /play vs bot/i }));
-    expect(navigateMock).toHaveBeenCalledWith('/bot');
-
-    fireEvent.click(waysQueries.getByRole('button', { name: /puzzles/i }));
+    fireEvent.click(ctaQueries.getByRole('button', { name: /^train your weak spots$/i }));
     expect(navigateMock).toHaveBeenCalledWith('/puzzles/streak');
+
+    fireEvent.click(waysQueries.getByRole('button', { name: /play vs bot/i }));
+    expect(navigateMock).toHaveBeenCalledWith('/bot');
 
     fireEvent.click(waysQueries.getByRole('button', { name: /lessons/i }));
     expect(navigateMock).toHaveBeenCalledWith('/lessons');

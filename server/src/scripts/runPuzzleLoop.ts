@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import { playSelfPlayGame } from '../../../shared/selfPlay';
+import { playSelfPlayGame, type SelfPlayGameRecord } from '../../../shared/selfPlay';
 import { mulberry32 } from '../../../shared/random';
 import type { BotDifficulty } from '../../../shared/botEngine';
 import {
@@ -29,18 +29,7 @@ interface LoopOptions {
   startingId: number;
 }
 
-interface StoredSelfPlayGame {
-  id: string;
-  source: string;
-  moves: ReturnType<typeof playSelfPlayGame>['moves'];
-  result: string;
-  resultReason: string;
-  moveCount: number;
-  whiteDifficulty: BotDifficulty;
-  blackDifficulty: BotDifficulty;
-  openingRandomPlies: number;
-  seed: number;
-}
+
 
 function parseDifficulty(value: string | undefined, fallback: BotDifficulty): BotDifficulty {
   if (value === 'easy' || value === 'medium' || value === 'hard') {
@@ -194,7 +183,7 @@ function main() {
   let totalCandidates = 0;
 
   for (let cycle = 0; options.forever || cycle < options.cycles; cycle += 1) {
-    const cycleGames: StoredSelfPlayGame[] = [];
+    const cycleGames: SelfPlayGameRecord[] = [];
     const cycleCandidates: ReturnType<typeof generatePuzzleCandidateDraftsFromMoveSequence> = [];
 
     for (let gameIndex = 0; gameIndex < options.gamesPerCycle; gameIndex += 1) {

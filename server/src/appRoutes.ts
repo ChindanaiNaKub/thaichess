@@ -7,7 +7,9 @@ const STATIC_APP_PATHS = new Set([
   '/',
   '/local',
   '/bot',
+  '/camp',
   '/puzzles',
+  '/puzzles/daily',
   '/puzzles/random',
   '/puzzles/streak',
   '/puzzles/themes',
@@ -23,6 +25,8 @@ const STATIC_APP_PATHS = new Set([
   '/leaderboard',
   '/what-is-makruk',
   '/how-to-play-makruk',
+  '/chess-to-makruk',
+  '/makruk-strategy',
   '/play-makruk-online',
   '/feedback',
   '/fair-play',
@@ -46,6 +50,7 @@ const DYNAMIC_APP_PATH_PATTERNS: RegExp[] = [
   /^\/game\/[^/]+$/,
   /^\/spectate\/[^/]+$/,
   /^\/analysis\/[^/]+$/,
+  /^\/camp\/[^/]+$/,
 ];
 
 export function isKnownAppPath(pathname: string): boolean {

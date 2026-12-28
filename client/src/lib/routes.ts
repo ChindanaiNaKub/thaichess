@@ -2,7 +2,10 @@ export const routes = {
   home: '/',
   local: '/local',
   bot: '/bot',
+  camp: '/camp',
+  campProfilePattern: '/camp/:campId',
   puzzles: '/puzzles',
+  dailyPuzzle: '/puzzles/daily',
   puzzleRandom: '/puzzles/random',
   puzzleStreak: '/puzzles/streak',
   puzzleThemes: '/puzzles/themes',
@@ -19,6 +22,8 @@ export const routes = {
   leaderboard: '/leaderboard',
   whatIsMakruk: '/what-is-makruk',
   howToPlayMakruk: '/how-to-play-makruk',
+  chessToMakruk: '/chess-to-makruk',
+  makrukStrategy: '/makruk-strategy',
   playMakrukOnline: '/play-makruk-online',
   feedback: '/feedback',
   fairPlay: '/fair-play',
@@ -41,12 +46,22 @@ export const routes = {
   openingExplorer: '/openings',
 } as const;
 
+const GAME_CODE_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|[0-9a-f]{8})$/i;
+
+export function isValidGameCode(value: string): boolean {
+  return GAME_CODE_PATTERN.test(value.trim());
+}
+
 export function liveGameRoute(gameId: string): string {
   return `/game/${gameId}`;
 }
 
 export function spectatorGameRoute(gameId: string): string {
   return `/spectate/${gameId}`;
+}
+
+export function campProfileRoute(campId: string): string {
+  return `/camp/${encodeURIComponent(campId)}`;
 }
 
 

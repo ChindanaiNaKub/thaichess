@@ -29,6 +29,19 @@ describe('MatchmakingQueue', () => {
     expect(queue.findMatch('socket-a')?.socketId).toBe('socket-b');
   });
 
+  it('groups waiting players by time control for lobby status', () => {
+    const queue = new MatchmakingQueue();
+
+    queue.addToQueue('socket-a', blitz, { playerId: 'player-a', displayName: 'Player A' });
+    queue.addToQueue('socket-b', blitz, { playerId: 'player-b', displayName: 'Player B' });
+    queue.addToQueue('socket-c', rapid, { playerId: 'player-c', displayName: 'Player C' });
+
+    expect(queue.getQueueCounts()).toEqual([
+      { initial: 300, increment: 0, count: 2 },
+      { initial: 600, increment: 5, count: 1 },
+    ]);
+  });
+
   it('falls back to flexible matching after enough wait time has passed', () => {
     const queue = new MatchmakingQueue();
 
@@ -53,11 +66,29 @@ describe('MatchmakingQueue', () => {
     expect(queue.getEntry('socket-a')?.timeControl).toEqual(rapid);
 
     vi.advanceTimersByTime(300_001);
-    queue.cleanupStale();
+    const dropped = queue.cleanupStale();
 
+    expect(dropped.map((entry) => entry.socketId).sort()).toEqual(['socket-a', 'socket-b']);
     expect(queue.getQueueSize()).toBe(0);
     expect(queue.isInQueue('socket-a')).toBe(false);
     expect(queue.removeFromQueue('missing-socket')).toBe(false);
+  });
+
+  it('keeps one queue entry per player and never pairs the same player with itself', () => {
+    const queue = new MatchmakingQueue();
+
+    queue.addToQueue('socket-tab-1', blitz, { playerId: 'player-a', displayName: 'Player A' });
+    queue.addToQueue('socket-tab-2', blitz, { playerId: 'player-a', displayName: 'Player A' });
+    queue.addToQueue('socket-b', blitz, { playerId: 'player-b', displayName: 'Player B' });
+
+    expect(queue.getQueueSize()).toBe(2);
+    expect(queue.isInQueue('socket-tab-1')).toBe(false);
+    expect(queue.getEntry('socket-tab-2')).not.toBeNull();
+    expect(queue.findMatch('socket-tab-2')?.socketId).toBe('socket-b');
+
+    const soloQueue = new MatchmakingQueue();
+    soloQueue.addToQueue('socket-only', blitz, { playerId: 'player-only', displayName: 'Only' });
+    expect(soloQueue.findMatch('socket-only')).toBeNull();
   });
 
   it('rejects queue joins after the process or per-IP cap is reached', () => {

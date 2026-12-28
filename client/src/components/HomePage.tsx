@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getDailyPuzzleNumber } from '@shared/dailyPuzzle';
+import { toLocalDayKey } from '@shared/dailyStreak';
 import { captureProductEvent } from '../lib/analytics';
-import { liveGameRoute, routes } from '../lib/routes';
+import { useDailyStreak } from '../lib/dailyStreak';
+import { isValidGameCode, liveGameRoute, routes } from '../lib/routes';
 import { connectSocket, socket } from '../lib/socket';
 import { useTranslation } from '../lib/i18n';
 import { usePublicLiveGames } from '../hooks/usePublicLiveGames';
@@ -26,6 +29,9 @@ export default function HomePage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { prefetchGames, prefetchLeaderboard } = usePrefetchQueries();
+  const dailyStreak = useDailyStreak();
+  const [todayDayKey] = useState(() => toLocalDayKey());
+  const dailyPuzzleNumber = getDailyPuzzleNumber(todayDayKey);
 
   const [selectedTime, setSelectedTime] = useState(TIME_PRESETS[3]);
   const [selectedColor, setSelectedColor] = useState<PrivateGameColorPreference>('random');
@@ -82,8 +88,8 @@ export default function HomePage() {
     const handleCreated = ({ gameId }: { gameId: string }) => {
       setIsCreating(false);
       cleanupCreateHandlers();
-      captureProductEvent('game_start', { source: 'create' });
-      navigate(liveGameRoute(gameId));
+      void captureProductEvent('game_start', { source: 'create' });
+      void navigate(liveGameRoute(gameId));
     };
 
     const handleError = ({ message }: { message: string }) => {
@@ -197,13 +203,18 @@ export default function HomePage() {
   };
 
   const handleJoinGame = () => {
-    if (!joinId.trim()) {
+    const trimmedJoinId = joinId.trim();
+    if (!trimmedJoinId) {
       setJoinError(t('home.join_prompt'));
       return;
     }
+    if (!isValidGameCode(trimmedJoinId)) {
+      setJoinError(t('home.join_invalid'));
+      return;
+    }
     setJoinError(null);
-    captureProductEvent('game_start', { source: 'join' });
-    navigate(liveGameRoute(joinId.trim()));
+    void captureProductEvent('game_start', { source: 'join' });
+    void navigate(liveGameRoute(trimmedJoinId));
   };
 
   const openCreatePanel = () => {
@@ -229,6 +240,11 @@ export default function HomePage() {
       href: routes.whatIsMakruk,
       title: t('home.learn_card.what_is_title'),
       desc: t('home.learn_card.what_is_desc'),
+    },
+    {
+      href: routes.chessToMakruk,
+      title: t('home.learn_card.from_chess_title'),
+      desc: t('home.learn_card.from_chess_desc'),
     },
     {
       href: routes.howToPlayMakruk,
@@ -265,6 +281,8 @@ export default function HomePage() {
       joinError={joinError}
       timePresets={TIME_PRESETS}
       learnCards={learnCards}
+      dailyPuzzleNumber={dailyPuzzleNumber}
+      dailyStreak={dailyStreak}
       openCreatePanel={openCreatePanel}
       openJoinPanel={openJoinPanel}
       closePrivatePanel={closePrivatePanel}

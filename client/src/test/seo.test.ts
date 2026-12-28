@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { getIndexablePaths, getPublicSeoRoute } from '@shared/seo';
 import { SEO_PUZZLES } from '@shared/seoPuzzleManifest';
+import { seoPuzzleSource } from '@shared/seoPuzzleSource';
 import { routes } from '../lib/routes';
 import { render, waitFor } from '@testing-library/react';
 import { SeoHeadManager } from '../lib/seo';
@@ -18,7 +19,7 @@ afterEach(() => {
 
 describe('shared SEO routes', () => {
   it('keeps every public static route in the indexable sitemap', () => {
-    expect(getIndexablePaths()).toEqual([
+    expect(getIndexablePaths(seoPuzzleSource)).toEqual([
       routes.home,
       routes.about,
       routes.games,
@@ -28,6 +29,7 @@ describe('shared SEO routes', () => {
       routes.whatIsMakruk,
       routes.howToPlayMakruk,
       routes.playMakrukOnline,
+      routes.makrukStrategy,
       routes.lessons,
       routes.puzzles,
       routes.quickPlay,
@@ -35,6 +37,15 @@ describe('shared SEO routes', () => {
       routes.local,
       ...SEO_PUZZLES.map((puzzle) => `/puzzle/${puzzle.id}`),
     ]);
+  });
+
+  it('returns dedicated metadata for the Makruk strategy guide', () => {
+    const seo = getPublicSeoRoute(routes.makrukStrategy, 'https://thaichess.dev');
+
+    expect(seo.path).toBe(routes.makrukStrategy);
+    expect(seo.type).toBe('article');
+    expect(seo.robots).toBeUndefined();
+    expect(seo.title).toContain('Makruk Strategy');
   });
 
   it('returns dedicated leaderboard metadata', () => {
@@ -66,11 +77,11 @@ describe('shared SEO routes', () => {
     const howTo = getPublicSeoRoute(routes.howToPlayMakruk, 'https://thaichess.dev');
     const playOnline = getPublicSeoRoute(routes.playMakrukOnline, 'https://thaichess.dev');
 
+    expect(whatIs.title).toContain('หมากรุกไทยคืออะไร');
     expect(whatIs.title).toContain('What Is Makruk');
-    expect(whatIs.title).toContain('หมากรุกไทย');
     expect(howTo.title).toContain('How to Play Makruk');
     expect(howTo.title).toContain('หมากรุกไทย');
-    expect(playOnline.title).toContain('Play Makruk Online');
+    expect(playOnline.title).toContain('เล่นหมากรุกไทยออนไลน์');
     expect(whatIs.robots).toBeUndefined();
     expect(howTo.robots).toBeUndefined();
     expect(playOnline.robots).toBeUndefined();
@@ -100,7 +111,7 @@ describe('shared SEO routes', () => {
     const puzzle = SEO_PUZZLES[0];
     expect(puzzle).toBeDefined();
 
-    const seo = getPublicSeoRoute(`/puzzle/${puzzle?.id}`, 'https://thaichess.dev');
+    const seo = getPublicSeoRoute(`/puzzle/${puzzle?.id}`, 'https://thaichess.dev', seoPuzzleSource);
 
     expect(seo.title).toBe(`${puzzle?.title} | ThaiChess Puzzle ${puzzle?.id}`);
     expect(seo.description).toContain(puzzle?.description ?? '');
@@ -109,7 +120,7 @@ describe('shared SEO routes', () => {
   });
 
   it('noindexes puzzle ids that are not in the live SEO catalog', () => {
-    const seo = getPublicSeoRoute('/puzzle/7001', 'https://thaichess.dev');
+    const seo = getPublicSeoRoute('/puzzle/7001', 'https://thaichess.dev', seoPuzzleSource);
 
     expect(seo.robots).toBe('noindex, follow');
     expect(seo.title).toContain('Puzzle 7001');
@@ -121,6 +132,23 @@ describe('shared SEO routes', () => {
     expect(getPublicSeoRoute(routes.account, 'https://thaichess.dev').robots).toBe('noindex, nofollow');
     expect(getPublicSeoRoute('/game/abc123', 'https://thaichess.dev').robots).toBe('noindex, nofollow');
     expect(getPublicSeoRoute('/analysis/abc123', 'https://thaichess.dev').robots).toBe('noindex, nofollow');
+  });
+
+  it('gives app routes dedicated titles instead of the not-found title', () => {
+    for (const path of [
+      routes.analysisRoot,
+      '/analysis/abc123',
+      routes.watch,
+      '/spectate/abc123',
+      routes.puzzleStreak,
+      routes.puzzleRandom,
+      routes.puzzleThemes,
+      routes.twoFactor,
+      routes.appearanceSettings,
+    ]) {
+      const seo = getPublicSeoRoute(path, 'https://thaichess.dev');
+      expect(seo.title, path).not.toContain('Page Not Found');
+    }
   });
 
   it('emits FAQ structured data as a single FAQPage object per script tag', async () => {
@@ -191,8 +219,10 @@ describe('shared SEO routes', () => {
   it('includes Thai query support in the homepage SEO snapshot', () => {
     const seo = getPublicSeoRoute(routes.home, 'https://thaichess.dev');
 
+    expect(seo.title.startsWith('หมากรุกไทย')).toBe(true);
     expect(seo.keywords).toContain('หมากรุกไทย');
     expect(seo.image).toBe('https://thaichess.dev/og-felt-table.jpg');
+    expect(seo.snapshot?.heading?.text).toContain('หมากรุกไทย');
     expect(seo.snapshot?.paragraphs?.some((paragraph) => paragraph.text.includes('หมากรุกไทย'))).toBe(true);
     expect(seo.snapshot?.links?.some((link) => link.href === '/puzzles')).toBe(true);
     expect(seo.structuredData?.some((entry) => {

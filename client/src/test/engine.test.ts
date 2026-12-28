@@ -742,6 +742,21 @@ describe('Game Engine', () => {
       expect(newState?.resultReason).toBe('stalemate');
     });
 
+    it('should reject moves after the game is over', () => {
+      const board: Board = Array(8).fill(null).map(() => Array(8).fill(null));
+      board[0][0] = { type: 'K', color: 'white' };
+      board[2][2] = { type: 'K', color: 'black' };
+
+      const state = createInitialGameState(300000, 300000);
+      state.board = board;
+
+      const drawnState = makeMove(state, { row: 0, col: 0 }, { row: 0, col: 1 });
+
+      expect(drawnState?.gameOver).toBe(true);
+      expect(drawnState?.resultReason).toBe('insufficient_material');
+      expect(makeMove(drawnState!, { row: 2, col: 2 }, { row: 2, col: 1 })).toBeNull();
+    });
+
     it('should expose the selected move for replay navigation and restored states', () => {
       const state = createInitialGameState(300000, 300000);
       const afterWhite = makeMove(state, { row: 2, col: 4 }, { row: 3, col: 4 });

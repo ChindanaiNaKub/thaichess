@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authClient } from '../lib/authClient';
+import { useTranslation } from '../lib/i18n';
 import { routes } from '../lib/routes';
 
 type VerificationMode = 'totp' | 'backup';
@@ -10,11 +11,12 @@ function getErrorMessage(error: unknown) {
     return error.message;
   }
 
-  return 'Verification failed.';
+  return '';
 }
 
 export default function TwoFactorRoute() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [mode, setMode] = useState<VerificationMode>('totp');
   const [code, setCode] = useState('');
   const [trustDevice, setTrustDevice] = useState(false);
@@ -35,25 +37,25 @@ export default function TwoFactorRoute() {
         throw response.error;
       }
 
-      navigate(routes.account, { replace: true });
+      void navigate(routes.account, { replace: true });
     } catch (nextError) {
-      setError(getErrorMessage(nextError));
+      setError(getErrorMessage(nextError) || t('two_factor.failed'));
     } finally {
       setSubmitting(false);
     }
   }
 
-  const title = mode === 'totp' ? 'Two-factor verification' : 'Backup code verification';
-  const label = mode === 'totp' ? 'Authenticator code' : 'Backup code';
+  const title = mode === 'totp' ? t('two_factor.title_totp') : t('two_factor.title_backup');
+  const label = mode === 'totp' ? t('two_factor.label_totp') : t('two_factor.label_backup');
   const helper = mode === 'totp'
-    ? 'Enter the 6-digit code from your authenticator app to finish signing in.'
-    : 'Use one of your saved backup codes if your authenticator app is unavailable.';
+    ? t('two_factor.helper_totp')
+    : t('two_factor.helper_backup');
 
   return (
     <main id="main-content" className="min-h-screen bg-surface px-4 py-12">
-      <div className="mx-auto max-w-md rounded-3xl border border-surface-hover/60 bg-surface-alt p-6 shadow-[0_24px_80px_rgba(0,0,0,0.22)] sm:p-8">
+      <div className="mx-auto max-w-md rounded-panel border border-border bg-surface-alt p-6 shadow-overlay sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary-light">
-          Account security
+          {t('two_factor.eyebrow')}
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-text-bright">
           {title}
@@ -67,7 +69,7 @@ export default function TwoFactorRoute() {
             <span className="mb-2 block text-sm font-medium text-text-bright">{label}</span>
             <input
               autoComplete="one-time-code"
-              className="w-full rounded-xl border border-surface-hover bg-surface px-4 py-3 text-text-bright outline-none transition-colors placeholder:text-text-dim/70 focus:border-primary"
+              className="ui-input"
               inputMode={mode === 'totp' ? 'numeric' : 'text'}
               onChange={(event) => setCode(event.target.value)}
               placeholder={mode === 'totp' ? '123456' : 'XXXX-XXXX'}
@@ -78,11 +80,11 @@ export default function TwoFactorRoute() {
           <label className="flex items-center gap-3 text-sm text-text-bright">
             <input
               checked={trustDevice}
-              className="h-4 w-4 rounded border border-surface-hover bg-surface"
+              className="ui-checkbox"
               onChange={(event) => setTrustDevice(event.target.checked)}
               type="checkbox"
             />
-            Trust this device for 30 days
+            {t('two_factor.trust_device')}
           </label>
 
           {error ? <p className="text-sm text-danger">{error}</p> : null}
@@ -92,7 +94,7 @@ export default function TwoFactorRoute() {
             disabled={submitting || code.trim().length === 0}
             type="submit"
           >
-            {submitting ? 'Verifying...' : 'Verify and continue'}
+            {submitting ? t('two_factor.verifying') : t('two_factor.verify')}
           </button>
         </form>
 
@@ -105,7 +107,7 @@ export default function TwoFactorRoute() {
           }}
           type="button"
         >
-          {mode === 'totp' ? 'Use backup code instead' : 'Use authenticator code instead'}
+          {mode === 'totp' ? t('two_factor.use_backup') : t('two_factor.use_totp')}
         </button>
       </div>
     </main>

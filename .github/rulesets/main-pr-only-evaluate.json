@@ -35,13 +35,49 @@
         "do_not_enforce_on_create": false,
         "required_status_checks": [
           {
-            "context": "Unit And Integration Tests"
+            "context": "Lint"
+          },
+          {
+            "context": "Unit Tests - Client (1/6)"
+          },
+          {
+            "context": "Unit Tests - Client (2/6)"
+          },
+          {
+            "context": "Unit Tests - Client (3/6)"
+          },
+          {
+            "context": "Unit Tests - Client (4/6)"
+          },
+          {
+            "context": "Unit Tests - Client (5/6)"
+          },
+          {
+            "context": "Unit Tests - Client (6/6)"
+          },
+          {
+            "context": "Unit Tests - Server"
           },
           {
             "context": "Build"
           },
           {
-            "context": "End To End Tests"
+            "context": "End To End Tests (1/6)"
+          },
+          {
+            "context": "End To End Tests (2/6)"
+          },
+          {
+            "context": "End To End Tests (3/6)"
+          },
+          {
+            "context": "End To End Tests (4/6)"
+          },
+          {
+            "context": "End To End Tests (5/6)"
+          },
+          {
+            "context": "End To End Tests (6/6)"
           }
         ]
       }

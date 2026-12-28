@@ -51,10 +51,10 @@ export default function MoveHistory({ moves, currentMoveIndex, onMoveClick }: Mo
 
   return (
     <div
-      className="bg-surface-alt rounded-lg border border-surface-hover overflow-hidden flex flex-col"
+      className="bg-surface-alt rounded-lg border border-border overflow-hidden flex flex-col"
       style={{ overflowAnchor: 'none' }}
     >
-      <div className="px-3 py-2 border-b border-surface-hover">
+      <div className="px-3 py-2 border-b border-border">
         <h3 className="text-sm font-semibold text-text-bright">{t('moves.title')}</h3>
       </div>
       <div
@@ -101,7 +101,7 @@ export default function MoveHistory({ moves, currentMoveIndex, onMoveClick }: Mo
       </div>
 
       {onMoveClick && (
-        <div className="flex min-h-[45px] items-center justify-center gap-1 px-3 py-2 border-t border-surface-hover lg:min-h-[38px] lg:py-1.5">
+        <div className="flex min-h-[45px] items-center justify-center gap-1 px-3 py-2 border-t border-border lg:min-h-[38px] lg:py-1.5">
           {moves.length > 0 ? (
             <>
               <button type="button"

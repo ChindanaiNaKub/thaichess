@@ -49,7 +49,7 @@ function ShareCardPreview({
   cardData: GameShareCardData;
 }) {
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-surface-hover/80 bg-surface">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
       <div className="flex justify-center overflow-hidden p-3" style={{ height: `${PREVIEW_HEIGHT + 24}px` }}>
         <div
           className="relative shrink overflow-hidden"
@@ -129,7 +129,7 @@ export default function PostGameSharePanel({
     if (!analysis) return [];
 
     const summary = playerColor === 'white' ? analysis.summary.white : analysis.summary.black;
-    const preferred: MoveClassification[] = ['brilliant', 'best', 'excellent', 'good', 'inaccuracy'];
+    const preferred: MoveClassification[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'inaccuracy'];
 
     const stats: ShareCardSummaryStat[] = [];
     for (const classification of preferred) {
@@ -253,7 +253,7 @@ export default function PostGameSharePanel({
   return (
     <div
       data-testid="post-game-share-panel"
-      className={`min-w-0 rounded-xl border border-surface-hover bg-surface-alt/90 p-4 ${TOAST_LIFT_CLASS}`}
+      className={`min-w-0 rounded-xl border border-border bg-surface-alt/90 p-4 ${TOAST_LIFT_CLASS}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -266,7 +266,7 @@ export default function PostGameSharePanel({
         </div>
         <div
           data-testid="post-game-share-outcome-chip"
-          className={`rounded-full px-2 py-1 text-xs font-semibold uppercase tracking-[0.18em] ${
+          className={`rounded-full px-2 py-1 text-xs font-semibold uppercase tracking-eyebrow ${
             outcome === 'win'
               ? 'border border-gold/25 bg-gold/10 text-gold'
               : outcome === 'loss'
@@ -301,8 +301,8 @@ export default function PostGameSharePanel({
           data-testid="post-game-share-export"
           className={
             promoteShare
-              ? 'button-accent-contrast rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-60'
-              : 'ui-btn-secondary rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-60'
+              ? 'button-accent-contrast px-3 py-2 text-sm font-semibold disabled:opacity-60'
+              : 'ui-btn-secondary px-3 py-2 text-sm font-semibold disabled:opacity-60'
           }
         >
           {busyAction === 'share' ? t('sharecard.exporting') : t('sharecard.share_image')}
@@ -326,7 +326,7 @@ export default function PostGameSharePanel({
       ) : null}
 
       {actionLabel && (
-        <div className="mt-3 rounded-lg border border-surface-hover bg-surface px-3 py-2 text-xs text-text-dim">
+        <div className="mt-3 rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-dim">
           {actionLabel}
         </div>
       )}
@@ -368,7 +368,7 @@ function ShareStylesSection({
   const { t } = useTranslation();
 
   return (
-    <div className="mt-3 space-y-3 border-t border-surface-hover/60 pt-3">
+    <div className="mt-3 space-y-3 border-t border-border pt-3">
       <div className="flex flex-wrap gap-2" data-testid="post-game-share-styles">
         <VariantButton
           active={activeVariant === 'result'}
@@ -409,7 +409,7 @@ function ShareStylesSection({
         <button type="button"
           onClick={onDownload}
           disabled={busyAction !== null}
-          className="rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright disabled:opacity-60"
+          className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright disabled:opacity-60"
         >
           {busyAction === 'download' ? t('sharecard.exporting') : t('sharecard.download_png')}
         </button>
@@ -433,10 +433,10 @@ function VariantButton({
     <button type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] transition-colors ${
+      className={`rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-eyebrow transition-colors ${
         active
-          ? 'ui-choice-selected border-surface-hover'
-          : 'border-surface-hover bg-surface text-text-dim hover:text-text-bright'
+          ? 'ui-choice-selected border-border'
+          : 'border-border bg-surface text-text-dim hover:text-text-bright'
       } disabled:cursor-not-allowed disabled:opacity-45`}
     >
       {label}

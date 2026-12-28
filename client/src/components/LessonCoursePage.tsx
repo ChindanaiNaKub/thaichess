@@ -83,7 +83,7 @@ export default function LessonCoursePage() {
               <button
                 type="button"
                 onClick={() => navigate(lessonRoute(nextLesson.id))}
-                className="button-accent-contrast mt-5 rounded-[0.6rem] px-5 py-3 text-sm font-bold"
+                className="button-accent-contrast mt-5 px-5 py-3 text-sm font-bold"
               >
                 {t('lessons.course.start_lesson')}
               </button>
@@ -129,7 +129,7 @@ export default function LessonCoursePage() {
                   </p>
                 </div>
 
-                <ul className="divide-y divide-surface-hover/70 border-y border-surface-hover/70">
+                <ul className="divide-y divide-surface-hover/70 border-y border-border">
                   {module.lessons.map((lesson) => {
                     const completed = completedLessonSet.has(lesson.id);
                     const unlocked = isLessonUnlocked(lesson.id, completedLessonSet);

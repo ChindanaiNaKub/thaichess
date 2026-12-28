@@ -522,7 +522,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
       <Header active="about" subtitle={content.eyebrow} />
 
       <main id="main-content" className="relative flex-1">
-        <section className="border-b border-surface-hover/50">
+        <section className="border-b border-border">
           <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_21rem]">
             <div className="max-w-2xl">
               <h1 className="ui-title font-display text-4xl font-bold leading-[1.1] tracking-tight text-text-bright sm:text-5xl">
@@ -535,7 +535,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
                     <a
                       key={action.href}
                       href={action.href}
-                      className="button-accent-contrast inline-flex min-h-12 items-center rounded-md px-8 py-3.5 text-base font-bold"
+                      className="button-accent-contrast inline-flex min-h-12 items-center px-8 py-3.5 text-base font-bold"
                     >
                       {action.label}
                     </a>
@@ -569,19 +569,19 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
           </p>
 
           {content.sections.map((section) => (
-            <section key={section.title} className="mt-12 border-t border-surface-hover/60 pt-10">
+            <section key={section.title} className="mt-12 border-t border-border pt-10">
               <h2 className="font-display text-xl font-bold tracking-tight text-text-bright sm:text-2xl">
                 {section.title}
               </h2>
-              <div className="mt-4 space-y-4 text-[15px] leading-8 text-text sm:text-base">
+              <div className="mt-4 space-y-4 text-base leading-8 text-text sm:text-base">
                 {section.paragraphs.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
               {section.bullets && (
-                <ul className="mt-6 divide-y divide-surface-hover/50 border-y border-surface-hover/50">
+                <ul className="mt-6 divide-y divide-surface-hover/50 border-y border-border">
                   {section.bullets.map((bullet) => (
-                    <li key={bullet} className="flex items-start gap-3.5 py-3 text-[15px] leading-7 text-text sm:text-base">
+                    <li key={bullet} className="flex items-start gap-3.5 py-3 text-base leading-7 text-text sm:text-base">
                       <span aria-hidden className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-accent/70" />
                       <span>{bullet}</span>
                     </li>
@@ -591,7 +591,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
             </section>
           ))}
 
-          <section className="mt-12 border-t border-surface-hover/60 pt-10">
+          <section className="mt-12 border-t border-border pt-10">
             <h2 className="font-display text-xl font-bold tracking-tight text-text-bright sm:text-2xl">
               {content.faqTitle}
             </h2>
@@ -599,7 +599,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
               {content.faqs.map((faq) => (
                 <div key={faq.question} className="py-5">
                   <dt className="font-semibold text-text-bright">{faq.question}</dt>
-                  <dd className="mt-2 text-[15px] leading-8 text-text-dim sm:text-base">{faq.answer}</dd>
+                  <dd className="mt-2 text-base leading-8 text-text-dim sm:text-base">{faq.answer}</dd>
                 </div>
               ))}
             </dl>
@@ -613,7 +613,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
               <a
                 key={item.href}
                 href={item.href}
-                className="group flex items-start gap-4 rounded-xl border border-surface-hover/70 bg-surface-alt/80 px-4 py-3 transition-colors hover:border-accent/35 hover:bg-surface-hover/40"
+                className="group flex items-start gap-4 rounded-xl border border-border bg-surface-alt/80 px-4 py-3 transition-colors hover:border-accent/35 hover:bg-surface-hover/40"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface">
                   <PieceSVG type={RELATED_PIECES[i % RELATED_PIECES.length]} color="white" size={40} />
@@ -628,7 +628,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6">
-          <div className="flex flex-col items-start gap-5 rounded-xl border border-surface-hover/60 bg-surface-alt/60 px-6 py-7 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col items-start gap-5 rounded-xl border border-border bg-surface-alt/60 px-6 py-7 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-xl font-bold tracking-tight text-text-bright">
                 {t('guide.cta_title')}
@@ -637,7 +637,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
             </div>
             <a
               href={nextHref}
-              className="button-accent-contrast inline-flex shrink-0 items-center rounded-md px-6 py-3 text-sm font-bold"
+              className="button-accent-contrast inline-flex shrink-0 items-center px-6 py-3 text-sm font-bold"
             >
               {t('guide.cta_next')}
             </a>

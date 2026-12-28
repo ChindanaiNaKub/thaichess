@@ -3,6 +3,7 @@ import type { BotAvatarDefinition } from '@shared/botPersonas';
 import type { PieceColor, PieceType } from '@shared/types';
 import { useTranslation } from '../lib/i18n';
 import BotAvatar from './BotAvatar';
+import PlayerAvatar from './PlayerAvatar';
 import InlineCapturedSummary from './InlineCapturedSummary';
 import { CLOCK_CRITICAL_MS } from './gamePageHelpers';
 
@@ -20,11 +21,13 @@ interface ClockProps {
   playerName: string;
   rating?: number | null;
   avatarUrl?: string | null;
+  avatarSeed?: string | null;
   botAvatar?: BotAvatarDefinition | null;
   flag?: string | null;
   status?: 'online' | 'offline' | 'active' | 'idle' | 'away' | 'disconnected' | 'reconnecting';
   latencyMs?: number | null;
   subtitle?: string | null;
+  detail?: string | null;
   capturedPieces?: Array<{ type: PieceType; count: number; capturedColor: PieceColor }>;
   materialDelta?: number | null;
   showTimer?: boolean;
@@ -62,11 +65,13 @@ export default function Clock({
   playerName,
   rating = null,
   avatarUrl = null,
+  avatarSeed = null,
   botAvatar = null,
   flag = null,
   status,
   latencyMs = null,
   subtitle = null,
+  detail = null,
   capturedPieces = EMPTY_CAPTURED_PIECES,
   materialDelta = null,
   showTimer = true,
@@ -152,14 +157,14 @@ export default function Clock({
 
   return (
     <div className={`
-      w-full rounded-2xl border px-3.5 py-3 sm:px-4 lg:px-2.5
+      w-full rounded-card border px-3.5 py-3 sm:px-4 lg:px-2.5
       transition-[background-color,border-color,color] duration-200
       ${showTimer ? 'lg:py-1.5' : 'py-2.5 lg:py-2'}
       ${isActive
         ? isCritical
           ? 'border-danger/40 bg-danger/10'
           : 'border-gold/40 bg-gold/10'
-        : 'border-surface-hover/70 bg-surface-alt/80'
+        : 'border-border bg-surface-alt/80'
       }
     `}>
       <div className={`flex w-full min-w-0 gap-3 ${showTimer ? 'items-center justify-between' : 'items-start justify-between'}`}>
@@ -176,10 +181,12 @@ export default function Clock({
           ) : (
             <div className={`
               relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border lg:h-8 lg:w-8
-              ${isActive ? 'border-gold/40 bg-surface-alt' : 'border-surface-hover/70 bg-surface'}
+              ${isActive ? 'border-gold/40 bg-surface-alt' : 'border-border bg-surface'}
             `}>
               {avatarUrl && !avatarFailed ? (
                 <img src={avatarUrl} alt="" className="h-full w-full object-cover" onError={() => setFailedAvatarUrl(avatarUrl)} />
+              ) : avatarSeed ? (
+                <PlayerAvatar seed={avatarSeed} size={44} className="!h-full !w-full rounded-xl" />
               ) : (
                 <div className={`
                   flex h-full w-full items-center justify-center text-sm font-semibold lg:text-xs
@@ -207,22 +214,27 @@ export default function Clock({
                 materialDelta={materialDelta}
               />
             </div>
+            {detail && (
+              <div className="mt-0.5 truncate text-eyebrow font-medium text-text-dim lg:text-[0.68rem]" data-testid="clock-detail">
+                {detail}
+              </div>
+            )}
             {showMetaRow && (
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-[0.7rem] uppercase tracking-[0.16em] text-text-dim lg:mt-0 lg:gap-1">
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-eyebrow uppercase tracking-[0.16em] text-text-dim lg:mt-0 lg:gap-1">
                 {showColorChip && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-surface-hover/70 bg-surface/55 px-2 py-1 lg:px-1.25 lg:py-0.5">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface/55 px-2 py-1 lg:px-1.25 lg:py-0.5">
                     <span className={`h-1.5 w-1.5 rounded-full ${color === 'white' ? 'bg-[#f2eadb]' : 'bg-[#22252a]'}`} />
                     {colorLabel}
                   </span>
                 )}
                 {showRatingChip && (
-                  <span className="inline-flex items-center rounded-full border border-surface-hover/70 bg-surface/45 px-2 py-1 text-text lg:px-1.25 lg:py-0.5">
+                  <span className="inline-flex items-center rounded-full border border-border bg-surface/45 px-2 py-1 text-text lg:px-1.25 lg:py-0.5">
                     {t('leaderboard.col_rating')} {rating}
                   </span>
                 )}
                 {showStatusChip && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-full border border-surface-hover/70 bg-surface/45 px-2 py-1 text-text lg:px-1.25 lg:py-0.5"
+                    className="inline-flex items-center gap-1 rounded-full border border-border bg-surface/45 px-2 py-1 text-text lg:px-1.25 lg:py-0.5"
                     title={avatarStatusTitle}
                   >
                     <span className={`h-1.5 w-1.5 rounded-full ${statusDotClass}`} />
@@ -235,7 +247,7 @@ export default function Clock({
                     className={`inline-flex items-center rounded-full border px-2 py-1 font-mono normal-case tracking-normal lg:px-1.25 lg:py-0.5 ${
                       latencyPoor
                         ? 'border-danger/35 bg-danger/10 text-danger'
-                        : 'border-surface-hover/80 bg-surface-alt/90 text-text-dim'
+                        : 'border-border bg-surface-alt/90 text-text-dim'
                     }`}
                     title={pingTitle}
                   >
@@ -254,10 +266,10 @@ export default function Clock({
               ? 'border-danger/30 bg-danger/10'
               : isActive
                 ? 'border-gold/30 bg-gold/10'
-                : 'border-surface-hover/65 bg-surface/55'
+                : 'border-border bg-surface/55'
             }
           `}>
-            <div className="mb-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-text-dim">
+            <div className="mb-0.5 truncate text-eyebrow font-semibold uppercase tracking-[0.2em] text-text-dim">
               {isActive ? t('game.to_move') : colorLabel}
             </div>
             <div className={`

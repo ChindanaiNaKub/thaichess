@@ -5,7 +5,7 @@ export default function Footer() {
   const { t } = useTranslation();
 
   return (
-    <footer className="border-t border-surface-hover/70 bg-surface-alt/80 py-8 px-4">
+    <footer className="border-t border-border bg-surface-alt/80 py-8 px-4">
       <div className="mx-auto max-w-3xl">
         <p className="text-center text-xs leading-relaxed text-text-dim">
           {t('footer.support_desc')}{' '}
@@ -27,6 +27,9 @@ export default function Footer() {
           </a>
           <a href={routes.howToPlayMakruk} className="footer-link hover:text-text-bright transition-colors">
             {t('footer.how_to_play_makruk')}
+          </a>
+          <a href={routes.makrukStrategy} className="footer-link hover:text-text-bright transition-colors">
+            {t('footer.makruk_strategy')}
           </a>
           <a
             href="https://discord.gg/hgaxAWRtcD"
@@ -58,7 +61,7 @@ export default function Footer() {
           </a>
         </nav>
 
-        <p className="mt-6 text-center text-xs text-text-dim/80">{t('footer.tagline')}</p>
+        <p className="mt-6 text-center text-xs text-text-dim">{t('footer.tagline')}</p>
       </div>
     </footer>
   );

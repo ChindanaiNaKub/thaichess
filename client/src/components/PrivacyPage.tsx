@@ -46,7 +46,7 @@ export default function PrivacyPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-surface-hover bg-surface-card p-6">
+        <div className="rounded-card border border-border bg-surface-card p-6">
           <Section title={isThai ? '1. บทนำ' : '1. Introduction'}>
             <p>
               {isThai

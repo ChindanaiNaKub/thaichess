@@ -70,7 +70,7 @@ export default class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="min-h-screen bg-surface flex items-center justify-center px-4">
-          <div className="bg-surface-alt border border-surface-hover rounded-xl p-8 max-w-md w-full text-center">
+          <div className="bg-surface-alt border border-border rounded-xl p-8 max-w-md w-full text-center">
             <div className="text-5xl mb-4">⚠️</div>
             <h1 className="text-2xl font-bold text-text-bright mb-2">{translate('error.something_wrong')}</h1>
             <p className="text-text-dim mb-2">

@@ -25,5 +25,11 @@ export * from './api';
 // Puzzle data
 export * from './puzzle';
 
+// Daily streak and daily puzzle payloads
+export * from './dailyHabits';
+
 // Environment configuration
 export * from './env';
+
+// AI camp (manager mode)
+export * from './camp';
