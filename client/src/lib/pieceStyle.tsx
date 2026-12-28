@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   BOARD_THEMES,
   DEFAULT_BOARD_THEME_ID,
@@ -14,6 +14,23 @@ import {
   type PieceThemeConfig,
   type PieceThemeId,
 } from '../themes/pieces';
+import {
+  DEFAULT_CUSTOM_SURFACE_COLOR,
+  DEFAULT_SITE_THEME_ID,
+  SITE_THEMES,
+  applySiteTheme,
+  normalizeSiteThemeId,
+  recommendBoardThemeId,
+  type SiteThemeConfig,
+  type SiteThemeId,
+} from '../themes/siteTheme';
+import {
+  DEFAULT_BACKDROP_EFFECT,
+  DEFAULT_BACKDROP_IMAGE_OPACITY,
+  normalizeBackdropEffect,
+  normalizeBackdropImageOpacity,
+  type BackdropEffectId,
+} from '../themes/siteBackdrop';
 
 type BoardAppearanceContextValue = {
   boardThemeId: BoardThemeId;
@@ -25,11 +42,31 @@ type BoardAppearanceContextValue = {
   pieceTheme: PieceThemeConfig;
   pieceThemes: readonly PieceThemeConfig[];
   corePieceShapeLabel: string;
+  siteThemeId: SiteThemeId;
+  setSiteThemeId: (themeId: SiteThemeId) => void;
+  siteThemes: readonly SiteThemeConfig[];
+  customSiteColor: string;
+  setCustomSiteColor: (color: string) => void;
+  backdropEffect: BackdropEffectId;
+  setBackdropEffect: (effect: BackdropEffectId) => void;
+  backdropImage: string | null;
+  setBackdropImage: (image: string | null) => void;
+  backdropImageOpacity: number;
+  setBackdropImageOpacity: (opacity: number) => void;
 };
 
 const PIECE_STORAGE_KEY = 'thaichess-piece-theme';
 const LEGACY_PIECE_STORAGE_KEY = 'thaichess-piece-style';
 const BOARD_STORAGE_KEY = 'thaichess-board-theme';
+const SITE_THEME_STORAGE_KEY = 'thaichess-site-theme';
+
+type StoredSiteTheme = {
+  id?: unknown;
+  customColor?: unknown;
+  backdropEffect?: unknown;
+  backdropImage?: unknown;
+  backdropImageOpacity?: unknown;
+};
 
 const BoardAppearanceContext = createContext<BoardAppearanceContextValue | null>(null);
 const FALLBACK_APPEARANCE: BoardAppearanceContextValue = {
@@ -42,7 +79,60 @@ const FALLBACK_APPEARANCE: BoardAppearanceContextValue = {
   pieceTheme: getPieceThemeById(DEFAULT_PIECE_THEME_ID),
   pieceThemes: PIECE_THEMES,
   corePieceShapeLabel: CORE_PIECE_SHAPE_LABEL,
+  siteThemeId: DEFAULT_SITE_THEME_ID,
+  setSiteThemeId: () => {},
+  siteThemes: SITE_THEMES,
+  customSiteColor: DEFAULT_CUSTOM_SURFACE_COLOR,
+  setCustomSiteColor: () => {},
+  backdropEffect: DEFAULT_BACKDROP_EFFECT,
+  setBackdropEffect: () => {},
+  backdropImage: null,
+  setBackdropImage: () => {},
+  backdropImageOpacity: DEFAULT_BACKDROP_IMAGE_OPACITY,
+  setBackdropImageOpacity: () => {},
 };
+
+type SiteSettings = {
+  id: SiteThemeId;
+  customColor: string;
+  backdropEffect: BackdropEffectId;
+  backdropImage: string | null;
+  backdropImageOpacity: number;
+};
+
+function getInitialSiteSettings(): SiteSettings {
+  const fallback: SiteSettings = {
+    id: DEFAULT_SITE_THEME_ID,
+    customColor: DEFAULT_CUSTOM_SURFACE_COLOR,
+    backdropEffect: DEFAULT_BACKDROP_EFFECT,
+    backdropImage: null,
+    backdropImageOpacity: DEFAULT_BACKDROP_IMAGE_OPACITY,
+  };
+  if (typeof window === 'undefined') return fallback;
+
+  const raw = window.localStorage.getItem(SITE_THEME_STORAGE_KEY);
+  if (!raw) return fallback;
+
+  try {
+    const parsed = JSON.parse(raw) as StoredSiteTheme | string;
+    if (typeof parsed === 'string') {
+      return { ...fallback, id: normalizeSiteThemeId(parsed) };
+    }
+    return {
+      id: normalizeSiteThemeId(parsed?.id),
+      customColor: typeof parsed?.customColor === 'string' && parsed.customColor.trim()
+        ? parsed.customColor
+        : DEFAULT_CUSTOM_SURFACE_COLOR,
+      backdropEffect: normalizeBackdropEffect(parsed?.backdropEffect),
+      backdropImage: typeof parsed?.backdropImage === 'string' && parsed.backdropImage.trim()
+        ? parsed.backdropImage
+        : null,
+      backdropImageOpacity: normalizeBackdropImageOpacity(parsed?.backdropImageOpacity),
+    };
+  } catch {
+    return { ...fallback, id: normalizeSiteThemeId(raw) };
+  }
+}
 
 function normalizeLegacyPieceTheme(saved: string | null): PieceThemeId {
   switch (saved) {
@@ -110,6 +200,11 @@ function getInitialBoardTheme(): BoardThemeId {
 export function AppearanceProvider({ children }: { children: React.ReactNode }) {
   const [pieceThemeId, setPieceThemeId] = useState<PieceThemeId>(getInitialPieceTheme);
   const [boardThemeId, setBoardThemeId] = useState<BoardThemeId>(getInitialBoardTheme);
+  const [siteThemeId, setSiteThemeIdState] = useState<SiteThemeId>(() => getInitialSiteSettings().id);
+  const [customSiteColor, setCustomSiteColorState] = useState<string>(() => getInitialSiteSettings().customColor);
+  const [backdropEffect, setBackdropEffectState] = useState<BackdropEffectId>(() => getInitialSiteSettings().backdropEffect);
+  const [backdropImage, setBackdropImageState] = useState<string | null>(() => getInitialSiteSettings().backdropImage);
+  const [backdropImageOpacity, setBackdropImageOpacityState] = useState<number>(() => getInitialSiteSettings().backdropImageOpacity);
 
   useEffect(() => {
     window.localStorage.setItem(PIECE_STORAGE_KEY, pieceThemeId);
@@ -119,6 +214,46 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     window.localStorage.setItem(BOARD_STORAGE_KEY, boardThemeId);
   }, [boardThemeId]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        SITE_THEME_STORAGE_KEY,
+        JSON.stringify({ id: siteThemeId, customColor: customSiteColor, backdropEffect, backdropImage, backdropImageOpacity }),
+      );
+    } catch {
+      // A large background image can exceed the storage quota; the theme still
+      // applies for this session, only the persisted copy is skipped.
+    }
+  }, [siteThemeId, customSiteColor, backdropEffect, backdropImage, backdropImageOpacity]);
+
+  useEffect(() => {
+    applySiteTheme({ id: siteThemeId, customColor: customSiteColor });
+  }, [siteThemeId, customSiteColor]);
+
+  const setSiteThemeId = useCallback((themeId: SiteThemeId) => {
+    const nextId = normalizeSiteThemeId(themeId);
+    setSiteThemeIdState(nextId);
+    setBoardThemeId(recommendBoardThemeId({ id: nextId, customColor: customSiteColor }));
+  }, [customSiteColor]);
+
+  const setBackdropEffect = useCallback((effect: BackdropEffectId) => {
+    setBackdropEffectState(normalizeBackdropEffect(effect));
+  }, []);
+
+  const setBackdropImage = useCallback((image: string | null) => {
+    setBackdropImageState(image && image.trim() ? image : null);
+  }, []);
+
+  const setBackdropImageOpacity = useCallback((opacity: number) => {
+    setBackdropImageOpacityState(normalizeBackdropImageOpacity(opacity));
+  }, []);
+
+  const setCustomSiteColor = useCallback((color: string) => {
+    setCustomSiteColorState(color);
+    setSiteThemeIdState('custom');
+    setBoardThemeId(recommendBoardThemeId({ id: 'custom', customColor: color }));
+  }, []);
 
   const value = useMemo<BoardAppearanceContextValue>(() => {
     const boardTheme = getBoardThemeById(boardThemeId);
@@ -134,8 +269,32 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
       pieceTheme,
       pieceThemes: PIECE_THEMES,
       corePieceShapeLabel: CORE_PIECE_SHAPE_LABEL,
+      siteThemeId,
+      setSiteThemeId,
+      siteThemes: SITE_THEMES,
+      customSiteColor,
+      setCustomSiteColor,
+      backdropEffect,
+      setBackdropEffect,
+      backdropImage,
+      setBackdropImage,
+      backdropImageOpacity,
+      setBackdropImageOpacity,
     };
-  }, [boardThemeId, pieceThemeId]);
+  }, [
+    boardThemeId,
+    pieceThemeId,
+    siteThemeId,
+    customSiteColor,
+    backdropEffect,
+    backdropImage,
+    backdropImageOpacity,
+    setSiteThemeId,
+    setCustomSiteColor,
+    setBackdropEffect,
+    setBackdropImage,
+    setBackdropImageOpacity,
+  ]);
 
   return (
     <BoardAppearanceContext.Provider value={value}>

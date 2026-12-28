@@ -62,7 +62,7 @@ export function CompactEnginePanel({
     : reviewT('analysis.position_after_move', { move: currentPlyIndex + 1, total: moveCount });
 
   return (
-    <div className="rounded-xl border border-white/10 bg-surface p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
+    <div className="rounded-xl border border-surface-hover/70 bg-surface p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
           <h3 className="text-sm font-semibold text-text-bright">{reviewT('review.engine')}</h3>

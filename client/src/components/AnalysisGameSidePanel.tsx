@@ -104,7 +104,7 @@ export function AnalysisGameSidePanel({
 
   return (
     <div className="flex min-w-0 flex-col gap-2 w-full max-w-[760px] lg:h-[calc(100dvh-6rem)] lg:self-start lg:sticky lg:top-4 lg:overflow-hidden">
-      <div className="flex min-h-0 flex-col rounded-xl border border-white/10 bg-surface overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.16)] lg:flex-1">
+      <div className="flex min-h-0 flex-col rounded-xl border border-surface-hover/70 bg-surface overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.16)] lg:flex-1">
         <div className="shrink-0 px-3 py-2 border-b border-surface-hover flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-sm font-semibold text-text-bright">{t('moves.title')}</h3>
@@ -274,7 +274,7 @@ export function AnalysisGameSidePanel({
       </div>
 
       {analysis && analysis.evaluations.length > 1 && (
-        <div className="shrink-0 rounded-xl border border-white/10 bg-surface p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
+        <div className="shrink-0 rounded-xl border border-surface-hover/70 bg-surface p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
           <EvalGraph
             evaluations={analysis.evaluations}
             moves={analysis.moves}
