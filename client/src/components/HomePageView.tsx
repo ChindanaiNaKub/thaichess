@@ -92,7 +92,7 @@ export function HomePageView({
           handleJoinGame={handleJoinGame}
         />
 
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 py-12 sm:px-6 sm:py-12">
+        <div className="ui-page flex flex-col gap-14 py-12">
           <HomeLiveSection
             navigate={navigate}
             liveGames={liveGames}

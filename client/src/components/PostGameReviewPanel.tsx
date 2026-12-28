@@ -50,7 +50,7 @@ function formatBranchAnchor(moveIndex: number | null, t: (key: string, params?: 
 }
 
 const navButtonClass =
-  'inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-surface-hover/80 bg-surface px-2 text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright disabled:opacity-50';
+  'inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-border bg-surface px-2 text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright disabled:opacity-50';
 
 function BranchNavIcon({ kind }: { kind: 'root' | 'prev' | 'next' | 'leaf' }) {
   return (
@@ -111,10 +111,10 @@ export default function PostGameReviewPanel({
   const resolvedBlackName = blackPlayerName?.trim() || t('common.black');
 
   return (
-    <div className="rounded-xl border border-surface-hover/80 bg-surface-alt/90 p-3">
+    <div className="rounded-xl border border-border bg-surface-alt/90 p-3">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+          <div className="text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
             {t('game.show_review')}
           </div>
           <div className="mt-1 text-sm font-semibold text-text-bright">
@@ -131,7 +131,7 @@ export default function PostGameReviewPanel({
         <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold normal-case tracking-normal ${
           mode === 'analysis'
             ? 'border-primary/30 bg-primary/10 text-primary-light'
-            : 'border-surface-hover/80 bg-surface-alt/90 text-text-dim'
+            : 'border-border bg-surface-alt/90 text-text-dim'
         }`}>
           {mode === 'analysis' ? reviewT('review.analysis_status') : reviewT('review.main_status')}
         </span>
@@ -183,7 +183,7 @@ export default function PostGameReviewPanel({
 
       {mode === 'analysis' && (
         <>
-          <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+          <div className="mt-3 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
             {reviewT('review.branch_navigation')}
           </div>
           <div className="mt-2 flex items-center justify-center gap-1.5">
@@ -223,19 +223,19 @@ export default function PostGameReviewPanel({
             </button>
           </div>
 
-          <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+          <div className="mt-3 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
             {reviewT('review.current_variation')}
           </div>
-          <div className="mt-2 rounded-lg border border-surface-hover/80 bg-surface px-3 py-2 text-xs text-text">
+          <div className="mt-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text">
             {analysisLine.length > 0 ? analysisLine.map(formatMove).join(' ') : reviewT('review.variation_empty')}
           </div>
         </>
       )}
 
-      <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+      <div className="mt-3 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
         {reviewT('review.engine')}
       </div>
-      <div className="mt-2 rounded-lg border border-surface-hover/80 bg-surface px-3 py-3">
+      <div className="mt-2 rounded-lg border border-border bg-surface px-3 py-3">
         {engineAnalyzing ? (
           <div className="text-sm text-text-dim">{reviewT('review.engine_loading')}</div>
         ) : engineError ? (
@@ -262,10 +262,10 @@ export default function PostGameReviewPanel({
             )}
             {engineAnalysis.principalVariation.length > 0 && (
               <div>
-                <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+                <div className="mb-1 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
                   {t('analysis.editor.pv')}
                 </div>
-                <div className="rounded-lg border border-surface-hover/80 bg-surface-alt px-3 py-2 font-mono text-xs text-text">
+                <div className="rounded-lg border border-border bg-surface-alt px-3 py-2 font-mono text-xs text-text">
                   {engineAnalysis.principalVariation.join(' ')}
                 </div>
               </div>

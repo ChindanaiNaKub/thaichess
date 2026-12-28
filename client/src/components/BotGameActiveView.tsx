@@ -171,7 +171,7 @@ export function BotGameActiveView({
         onHome={onHome}
         headerMeta={
           <>
-            <span className="rounded-full px-2 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] bg-surface text-text-dim border border-surface-hover">
+            <span className="rounded-full px-2 py-1 text-eyebrow font-semibold uppercase tracking-eyebrow bg-surface text-text-dim border border-border">
               {levelLabel}
             </span>
             <AppearanceSettingsButton compact mode="popover" />
@@ -279,7 +279,7 @@ export function BotGameActiveView({
               </span>
               <button type="button"
                 onClick={onCancelPremove}
-                className="rounded-full border border-surface-hover bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal transition-colors hover:text-text-bright"
+                className="rounded-full border border-border bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal transition-colors hover:text-text-bright"
               >
                 {t('common.cancel')}
               </button>
@@ -372,8 +372,8 @@ export function BotGameActiveView({
                 onClick={() => setPeakShareOpen(true)}
                 className={
                   isPersonalWin
-                    ? 'button-accent-contrast w-full rounded-lg px-3 py-2 text-sm font-semibold'
-                    : 'ui-btn-secondary w-full rounded-lg px-3 py-2 text-sm font-semibold'
+                    ? 'button-accent-contrast w-full px-3 py-2 text-sm font-semibold'
+                    : 'ui-btn-secondary w-full px-3 py-2 text-sm font-semibold'
                 }
               >
                 {isPersonalWin ? t('gameover.share_win') : t('game.show_share')}

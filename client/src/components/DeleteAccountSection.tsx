@@ -109,7 +109,7 @@ export function DeleteAccountSection() {
               type="button"
               onClick={() => setShowConfirm(false)}
               disabled={deleting}
-              className="flex-1 rounded-xl border border-surface-hover/70 bg-surface px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60 disabled:opacity-60"
+              className="flex-1 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60 disabled:opacity-60"
             >
               {t('common.cancel')}
             </button>

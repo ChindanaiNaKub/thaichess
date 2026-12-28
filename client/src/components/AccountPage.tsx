@@ -102,8 +102,8 @@ function StatTile({
   tone?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-surface-hover/70 bg-surface-alt/70 px-4 py-3.5">
-      <div className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{label}</div>
+    <div className="ui-card px-4 py-3.5">
+      <div className="text-[0.68rem] font-semibold uppercase tracking-eyebrow text-text-dim">{label}</div>
       <div className={`mt-1.5 text-2xl font-bold tracking-tight ${tone}`}>{value}</div>
     </div>
   );
@@ -277,7 +277,7 @@ function useAccountPageScreen() {
           <button
             type="button"
             onClick={() => { void refreshUser(); }}
-            className="button-accent-contrast mt-6 rounded-xl px-5 py-3 text-sm font-bold"
+            className="button-accent-contrast mt-6 px-5 py-3 text-sm font-bold"
           >
             {t('common.retry')}
           </button>
@@ -427,7 +427,7 @@ function useAccountPageScreen() {
                   <button
                     type="button"
                     onClick={() => { void refreshUser(); }}
-                    className="button-accent-contrast mt-3 rounded-lg px-4 py-2 text-sm font-bold"
+                    className="button-accent-contrast mt-3 px-4 py-2 text-sm font-bold"
                   >
                     {t('common.retry')}
                   </button>
@@ -436,7 +436,7 @@ function useAccountPageScreen() {
             </div>
           )}
 
-          <section className="rounded-2xl border border-surface-hover/70 bg-surface-alt p-5 sm:p-7">
+          <section className="ui-card p-5 sm:p-7">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
               <div className="flex shrink-0 flex-col items-center gap-2">
                 <div className="relative">
@@ -445,7 +445,7 @@ function useAccountPageScreen() {
                     onClick={() => avatarInputRef.current?.click()}
                     disabled={avatarBusy}
                     aria-label={t('account.avatar_change')}
-                    className="group relative block h-24 w-24 overflow-hidden rounded-2xl border border-surface-hover bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-28 sm:w-28"
+                    className="group relative block h-24 w-24 overflow-hidden rounded-card border border-border bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-28 sm:w-28"
                   >
                     {avatarSrc ? (
                       <img
@@ -455,9 +455,9 @@ function useAccountPageScreen() {
                         onError={() => setFailedAvatarUrl(avatarSrc)}
                       />
                     ) : (
-                      <PlayerAvatar seed={displayName} size={112} className="!h-full !w-full !rounded-2xl" />
+                      <PlayerAvatar seed={displayName} size={112} className="!h-full !w-full !rounded-card" />
                     )}
-                    <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-surface/75 px-2 text-center text-xs font-semibold text-text-bright opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    <span className="absolute inset-0 flex items-center justify-center rounded-card bg-surface/75 px-2 text-center text-xs font-semibold text-text-bright opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                       {avatarBusy ? t('account.avatar_uploading') : t('account.avatar_change_short')}
                     </span>
                   </button>
@@ -512,7 +512,7 @@ function useAccountPageScreen() {
                 <p className="mt-1 truncate text-sm text-text-dim">{user.email}</p>
 
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                  <span className="inline-flex items-center rounded-full border border-surface-hover bg-surface px-3 py-1 text-text-dim">
+                  <span className="inline-flex items-center rounded-full border border-border bg-surface px-3 py-1 text-text-dim">
                     {t('account.joined', { date: joinedDate })}
                   </span>
                 </div>
@@ -548,7 +548,7 @@ function useAccountPageScreen() {
                 type="button"
                 aria-expanded={showAccountDetails}
                 onClick={() => setShowAccountDetails((current) => !current)}
-                className="w-full rounded-xl border border-surface-hover bg-surface-alt px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+                className="w-full rounded-xl border border-border bg-surface-alt px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
               >
                 {showAccountDetails ? t('account.hide_details') : t('account.show_details')}
               </button>
@@ -567,7 +567,7 @@ function useAccountPageScreen() {
 
               <div className="grid gap-4 lg:grid-cols-3">
                 <div className="space-y-4 lg:col-span-2">
-                  <section className="rounded-2xl border border-surface-hover/70 bg-surface-alt/60 p-5 sm:p-6">
+                  <section className="ui-card p-5 sm:p-6">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h2 className="text-lg font-bold text-text-bright">{t('account.section_profile')}</h2>
@@ -583,7 +583,7 @@ function useAccountPageScreen() {
                           value={username}
                           onChange={(e) => setUsername(e.target.value)}
                           placeholder={t('account.username_placeholder')}
-                          className="w-full rounded-xl border border-surface-hover bg-surface px-4 py-3 text-text-bright outline-none transition-colors placeholder:text-text-dim/75 focus:border-accent"
+                          className="ui-input"
                         />
                       </label>
                       <p className="text-xs leading-5 text-text-dim">{t('account.username_hint')}</p>
@@ -594,7 +594,7 @@ function useAccountPageScreen() {
                         <button
                           type="submit"
                           disabled={saving || usernameCooldownActive}
-                          className="button-accent-contrast rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-60"
+                          className="button-accent-contrast px-5 py-3 text-sm font-bold disabled:opacity-60"
                         >
                           {saving ? t('account.saving') : t('account.save_profile')}
                         </button>
@@ -604,7 +604,7 @@ function useAccountPageScreen() {
                     </form>
                   </section>
 
-                  <section className="rounded-2xl border border-surface-hover/70 bg-surface-alt/60 p-5 sm:p-6 space-y-5">
+                  <section className="ui-card p-5 sm:p-6 space-y-5">
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
                         <h2 className="text-xl font-bold text-text-bright">{t('account.puzzle_title')}</h2>
@@ -615,7 +615,7 @@ function useAccountPageScreen() {
                           })}
                         </p>
                       </div>
-                      <span className="rounded-full border border-surface-hover bg-surface px-3 py-1 text-xs font-semibold text-text-dim">
+                      <span className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-dim">
                         {t('puzzle.completed', { done: puzzleProgress.completedCount, total: puzzleProgress.totalCount })}
                       </span>
                     </div>
@@ -631,7 +631,7 @@ function useAccountPageScreen() {
                       <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${puzzlePercent}%` }} />
                     </div>
 
-                    <div className="rounded-xl border border-surface-hover/70 bg-surface/55 p-5">
+                    <div className="rounded-xl border border-border bg-surface/55 p-5">
                       <h3 className="text-sm font-semibold text-text-dim">
                         {t('account.puzzle_next_label')}
                       </h3>
@@ -644,10 +644,10 @@ function useAccountPageScreen() {
                             {continuePuzzle.description}
                           </p>
                           <div className="mt-3 flex flex-wrap gap-2">
-                            <span className="rounded-full border border-surface-hover/70 bg-surface/75 px-3 py-1 text-xs text-text-dim">
+                            <span className="rounded-full border border-border bg-surface/75 px-3 py-1 text-xs text-text-dim">
                               {t(`puzzle.${continuePuzzle.difficulty}`)}
                             </span>
-                            <span className="rounded-full border border-surface-hover/70 bg-surface/75 px-3 py-1 text-xs text-text-dim">
+                            <span className="rounded-full border border-border bg-surface/75 px-3 py-1 text-xs text-text-dim">
                               {t(`theme.${continuePuzzle.theme}`)}
                             </span>
                           </div>
@@ -657,7 +657,7 @@ function useAccountPageScreen() {
                               if (!continuePuzzle) return;
                               void navigate(puzzleRoute(String(continuePuzzle.id)));
                             }}
-                            className="ui-btn-secondary mt-4 w-full rounded-xl py-3.5 text-sm font-semibold sm:w-auto sm:px-8"
+                            className="ui-btn-secondary mt-4 w-full py-3.5 text-sm font-semibold sm:w-auto sm:px-8"
                           >
                             {t('account.puzzle_continue')}
                           </button>
@@ -669,7 +669,7 @@ function useAccountPageScreen() {
                           <button
                             type="button"
                             onClick={() => navigate(routes.lessons)}
-                            className="mt-4 w-full rounded-xl border border-surface-hover/70 bg-surface/70 py-3.5 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60 sm:w-auto sm:px-8"
+                            className="mt-4 w-full rounded-xl border border-border bg-surface/70 py-3.5 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60 sm:w-auto sm:px-8"
                           >
                             {t('puzzle.all_lessons')}
                           </button>
@@ -718,7 +718,7 @@ function useAccountPageScreen() {
                                   key={entry.puzzle.id}
                                   type="button"
                                   onClick={() => navigate(puzzleRoute(String(entry.puzzle.id)))}
-                                  className="w-full rounded-xl border border-surface-hover/60 bg-surface/65 px-4 py-3 text-left transition-colors hover:bg-surface-hover/60"
+                                  className="w-full rounded-xl border border-border bg-surface/65 px-4 py-3 text-left transition-colors hover:bg-surface-hover/60"
                                 >
                                   <div className="font-medium text-text-bright">
                                     #{entry.puzzle.id} · {getPublicPuzzleTitle(entry.puzzle.title)}
@@ -740,7 +740,7 @@ function useAccountPageScreen() {
                 </div>
 
                 <aside className="space-y-4">
-                  <section className="rounded-2xl border border-surface-hover/70 bg-surface-alt/60 p-5 space-y-3">
+                  <section className="ui-card p-5 space-y-3">
                     <h2 className="text-base font-bold text-text-bright">{t('account.actions_title')}</h2>
                     <div className="space-y-2">
                       <AccountSecondaryAction onClick={() => navigate(routes.leaderboard)}>
@@ -762,13 +762,13 @@ function useAccountPageScreen() {
                     </div>
                   </section>
 
-                  <section className="rounded-2xl border border-surface-hover/70 bg-surface-alt/60 p-5">
+                  <section className="ui-card p-5">
                     <p className="text-xs leading-5 text-text-dim">{t('account.avatar_hint')}</p>
                   </section>
                 </aside>
               </div>
 
-              <section className="rounded-2xl border border-surface-hover/70 bg-surface-alt/60 p-5 sm:p-6 space-y-4">
+              <section className="ui-card p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-xl font-bold text-text-bright">{t('account.section_security')}</h2>
                   <button
@@ -782,7 +782,7 @@ function useAccountPageScreen() {
                         void handleLoadSessions();
                       }
                     }}
-                    className="rounded-xl border border-surface-hover bg-surface px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+                    className="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
                     aria-expanded={showSecurity}
                   >
                     {showSecurity ? t('account.hide_security') : t('account.show_security')}
@@ -801,7 +801,7 @@ function useAccountPageScreen() {
                           type="button"
                           onClick={() => void handleLoadSessions()}
                           disabled={sessionsLoading}
-                          className="rounded-xl border border-surface-hover/70 bg-surface px-3 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60 disabled:opacity-60"
+                          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60 disabled:opacity-60"
                         >
                           {sessionsLoading
                             ? t('account.sessions_loading')
@@ -816,13 +816,13 @@ function useAccountPageScreen() {
                           {sessions.map((session) => {
                             const isCurrent = session.token === currentSessionToken;
                             return (
-                              <div key={session.token} className="rounded-xl border border-surface-hover/60 bg-surface/65 px-4 py-3">
+                              <div key={session.token} className="rounded-xl border border-border bg-surface/65 px-4 py-3">
                                 <div className="flex items-start justify-between gap-3">
                                   <div>
                                     <p className="flex items-center gap-2 font-medium text-text-bright">
                                       {isCurrent ? t('account.session_current') : t('account.session_other')}
                                       {isCurrent && (
-                                        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-primary-light">
+                                        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-micro font-semibold uppercase tracking-wide text-primary-light">
                                           {t('account.session_current_badge')}
                                         </span>
                                       )}
@@ -854,7 +854,7 @@ function useAccountPageScreen() {
                         <button
                           type="button"
                           onClick={() => void handleRevokeOtherSessions()}
-                          className="rounded-xl border border-surface-hover/70 bg-surface px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60"
+                          className="rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60"
                         >
                           {t('account.session_sign_out_others')}
                         </button>
@@ -864,7 +864,7 @@ function useAccountPageScreen() {
                     </div>
 
                     {user.role === 'admin' && (
-                      <div className="rounded-xl border border-surface-hover/60 bg-surface-alt/70 p-5">
+                      <div className="rounded-xl border border-border bg-surface-alt/70 p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div>
                             <h3 className="text-lg font-bold text-text-bright">{t('account.admin_security_title')}</h3>
@@ -879,7 +879,7 @@ function useAccountPageScreen() {
                           <button
                             type="button"
                             onClick={() => setShowAdminMfa((current) => !current)}
-                            className="rounded-xl border border-surface-hover bg-surface px-3 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60"
+                            className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60"
                             aria-expanded={showAdminMfa}
                           >
                             {showAdminMfa ? t('account.hide_admin_security') : t('account.show_admin_security')}
@@ -887,7 +887,7 @@ function useAccountPageScreen() {
                         </div>
 
                         {showAdminMfa && (
-                          <div className="mt-4 space-y-4 border-t border-surface-hover/60 pt-4">
+                          <div className="mt-4 space-y-4 border-t border-border pt-4">
                             <p className="text-sm leading-6 text-text-dim">
                               {t('account.admin_security_desc')}
                             </p>
@@ -898,13 +898,13 @@ function useAccountPageScreen() {
                                   type="button"
                                   onClick={() => void handleAdminMfaSetup()}
                                   disabled={adminEnabling}
-                                  className="rounded-xl border border-surface-hover bg-surface-alt px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover disabled:opacity-60"
+                                  className="rounded-xl border border-border bg-surface-alt px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover disabled:opacity-60"
                                 >
                                   {adminEnabling ? t('account.admin_security_preparing') : t('account.admin_security_setup')}
                                 </button>
 
                                 {adminSetupUri ? (
-                                  <div className="space-y-4 rounded-xl border border-surface-hover/60 bg-surface/70 p-4">
+                                  <div className="space-y-4 rounded-xl border border-border bg-surface/70 p-4">
                                     <p className="text-sm text-text-dim">
                                       {t('account.admin_security_uri_help')}
                                     </p>
@@ -920,13 +920,13 @@ function useAccountPageScreen() {
                                           autoComplete="one-time-code"
                                           value={adminSetupCode}
                                           onChange={(event) => setAdminSetupCode(event.target.value)}
-                                          className="w-full rounded-xl border border-surface-hover bg-surface px-4 py-3 text-text-bright outline-none transition-colors focus:border-accent"
+                                          className="ui-input"
                                         />
                                       </label>
                                       <button
                                         type="submit"
                                         disabled={adminVerifying || adminSetupCode.trim().length === 0}
-                                        className="rounded-xl border border-surface-hover/70 bg-surface px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60 disabled:opacity-60"
+                                        className="rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60 disabled:opacity-60"
                                       >
                                         {adminVerifying ? t('account.admin_security_verifying') : t('account.admin_security_verify')}
                                       </button>
@@ -937,7 +937,7 @@ function useAccountPageScreen() {
                             ) : null}
 
                             {revealedAdminBackupCodes.length > 0 ? (
-                              <div className="rounded-xl border border-surface-hover/60 bg-surface/70 p-4">
+                              <div className="rounded-xl border border-border bg-surface/70 p-4">
                                 <p className="text-sm font-medium text-text-bright">{t('account.admin_security_backup')}</p>
                                 <ul className="mt-3 grid gap-2 text-sm text-text-bright sm:grid-cols-2">
                                   {revealedAdminBackupCodes.map((backupCode) => (

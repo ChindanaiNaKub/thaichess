@@ -149,7 +149,7 @@ function ActiveViewHeaderMeta({
     <>
       <span
         data-testid="game-rated-chip"
-        className={`${gameMetaChipClass} px-2 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em]`}
+        className={`${gameMetaChipClass} px-2 py-1 text-eyebrow font-semibold uppercase tracking-eyebrow`}
       >
         {rated ? t('game.rated') : t('game.casual')}
       </span>
@@ -171,7 +171,7 @@ function ActiveViewHeaderMeta({
           {t('game.open_spectator')}
         </a>
         {gameId ? (
-          <div className="px-3 py-2 text-[0.7rem] uppercase tracking-[0.16em] text-text-dim">
+          <div className="px-3 py-2 text-eyebrow uppercase tracking-[0.16em] text-text-dim">
             {t('game.game_label')}{' '}
             <span className="font-mono normal-case tracking-normal text-text-bright">{gameId}</span>
           </div>
@@ -215,14 +215,14 @@ function ActiveViewBanners({
         </div>
       )}
       {notices.opponentDisconnected && (
-        <div className="border-b border-surface-hover bg-surface-alt/80 text-center py-2 text-xs sm:text-sm text-text-dim">
+        <div className="border-b border-border bg-surface-alt/80 text-center py-2 text-xs sm:text-sm text-text-dim">
           {t('game.opponent_dc')}
         </div>
       )}
       {notices.drawOffered && (
         <div
           data-testid="draw-offer-banner"
-          className="flex flex-wrap items-center justify-center gap-3 border-b border-surface-hover/80 bg-surface-alt/95 px-2 py-3 text-center text-xs sm:text-sm"
+          className="flex flex-wrap items-center justify-center gap-3 border-b border-border bg-surface-alt/95 px-2 py-3 text-center text-xs sm:text-sm"
         >
           <span className="font-medium text-text-bright">{t('game.draw_offer_received')}</span>
           <div className="flex gap-2">
@@ -236,7 +236,7 @@ function ActiveViewBanners({
             <button
               type="button"
               onClick={() => onRespondDraw(false)}
-              className="rounded-lg border border-surface-hover bg-transparent px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright"
+              className="rounded-lg border border-border bg-transparent px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright"
             >
               {t('game.decline')}
             </button>
@@ -352,8 +352,8 @@ function PeakEndModal({
               onClick={() => onShareOpen(true)}
               className={
                 isPersonalWin
-                  ? 'button-accent-contrast w-full rounded-lg px-3 py-2 text-sm font-semibold'
-                  : 'ui-btn-secondary w-full rounded-lg px-3 py-2 text-sm font-semibold'
+                  ? 'button-accent-contrast w-full px-3 py-2 text-sm font-semibold'
+                  : 'ui-btn-secondary w-full px-3 py-2 text-sm font-semibold'
               }
             >
               {isPersonalWin ? t('gameover.share_win') : t('game.show_share')}
@@ -584,7 +584,7 @@ export function GamePageActiveView({
               </span>
               <button type="button"
                 onClick={onCancelPremove}
-                className="rounded-full border border-surface-hover bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal transition-colors hover:text-text-bright"
+                className="rounded-full border border-border bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal transition-colors hover:text-text-bright"
               >
                 {t('common.cancel')}
               </button>

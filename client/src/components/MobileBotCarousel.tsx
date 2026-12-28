@@ -137,7 +137,7 @@ export default function MobileBotCarousel({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('bot.search_bots_placeholder')}
-          className="mb-3 w-full rounded-xl border border-surface-hover bg-surface px-3 py-3 text-base text-text-bright outline-none placeholder:text-text-dim/75 focus:border-primary"
+          className="ui-input mb-3"
         />
         <div
           className="max-h-[min(40vh,20rem)] space-y-2 overflow-y-auto overscroll-contain pr-1"
@@ -158,7 +158,7 @@ export default function MobileBotCarousel({
                 className={`flex min-h-14 w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
                   isSelected
                     ? 'border-primary/35 bg-primary/10'
-                    : 'border-surface-hover bg-surface-alt/85 hover:bg-surface-hover/60'
+                    : 'border-border bg-surface-alt/85 hover:bg-surface-hover/60'
                 }`}
               >
                 <BotAvatar avatar={persona.avatar} size={44} className="shrink-0" />
@@ -170,10 +170,10 @@ export default function MobileBotCarousel({
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
-                  <div className="text-[0.7rem] font-semibold text-text-dim">
+                  <div className="text-eyebrow font-semibold text-text-dim">
                     {t('bot.level_short', { level: persona.engine.level })}
                   </div>
-                  <div className="text-[0.7rem] text-text-dim">{difficultyLabel}</div>
+                  <div className="text-eyebrow text-text-dim">{difficultyLabel}</div>
                 </div>
               </button>
             );
@@ -219,10 +219,10 @@ export default function MobileBotCarousel({
               type="button"
               key={persona.id}
               onClick={() => handleCardClick(persona, index)}
-              className={`w-[75vw] max-w-[320px] flex-shrink-0 snap-center rounded-2xl border p-5 text-left transition-[border-color,background-color,opacity] duration-200 ${
+              className={`w-[75vw] max-w-[320px] flex-shrink-0 snap-center rounded-card border p-5 text-left transition-[border-color,background-color,opacity] duration-200 ${
                 isSelected
                   ? 'border-primary/35 bg-primary/10 opacity-100'
-                  : 'border-surface-hover bg-surface-alt/85 opacity-70'
+                  : 'border-border bg-surface-alt/85 opacity-70'
               }`}
             >
               <div className="flex items-center gap-4">
@@ -231,7 +231,7 @@ export default function MobileBotCarousel({
                   <div className="text-lg font-semibold text-text-bright">{persona.name}</div>
                   <div className="truncate text-sm text-text-dim">{getBotTranslation(persona.id, 'title') || persona.title}</div>
                   <div className="mt-2 flex items-center gap-2">
-                    <span className="rounded-full border border-surface-hover bg-surface px-2.5 py-1 text-xs font-semibold text-text-dim">
+                    <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-text-dim">
                       {t('bot.level_short', { level: persona.engine.level })}
                     </span>
                     <span className="text-xs text-text-dim">{difficultyLabel}</span>

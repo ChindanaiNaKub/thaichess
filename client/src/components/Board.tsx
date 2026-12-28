@@ -601,7 +601,7 @@ export default memo(function Board({
       ref={boardRef}
       role="application"
       aria-label={translate('board.aria_label', undefined, lang)}
-      className={`relative aspect-square w-full select-none overflow-hidden rounded-[1.1rem] shadow-xl board-no-select transition-[box-shadow,transform] duration-200 ${className ?? ''}`}
+      className={`relative aspect-square w-full select-none overflow-hidden rounded-board shadow-xl board-no-select transition-[box-shadow,transform] duration-200 ${className ?? ''}`}
       data-testid="board"
       style={boardSurfaceStyle}
       onMouseMove={handleMouseMove}

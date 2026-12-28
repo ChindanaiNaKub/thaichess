@@ -128,7 +128,7 @@ function AccuracySide({
         <PlayerCrest name={name} side={side} isPlayer={isPlayer} size={44} />
         <div className={`min-w-0 ${isBlack ? 'text-right' : ''}`}>
           <div className="max-w-[132px] truncate text-xs font-semibold text-text-bright">{name}</div>
-          <div className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+          <div className="mt-0.5 text-[8px] font-semibold uppercase tracking-eyebrow text-text-dim">
             {t(isBlack ? 'common.black' : 'common.white')}
             {isPlayer ? (
               <span className="ml-1.5 text-accent-text">· {t('game.you_label')}</span>
@@ -147,7 +147,7 @@ function AccuracySide({
         >
           {value ?? '—'}
         </span>
-        <span className="text-[11px] font-semibold text-text-dim">%</span>
+        <span className="text-micro font-semibold text-text-dim">%</span>
       </div>
 
       <div className={`mt-1 flex items-center gap-2 ${isBlack ? 'justify-end' : ''}`}>
@@ -192,7 +192,7 @@ function ReviewHero({
 
   return (
     <div
-      className="relative overflow-hidden rounded-[24px] border border-gold/25 bg-[oklch(0.2_0.026_60)] px-4 pb-4 pt-4"
+      className="relative overflow-hidden rounded-panel border border-gold/25 bg-[oklch(0.2_0.026_60)] px-4 pb-4 pt-4"
     >
       <div
         aria-hidden="true"
@@ -218,7 +218,7 @@ function ReviewHero({
               {t('game.show_review')}
             </span>
           </div>
-          <span className="font-display text-[9px] uppercase tracking-[0.18em] text-text-dim">
+          <span className="font-display text-[9px] uppercase tracking-eyebrow text-text-dim">
             {analysis.moves.length} {t('sharecard.moves')}
           </span>
         </div>
@@ -298,7 +298,7 @@ function CompactReviewHero({
             >
               {moveCount > 0 ? Math.round(accuracy) : '—'}
             </span>
-            <span className="text-[11px] font-semibold text-text/70">%</span>
+            <span className="text-micro font-semibold text-text/70">%</span>
           </div>
         </div>
       </div>
@@ -308,7 +308,7 @@ function CompactReviewHero({
   return (
     <div
       data-testid="review-compact-hero"
-      className="relative overflow-hidden rounded-[20px] border border-gold/25 bg-[oklch(0.2_0.026_60)]"
+      className="relative overflow-hidden rounded-panel border border-gold/25 bg-[oklch(0.2_0.026_60)]"
     >
       <div
         aria-hidden="true"
@@ -383,7 +383,7 @@ function SelectedMoveInsight({
   return (
     <div
       data-testid="review-insight"
-      className="relative overflow-hidden rounded-[22px] border border-surface-hover/65 bg-surface-alt p-3.5"
+      className="relative overflow-hidden rounded-panel border border-border bg-surface-alt p-3.5"
     >
       <KanokCorner className="right-0 top-0 h-14 w-14 text-gold/20" mirrored />
       <div aria-hidden="true" className="pointer-events-none absolute -right-2 -top-5 font-display text-[92px] leading-none text-white/[0.035]">
@@ -400,7 +400,7 @@ function SelectedMoveInsight({
               <div className="font-display text-[9px] font-semibold uppercase tracking-[0.22em] text-gold">
                 {t('review.coach')}
               </div>
-              <div className="mt-0.5 truncate font-display text-[15px] font-semibold text-text-bright sm:text-base">
+              <div className="mt-0.5 truncate font-display text-base font-semibold text-text-bright sm:text-base">
                 {formatMoveLabel(move.moveIndex)}{' '}
                 {sideLabel(move.color, whitePlayerName, blackPlayerName)}
                 <span className="ml-1.5 font-mono text-[12px] font-medium text-text">
@@ -446,7 +446,7 @@ function SelectedMoveInsight({
       </div>
 
       {showBestMove && bestMove ? (
-        <div className="relative ml-12 mt-2.5 flex items-center gap-2 rounded-lg border border-surface-hover/60 bg-surface-alt/80 px-2.5 py-1.5 text-[10px] text-text-dim">
+        <div className="relative ml-12 mt-2.5 flex items-center gap-2 rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5 text-[10px] text-text-dim">
           <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-gold/70" />
           {t('review.best_was', { move: bestMove })}
         </div>
@@ -462,7 +462,7 @@ function SummaryInsight({ summary }: { summary: ReviewSummary }) {
   return (
     <div
       data-testid="review-insight"
-      className="relative overflow-hidden rounded-[22px] border border-surface-hover/65 bg-surface-alt p-3.5"
+      className="relative overflow-hidden rounded-panel border border-border bg-surface-alt p-3.5"
     >
       <KanokCorner className="right-0 top-0 h-14 w-14 text-gold/20" mirrored />
       <div aria-hidden="true" className="pointer-events-none absolute -right-2 -top-5 font-display text-[92px] leading-none text-white/[0.035]">
@@ -584,7 +584,7 @@ function MomentumGraph({
   return (
     <section>
       <SectionHeading index="01">{t('review.momentum')}</SectionHeading>
-      <div className="relative overflow-hidden rounded-2xl border border-surface-hover/60 bg-surface-alt/55 p-2.5">
+      <div className="relative overflow-hidden rounded-card border border-border bg-surface-alt/55 p-2.5">
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.12em] text-text/65">
             <span className="inline-flex items-center gap-1.5">
@@ -769,7 +769,7 @@ function KeyMoments({
 
       <div
         data-testid="review-key-moments"
-        className="relative overflow-hidden rounded-2xl border border-surface-hover/60 bg-surface-alt/55 p-2"
+        className="relative overflow-hidden rounded-card border border-border bg-surface-alt/55 p-2"
       >
         {moments.length === 0 ? (
           <div className="px-2 py-3 text-xs text-text-dim">{t('review.key_moments_empty')}</div>
@@ -788,7 +788,7 @@ function KeyMoments({
                   className={`min-w-0 rounded-xl border px-2 py-2 text-left transition-colors ${
                     active
                       ? 'border-gold/45 bg-gold/[0.09]'
-                      : 'border-surface-hover/60 bg-surface-alt hover:border-surface-hover'
+                      : 'border-border bg-surface-alt hover:border-border'
                   }`}
                 >
                   <div className="flex items-center gap-1.5">
@@ -798,7 +798,7 @@ function KeyMoments({
                     </span>
                   </div>
                   <div
-                    className="mt-1 truncate text-[11px] font-semibold"
+                    className="mt-1 truncate text-micro font-semibold"
                     style={{ color }}
                   >
                     {t(`analysis.${moment.classification}`)}
@@ -826,7 +826,7 @@ function KeyMoments({
                   className={`group relative flex w-full items-center gap-2.5 overflow-hidden rounded-xl border px-2.5 py-2 text-left transition-all ${
                     active
                       ? 'border-gold/35 bg-gold/[0.065]'
-                      : 'border-transparent hover:border-surface-hover/60 hover:bg-surface-hover/35'
+                      : 'border-transparent hover:border-border hover:bg-surface-hover/35'
                   }`}
                 >
                   <span
@@ -916,7 +916,7 @@ function QualityBreakdown({ analysis }: { analysis: GameAnalysis }) {
 
       <div
         data-testid="review-quality-breakdown"
-        className="relative overflow-hidden rounded-2xl border border-surface-hover/60 bg-surface-alt/55 p-3"
+        className="relative overflow-hidden rounded-card border border-border bg-surface-alt/55 p-3"
       >
         {rows.length === 0 ? (
           <div className="text-xs text-text-dim">{t('review.coach_empty')}</div>
@@ -965,7 +965,7 @@ function QualityBreakdown({ analysis }: { analysis: GameAnalysis }) {
                 return (
                   <div
                     key={row.classification}
-                    className="flex min-w-0 flex-col items-center rounded-xl border border-surface-hover/45 bg-surface/55 px-1 py-2 text-center"
+                    className="flex min-w-0 flex-col items-center rounded-xl border border-border bg-surface/55 px-1 py-2 text-center"
                   >
                     <QualitySeal classification={row.classification} size="md" />
                     <span
@@ -974,7 +974,7 @@ function QualityBreakdown({ analysis }: { analysis: GameAnalysis }) {
                     >
                       {t(`analysis.${row.classification}`)}
                     </span>
-                    <span className="mt-0.5 inline-flex items-center gap-1 font-display text-[11px] font-semibold tabular-nums text-text-bright">
+                    <span className="mt-0.5 inline-flex items-center gap-1 font-display text-micro font-semibold tabular-nums text-text-bright">
                       <span className="text-[#e4cf9a]">{row.white}</span>
                       <span aria-hidden="true" className="text-[8px] text-text-dim/60">/</span>
                       <span className="text-[#79b69d]">{row.black}</span>
@@ -999,7 +999,7 @@ function ReviewLoading({ progress }: { progress: AnalysisProgress | null }) {
   return (
     <div
       data-testid="review-loading"
-      className="relative overflow-hidden rounded-[24px] border border-gold/25 bg-[oklch(0.2_0.026_60)] px-4 py-4"
+      className="relative overflow-hidden rounded-panel border border-gold/25 bg-[oklch(0.2_0.026_60)] px-4 py-4"
     >
       <KanokCorner className="right-0 top-0 h-16 w-16 text-gold/30" mirrored />
       <PieceSVG
@@ -1067,7 +1067,7 @@ function ReviewError({ error }: { error: string | null }) {
   return (
     <div
       data-testid="review-error"
-      className="relative overflow-hidden rounded-[22px] border border-danger/30 bg-gradient-to-br from-danger/[0.13] via-surface-alt/90 to-surface p-4"
+      className="relative overflow-hidden rounded-panel border border-danger/30 bg-gradient-to-br from-danger/[0.13] via-surface-alt/90 to-surface p-4"
     >
       <KanokCorner className="right-0 top-0 h-14 w-14 text-danger/20" mirrored />
       <div className="relative flex items-start gap-3">

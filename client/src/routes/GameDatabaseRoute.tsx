@@ -35,7 +35,7 @@ function GameRow({
 
   return (
     <tr
-      className="border-b border-surface-hover/50 cursor-pointer hover:bg-surface-hover/30 transition-colors"
+      className="border-b border-border cursor-pointer hover:bg-surface-hover/30 transition-colors"
       onClick={onClick}
     >
       <td className="px-3 sm:px-4 py-3">
@@ -143,45 +143,45 @@ export default function GameDatabaseRoute() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
-                <label htmlFor={playerFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.player')}</label>
+                <label htmlFor={playerFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.player')}</label>
                 <input
                   id={playerFieldId}
                   type="text"
                   value={pendingParams.player ?? ''}
                   onChange={(e) => setPendingParams(p => ({ ...p, player: e.target.value || undefined }))}
                   placeholder={t('database.search_player')}
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 />
               </div>
               <div>
-                <label htmlFor={minRatingFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.min_rating')}</label>
+                <label htmlFor={minRatingFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.min_rating')}</label>
                 <input
                   id={minRatingFieldId}
                   type="number"
                   value={pendingParams.minRating ?? ''}
                   onChange={(e) => setPendingParams(p => ({ ...p, minRating: e.target.value ? parseInt(e.target.value, 10) : undefined }))}
                   placeholder="500"
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 />
               </div>
               <div>
-                <label htmlFor={maxRatingFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.max_rating')}</label>
+                <label htmlFor={maxRatingFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.max_rating')}</label>
                 <input
                   id={maxRatingFieldId}
                   type="number"
                   value={pendingParams.maxRating ?? ''}
                   onChange={(e) => setPendingParams(p => ({ ...p, maxRating: e.target.value ? parseInt(e.target.value, 10) : undefined }))}
                   placeholder="3000"
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 />
               </div>
               <div>
-                <label htmlFor={resultFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.result')}</label>
+                <label htmlFor={resultFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.result')}</label>
                 <select
                   id={resultFieldId}
                   value={pendingParams.result ?? ''}
                   onChange={(e) => setPendingParams(p => ({ ...p, result: (e.target.value as 'white' | 'black' | 'draw') || undefined }))}
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 >
                   <option value="">{t('database.any')}</option>
                   <option value="white">{t('database.white_wins')}</option>
@@ -190,7 +190,7 @@ export default function GameDatabaseRoute() {
                 </select>
               </div>
               <div>
-                <label htmlFor={typeFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.type')}</label>
+                <label htmlFor={typeFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.type')}</label>
                 <select
                   id={typeFieldId}
                   value={pendingParams.rated === true ? 'rated' : pendingParams.rated === false ? 'casual' : ''}
@@ -201,7 +201,7 @@ export default function GameDatabaseRoute() {
                       rated: val === 'rated' ? true : val === 'casual' ? false : undefined,
                     }));
                   }}
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 >
                   <option value="">{t('database.any')}</option>
                   <option value="rated">{t('database.rated')}</option>
@@ -209,12 +209,12 @@ export default function GameDatabaseRoute() {
                 </select>
               </div>
               <div>
-                <label htmlFor={modeFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.mode')}</label>
+                <label htmlFor={modeFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.mode')}</label>
                 <select
                   id={modeFieldId}
                   value={pendingParams.gameMode ?? ''}
                   onChange={(e) => setPendingParams(p => ({ ...p, gameMode: e.target.value || undefined }))}
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 >
                   <option value="">{t('database.any')}</option>
                   <option value="quick_play">{t('database.quick_play')}</option>
@@ -268,20 +268,20 @@ export default function GameDatabaseRoute() {
             <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
         ) : isError ? (
-          <div className="ui-card rounded-2xl border-danger/30 bg-danger/10 px-6 py-10 text-center">
+          <div className="ui-card rounded-card border-danger/30 bg-danger/10 px-6 py-10 text-center">
             <p className="text-danger">{error?.message || t('database.failed')}</p>
             <button type="button" onClick={() => window.location.reload()} className="ui-btn-primary mt-4 px-4 py-2">
               {t('common.retry')}
             </button>
           </div>
         ) : games.length === 0 ? (
-          <div className="ui-card rounded-2xl px-6 py-10 text-center sm:px-10 sm:py-12">
+          <div className="ui-card rounded-card px-6 py-10 text-center sm:px-10 sm:py-12">
             <div className="text-4xl mb-4">♟</div>
             <p className="text-text-bright text-lg sm:text-xl font-semibold mb-2">{t('database.empty_title')}</p>
             <p className="text-text-dim text-sm sm:text-base mb-6 max-w-md mx-auto">{t('database.empty_desc')}</p>
           </div>
         ) : (
-          <div className="ui-card overflow-hidden">
+          <div className="ui-card overflow-hidden p-0">
             <table className="w-full text-left text-sm" aria-label={t('database.results_caption')}>
               <caption className="sr-only">{t('database.results_caption')}</caption>
               <thead className="bg-surface-hover/30 text-text-dim text-xs uppercase tracking-wider">

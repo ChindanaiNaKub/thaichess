@@ -29,7 +29,7 @@ const CLASSIFICATION_ICONS: Record<MoveClassification, { icon: LucideIcon; fille
 export function ClassificationIcon({
   classification,
   className = 'h-4 w-4',
-  strokeWidth = 2.25,
+  strokeWidth = 2,
 }: {
   classification: MoveClassification;
   className?: string;
@@ -117,7 +117,7 @@ export function SectionHeading({
           {index}
         </span>
         <span aria-hidden="true" className="h-px w-5 bg-gold/30" />
-        <span className="truncate font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-text-bright">
+        <span className="truncate font-display text-micro font-semibold uppercase tracking-eyebrow text-text-bright">
           {children}
         </span>
       </div>
@@ -161,7 +161,7 @@ export function QualitySeal({
       <ClassificationIcon
         classification={classification}
         className="relative h-[1.3em] w-[1.3em]"
-        strokeWidth={2.4}
+        strokeWidth={1.75}
       />
     </span>
   );
@@ -222,7 +222,7 @@ export function PlayerCrest({
         />
       </svg>
       <span
-        className="relative font-display text-[13px] font-semibold tracking-wide"
+        className="relative font-display text-sm font-semibold tracking-wide"
         style={{ color: accent }}
       >
         {monogram}

@@ -300,14 +300,14 @@ export function GamePageSidePanel({
                 confirmActionKey="game.offer_draw_confirm_action"
                 tone="neutral"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-xl border border-surface-hover transition-colors"
+                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-xl border border-border transition-colors"
               />
               <ResignConfirmControls
                 onConfirm={onResign}
                 resignLabelKey="game.resign"
                 confirmMessageKey="game.resign_confirm"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
               />
             </CountingLeaveDisclosure>
           ) : (
@@ -319,14 +319,14 @@ export function GamePageSidePanel({
                 confirmActionKey="game.offer_draw_confirm_action"
                 tone="neutral"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-xl border border-surface-hover transition-colors"
+                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-xl border border-border transition-colors"
               />
               <ResignConfirmControls
                 onConfirm={onResign}
                 resignLabelKey="game.resign"
                 confirmMessageKey="game.resign_confirm"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
               />
             </div>
           )}
@@ -355,7 +355,7 @@ export function GamePageSidePanel({
         gameState.gameOver,
         viewMoveIndex != null,
       ) && (
-        <div className="text-center text-[11px] text-text-dim">
+        <div className="text-center text-micro text-text-dim">
           {t('game.nav_hint')}
         </div>
       )}

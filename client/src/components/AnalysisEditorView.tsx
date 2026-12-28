@@ -154,25 +154,25 @@ export function AnalysisEditorView({
           </div>
 
           <div className="flex flex-col gap-3 lg:w-80 w-full max-w-[720px] lg:self-start">
-            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
+            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.tools')}</h3>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button"
                   onClick={() => onEditorToolChange('move')}
-                  className={`rounded-lg border px-3 py-2 text-sm ${editorTool === 'move' ? 'border-primary bg-primary/15 text-primary-light' : 'border-surface-hover bg-surface-alt text-text'}`}
+                  className={`rounded-lg border px-3 py-2 text-sm ${editorTool === 'move' ? 'border-primary bg-primary/15 text-primary-light' : 'border-border bg-surface-alt text-text'}`}
                 >
                   {t('analysis.editor.move_pieces')}
                 </button>
                 <button type="button"
                   onClick={() => onEditorToolChange('erase')}
-                  className={`rounded-lg border px-3 py-2 text-sm ${editorTool === 'erase' ? 'border-primary bg-primary/15 text-primary-light' : 'border-surface-hover bg-surface-alt text-text'}`}
+                  className={`rounded-lg border px-3 py-2 text-sm ${editorTool === 'erase' ? 'border-primary bg-primary/15 text-primary-light' : 'border-border bg-surface-alt text-text'}`}
                 >
                   {t('analysis.editor.erase_square')}
                 </button>
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
+            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.validation')}</h3>
               {editorPositionStatus.canAnalyze ? (
                 <div className="rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
@@ -185,7 +185,7 @@ export function AnalysisEditorView({
                   </div>
                   <ul className="space-y-1 text-sm text-text-dim">
                     {editorPositionStatus.errors.map(errorMessage => (
-                      <li key={errorMessage} className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2">
+                      <li key={errorMessage} className="rounded-lg border border-border bg-surface-alt px-3 py-2">
                         {getEditorValidationMessage(errorMessage, t)}
                       </li>
                     ))}
@@ -194,24 +194,24 @@ export function AnalysisEditorView({
               )}
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
+            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.actions')}</h3>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button"
                   onClick={() => onViewAsChange(viewAs === 'white' ? 'black' : 'white')}
-                  className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm text-text"
+                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text"
                 >
                   {t('analysis.editor.flip_board')}
                 </button>
                 <button type="button"
                   onClick={() => onEditorBoardChange(createInitialBoard())}
-                  className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm text-text"
+                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text"
                 >
                   {t('analysis.editor.reset_board')}
                 </button>
                 <button type="button"
                   onClick={() => onEditorBoardChange(createEmptyEditorBoard())}
-                  className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm text-text"
+                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text"
                 >
                   {t('analysis.editor.clear_board')}
                 </button>
@@ -227,26 +227,26 @@ export function AnalysisEditorView({
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
+            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.position')}</h3>
               <textarea
                 readOnly
                 aria-label={t('analysis.editor.position')}
                 value={serialized.position}
-                className="min-h-24 w-full rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 font-mono text-xs text-text"
+                className="ui-input min-h-24 font-mono text-xs"
               />
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <button type="button" onClick={onCopyPosition} className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm text-text">
+                <button type="button" onClick={onCopyPosition} className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text">
                   {t('analysis.editor.copy_position')}
                 </button>
-                <button type="button" onClick={onCopyLink} className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm text-text">
+                <button type="button" onClick={onCopyLink} className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text">
                   {t('analysis.editor.copy_link')}
                 </button>
               </div>
             </div>
 
             {visiblePositionAnalysis && (
-              <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
+              <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-raised">
                 <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.engine')}</h3>
                 <div className="space-y-2 text-sm text-text">
                   <div className="flex items-center justify-between">
@@ -273,8 +273,8 @@ export function AnalysisEditorView({
                   )}
                   {visiblePositionAnalysis.principalVariation.length > 0 && (
                     <div>
-                      <div className="mb-1 text-xs uppercase tracking-[0.18em] text-text-dim">{t('analysis.editor.pv')}</div>
-                      <div className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 font-mono text-xs text-text">
+                      <div className="mb-1 text-xs uppercase tracking-eyebrow text-text-dim">{t('analysis.editor.pv')}</div>
+                      <div className="rounded-lg border border-border bg-surface-alt px-3 py-2 font-mono text-xs text-text">
                         {visiblePositionAnalysis.principalVariation.join(' ')}
                       </div>
                     </div>

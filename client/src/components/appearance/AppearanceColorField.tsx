@@ -8,11 +8,11 @@ export default function AppearanceColorField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-3 rounded-xl border border-surface-hover bg-surface px-3 py-2.5">
+    <label className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2.5">
       <span className="text-sm font-medium text-text-bright">{label}</span>
       <span className="flex items-center gap-2">
         <span className="font-mono text-xs uppercase tracking-wide text-text-dim">{value}</span>
-        <span className="relative inline-flex h-7 w-7 overflow-hidden rounded-lg border border-surface-hover shadow-inner">
+        <span className="relative inline-flex h-7 w-7 overflow-hidden rounded-lg border border-border shadow-inner">
           <input
             type="color"
             value={value}

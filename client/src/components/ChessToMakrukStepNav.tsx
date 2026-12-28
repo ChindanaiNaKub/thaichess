@@ -59,7 +59,7 @@ export default function ChessToMakrukStepNav({
                   ? 'border-accent/60 bg-accent/12 text-text-bright'
                   : done
                     ? 'border-emerald-400/35 bg-emerald-400/8 text-emerald-200/90'
-                    : 'border-surface-hover/70 bg-surface-alt/60 text-text-dim hover:border-accent/35 hover:text-text',
+                    : 'border-border bg-surface-alt/60 text-text-dim hover:border-accent/35 hover:text-text',
               ].join(' ')}
             >
               <span

@@ -42,7 +42,7 @@ export const VariationLine = forwardRef<HTMLDivElement, {
       ref={ref}
       data-testid="analysis-variation-line"
       data-root-move-index={rootMoveIndex ?? ''}
-      className="ml-6 border-l border-primary/25 pl-3 py-1 text-[12px] text-text"
+      className="ml-6 border-l border-primary/25 pl-3 py-1 text-xs text-text"
     >
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono">
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-light">

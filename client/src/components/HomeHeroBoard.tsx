@@ -188,14 +188,14 @@ export default function HomeHeroBoard({ className }: { className?: string }) {
   return (
     <div
       ref={boardRef}
-      className={`home-demo-board relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#14100d] ${className ?? ''}`}
+      className={`home-demo-board relative aspect-square w-full overflow-hidden rounded-board bg-[#14100d] ${className ?? ''}`}
       data-testid="home-hero-board"
       data-animating={active ? 'true' : 'false'}
       aria-hidden="true"
       style={{ '--board-coordinates-display': showCoordinates ? 'block' : 'none' } as CSSProperties}
     >
       <div
-        className="relative grid h-full w-full grid-cols-8 overflow-hidden rounded-[18px]"
+        className="relative grid h-full w-full grid-cols-8 overflow-hidden rounded-board"
         style={{
           background: boardTheme.surfaceBackground,
           boxShadow: `inset 0 0 0 1px ${boardTheme.gridColor}`,

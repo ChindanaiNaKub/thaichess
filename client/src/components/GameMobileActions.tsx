@@ -11,7 +11,7 @@ type GameMobileActionsProps = {
 };
 
 const actionButtonClass =
-  'min-h-11 flex-1 rounded-xl border border-surface-hover bg-surface-alt px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-surface-hover';
+  'min-h-11 flex-1 rounded-xl border border-border bg-surface-alt px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-surface-hover';
 
 /** Thumb-zone draw/resign under the board on mobile — keeps high-stakes actions off the below-fold side rail. */
 /**

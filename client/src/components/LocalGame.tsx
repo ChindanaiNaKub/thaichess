@@ -429,7 +429,7 @@ function useLocalGameScreen() {
       onHome={() => navigate('/')}
       headerMeta={
         <>
-          <span className="rounded-full px-2 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] bg-surface text-text-dim border border-surface-hover">
+          <span className="rounded-full px-2 py-1 text-eyebrow font-semibold uppercase tracking-eyebrow bg-surface text-text-dim border border-border">
             {t('local.title')}
           </span>
           <AppearanceSettingsButton compact mode="popover" />
@@ -522,15 +522,15 @@ function useLocalGameScreen() {
           <>
             <div
               data-testid="local-side-meta"
-              className="rounded-2xl border border-surface-hover/80 bg-surface-alt/90 px-3 py-2.5"
-            >              <div className="flex items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+              className="rounded-card border border-border bg-surface-alt/90 px-3 py-2.5"
+            >              <div className="flex items-center justify-between gap-3 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
                 <span>{t('local.title')}</span>
-                <span className="rounded-full px-2 py-1 bg-surface text-text-dim border border-surface-hover normal-case tracking-normal">
+                <span className="rounded-full px-2 py-1 bg-surface text-text-dim border border-border normal-case tracking-normal">
                   {viewAs === 'white' ? t('common.white') : t('common.black')}
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between gap-2 border-t border-surface-hover/80 pt-3">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3">
+                <span className="text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
                   {t('local.view_as')}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -708,7 +708,7 @@ function useLocalGameScreen() {
                       resignLabelKey="game.resign"
                       confirmMessageKey="game.resign_confirm"
                       fullWidth
-                      className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                      className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
                     />
                   </CountingLeaveDisclosure>
                 ) : (
@@ -717,7 +717,7 @@ function useLocalGameScreen() {
                     resignLabelKey="game.resign"
                     confirmMessageKey="game.resign_confirm"
                     fullWidth
-                    className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                    className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
                   />
                 )}
               </div>
@@ -744,7 +744,7 @@ function useLocalGameScreen() {
               gameState.gameOver,
               viewMoveIndex != null,
             ) && (
-              <div className="text-center text-[11px] text-text-dim">
+              <div className="text-center text-micro text-text-dim">
                 {t('game.nav_hint')}
               </div>
             )}
@@ -813,8 +813,8 @@ function useLocalGameScreen() {
                 onClick={() => setShareOpen(true)}
                 className={
                   isPersonalWin
-                    ? 'button-accent-contrast w-full rounded-lg px-3 py-2 text-sm font-semibold'
-                    : 'ui-btn-secondary w-full rounded-lg px-3 py-2 text-sm font-semibold'
+                    ? 'button-accent-contrast w-full px-3 py-2 text-sm font-semibold'
+                    : 'ui-btn-secondary w-full px-3 py-2 text-sm font-semibold'
                 }
               >
                 {isPersonalWin ? t('gameover.share_win') : t('game.show_share')}

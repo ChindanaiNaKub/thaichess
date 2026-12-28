@@ -10,7 +10,7 @@ interface BotAvatarProps {
 export default function BotAvatar({ avatar, size = 72, className = '' }: BotAvatarProps) {
   return (
     <span
-      className={`inline-flex shrink-0 overflow-hidden rounded-2xl ${className}`.trim()}
+      className={`inline-flex shrink-0 overflow-hidden rounded-card ${className}`.trim()}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >

@@ -30,7 +30,7 @@ function CookieIcon({ className }: { className?: string }) {
 
 const primaryButtonClassName = `
   shrink-0
-  rounded-xl
+  rounded-control
   bg-primary
   px-5 py-2.5
   text-sm font-semibold
@@ -41,12 +41,12 @@ const primaryButtonClassName = `
   hover:shadow-primary/40
   hover:scale-105
   active:scale-95
-  focus:outline-none focus:ring-2 focus:ring-primary/50
+  
 `;
 
 const secondaryButtonClassName = `
   shrink-0
-  rounded-xl
+  rounded-control
   bg-surface
   px-5 py-2.5
   text-sm font-semibold
@@ -56,7 +56,7 @@ const secondaryButtonClassName = `
   hover:bg-surface-hover
   hover:scale-105
   active:scale-95
-  focus:outline-none focus:ring-2 focus:ring-primary/50
+  
 `;
 
 export default function CookieConsent() {
@@ -97,7 +97,7 @@ export default function CookieConsent() {
       <div
         className="
           mx-auto max-w-2xl
-          rounded-2xl
+          rounded-card
           bg-surface-alt/95
           border border-primary/30
           shadow-2xl shadow-black/40
@@ -113,7 +113,7 @@ export default function CookieConsent() {
               className="
               shrink-0
               w-12 h-12
-              rounded-xl
+              rounded-control
               bg-primary/10
               border border-primary/20
               flex items-center justify-center
@@ -159,7 +159,7 @@ export default function CookieConsent() {
             )}
           </div>
 
-          <div className="mt-3 pt-3 border-t border-surface-hover/50 flex items-center gap-2 text-xs">
+          <div className="mt-3 pt-3 border-t border-border flex items-center gap-2 text-xs">
             <span className="text-text-dim/70">
               {t('cookies.read_more')}
             </span>

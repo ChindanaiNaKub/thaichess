@@ -38,7 +38,7 @@ export default function AppearanceBoardGallery({
           type="button"
           aria-pressed={filter === 'all'}
           onClick={() => onFilterChange('all')}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${filter === 'all' ? 'bg-primary/15 text-primary-light ring-1 ring-primary/40' : 'border border-surface-hover bg-surface text-text-dim hover:text-text-bright'}`}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${filter === 'all' ? 'bg-primary/15 text-primary-light ring-1 ring-primary/40' : 'border border-border bg-surface text-text-dim hover:text-text-bright'}`}
         >
           {t('appearance.filter_all')}
         </button>
@@ -48,7 +48,7 @@ export default function AppearanceBoardGallery({
             type="button"
             aria-pressed={filter === category}
             onClick={() => onFilterChange(category)}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${filter === category ? 'bg-primary/15 text-primary-light ring-1 ring-primary/40' : 'border border-surface-hover bg-surface text-text-dim hover:text-text-bright'}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${filter === category ? 'bg-primary/15 text-primary-light ring-1 ring-primary/40' : 'border border-border bg-surface text-text-dim hover:text-text-bright'}`}
           >
             {t(`appearance.category_${category}`)}
           </button>
@@ -67,12 +67,12 @@ export default function AppearanceBoardGallery({
             onHover={() => onHover(theme.id)}
             footer={(
               <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-text-dim">
-                <span className="rounded-full border border-surface-hover bg-surface-alt/80 px-2 py-1">
+                <span className="rounded-full border border-border bg-surface-alt/80 px-2 py-1">
                   {t(`appearance.category_${theme.category}`)}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-surface-hover bg-surface-alt/80 px-2 py-1">
-                  <span className="h-2.5 w-2.5 rounded-full border border-surface-hover" style={{ background: theme.baseColor }} />
-                  <span className="h-2.5 w-2.5 rounded-full border border-surface-hover" style={{ background: theme.gridColor }} />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-alt/80 px-2 py-1">
+                  <span className="h-2.5 w-2.5 rounded-full border border-border" style={{ background: theme.baseColor }} />
+                  <span className="h-2.5 w-2.5 rounded-full border border-border" style={{ background: theme.gridColor }} />
                   {t('appearance.grid_contrast')} {theme.validation.gridContrast.toFixed(2)}:1
                 </span>
               </div>

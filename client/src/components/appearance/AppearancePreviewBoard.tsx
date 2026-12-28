@@ -89,7 +89,7 @@ export default function AppearancePreviewBoard({
 
   return (
     <div
-      className={`w-full border border-surface-hover/70 bg-surface/20 shadow-[0_18px_36px_rgba(0,0,0,0.22)] ${isHero ? 'rounded-[1.5rem] p-2.5' : 'rounded-2xl p-1.5'}`}
+      className={`w-full border border-border bg-surface/20 shadow-[0_18px_36px_rgba(0,0,0,0.22)] ${isHero ? 'rounded-panel p-2.5' : 'rounded-card p-1.5'}`}
       style={{ background: boardTheme.frameBackground }}
     >
       <div

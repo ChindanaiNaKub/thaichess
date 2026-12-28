@@ -99,7 +99,7 @@ function renderGameRow(
   return (
     <tr
       key={game.id}
-      className={`border-b border-surface-hover/50 transition-colors ${
+      className={`border-b border-border transition-colors ${
         subdued
           ? 'cursor-pointer opacity-70 hover:bg-surface-hover/20 hover:opacity-100'
           : 'cursor-pointer hover:bg-surface-hover/30'
@@ -113,20 +113,20 @@ function renderGameRow(
           </span>
           <div className="flex flex-wrap items-center gap-2">
             {botGame ? (
-              <span className="inline-flex w-fit rounded-full border border-surface-hover bg-surface px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">
+              <span className="inline-flex w-fit rounded-full border border-border bg-surface px-2 py-0.5 text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">
                 {t('games.bot_badge')}
               </span>
             ) : (
-              <span className={`inline-flex w-fit rounded-full px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] ${
+              <span className={`inline-flex w-fit rounded-full px-2 py-0.5 text-eyebrow font-semibold uppercase tracking-eyebrow ${
                 game.rated
                   ? 'border border-primary/25 bg-primary/10 text-primary-light'
-                  : 'border border-surface-hover bg-surface text-text-dim'
+                  : 'border border-border bg-surface text-text-dim'
               }`}>
                 {game.rated ? t('game.rated') : t('game.casual')}
               </span>
             )}
             {subdued && (
-              <span className="inline-flex w-fit rounded-full border border-surface-hover bg-surface px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">
+              <span className="inline-flex w-fit rounded-full border border-border bg-surface px-2 py-0.5 text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">
                 {t('games.low_signal_badge')}
               </span>
             )}
@@ -258,16 +258,16 @@ export default function GamesPage() {
 
           {filter === 'bot' && (
             <div className="grid gap-2 sm:grid-cols-3">
-              <div className="rounded-xl border border-surface-hover/70 bg-surface/55 px-3 py-3">
-                <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('games.bot_games')}</div>
+              <div className="rounded-xl border border-border bg-surface/55 px-3 py-3">
+                <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('games.bot_games')}</div>
                 <div className="mt-1 text-lg font-semibold text-text-bright">{botStats.gamesCount}</div>
               </div>
-              <div className="rounded-xl border border-surface-hover/70 bg-surface/55 px-3 py-3">
-                <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('games.bot_win_rate')}</div>
+              <div className="rounded-xl border border-border bg-surface/55 px-3 py-3">
+                <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('games.bot_win_rate')}</div>
                 <div className="mt-1 text-lg font-semibold text-text-bright">{botStats.winRate}%</div>
               </div>
-              <div className="rounded-xl border border-surface-hover/70 bg-surface/55 px-3 py-3">
-                <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('games.bot_highest_level')}</div>
+              <div className="rounded-xl border border-border bg-surface/55 px-3 py-3">
+                <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('games.bot_highest_level')}</div>
                 <div className="mt-1 text-lg font-semibold text-text-bright">
                   {botStats.highestBotLevelDefeated ? `Lv.${botStats.highestBotLevelDefeated}` : '-'}
                 </div>
@@ -281,18 +281,18 @@ export default function GamesPage() {
             <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
         ) : isError ? (
-          <div className="ui-card rounded-2xl border-danger/30 bg-danger/10 px-6 py-10 text-center">
+          <div className="ui-card rounded-card border-danger/30 bg-danger/10 px-6 py-10 text-center">
             <p className="text-danger">{mapGameplayErrorMessage(error, t, 'games.load_failed')}</p>
             <button type="button"
               onClick={() => { void refetch(); }}
               disabled={isFetching}
-              className="button-accent-contrast mt-4 rounded-lg px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
+              className="button-accent-contrast mt-4 px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
             >
               {isFetching ? t('common.sending') : t('common.retry')}
             </button>
           </div>
         ) : games.length === 0 ? (
-          <div className="rounded-2xl border border-surface-hover/70 bg-surface-alt/70 px-6 py-10 text-center sm:px-10 sm:py-12">
+          <div className="rounded-card border border-border bg-surface-alt/70 px-6 py-10 text-center sm:px-10 sm:py-12">
             <p className="mb-2 text-lg font-semibold text-text-bright sm:text-xl">{emptyCopy.title}</p>
             <p className="mx-auto mb-6 max-w-md text-sm text-text-dim sm:text-base">{emptyCopy.desc}</p>
             <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -301,7 +301,7 @@ export default function GamesPage() {
                   <button
                     type="button"
                     onClick={() => navigate(routes.bot)}
-                    className="button-accent-contrast w-full rounded-lg px-5 py-2.5 text-sm font-bold sm:w-auto sm:px-6 sm:py-3 sm:text-base"
+                    className="button-accent-contrast w-full px-5 py-2.5 text-sm font-bold sm:w-auto sm:px-6 sm:py-3 sm:text-base"
                   >
                     {t('games.empty_play_bot')}
                   </button>
@@ -318,7 +318,7 @@ export default function GamesPage() {
                   <button
                     type="button"
                     onClick={() => navigate(routes.quickPlay)}
-                    className="button-accent-contrast w-full rounded-lg px-5 py-2.5 text-sm font-bold sm:w-auto sm:px-6 sm:py-3 sm:text-base"
+                    className="button-accent-contrast w-full px-5 py-2.5 text-sm font-bold sm:w-auto sm:px-6 sm:py-3 sm:text-base"
                   >
                     {t('games.empty_find')}
                   </button>
@@ -336,21 +336,21 @@ export default function GamesPage() {
         ) : (
           <>
             {highlightedGames.length > 0 ? (
-              <div className="mb-3 rounded-xl border border-surface-hover/70 bg-surface/45 px-4 py-3 sm:px-5">
+              <div className="mb-3 rounded-xl border border-border bg-surface/45 px-4 py-3 sm:px-5">
                 <p className="text-sm font-semibold text-text-bright">{t('games.featured_title')}</p>
                 <p className="mt-1 text-xs sm:text-sm text-text-dim">{t('games.featured_desc')}</p>
               </div>
             ) : (
-              <div className="mb-3 rounded-xl border border-surface-hover/70 bg-surface/45 px-4 py-3 sm:px-5">
+              <div className="mb-3 rounded-xl border border-border bg-surface/45 px-4 py-3 sm:px-5">
                 <p className="text-sm font-semibold text-text-bright">{t('games.no_featured_title')}</p>
                 <p className="mt-1 text-xs sm:text-sm text-text-dim">{t('games.no_featured_desc')}</p>
               </div>
             )}
 
-            <div className="overflow-x-auto rounded-xl border border-surface-hover/70 bg-surface-alt/70">
+            <div className="overflow-x-auto rounded-xl border border-border bg-surface-alt/70">
               <table className="w-full text-sm min-w-[320px]">
                 <thead>
-                  <tr className="border-b border-surface-hover text-text-dim text-left">
+                  <tr className="border-b border-border text-text-dim text-left">
                     <th className="px-3 sm:px-4 py-3 font-medium">{t('games.col_game')}</th>
                     <th className="px-3 sm:px-4 py-3 font-medium hidden sm:table-cell">{t('games.col_time')}</th>
                     <th className="px-3 sm:px-4 py-3 font-medium">{t('games.col_result')}</th>
@@ -366,8 +366,8 @@ export default function GamesPage() {
             </div>
 
             {lowSignalGames.length > 0 && (
-              <div className="mt-4 rounded-xl border border-surface-hover/70 bg-surface/45">
-                <div className="border-b border-surface-hover px-4 py-3 sm:px-5">
+              <div className="mt-4 rounded-xl border border-border bg-surface/45">
+                <div className="border-b border-border px-4 py-3 sm:px-5">
                   <p className="text-sm font-semibold text-text-bright">{t('games.low_signal_title')}</p>
                   <p className="mt-1 text-xs sm:text-sm text-text-dim">{t('games.low_signal_desc')}</p>
                 </div>

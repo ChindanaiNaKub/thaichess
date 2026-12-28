@@ -70,9 +70,9 @@ export default function GameOverPanel({
   return (
     <div
       data-testid="game-over-panel"
-      className="bg-surface-alt rounded-lg border border-surface-hover overflow-hidden"
+      className="bg-surface-alt rounded-lg border border-border overflow-hidden"
     >
-      <div className={`px-4 py-3 text-center border-b border-surface-hover ${
+      <div className={`px-4 py-3 text-center border-b border-border ${
         celebratory ? 'bg-gold/10' : 'bg-danger/10'
       }`}>
         <div className="mb-2">
@@ -89,7 +89,7 @@ export default function GameOverPanel({
         <div className="text-xs text-text-dim">
           {getReasonText()}
         </div>
-        <div className="mt-2 flex items-center justify-center gap-2 text-xs uppercase tracking-[0.18em]">
+        <div className="mt-2 flex items-center justify-center gap-2 text-xs uppercase tracking-eyebrow">
           <span
             data-testid="game-over-rated-chip"
             className={`rounded-full px-2 py-1 ${
@@ -113,7 +113,7 @@ export default function GameOverPanel({
 
       <div className="grid gap-2 p-2.5">
         {rematchNotice && (
-          <div className="rounded-lg border border-accent/25 bg-accent/10 px-3 py-2 text-center text-[11px] font-medium text-accent">
+          <div className="rounded-lg border border-accent/25 bg-accent/10 px-3 py-2 text-center text-micro font-medium text-accent">
             {rematchNotice}
           </div>
         )}
@@ -123,7 +123,7 @@ export default function GameOverPanel({
           data-testid="game-over-panel-rematch"
           onClick={onRematch}
           disabled={rematchDisabled}
-          className="button-accent-contrast w-full rounded-lg px-3 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+          className="button-accent-contrast w-full px-3 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
         >
           {rematchLabel ?? t('gameover.rematch')}
         </button>
@@ -136,13 +136,13 @@ export default function GameOverPanel({
           {t('common.new_game')}
         </button>
         {moreExtrasOnly ? (
-          <div className="grid gap-2 border-t border-surface-hover/60 pt-2" data-testid="game-over-panel-peak-path">
+          <div className="grid gap-2 border-t border-border pt-2" data-testid="game-over-panel-peak-path">
             {moreExtras}
           </div>
         ) : null}
         {hasPeakSecondary ? (
           <div
-            className="grid gap-2 border-t border-surface-hover/60 pt-2"
+            className="grid gap-2 border-t border-border pt-2"
             data-testid="game-over-panel-peak-secondary"
           >
             {onAnalyze ? (
@@ -159,7 +159,7 @@ export default function GameOverPanel({
           </div>
         ) : null}
         {hasReportTools ? (
-          <div className="border-t border-surface-hover/60 pt-2">
+          <div className="border-t border-border pt-2">
             <button
               type="button"
               data-testid="game-over-panel-more-toggle"
@@ -182,7 +182,7 @@ export default function GameOverPanel({
                   </button>
                 )}
                 {reportStatusMessage && (
-                  <div className="rounded-lg border border-surface-hover bg-surface px-3 py-2 text-center text-[11px] text-text-dim">
+                  <div className="rounded-lg border border-border bg-surface px-3 py-2 text-center text-micro text-text-dim">
                     {reportStatusMessage}
                   </div>
                 )}

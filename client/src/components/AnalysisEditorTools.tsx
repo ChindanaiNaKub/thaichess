@@ -45,7 +45,7 @@ export function EditorPieceBank({ color, selectedTool, onSelectTool, label }: Ed
             className={`flex h-10 w-10 items-center justify-center rounded-lg border transition-colors ${contrastClass} ${
               selected
                 ? 'border-primary text-primary-light ring-2 ring-primary/30'
-                : 'border-surface-hover text-text hover:border-primary/60'
+                : 'border-border text-text hover:border-primary/60'
             }`}
           >
             <PieceSVG type={type} color={color} size={26} />

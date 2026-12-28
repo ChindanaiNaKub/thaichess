@@ -45,13 +45,13 @@ export default function AppearancePieceGallery({
               type="button"
               aria-pressed={filter === option.id}
               onClick={() => onFilterChange(option.id)}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${filter === option.id ? 'bg-primary/15 text-primary-light ring-1 ring-primary/40' : 'border border-surface-hover bg-surface text-text-dim hover:text-text-bright'}`}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${filter === option.id ? 'bg-primary/15 text-primary-light ring-1 ring-primary/40' : 'border border-border bg-surface text-text-dim hover:text-text-bright'}`}
             >
               {option.label}
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-text-dim">
+        <p className="text-micro text-text-dim">
           {corePieceShapeLabel} · {t('appearance.preview_hint')}
         </p>
       </div>
