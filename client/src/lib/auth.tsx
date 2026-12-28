@@ -37,6 +37,8 @@ interface AuthContextValue {
   signInWithFacebook: () => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (username: string) => Promise<AuthUser>;
+  updateAvatar: (image: Blob) => Promise<AuthUser>;
+  removeAvatar: () => Promise<AuthUser>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -227,6 +229,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.user as AuthUser;
   }, []);
 
+  const updateAvatar = useCallback(async (image: Blob) => {
+    const response = await fetch('/api/auth/avatar', {
+      method: 'PUT',
+      headers: { 'Content-Type': image.type || 'image/webp' },
+      body: image,
+    });
+    const data = await readJsonOrThrow(response);
+    setUser(data.user);
+    writeCachedUser(data.user as AuthUser);
+    return data.user as AuthUser;
+  }, []);
+
+  const removeAvatar = useCallback(async () => {
+    const response = await fetch('/api/auth/avatar', { method: 'DELETE' });
+    const data = await readJsonOrThrow(response);
+    setUser(data.user);
+    writeCachedUser(data.user as AuthUser);
+    return data.user as AuthUser;
+  }, []);
+
   const value = useMemo<AuthContextValue>(() => ({
     user,
     loading,
@@ -238,7 +260,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithFacebook,
     logout,
     updateProfile,
-  }), [user, loading, authError, refreshUser, verifyCode, logout, updateProfile]);
+    updateAvatar,
+    removeAvatar,
+  }), [user, loading, authError, refreshUser, verifyCode, logout, updateProfile, updateAvatar, removeAvatar]);
 
   return (
     <AuthContext.Provider value={value}>

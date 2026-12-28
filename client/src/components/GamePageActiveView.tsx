@@ -86,6 +86,8 @@ export type GamePageActiveViewProps = {
   };
   myDisplayName: string;
   opponentDisplayName: string;
+  myAvatarUrl?: string | null;
+  opponentAvatarUrl?: string | null;
   playerSubtitle: string;
   opponentSubtitle: string;
   playerRating: number | null;
@@ -384,6 +386,8 @@ export function GamePageActiveView({
   counting,
   myDisplayName,
   opponentDisplayName,
+  myAvatarUrl = null,
+  opponentAvatarUrl = null,
   playerSubtitle,
   opponentSubtitle,
   playerRating,
@@ -481,6 +485,7 @@ export function GamePageActiveView({
             isActive={gameState.turn === opponentColor && gameState.status === 'playing'}
             color={opponentColor}
             playerName={opponentDisplayName}
+            avatarUrl={opponentAvatarUrl}
             avatarSeed={opponentAvatarSeed}
             rating={opponentRating}
             status={opponentStatus}
@@ -517,7 +522,7 @@ export function GamePageActiveView({
             isActive={gameState.turn === playerColor && gameState.status === 'playing'}
             color={playerColor || 'white'}
             playerName={myDisplayName}
-            avatarUrl={user?.image ?? null}
+            avatarUrl={myAvatarUrl ?? user?.image ?? null}
             avatarSeed={playerAvatarSeed}
             rating={playerRating}
             status={playerStatus}

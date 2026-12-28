@@ -288,6 +288,19 @@ export async function updateUsername(userId: string, username: string): Promise<
   }
 }
 
+export async function updateUserAvatar(userId: string, image: string | null): Promise<AuthUser | null> {
+  try {
+    await db.execute({
+      sql: 'UPDATE users SET image = ?, updated_at = unixepoch() WHERE id = ?',
+      args: [image, userId],
+    });
+    return await getUserById(userId);
+  } catch (err) {
+    logError('database_update_avatar_failed', err, { userId });
+    return null;
+  }
+}
+
 export function getUsernameChangeCooldown(
   user: Pick<AuthUser, 'username' | 'username_updated_at'>,
   nextUsername: string,

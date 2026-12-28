@@ -7,6 +7,7 @@ export interface QueueEntry {
   ratedEligible: boolean;
   displayName: string;
   rating: number | null;
+  avatarUrl: string | null;
   timeControl: TimeControl;
   joinedAt: number;
   ip: string | null;
@@ -21,7 +22,7 @@ export class MatchmakingQueue {
   addToQueue(
     socketId: string,
     timeControl: TimeControl,
-    options: { playerId: string; userId?: string | null; ratedEligible?: boolean; displayName: string; rating?: number | null; ip?: string | null },
+    options: { playerId: string; userId?: string | null; ratedEligible?: boolean; displayName: string; rating?: number | null; avatarUrl?: string | null; ip?: string | null },
   ): boolean {
     this.removeFromQueue(socketId);
 
@@ -45,6 +46,7 @@ export class MatchmakingQueue {
       ratedEligible: Boolean(options.ratedEligible),
       displayName: options.displayName,
       rating: options.rating ?? null,
+      avatarUrl: options.avatarUrl ?? null,
       timeControl,
       joinedAt: Date.now(),
       ip: options.ip ?? null,
