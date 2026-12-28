@@ -4,6 +4,19 @@ import { logError } from '../logger';
 import { db, isSqliteBusyError } from './connection';
 import { getUserByIdFromExecutor } from './auth';
 import { BOT_PERSONAS } from '../../../shared/botPersonas';
+import type {
+  BotPerformanceStats,
+  BotRecordStats,
+  OpeningMoveStat,
+  OpeningStatsResult,
+} from '../../../shared/contracts';
+
+export type {
+  BotPerformanceStats,
+  BotRecordStats,
+  OpeningMoveStat,
+  OpeningStatsResult,
+};
 
 export interface SavedGame {
   id: string;
@@ -537,22 +550,6 @@ export async function searchGames(params: GameSearchParams): Promise<GameSearchR
   }
 }
 
-export interface OpeningMoveStat {
-  moveUci: string;
-  totalGames: number;
-  whiteWins: number;
-  blackWins: number;
-  draws: number;
-  avgWhiteRating: number | null;
-  avgBlackRating: number | null;
-}
-
-export interface OpeningStatsResult {
-  positionHash: string;
-  totalGames: number;
-  moves: OpeningMoveStat[];
-}
-
 export async function getOpeningStats(positionHash: string): Promise<OpeningStatsResult> {
   try {
     const totalResult = await db.execute({
@@ -656,23 +653,6 @@ export async function getGameCount(filter: RecentGamesFilter = 'all'): Promise<n
     logError('database_get_game_count_failed', err, { filter });
     return 0;
   }
-}
-
-export interface BotRecordStats {
-  botId: string;
-  gamesCount: number;
-  botWins: number;
-  botLosses: number;
-  draws: number;
-  botWinRate: number;
-  playersWhoBeatBot: number;
-}
-
-export interface BotPerformanceStats {
-  gamesCount: number;
-  winRate: number;
-  highestBotLevelDefeated: number | null;
-  bots: BotRecordStats[];
 }
 
 const BOT_PERSONA_ID_BY_NAME = new Map(BOT_PERSONAS.map(persona => [persona.name.toLowerCase(), persona.id]));
