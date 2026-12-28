@@ -1217,7 +1217,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'review.error_body': 'The engine could not finish this game. You can still step through the moves.',
   'review.coach': 'Kru’s note',
   'review.momentum': 'The tide of the game',
-  'review.momentum_hint': 'White above, Black below. Tap to jump.',
+  'review.momentum_hint': 'Gold area is White win chance, green is Black. Tap to jump.',
   'review.key_moments': 'Turning points',
   'review.key_moments_empty': 'No major swings. Both sides kept the game steady.',
   'review.quality_title': 'The move ledger',

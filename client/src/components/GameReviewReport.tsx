@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import {
   centipawnToWinPercent,
   formatEval,
@@ -551,19 +551,48 @@ function MomentumGraph({
     y: padding.top + ((100 - winPercent) / 100) * graphHeight,
   }));
   const linePath = smoothPath(points);
-  const areaPath = `${linePath} L ${points[points.length - 1]?.x ?? padding.left} ${padding.top + graphHeight} L ${padding.left} ${padding.top + graphHeight} Z`;
+  const graphBottom = padding.top + graphHeight;
+  const firstPoint = points[0] ?? { x: padding.left, y: graphBottom };
+  const lastPoint = points[points.length - 1] ?? firstPoint;
+  const whiteAreaPath = `${linePath} L ${lastPoint.x} ${graphBottom} L ${firstPoint.x} ${graphBottom} Z`;
+  const blackAreaPath = `${linePath} L ${lastPoint.x} ${padding.top} L ${firstPoint.x} ${padding.top} Z`;
   const centerY = padding.top + graphHeight / 2;
   const currentPointIndex = Math.min(points.length - 1, Math.max(0, selectedMoveIndex + 1));
   const currentPoint = points[currentPointIndex] ?? points[0];
   const moments = getKeyMoments(analysis, null, 6);
+  const [hoveredPointIndex, setHoveredPointIndex] = useState<number | null>(null);
+
+  const pointIndexFromClientX = (clientX: number, rect: DOMRect) => {
+    const ratio = (clientX - rect.left) / rect.width;
+    const normalized = Math.max(0, Math.min(1, (ratio * width - padding.left) / graphWidth));
+    return Math.round(normalized * (winPercents.length - 1));
+  };
 
   const handleClick = (event: React.MouseEvent<SVGSVGElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const ratio = (event.clientX - rect.left) / rect.width;
-    const normalized = Math.max(0, Math.min(1, (ratio * width - padding.left) / graphWidth));
-    const pointIndex = Math.round(normalized * (winPercents.length - 1));
+    const pointIndex = pointIndexFromClientX(event.clientX, event.currentTarget.getBoundingClientRect());
     onSelectMove(Math.max(-1, Math.min(analysis.moves.length - 1, pointIndex - 1)));
   };
+
+  const handlePointerMove = (event: React.MouseEvent<SVGSVGElement>) => {
+    setHoveredPointIndex(pointIndexFromClientX(event.clientX, event.currentTarget.getBoundingClientRect()));
+  };
+
+  const hoveredPoint = hoveredPointIndex === null ? null : (points[hoveredPointIndex] ?? null);
+  const hoveredLabel = hoveredPoint === null || hoveredPointIndex === null
+    ? ''
+    : hoveredPointIndex === 0
+      ? `${Math.round(winPercents[0] ?? 50)}%`
+      : `${formatMoveLabel(hoveredPointIndex - 1)} ${Math.round(winPercents[hoveredPointIndex] ?? 50)}%`;
+  const tooltipWidth = Math.max(compact ? 42 : 46, hoveredLabel.length * (compact ? 4.6 : 5.2) + 10);
+  const tooltipHeight = compact ? 14 : 16;
+  const tooltipX = hoveredPoint
+    ? Math.max(padding.left, Math.min(padding.left + graphWidth - tooltipWidth, hoveredPoint.x - tooltipWidth / 2))
+    : 0;
+  const tooltipY = hoveredPoint
+    ? hoveredPoint.y > padding.top + tooltipHeight + 6
+      ? hoveredPoint.y - tooltipHeight - 4
+      : hoveredPoint.y + 4
+    : 0;
 
   const handleKeyDown = (event: React.KeyboardEvent<SVGSVGElement>) => {
     if (event.key === 'ArrowLeft') {
@@ -605,18 +634,25 @@ function MomentumGraph({
           viewBox={`0 0 ${width} ${height}`}
           className="mt-1 h-auto w-full cursor-pointer overflow-visible focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           onClick={handleClick}
+          onMouseMove={handlePointerMove}
+          onMouseLeave={() => setHoveredPointIndex(null)}
           onKeyDown={handleKeyDown}
           tabIndex={0}
           aria-label={t('review.momentum_hint')}
           role="img"
         >
           <defs>
-            <linearGradient id={`${gradientId}-field`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#e4cf9a" stopOpacity="0.22" />
-              <stop offset="47%" stopColor="#e4cf9a" stopOpacity="0.03" />
-              <stop offset="53%" stopColor="#4f8f72" stopOpacity="0.03" />
-              <stop offset="100%" stopColor="#4f8f72" stopOpacity="0.24" />
+            <linearGradient id={`${gradientId}-white-area`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#e4cf9a" stopOpacity="0.46" />
+              <stop offset="100%" stopColor="#e4cf9a" stopOpacity="0.12" />
             </linearGradient>
+            <linearGradient id={`${gradientId}-black-area`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#79b69d" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#79b69d" stopOpacity="0.08" />
+            </linearGradient>
+            <clipPath id={`${gradientId}-clip`}>
+              <rect x={padding.left} y={padding.top} width={graphWidth} height={graphHeight} rx="10" />
+            </clipPath>
             <linearGradient id={`${gradientId}-line`} x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#f3e6c9" stopOpacity="0.86" />
               <stop offset="100%" stopColor="#d9c18a" />
@@ -636,30 +672,32 @@ function MomentumGraph({
             width={graphWidth}
             height={graphHeight}
             rx="10"
-            fill={`url(#${gradientId}-field)`}
+            fill="rgba(255,255,255,0.03)"
           />
-          {[0.25, 0.5, 0.75].map((ratio) => (
+          <g clipPath={`url(#${gradientId}-clip)`}>
+            <path d={blackAreaPath} fill={`url(#${gradientId}-black-area)`} />
+            <path d={whiteAreaPath} fill={`url(#${gradientId}-white-area)`} />
+            {[0.25, 0.5, 0.75].map((ratio) => (
+              <line
+                key={ratio}
+                x1={padding.left + graphWidth * ratio}
+                y1={padding.top}
+                x2={padding.left + graphWidth * ratio}
+                y2={graphBottom}
+                stroke="rgba(255,255,255,0.055)"
+                strokeWidth="0.8"
+              />
+            ))}
             <line
-              key={ratio}
-              x1={padding.left + graphWidth * ratio}
-              y1={padding.top}
-              x2={padding.left + graphWidth * ratio}
-              y2={padding.top + graphHeight}
-              stroke="rgba(255,255,255,0.055)"
-              strokeWidth="0.8"
+              x1={padding.left}
+              y1={centerY}
+              x2={padding.left + graphWidth}
+              y2={centerY}
+              stroke="rgba(247,233,205,0.24)"
+              strokeWidth="0.7"
+              strokeDasharray="2 4"
             />
-          ))}
-          <line
-            x1={padding.left}
-            y1={centerY}
-            x2={padding.left + graphWidth}
-            y2={centerY}
-            stroke="rgba(247,233,205,0.22)"
-            strokeWidth="0.7"
-            strokeDasharray="2 4"
-          />
-
-          <path d={areaPath} fill="rgba(255,255,255,0.035)" />
+          </g>
           <path
             d={linePath}
             fill="none"
@@ -717,6 +755,39 @@ function MomentumGraph({
             strokeWidth="1"
             transform={`rotate(45 ${currentPoint.x} ${currentPoint.y})`}
           />
+
+          {hoveredPoint !== null ? (
+            <g pointerEvents="none">
+              <line
+                x1={hoveredPoint.x}
+                y1={padding.top}
+                x2={hoveredPoint.x}
+                y2={graphBottom}
+                stroke="rgba(247,233,205,0.32)"
+                strokeWidth="0.9"
+              />
+              <circle cx={hoveredPoint.x} cy={hoveredPoint.y} r="2.4" fill="#f3e6c9" />
+              <rect
+                x={tooltipX}
+                y={tooltipY}
+                width={tooltipWidth}
+                height={tooltipHeight}
+                rx="4"
+                fill="rgba(23,19,15,0.94)"
+                stroke="rgba(247,233,205,0.22)"
+                strokeWidth="0.7"
+              />
+              <text
+                x={tooltipX + tooltipWidth / 2}
+                y={tooltipY + tooltipHeight - (compact ? 4 : 4.6)}
+                textAnchor="middle"
+                fontSize={compact ? 8 : 9}
+                fill="rgba(247,233,205,0.95)"
+              >
+                {hoveredLabel}
+              </text>
+            </g>
+          ) : null}
         </svg>
 
         {!compact ? (

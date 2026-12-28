@@ -1213,7 +1213,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'review.error_body': 'เอนจินวิเคราะห์เกมนี้ไม่เสร็จ แต่ยังไล่ดูตาเดินได้ตามปกติ',
   'review.coach': 'บันทึกจากครู',
   'review.momentum': 'กระแสของเกม',
-  'review.momentum_hint': 'ฝั่งขาวอยู่ด้านบน ฝั่งดำอยู่ด้านล่าง แตะกราฟเพื่อกระโดดไปตำแหน่งนั้น',
+  'review.momentum_hint': 'พื้นที่สีทองคือโอกาสชนะของขาว สีเขียวคือของดำ แตะกราฟเพื่อกระโดดไปตำแหน่งนั้น',
   'review.key_moments': 'จุดพลิกเกม',
   'review.key_moments_empty': 'เกมไม่มีการแกว่งหนัก ทั้งสองฝ่ายคุมเกมได้มั่นคง',
   'review.quality_title': 'บัญชีตาเดิน',
