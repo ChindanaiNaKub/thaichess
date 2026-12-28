@@ -516,7 +516,7 @@ describe('camp routes', () => {
     authMocks.getAuthenticatedPlayer.mockResolvedValue({ user: { id: 'user-1' }, guestPlayerId: null });
     const yesterdayKey = addDaysToDayKey(toDayKeyInTimeZone(new Date(), DEFAULT_STREAK_TIME_ZONE), -1);
     databaseMocks.getCampByOwner.mockResolvedValue(campRecord({
-      trainingPoints: 58,
+      trainingPoints: 40,
       specialization: 'opening',
       dailyStreak: 2,
       dailyStreakLongest: 4,
@@ -536,10 +536,10 @@ describe('camp routes', () => {
     };
 
     expect(response.status).toBe(200);
-    expect(body.camp.trainingPoints).toBe(58);
+    expect(body.camp.trainingPoints).toBe(40);
     expect(body.camp.specialization).toBe('opening');
     expect(body.camp.unlockedSpecializations).toEqual(['opening']);
-    expect(body.camp.nextUnlock).toEqual({ id: 'tactics', unlockCost: 60, pointsNeeded: 2 });
+    expect(body.camp.nextUnlock).toEqual({ id: 'tactics', unlockCost: 45, pointsNeeded: 5 });
     expect(body.camp.dailyBout).toMatchObject({
       currentStreak: 2,
       longestStreak: 4,

@@ -37,13 +37,25 @@ describe('camp training progression', () => {
 
   it('unlocks specializations at their training thresholds', () => {
     expect(getUnlockedCampSpecializations(0)).toEqual([]);
-    expect(getUnlockedCampSpecializations(50)).toEqual(['opening']);
-    expect(getUnlockedCampSpecializations(70)).toEqual(['opening', 'endgame', 'tactics']);
-    expect(isCampSpecializationUnlocked('endgame', 69)).toBe(false);
-    expect(isCampSpecializationUnlocked('endgame', 70)).toBe(true);
-    expect(getNextCampSpecializationUnlock(0)).toEqual({ id: 'opening', unlockCost: 50, pointsNeeded: 50 });
-    expect(getNextCampSpecializationUnlock(55)).toEqual({ id: 'tactics', unlockCost: 60, pointsNeeded: 5 });
+    expect(getUnlockedCampSpecializations(35)).toEqual(['opening']);
+    expect(getUnlockedCampSpecializations(55)).toEqual(['opening', 'endgame', 'tactics']);
+    expect(isCampSpecializationUnlocked('endgame', 54)).toBe(false);
+    expect(isCampSpecializationUnlocked('endgame', 55)).toBe(true);
+    expect(getNextCampSpecializationUnlock(0)).toEqual({ id: 'opening', unlockCost: 35, pointsNeeded: 35 });
+    expect(getNextCampSpecializationUnlock(40)).toEqual({ id: 'tactics', unlockCost: 45, pointsNeeded: 5 });
     expect(getNextCampSpecializationUnlock(200)).toBeNull();
+  });
+
+  it('paces fresh camps to unlock every specialization within a short run of wins', () => {
+    const equalWinGain = computeCampTrainingGain({
+      outcome: 'win',
+      campRating: 760,
+      opponentRating: 760,
+      mode: 'sparring',
+    });
+    expect(equalWinGain).toBe(12);
+    expect(Math.ceil(35 / equalWinGain)).toBeLessThanOrEqual(3);
+    expect(Math.ceil(55 / equalWinGain)).toBeLessThanOrEqual(5);
   });
 
   it('applies specialization bonuses and trade-offs to the engine persona', () => {
