@@ -29,6 +29,7 @@ import { getCanonicalRedirectUrl } from './urlCanonicalization';
 import { getLegacyRedirectPath } from './legacyRedirects';
 import { createAnalysisRouter } from './routes/analysis';
 import { createAuthRouter } from './routes/auth';
+import { createAwardsRouter } from './routes/awards';
 import { createClientTelemetryRouter } from './routes/clientTelemetry';
 import { createDailyHabitsRouter } from './routes/dailyHabits';
 import { createFairPlayRouter } from './routes/fairPlay';
@@ -392,6 +393,7 @@ app.use(createAuthRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createFairPlayRouter({ gameManager, requireTrustedWriteOriginMiddleware }));
 app.use(createPuzzlesRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createDailyHabitsRouter({ requireTrustedWriteOriginMiddleware }));
+app.use(createAwardsRouter());
 app.use(createClientTelemetryRouter({ monitoring }));
 app.use(createFeedbackRouter({ requireTrustedWriteOriginMiddleware }));
 

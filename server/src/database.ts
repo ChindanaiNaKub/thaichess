@@ -110,3 +110,5 @@ export {
   type DailyStreakRecord,
   type DailyPuzzleCompletion,
 } from './database/dailyHabits';
+
+export { getAwardStats } from './database/awards';
