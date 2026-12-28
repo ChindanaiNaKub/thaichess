@@ -139,4 +139,65 @@ describe('database camp training and daily bouts', () => {
       outcome: 'win',
     });
   });
+
+  it('tracks site points, fixture stakes and payouts in the ledger', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    const camp = await database.createCamp({
+      ownerKey: 'user:camp-3',
+      name: 'Point Tracker',
+      archetype: 'khao',
+      style: { aggression: 1, caution: 1, trickiness: 1 },
+      rating: 760,
+    });
+
+    expect(camp.sitePoints).toBe(40);
+    const initialLedger = await database.listCampPointLedger(camp.id, 10);
+    expect(initialLedger[0]).toMatchObject({ reason: 'welcome', amount: 40, balanceAfter: 40 });
+
+    await database.addCampSitePoints({
+      campId: camp.id,
+      amount: 15,
+      reason: 'daily_bout',
+      referenceId: 'bout-1',
+    });
+    expect((await database.getCampById(camp.id))?.sitePoints).toBe(55);
+    expect(await database.deductCampSitePoints({
+      campId: camp.id,
+      amount: 100,
+      reason: 'fixture_stake',
+    })).toBeNull();
+
+    const weekKey = '2026-W52';
+    await database.createCampFixtures([{
+      campId: camp.id,
+      weekKey,
+      division: 1,
+      slot: 1,
+      opponentCampId: null,
+      opponentBotId: 'mae-mali',
+      opponentName: 'Mae Mali',
+      opponentLevel: 2,
+      opponentRating: 560,
+      opponentArchetype: null,
+      opponentStyle: null,
+    }]);
+    const fixtureId = (await database.listCampFixtures(camp.id, weekKey))[0].id;
+    expect(await database.deductCampSitePoints({
+      campId: camp.id,
+      amount: 10,
+      reason: 'fixture_stake',
+      referenceId: fixtureId,
+    })).toBe(45);
+
+    const bet = await database.createCampFixtureBet({ fixtureId, campId: camp.id, stake: 10 });
+    expect(bet.status).toBe('pending');
+    expect(await database.listCampFixtureBets(camp.id, weekKey)).toHaveLength(1);
+
+    const settled = await database.settleCampFixtureBet({ fixtureId, outcome: 'win' });
+    expect(settled).toMatchObject({ status: 'won', payout: 20 });
+    expect((await database.getCampById(camp.id))?.sitePoints).toBe(65);
+    const finalLedger = await database.listCampPointLedger(camp.id, 10);
+    expect(finalLedger[0]).toMatchObject({ reason: 'fixture_payout', amount: 20, balanceAfter: 65 });
+  });
 });
