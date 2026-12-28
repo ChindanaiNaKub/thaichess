@@ -129,6 +129,18 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
 
     const updated = await updateUsername(user.id, username);
     if (!updated) {
+      const freshUser = await getUserById(user.id);
+      const retryCooldown = freshUser ? getUsernameChangeCooldown(freshUser, username) : null;
+      if (retryCooldown) {
+        res.setHeader('Retry-After', String(retryCooldown.retryAfterSeconds));
+        res.status(429).json({
+          error: 'You can change your username once every 7 days.',
+          code: 'USERNAME_CHANGE_COOLDOWN',
+          nextAllowedAt: retryCooldown.nextAllowedAt,
+          retryAfterSeconds: retryCooldown.retryAfterSeconds,
+        });
+        return;
+      }
       res.status(400).json({ error: 'Username is unavailable.' });
       return;
     }
