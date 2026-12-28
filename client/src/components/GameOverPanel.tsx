@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../lib/i18n';
 import { useQualifyDailyActivity } from '../lib/dailyStreak';
 import { GameOverOutcomeMark } from './GameOverOutcomeMark';
+import { JellySparkles } from './jelly/jelly-icons';
 import {
   getGameOverReasonText,
   getGameOverResultLabel,
@@ -70,10 +71,11 @@ export default function GameOverPanel({
         </div>
         <div
           data-testid="game-over-panel-title"
-          className={`font-display text-lg font-bold tracking-tight mb-0.5 ${
+          className={`flex items-center justify-center gap-1.5 font-display text-lg font-bold tracking-tight mb-0.5 ${
             celebratory ? 'text-gold' : 'text-danger'
           }`}
         >
+          {celebratory && <JellySparkles size={18} className="jelly-bounce" />}
           {getGameOverResultLabel(t, winner, playerColor)}
         </div>
         <div className="text-xs text-text-dim">

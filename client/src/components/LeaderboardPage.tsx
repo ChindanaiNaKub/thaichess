@@ -5,6 +5,7 @@ import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { routes } from '../lib/routes';
 import { leaderboardQueryOptions, type LeaderboardEntry } from '../queries/leaderboard';
+import { JellyStar } from './jelly/jelly-icons';
 
 function formatRecord(player: LeaderboardEntry): string {
   return `${player.wins}-${player.losses}-${player.draws}`;
@@ -70,7 +71,7 @@ export default function LeaderboardPage() {
           </div>
         ) : players.length === 0 ? (
           <div className="text-center py-16 rounded-card border border-border bg-surface-alt px-6">
-            <div className="text-4xl mb-4">🏆</div>
+            <JellyStar size={44} className="mx-auto mb-4 jelly-bounce-hover" />
             <p className="text-text-bright text-lg font-semibold">{t('leaderboard.empty')}</p>
             <p className="text-text-dim text-sm mt-2">{t('leaderboard.empty_desc')}</p>
             <p className="text-text-dim text-sm mt-3">{user ? t('quick.rated_signed_in') : t('quick.rated_sign_in')}</p>

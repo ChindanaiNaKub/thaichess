@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import type { PieceColor, RatingChangeSummary } from '@shared/types';
 import { useTranslation } from '../lib/i18n';
 import { GameOverOutcomeMark } from './GameOverOutcomeMark';
+import { JellySparkles } from './jelly/jelly-icons';
 import {
   getGameOverReasonText,
   getGameOverResultLabel,
@@ -97,9 +98,10 @@ export default function GameOverModal({
           <div className="mb-4">
             <GameOverOutcomeMark outcome={outcome} />
           </div>
-          <h2 className={`font-display text-2xl font-bold tracking-tight mb-1 ${
+          <h2 className={`flex items-center justify-center gap-2 font-display text-2xl font-bold tracking-tight mb-1 ${
             celebratory ? 'text-gold' : 'text-danger'
           }`}>
+            {celebratory && <JellySparkles size={22} className="jelly-bounce" />}
             {getGameOverResultLabel(t, winner, playerColor)}
           </h2>
           <p className="text-text-dim text-sm mb-6">{getReasonText()}</p>
