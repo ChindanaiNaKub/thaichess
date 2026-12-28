@@ -11,10 +11,23 @@ type RequiredStatusChecksRule = {
 
 function readCiJobNames(): Set<string> {
   const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8');
+  const shardValues = [...workflow.matchAll(/^ {8}shard: \[(.+)\]$/gm)]
+    .flatMap((match) => match[1].split(',').map((value) => value.trim()));
+  const names = new Set<string>();
 
-  return new Set(
-    [...workflow.matchAll(/^ {4}name: (.+)$/gm)].map((match) => match[1].trim()),
-  );
+  for (const match of workflow.matchAll(/^ {4}name: (.+)$/gm)) {
+    const name = match[1].trim();
+
+    if (name.includes('${{ matrix.shard }}')) {
+      for (const shard of shardValues) {
+        names.add(name.replace('${{ matrix.shard }}', shard));
+      }
+    } else {
+      names.add(name);
+    }
+  }
+
+  return names;
 }
 
 function readRequiredStatusChecks(): string[] {
