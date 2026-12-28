@@ -1,7 +1,7 @@
 import type { Row } from '@libsql/client';
 import { USERNAME_CHANGE_COOLDOWN_SECONDS } from '../../../shared/authLimits';
 import { logError, logInfo } from '../logger';
-import { db, executeWithTiming, type SqlExecutor, INITIAL_USER_RATING } from './connection';
+import { db, executeWithTiming, type SqlExecutor, INITIAL_USER_RATING, withDatabaseWriteLock } from './connection';
 import { normalizeFairPlayStatus } from './fairPlay';
 import type { AuthUser, LeaderboardEntry } from '../../../shared/contracts';
 
@@ -108,31 +108,6 @@ export async function getLeaderboardCount(): Promise<number> {
   }
 }
 
-export async function createLoginCode(data: {
-  id: string;
-  email: string;
-  codeHash: string;
-  expiresAt: number;
-  requestedIp?: string;
-}): Promise<void> {
-  try {
-    await db.execute({
-      sql: 'DELETE FROM login_codes WHERE email = ? OR expires_at <= unixepoch() OR consumed_at IS NOT NULL',
-      args: [data.email],
-    });
-    await db.execute({
-      sql: `
-        INSERT INTO login_codes (id, email, code_hash, expires_at, requested_ip)
-        VALUES (?, ?, ?, ?, ?)
-      `,
-      args: [data.id, data.email, data.codeHash, data.expiresAt, data.requestedIp ?? null],
-    });
-  } catch (err) {
-    logError('database_create_login_code_failed', err, { email: data.email });
-    throw err;
-  }
-}
-
 export async function getLoginCodeByEmail(email: string): Promise<{
   id: string;
   email: string;
@@ -165,28 +140,6 @@ export async function getLoginCodeByEmail(email: string): Promise<{
   } catch (err) {
     logError('database_get_login_code_failed', err, { email });
     return null;
-  }
-}
-
-export async function markLoginCodeAttempt(id: string): Promise<void> {
-  try {
-    await db.execute({
-      sql: 'UPDATE login_codes SET attempts = attempts + 1 WHERE id = ?',
-      args: [id],
-    });
-  } catch (err) {
-    logError('database_mark_login_code_attempt_failed', err, { id });
-  }
-}
-
-export async function consumeLoginCode(id: string): Promise<void> {
-  try {
-    await db.execute({
-      sql: 'UPDATE login_codes SET consumed_at = unixepoch() WHERE id = ?',
-      args: [id],
-    });
-  } catch (err) {
-    logError('database_consume_login_code_failed', err, { id });
   }
 }
 
@@ -247,10 +200,23 @@ export async function getUserById(id: string): Promise<AuthUser | null> {
 
 export async function updateUsername(userId: string, username: string): Promise<AuthUser | null> {
   try {
-    await db.execute({
-      sql: 'UPDATE users SET username = ?, username_updated_at = unixepoch(), updated_at = unixepoch() WHERE id = ?',
-      args: [username, userId],
+    const result = await db.execute({
+      sql: `
+        UPDATE users
+        SET username = ?, username_updated_at = unixepoch(), updated_at = unixepoch()
+        WHERE id = ?
+          AND (
+            username IS NULL
+            OR TRIM(username) = ''
+            OR username_updated_at IS NULL
+            OR unixepoch() - username_updated_at >= ?
+          )
+      `,
+      args: [username, userId, USERNAME_CHANGE_COOLDOWN_SECONDS],
     });
+    if (result.rowsAffected === 0) {
+      return null;
+    }
     return await getUserById(userId);
   } catch (err) {
     logError('database_update_username_failed', err, { userId });
@@ -303,22 +269,32 @@ export async function createSession(data: {
   tokenHash: string;
   expiresAt: number;
 }): Promise<void> {
+  return withDatabaseWriteLock(async () => {
+  let transaction: Awaited<ReturnType<typeof db.transaction>> | null = null;
   try {
-    await db.execute({
+    transaction = await db.transaction('write');
+    await transaction.execute({
       sql: 'DELETE FROM sessions WHERE user_id = ? OR expires_at <= unixepoch()',
       args: [data.userId],
     });
-    await db.execute({
+    await transaction.execute({
       sql: `
         INSERT INTO sessions (id, user_id, token_hash, expires_at)
         VALUES (?, ?, ?, ?)
       `,
       args: [data.id, data.userId, data.tokenHash, data.expiresAt],
     });
+    await transaction.commit();
   } catch (err) {
+    if (transaction && !transaction.closed) {
+      await transaction.rollback().catch(() => undefined);
+    }
     logError('database_create_session_failed', err, { userId: data.userId });
     throw err;
+  } finally {
+    transaction?.close();
   }
+  });
 }
 
 export async function cleanupExpiredSessions(): Promise<number> {
@@ -446,28 +422,41 @@ export async function deleteSessionByTokenHash(tokenHash: string): Promise<void>
   }
 }
 
-export async function deleteUser(userId: string): Promise<boolean> {
+export function deleteUser(userId: string): Promise<boolean> {
+  return withDatabaseWriteLock(async () => {
+  let transaction: Awaited<ReturnType<typeof db.transaction>> | null = null;
   try {
-    // Delete user from all related tables first
-    await db.execute({
+    transaction = await db.transaction('write');
+    await transaction.execute({
       sql: 'DELETE FROM sessions WHERE user_id = ?',
       args: [userId],
     });
-    await db.execute({
+    await transaction.execute({
       sql: 'DELETE FROM puzzle_progress WHERE user_id = ?',
       args: [userId],
     });
-    await db.execute({
-      sql: 'DELETE FROM games WHERE white_user_id = ? OR black_user_id = ?',
-      args: [userId, userId],
+    await transaction.execute({
+      sql: 'UPDATE games SET white_user_id = NULL WHERE white_user_id = ?',
+      args: [userId],
     });
-    await db.execute({
+    await transaction.execute({
+      sql: 'UPDATE games SET black_user_id = NULL WHERE black_user_id = ?',
+      args: [userId],
+    });
+    const result = await transaction.execute({
       sql: 'DELETE FROM users WHERE id = ?',
       args: [userId],
     });
-    return true;
+    await transaction.commit();
+    return result.rowsAffected > 0;
   } catch (err) {
+    if (transaction && !transaction.closed) {
+      await transaction.rollback().catch(() => undefined);
+    }
     logError('database_delete_user_failed', err);
     return false;
+  } finally {
+    transaction?.close();
   }
+  });
 }

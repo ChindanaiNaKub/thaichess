@@ -133,6 +133,58 @@ describe('database concurrency and idempotency', () => {
     expect(white?.wins).toBe(2);
   });
 
+  it('keeps one open fair-play case for concurrent events', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    await database.upsertUserByEmail({
+      id: 'fair-user',
+      email: 'fair@example.com',
+      role: 'user',
+    });
+
+    const [first, second] = await Promise.all([
+      database.recordFairPlayEvent({ userId: 'fair-user', type: 'analysis_blocked', gameId: 'g1' }),
+      database.recordFairPlayEvent({ userId: 'fair-user', type: 'user_reported', gameId: 'g2' }),
+    ]);
+
+    expect(first.event).not.toBeNull();
+    expect(second.event).not.toBeNull();
+    expect(first.caseId).toBeTruthy();
+    expect(second.caseId).toBe(first.caseId);
+
+    const openCases = await database.getFairPlayCases(10, 0, 'open');
+    expect(openCases).toHaveLength(1);
+    expect(openCases[0]?.event_count).toBe(2);
+  });
+
+  it('rejects invalid fair-play transitions and preserves the first restriction timestamp', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    await database.upsertUserByEmail({
+      id: 'mod-user',
+      email: 'mod@example.com',
+      role: 'user',
+    });
+
+    const recorded = await database.recordFairPlayEvent({
+      userId: 'mod-user',
+      type: 'analysis_blocked',
+      gameId: 'mod-game',
+    });
+    const caseId = recorded.caseId!;
+
+    expect(await database.restrictUserForFairPlay(caseId, 'admin', 'first')).toBe(true);
+    const restricted = await database.getUserById('mod-user');
+    expect(restricted?.rated_restricted_at).toBeTruthy();
+
+    expect(await database.restrictUserForFairPlay(caseId, 'admin', 'second')).toBe(false);
+    expect(await database.dismissFairPlayCase(caseId, 'admin', 'dismiss')).toBe(false);
+
+    const after = await database.getUserById('mod-user');
+    expect(after?.rated_restricted_at).toBe(restricted?.rated_restricted_at);
+    expect(after?.fair_play_status).toBe('restricted');
+  });
+
   it('runs backfills only once so unverified users stay unverified across restarts', async () => {
     const database = await import('../database');
     await database.initDatabase();
@@ -166,5 +218,39 @@ describe('database concurrency and idempotency', () => {
     };
     await client.execute(insert);
     await expect(client.execute(insert)).rejects.toThrow(/UNIQUE/i);
+  });
+
+  it('deletes a user in one transaction while keeping opponent game history', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    await seedRatedUsers(database, 'delete');
+
+    await database.saveCompletedGame(ratedGameArgs('delete-game', 'white-delete', 'black-delete'));
+    expect(await database.deleteUser('white-delete')).toBe(true);
+
+    expect(await database.getUserById('white-delete')).toBeNull();
+    const game = await database.getGame('delete-game');
+    expect(game).not.toBeNull();
+    expect(game?.white_user_id).toBeNull();
+    expect(game?.black_user_id).toBe('black-delete');
+  });
+
+  it('enforces the username cooldown inside the update so a second change is rejected', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    await database.upsertUserByEmail({
+      id: 'rename-user',
+      email: 'rename@example.com',
+      role: 'user',
+    });
+
+    const first = await database.updateUsername('rename-user', 'first_name');
+    expect(first?.username).toBe('first_name');
+
+    const second = await database.updateUsername('rename-user', 'second_name');
+    expect(second).toBeNull();
+
+    const current = await database.getUserById('rename-user');
+    expect(current?.username).toBe('first_name');
   });
 });

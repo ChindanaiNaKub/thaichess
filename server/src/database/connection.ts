@@ -759,6 +759,24 @@ async function runSchemaMigration() {
       'CREATE UNIQUE INDEX IF NOT EXISTS idx_game_positions_game_ply_unique ON game_positions(game_id, ply)',
     );
   });
+
+  await runMigrationOnce('fair-play-single-open-case-v1', async (executor) => {
+    await executor.execute(`
+      UPDATE fair_play_cases
+      SET status = 'reviewed',
+          note = COALESCE(note, 'Merged duplicate open case'),
+          updated_at = unixepoch()
+      WHERE status = 'open'
+        AND id NOT IN (
+          SELECT MAX(id) FROM fair_play_cases WHERE status = 'open' GROUP BY user_id
+        )
+    `);
+    await executor.execute(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_fair_play_cases_one_open_per_user
+      ON fair_play_cases(user_id)
+      WHERE status = 'open'
+    `);
+  });
 }
 
 async function runMigrationOnce(
