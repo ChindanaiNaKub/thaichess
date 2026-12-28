@@ -24,3 +24,9 @@ export const DailyPuzzleCompleteSchema = z.object({
 export const AcceptFriendStreakSchema = z.object({
   code: z.string().trim().min(8).max(64).regex(/^[a-z0-9]+$/),
 });
+
+export const StreakReminderSettingsSchema = z.object({
+  enabled: z.boolean(),
+  hour: z.number().int().min(0).max(23),
+  timezoneOffsetMinutes: z.number().int().min(-720).max(840),
+});

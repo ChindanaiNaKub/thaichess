@@ -11,14 +11,18 @@ import {
   DailyPuzzleCompleteSchema,
   DailyStreakVisibilitySchema,
   QualifyDailyStreakSchema,
+  StreakReminderSettingsSchema,
 } from '../../../shared/validation';
 import {
   advanceFriendStreaksForUser,
   getDailyPuzzleCompletions,
   getDailyStreakRecord,
+  getDefaultStreakReminderSettings,
+  getStreakReminderRecord,
   markDailyPuzzleSolved,
   qualifyDailyStreak,
   setDailyStreakHidden,
+  setStreakReminderSettings,
 } from '../database';
 import { requireUser } from './authGuards';
 
@@ -139,6 +143,34 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
 
     const streak: DailyStreakSummary = summarizeDailyStreak(record, day);
     res.json({ ok: true, alreadyCompleted: completion.alreadyCompleted, streak });
+  });
+
+  router.get('/api/streak/reminder', async (req, res) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+
+    const record = await getStreakReminderRecord(user.id);
+    res.json(record
+      ? { enabled: record.enabled, hour: record.hour, timezoneOffsetMinutes: record.timezoneOffsetMinutes }
+      : getDefaultStreakReminderSettings());
+  });
+
+  router.post('/api/streak/reminder', requireTrustedWriteOriginMiddleware, async (req, res) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+
+    const parseResult = StreakReminderSettingsSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({ error: parseResult.error.issues[0]?.message ?? 'Invalid reminder settings.' });
+      return;
+    }
+
+    const record = await setStreakReminderSettings(user.id, parseResult.data);
+    if (!record) {
+      res.status(500).json({ error: 'Could not save reminder settings.' });
+      return;
+    }
+    res.json({ enabled: record.enabled, hour: record.hour, timezoneOffsetMinutes: record.timezoneOffsetMinutes });
   });
 
   return router;

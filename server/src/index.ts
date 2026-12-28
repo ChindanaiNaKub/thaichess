@@ -40,6 +40,7 @@ import { createLeaderboardRouter } from './routes/leaderboard';
 import { createPuzzlesRouter } from './routes/puzzles';
 import { createSeoRouter } from './routes/seo';
 import { createSpaRouter } from './routes/spa';
+import { startStreakReminderJob } from './streakReminderJob';
 import { findWorkspaceRoot } from './workspaceRoot';
 
 const app = express();
@@ -527,6 +528,7 @@ async function startServer() {
     startupState = 'ready';
     startupError = null;
     void warmUpReviewEngine();
+    startStreakReminderJob();
     logInfo('server_ready', {
       port: normalizedPort,
       host: HOST || '0.0.0.0',
