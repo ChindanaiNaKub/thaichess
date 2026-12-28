@@ -1,7 +1,7 @@
 import { Board, PieceColor, PieceType, Position, GameState } from './types';
 import type { ScoredMove } from './analysis';
 import { getLegalMoves, makeMove, getAllLegalMoves, getAllPieces, isInCheck } from './engine';
-import { getBotPersonaById } from './botPersonas';
+import { getBotPersonaById, type BotEnginePersona } from './botPersonas';
 import {
   clampBotLevel,
   getBotDisplayedStrength,
@@ -31,6 +31,7 @@ export interface BotSearchOptions {
   maxNodes?: number;
   maxMs?: number | null;
   botId?: string;
+  campStyle?: BotEnginePersona;
   randomFn?: () => number;
 }
 
@@ -191,16 +192,21 @@ function getGamePhase(state: GameState): 'opening' | 'middlegame' | 'endgame' {
   return 'middlegame';
 }
 
+function resolveStylePersona(options?: BotSearchOptions): BotEnginePersona | null {
+  if (options?.campStyle) return options.campStyle;
+  return options?.botId ? getBotPersonaById(options.botId).engine : null;
+}
+
 function getPersonaMoveBonus(
   state: GameState,
   newState: GameState,
   move: ScoredMove,
   profile: BotLevelConfig,
-  botId?: string,
+  styleOverride?: BotEnginePersona,
 ): number {
-  if (!botId) return 0;
+  if (!styleOverride) return 0;
 
-  const persona = getBotPersonaById(botId);
+  const persona = { engine: styleOverride };
   const piece = state.board[move.from.row][move.from.col];
   if (!piece) return 0;
 
@@ -399,11 +405,11 @@ function orderMoves(moves: ScoredMove[], board: Board, state?: GameState): Score
   });
 }
 
-function orderRootMoves(moves: ScoredMove[], state: GameState, profile: BotLevelConfig, botId?: string): ScoredMove[] {
+function orderRootMoves(moves: ScoredMove[], state: GameState, profile: BotLevelConfig, style?: BotEnginePersona | null): ScoredMove[] {
   return moves
     .map((move) => {
       const newState = makeMove(state, move.from, move.to);
-      const personaBonus = newState && botId ? getPersonaMoveBonus(state, newState, move, profile, botId) : 0;
+      const personaBonus = newState ? getPersonaMoveBonus(state, newState, move, profile, style ?? undefined) : 0;
       return {
         ...move,
         score: getMoveOrderingScore(state.board, move)
@@ -828,7 +834,7 @@ function chooseMove(
   const ranked = candidates
     .map((move) => {
       const newState = makeMove(state, move.from, move.to);
-      const styleBonus = newState ? getPersonaMoveBonus(state, newState, move, profile, options?.botId) : 0;
+      const styleBonus = newState ? getPersonaMoveBonus(state, newState, move, profile, resolveStylePersona(options) ?? undefined) : 0;
       const habitBias = newState ? getStrengthMoveBias(state, newState, move, profile) : 0;
       return {
         ...move,
@@ -846,7 +852,7 @@ function chooseMove(
 }
 
 function getHeuristicFallbackMove(state: GameState, profile: BotLevelConfig, options?: BotSearchOptions): ScoredMove | null {
-  const moves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, options?.botId)
+  const moves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, resolveStylePersona(options))
     .slice(0, Math.max(1, profile.rootBreadth));
 
   const scoredMoves = moves.map((move) => {
@@ -867,7 +873,7 @@ function searchBestMove(
   profile: BotLevelConfig,
   options?: BotSearchOptions,
 ): ScoredMove | null {
-  let rootMoves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, options?.botId);
+  let rootMoves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, resolveStylePersona(options));
   if (rootMoves.length === 0) return null;
 
   const context: SearchContext = {
@@ -934,7 +940,7 @@ function searchBestMoveHighLevel(
   profile: BotLevelConfig,
   options?: BotSearchOptions,
 ): ScoredMove | null {
-  const rootMoves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, options?.botId);
+  const rootMoves = orderRootMoves(getAllMovesForColor(state.board, state.turn), state, profile, resolveStylePersona(options));
   if (rootMoves.length === 0) return null;
 
   const plan = getHighLevelSearchPlan(state, level, profile, options);

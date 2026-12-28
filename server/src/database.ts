@@ -125,6 +125,17 @@ export {
 } from './database/friendStreaks';
 
 export {
+  getCampByOwner,
+  createCamp,
+  updateCampProfile,
+  recordCampBout,
+  listCampBouts,
+  type CampRecord,
+  type CampBoutRecord,
+  type StoredCampBoutReport,
+} from './database/camps';
+
+export {
   getStreakReminderRecord,
   setStreakReminderSettings,
   listStreakReminderCandidates,

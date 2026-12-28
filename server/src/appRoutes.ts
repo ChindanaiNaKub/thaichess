@@ -7,6 +7,7 @@ const STATIC_APP_PATHS = new Set([
   '/',
   '/local',
   '/bot',
+  '/camp',
   '/puzzles',
   '/puzzles/daily',
   '/puzzles/random',

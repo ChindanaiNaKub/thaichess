@@ -441,6 +441,40 @@ async function runSchemaMigration() {
       )
     `,
     `
+      CREATE TABLE IF NOT EXISTS camps (
+        id TEXT PRIMARY KEY,
+        owner_key TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        archetype TEXT NOT NULL,
+        aggression REAL NOT NULL,
+        caution REAL NOT NULL,
+        trickiness REAL NOT NULL,
+        rating INTEGER NOT NULL DEFAULT 760,
+        wins INTEGER NOT NULL DEFAULT 0,
+        losses INTEGER NOT NULL DEFAULT 0,
+        draws INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER DEFAULT (unixepoch()),
+        updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS camp_bouts (
+        id TEXT PRIMARY KEY,
+        camp_id TEXT NOT NULL,
+        game_id TEXT NOT NULL,
+        opponent_bot_id TEXT NOT NULL,
+        opponent_name TEXT NOT NULL,
+        opponent_level INTEGER NOT NULL,
+        opponent_rating INTEGER NOT NULL,
+        camp_side TEXT NOT NULL,
+        outcome TEXT NOT NULL,
+        rating_before INTEGER NOT NULL,
+        rating_after INTEGER NOT NULL,
+        report_json TEXT NOT NULL,
+        created_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
       CREATE TABLE IF NOT EXISTS game_positions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         game_id TEXT NOT NULL,
@@ -498,6 +532,8 @@ async function runSchemaMigration() {
     'CREATE INDEX IF NOT EXISTS idx_game_positions_hash ON game_positions(position_hash)',
     'CREATE INDEX IF NOT EXISTS idx_game_positions_game ON game_positions(game_id, ply)',
     'CREATE INDEX IF NOT EXISTS idx_game_positions_move ON game_positions(position_hash, move_uci)',
+    'CREATE INDEX IF NOT EXISTS idx_camps_owner_key ON camps(owner_key)',
+    'CREATE INDEX IF NOT EXISTS idx_camp_bouts_camp ON camp_bouts(camp_id, created_at DESC)',
   ];
 
   for (const statement of indexStatements) {

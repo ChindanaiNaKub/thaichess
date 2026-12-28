@@ -2,6 +2,7 @@ export const routes = {
   home: '/',
   local: '/local',
   bot: '/bot',
+  camp: '/camp',
   puzzles: '/puzzles',
   dailyPuzzle: '/puzzles/daily',
   puzzleRandom: '/puzzles/random',
