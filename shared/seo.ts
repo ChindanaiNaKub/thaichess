@@ -938,6 +938,16 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string, puzzles?: S
     };
   }
 
+  if (cleanPath === '/puzzles/daily') {
+    return {
+      title: 'Makruk Daily Puzzle | ThaiChess',
+      description: 'Solve the same Makruk puzzle as everyone else today and keep your daily streak going.',
+      path: '/puzzles/daily',
+      lang: 'en',
+      robots: 'noindex, follow',
+    };
+  }
+
   if (cleanPath === '/puzzles/streak') {
     return {
       title: 'Makruk Puzzle Streak | ThaiChess',

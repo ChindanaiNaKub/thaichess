@@ -20,7 +20,7 @@ export default function DailyStreakBadge({ className = '' }: DailyStreakBadgePro
   return (
     <button
       type="button"
-      onClick={() => { void navigate(routes.puzzleStreak); }}
+      onClick={() => { void navigate(routes.dailyPuzzle); }}
       data-testid="daily-streak-badge"
       aria-label={t('streak.badge_aria', { count: summary.currentStreak })}
       title={paused ? t('streak.badge_paused_hint', { count: summary.currentStreak }) : t('streak.badge_title', { count: summary.currentStreak })}

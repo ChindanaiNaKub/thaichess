@@ -8,6 +8,7 @@ import {
   summarizeDailyStreak,
   toLocalDayKey,
 } from '@shared/dailyStreak';
+import { getDailyPuzzleNumber, pickDailyPuzzleId } from '@shared/dailyPuzzle';
 
 describe('daily streak day helpers', () => {
   it('validates calendar day keys strictly', () => {
@@ -84,5 +85,32 @@ describe('summarizeDailyStreak', () => {
   it('recognises the milestone ladder', () => {
     expect(isDailyStreakMilestone(7)).toBe(true);
     expect(isDailyStreakMilestone(8)).toBe(false);
+  });
+});
+
+describe('daily puzzle selection', () => {
+  const pool = [11, 22, 33, 44, 55, 66, 77];
+
+  it('picks the same puzzle for the same day', () => {
+    expect(pickDailyPuzzleId('2026-12-28', pool)).toBe(pickDailyPuzzleId('2026-12-28', pool));
+  });
+
+  it('returns null for an invalid day or an empty pool', () => {
+    expect(pickDailyPuzzleId('not-a-day', pool)).toBeNull();
+    expect(pickDailyPuzzleId('2026-12-28', [])).toBeNull();
+  });
+
+  it('cycles through the pool across a stretch of days', () => {
+    const picks = new Set<string>();
+    for (let offset = 0; offset < 30; offset += 1) {
+      const day = addDaysToDayKey('2026-12-01', offset);
+      picks.add(String(pickDailyPuzzleId(day, pool)));
+    }
+    expect(picks.size).toBeGreaterThan(3);
+  });
+
+  it('numbers daily puzzles from January 1, 2026', () => {
+    expect(getDailyPuzzleNumber('2026-01-01')).toBe(1);
+    expect(getDailyPuzzleNumber('2026-12-28')).toBe(362);
   });
 });

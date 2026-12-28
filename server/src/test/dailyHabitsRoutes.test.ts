@@ -6,6 +6,8 @@ const databaseMocks = vi.hoisted(() => ({
   getDailyStreakRecord: vi.fn(),
   qualifyDailyStreak: vi.fn(),
   setDailyStreakHidden: vi.fn(),
+  markDailyPuzzleSolved: vi.fn(),
+  getDailyPuzzleCompletions: vi.fn(),
 }));
 
 const authMocks = vi.hoisted(() => ({
@@ -53,6 +55,8 @@ describe('daily habits routes', () => {
       hidden: true,
       updatedAt: 0,
     });
+    databaseMocks.markDailyPuzzleSolved.mockResolvedValue({ alreadyCompleted: false });
+    databaseMocks.getDailyPuzzleCompletions.mockResolvedValue([]);
 
     const app = express();
     app.use(express.json());
@@ -133,5 +137,30 @@ describe('daily habits routes', () => {
     expect(response.status).toBe(200);
     expect(databaseMocks.setDailyStreakHidden).toHaveBeenCalledWith('user-1', true);
     expect(await response.json()).toEqual({ ok: true, hidden: true });
+  });
+
+  it('records a daily puzzle completion and returns the updated streak', async () => {
+    const response = await fetch(`${baseUrl}/api/daily-puzzle/complete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ day: '2026-12-28', puzzleId: 42 }),
+    });
+    expect(response.status).toBe(200);
+    expect(databaseMocks.markDailyPuzzleSolved).toHaveBeenCalledWith('user-1', '2026-12-28', 42);
+    expect(databaseMocks.qualifyDailyStreak).toHaveBeenCalledWith('user-1', '2026-12-28');
+    expect(await response.json()).toMatchObject({
+      ok: true,
+      alreadyCompleted: false,
+      streak: { currentStreak: 5, qualifiedToday: true },
+    });
+  });
+
+  it('defaults the completion window to the last seven days and enforces widening limits', async () => {
+    const response = await fetch(`${baseUrl}/api/daily-puzzle/completions?to=2026-12-28`);
+    expect(response.status).toBe(200);
+    expect(databaseMocks.getDailyPuzzleCompletions).toHaveBeenCalledWith('user-1', '2026-12-22', '2026-12-28');
+
+    const tooWide = await fetch(`${baseUrl}/api/daily-puzzle/completions?from=2026-01-01&to=2026-12-28`);
+    expect(tooWide.status).toBe(400);
   });
 });

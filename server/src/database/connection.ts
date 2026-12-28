@@ -382,6 +382,15 @@ async function runSchemaMigration() {
       )
     `,
     `
+      CREATE TABLE IF NOT EXISTS daily_puzzle_completions (
+        user_id TEXT NOT NULL,
+        day TEXT NOT NULL,
+        puzzle_id INTEGER NOT NULL,
+        created_at INTEGER DEFAULT (unixepoch()),
+        PRIMARY KEY (user_id, day)
+      )
+    `,
+    `
       CREATE TABLE IF NOT EXISTS login_codes (
         id TEXT PRIMARY KEY,
         email TEXT NOT NULL,
@@ -455,6 +464,7 @@ async function runSchemaMigration() {
     'CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at)',
     'CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id)',
     'CREATE INDEX IF NOT EXISTS idx_puzzle_progress_user_id ON puzzle_progress(user_id, completed_at DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_daily_puzzle_completions_user_day ON daily_puzzle_completions(user_id, day DESC)',
     'CREATE INDEX IF NOT EXISTS idx_login_codes_email ON login_codes(email)',
     'CREATE INDEX IF NOT EXISTS idx_login_codes_expires_at ON login_codes(expires_at)',
     'CREATE INDEX IF NOT EXISTS idx_game_analyses_game_id ON game_analyses(game_id, updated_at DESC)',

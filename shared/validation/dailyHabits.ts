@@ -15,3 +15,8 @@ export const QualifyDailyStreakSchema = z.object({
 export const DailyStreakVisibilitySchema = z.object({
   hidden: z.boolean(),
 });
+
+export const DailyPuzzleCompleteSchema = z.object({
+  day: DailyStreakDaySchema,
+  puzzleId: z.number().int().positive(),
+});
