@@ -29,14 +29,18 @@ import { getCanonicalRedirectUrl } from './urlCanonicalization';
 import { getLegacyRedirectPath } from './legacyRedirects';
 import { createAnalysisRouter } from './routes/analysis';
 import { createAuthRouter } from './routes/auth';
+import { createAwardsRouter } from './routes/awards';
 import { createClientTelemetryRouter } from './routes/clientTelemetry';
+import { createDailyHabitsRouter } from './routes/dailyHabits';
 import { createFairPlayRouter } from './routes/fairPlay';
 import { createFeedbackRouter } from './routes/feedback';
+import { createFriendStreaksRouter } from './routes/friendStreaks';
 import { createGamesRouter } from './routes/games';
 import { createLeaderboardRouter } from './routes/leaderboard';
 import { createPuzzlesRouter } from './routes/puzzles';
 import { createSeoRouter } from './routes/seo';
 import { createSpaRouter } from './routes/spa';
+import { startStreakReminderJob } from './streakReminderJob';
 import { findWorkspaceRoot } from './workspaceRoot';
 
 const app = express();
@@ -390,6 +394,9 @@ app.use(createLeaderboardRouter({
 app.use(createAuthRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createFairPlayRouter({ gameManager, requireTrustedWriteOriginMiddleware }));
 app.use(createPuzzlesRouter({ requireTrustedWriteOriginMiddleware }));
+app.use(createDailyHabitsRouter({ requireTrustedWriteOriginMiddleware }));
+app.use(createAwardsRouter());
+app.use(createFriendStreaksRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createClientTelemetryRouter({ monitoring }));
 app.use(createFeedbackRouter({ requireTrustedWriteOriginMiddleware }));
 
@@ -521,6 +528,7 @@ async function startServer() {
     startupState = 'ready';
     startupError = null;
     void warmUpReviewEngine();
+    startStreakReminderJob();
     logInfo('server_ready', {
       port: normalizedPort,
       host: HOST || '0.0.0.0',

@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PieceColor, RatingChangeSummary } from '@shared/types';
 import { useTranslation } from '../lib/i18n';
+import { useQualifyDailyActivity } from '../lib/dailyStreak';
 import { GameOverOutcomeMark } from './GameOverOutcomeMark';
 import {
   getGameOverReasonText,
@@ -51,7 +52,15 @@ export default function GameOverPanel({
   moreExtrasOnly = false,
 }: GameOverPanelProps) {
   const { t } = useTranslation();
+  const qualifyDailyActivity = useQualifyDailyActivity();
+  const qualifiedRef = useRef(false);
   const [moreOpen, setMoreOpen] = useState(false);
+
+  useEffect(() => {
+    if (qualifiedRef.current) return;
+    qualifiedRef.current = true;
+    void qualifyDailyActivity('game');
+  }, [qualifyDailyActivity]);
   const isDraw = !winner;
   const celebratory = isGameOverCelebratory(winner, playerColor);
   const playerRatingDelta = playerColor === 'white'

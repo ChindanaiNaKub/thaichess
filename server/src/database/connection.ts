@@ -372,6 +372,49 @@ async function runSchemaMigration() {
       )
     `,
     `
+      CREATE TABLE IF NOT EXISTS daily_streak (
+        user_id TEXT PRIMARY KEY,
+        current_streak INTEGER NOT NULL DEFAULT 0,
+        longest_streak INTEGER NOT NULL DEFAULT 0,
+        last_day TEXT,
+        hidden INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS daily_puzzle_completions (
+        user_id TEXT NOT NULL,
+        day TEXT NOT NULL,
+        puzzle_id INTEGER NOT NULL,
+        created_at INTEGER DEFAULT (unixepoch()),
+        PRIMARY KEY (user_id, day)
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS friend_streaks (
+        id TEXT PRIMARY KEY,
+        invite_code TEXT NOT NULL UNIQUE,
+        creator_user_id TEXT NOT NULL,
+        partner_user_id TEXT,
+        current_streak INTEGER NOT NULL DEFAULT 0,
+        longest_streak INTEGER NOT NULL DEFAULT 0,
+        last_day TEXT,
+        created_at INTEGER DEFAULT (unixepoch()),
+        accepted_at INTEGER,
+        updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS streak_reminders (
+        user_id TEXT PRIMARY KEY,
+        enabled INTEGER NOT NULL DEFAULT 0,
+        hour INTEGER NOT NULL DEFAULT 19,
+        timezone_offset_minutes INTEGER NOT NULL DEFAULT 420,
+        last_sent_day TEXT,
+        updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
       CREATE TABLE IF NOT EXISTS login_codes (
         id TEXT PRIMARY KEY,
         email TEXT NOT NULL,
@@ -445,6 +488,9 @@ async function runSchemaMigration() {
     'CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at)',
     'CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id)',
     'CREATE INDEX IF NOT EXISTS idx_puzzle_progress_user_id ON puzzle_progress(user_id, completed_at DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_daily_puzzle_completions_user_day ON daily_puzzle_completions(user_id, day DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_friend_streaks_creator ON friend_streaks(creator_user_id)',
+    'CREATE INDEX IF NOT EXISTS idx_friend_streaks_partner ON friend_streaks(partner_user_id)',
     'CREATE INDEX IF NOT EXISTS idx_login_codes_email ON login_codes(email)',
     'CREATE INDEX IF NOT EXISTS idx_login_codes_expires_at ON login_codes(expires_at)',
     'CREATE INDEX IF NOT EXISTS idx_game_analyses_game_id ON game_analyses(game_id, updated_at DESC)',

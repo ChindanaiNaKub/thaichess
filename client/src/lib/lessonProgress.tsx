@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { MAKRUK_LESSONS, getLessonById, type MakrukLesson } from './lessons';
+import { qualifyDailyActivity } from './dailyStreak';
 
 const LESSON_PROGRESS_STORAGE_KEY = 'makrukLessonProgressGuest';
 
@@ -125,6 +126,7 @@ export function LessonProgressProvider({ children }: { children: ReactNode }) {
         lastVisitedAt: timestamp,
       });
     });
+    void qualifyDailyActivity('lesson');
   }, []);
 
   const completedLessonIds = useMemo(

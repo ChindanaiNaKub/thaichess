@@ -100,3 +100,36 @@ export {
   mergeCompletedPuzzles,
   type PuzzleProgressRecord,
 } from './database/puzzleProgress';
+
+export {
+  getDailyStreakRecord,
+  qualifyDailyStreak,
+  setDailyStreakHidden,
+  markDailyPuzzleSolved,
+  getDailyPuzzleCompletions,
+  type DailyStreakRecord,
+  type DailyPuzzleCompletion,
+} from './database/dailyHabits';
+
+export { getAwardStats } from './database/awards';
+
+export {
+  createFriendStreakInvite,
+  getFriendStreakByInviteCode,
+  acceptFriendStreakInvite,
+  listFriendStreaksForUser,
+  getFriendStreakById,
+  advanceFriendStreaksForUser,
+  type FriendStreakRecord,
+  type AcceptFriendStreakResult,
+} from './database/friendStreaks';
+
+export {
+  getStreakReminderRecord,
+  setStreakReminderSettings,
+  listStreakReminderCandidates,
+  markStreakReminderSent,
+  getDefaultStreakReminderSettings,
+  type StreakReminderRecord,
+  type StreakReminderCandidate,
+} from './database/streakReminders';

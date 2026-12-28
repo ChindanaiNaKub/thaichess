@@ -6,6 +6,7 @@ import { routes } from '../lib/routes';
 import { usePrefetchQueries } from '../hooks/usePrefetchQueries';
 import PieceSVG from './PieceSVG';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
+import DailyStreakBadge from './DailyStreakBadge';
 
 type NavKey = 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools';
 
@@ -127,6 +128,7 @@ function MobileMenuSection({
                 >
                   {user.username || user.email.split('@')[0]}
                 </button>
+                <DailyStreakBadge className="h-9 justify-center px-3 text-sm" />
               </>
             ) : (
               <button
@@ -254,6 +256,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                 {puzzleMenuOpen && (
                   <div className="absolute left-0 top-full z-50 min-w-[200px] pt-2">
                     <div className="overflow-hidden rounded-xl border border-border bg-surface-alt shadow-xl">
+                      {dropdownMenuItem('daily', routes.dailyPuzzle, t('nav.puzzles_daily'))}
                       {dropdownMenuItem('practice', routes.puzzles, t('nav.puzzles_practice'))}
                       {dropdownMenuItem('random', routes.puzzleRandom, t('nav.puzzles_random'))}
                       {dropdownMenuItem('streak', routes.puzzleStreak, t('nav.puzzles_streak'))}
@@ -305,6 +308,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                   >
                     {user.username || user.email.split('@')[0]}
                   </button>
+                  <DailyStreakBadge className="h-7 px-2" />
                 </>
               ) : (
                 <button type="button"
