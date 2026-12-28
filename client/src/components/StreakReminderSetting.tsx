@@ -46,38 +46,43 @@ export default function StreakReminderSetting() {
   if (!settings) return null;
 
   return (
-    <section className="space-y-3 border-t border-border pt-8" data-testid="streak-reminder-setting">
-      <h2 className="text-xl font-bold text-text-bright">{t('account.reminder_title')}</h2>
-      <p className="max-w-2xl text-sm leading-6 text-text-dim">{t('account.reminder_desc')}</p>
-      <label className="flex cursor-pointer items-center gap-2 text-sm text-text-bright">
-        <input
-          type="checkbox"
-          checked={settings.enabled}
-          onChange={(event) => {
-            void save({ ...settings, enabled: event.target.checked });
-          }}
-        />
-        {t('account.reminder_enable')}
-      </label>
-      {settings.enabled ? (
-        <label className="flex items-center gap-2 text-sm text-text-dim">
-          {t('account.reminder_time_label')}
-          <select
-            value={settings.hour}
+    <div className="space-y-3" data-testid="streak-reminder-setting">
+      <div>
+        <h3 className="text-base font-semibold text-text-bright">{t('account.reminder_title')}</h3>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-text-dim">{t('account.reminder_desc')}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm text-text-bright">
+          <input
+            type="checkbox"
+            className="ui-checkbox mt-0.5"
+            checked={settings.enabled}
             onChange={(event) => {
-              void save({ ...settings, hour: Number(event.target.value) });
+              void save({ ...settings, enabled: event.target.checked });
             }}
-            className="rounded-lg border border-border bg-surface px-2 py-1 text-sm text-text-bright"
-          >
-            {Array.from({ length: 24 }, (_, hour) => (
-              <option key={hour} value={hour}>
-                {String(hour).padStart(2, '0')}:00
-              </option>
-            ))}
-          </select>
+          />
+          {t('account.reminder_enable')}
         </label>
-      ) : null}
-      {saved ? <p className="text-xs text-text-dim">{t('account.reminder_saved')}</p> : null}
-    </section>
+        {settings.enabled ? (
+          <label className="flex items-center gap-2 text-sm text-text-dim">
+            {t('account.reminder_time_label')}
+            <select
+              value={settings.hour}
+              onChange={(event) => {
+                void save({ ...settings, hour: Number(event.target.value) });
+              }}
+              className="ui-input w-auto px-3 py-1.5"
+            >
+              {Array.from({ length: 24 }, (_, hour) => (
+                <option key={hour} value={hour}>
+                  {String(hour).padStart(2, '0')}:00
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+      </div>
+      {saved ? <p role="status" className="text-xs text-success">{t('account.reminder_saved')}</p> : null}
+    </div>
   );
 }
