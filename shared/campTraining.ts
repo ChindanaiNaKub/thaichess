@@ -25,7 +25,7 @@ export interface CampSpecializationDefinition {
 export const CAMP_SPECIALIZATIONS: readonly CampSpecializationDefinition[] = [
   {
     id: 'opening',
-    unlockCost: 50,
+    unlockCost: 35,
     effects: {
       development: 0.35,
       endgame: -0.15,
@@ -40,7 +40,7 @@ export const CAMP_SPECIALIZATIONS: readonly CampSpecializationDefinition[] = [
   },
   {
     id: 'endgame',
-    unlockCost: 70,
+    unlockCost: 55,
     effects: {
       development: -0.2,
       endgame: 0.5,
@@ -55,7 +55,7 @@ export const CAMP_SPECIALIZATIONS: readonly CampSpecializationDefinition[] = [
   },
   {
     id: 'tactics',
-    unlockCost: 60,
+    unlockCost: 45,
     effects: {
       development: 0.05,
       endgame: 0,
@@ -77,9 +77,9 @@ export interface CampTrainingGainInput {
   mode: 'sparring' | 'league' | 'daily';
 }
 
-export const CAMP_TRAINING_WIN_GAIN = 10;
-export const CAMP_TRAINING_DRAW_GAIN = 6;
-export const CAMP_TRAINING_LOSS_GAIN = 3;
+export const CAMP_TRAINING_WIN_GAIN = 12;
+export const CAMP_TRAINING_DRAW_GAIN = 7;
+export const CAMP_TRAINING_LOSS_GAIN = 4;
 
 export function isCampSpecializationId(value: unknown): value is CampSpecializationId {
   return typeof value === 'string' && (CAMP_SPECIALIZATION_IDS as readonly string[]).includes(value);
