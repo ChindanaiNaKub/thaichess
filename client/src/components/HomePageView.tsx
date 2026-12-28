@@ -7,6 +7,7 @@ import Footer from './Footer';
 import { HomeHeroSection } from './HomeHeroSection';
 import { HomeLiveSection } from './HomeLiveSection';
 import { HomeLearnSection } from './HomeLearnSection';
+import { HomeCampSection } from './HomeCampSection';
 import type { HomeLiveSectionProps } from './HomeLiveSection';
 
 export interface HomePageViewProps {
@@ -94,6 +95,7 @@ export function HomePageView({
             showDeferredContent={showDeferredContent}
             deferredContentRef={deferredContentRef}
           />
+          <HomeCampSection navigate={navigate} />
           <HomeLearnSection learnCards={learnCards} />
         </div>
       </main>

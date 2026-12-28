@@ -28,6 +28,12 @@ import {
   type CampStyle,
 } from '@shared/campMode';
 
+const CAMP_HOW_STEPS = [
+  { titleKey: 'camp.how_step1_title', descKey: 'camp.how_step1_desc' },
+  { titleKey: 'camp.how_step2_title', descKey: 'camp.how_step2_desc' },
+  { titleKey: 'camp.how_step3_title', descKey: 'camp.how_step3_desc' },
+];
+
 function CampForm({
   initial,
   saving,
@@ -376,7 +382,23 @@ export default function CampPage() {
             </button>
           </div>
         ) : !camp ? (
-          <CampForm saving={saveCamp.isPending} onSave={handleSave} />
+          <div className="space-y-4">
+            <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5">
+              <h2 className="text-base font-bold text-text-bright">{t('camp.how_title')}</h2>
+              <ol className="mt-3 grid gap-2 sm:grid-cols-3">
+                {CAMP_HOW_STEPS.map((step, index) => (
+                  <li key={step.titleKey} className="rounded-lg border border-border bg-surface px-3 py-2.5">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md border border-border bg-surface-alt font-display text-[11px] font-bold text-text-bright">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span className="mt-2 block text-sm font-semibold text-text-bright">{t(step.titleKey)}</span>
+                    <span className="mt-0.5 block text-xs leading-5 text-text-dim">{t(step.descKey)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <CampForm saving={saveCamp.isPending} onSave={handleSave} />
+          </div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
             <div className="space-y-4">

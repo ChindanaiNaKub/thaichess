@@ -1799,6 +1799,25 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'camp.profile_not_found': 'This camp could not be found.',
   'camp.profile_bouts': 'Recent bouts',
   'camp.profile_empty_bouts': 'No bouts recorded yet.',
+  'home.camp_eyebrow': 'Manager mode',
+  'home.camp_title': 'AI Camp — coach your own Makruk bot',
+  'home.camp_desc': 'Don\'t want to move the pieces yourself? Pick a fighting style, let your bot play, and climb the weekly league.',
+  'home.camp_cta': 'Open AI Camp',
+  'home.camp_step1_title': 'Found a camp',
+  'home.camp_step1_desc': 'Choose Mat, Tae, Khao or Fimeu and tune your bot\'s aggression, caution and trickiness.',
+  'home.camp_step2_title': 'Spar and scout',
+  'home.camp_step2_desc': 'Watch the replay, read the match report, and scout rival camps before you face them.',
+  'home.camp_step3_title': 'Climb the league',
+  'home.camp_step3_desc': 'Play your weekly fixtures and climb the division standings.',
+  'camp.how_title': 'How AI Camp works',
+  'camp.how_step1_title': 'Shape your bot',
+  'camp.how_step1_desc': 'Pick an archetype and tune the style sliders. Your bot plays every move by that style.',
+  'camp.how_step2_title': 'Send it out',
+  'camp.how_step2_desc': 'Spar house bots or league rivals — the bout is simulated and saved as a replay.',
+  'camp.how_step3_title': 'Read the report',
+  'camp.how_step3_desc': 'See what worked, tweak the style, and queue up the next bout.',
+  'camp.draw_note': 'A draw is normal in Makruk — many endgames end by the counting rule.',
 };
+
 
 

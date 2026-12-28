@@ -167,6 +167,10 @@ export default function CampBoutReport({ bout, campName }: { bout: CampBoutDto; 
         {t('camp.report_plies', { count: report.moveCount })}
       </p>
 
+      {report.outcome === 'draw' && (
+        <p className="text-xs text-text-dim">{t('camp.draw_note')}</p>
+      )}
+
       <div className="text-sm text-text-bright">
         <p className="font-semibold mb-1">{t('camp.turning_point_title')}</p>
         {turningPoint && turningPointSide ? (
