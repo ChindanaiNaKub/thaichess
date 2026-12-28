@@ -19,6 +19,7 @@ import {
   ARCHETYPE_ACCENT,
   ARCHETYPE_NAME_KEY,
   ARCHETYPE_TAGLINE_KEY,
+  campOutcomeLabelKey,
   formatStyleValue,
 } from '../lib/campUi';
 import {
@@ -309,6 +310,120 @@ function LeagueSection({
   );
 }
 
+function CampHowItWorks() {
+  const { t } = useTranslation();
+  return (
+    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5">
+      <h2 className="text-base font-bold text-text-bright">{t('camp.how_title')}</h2>
+      <ol className="mt-3 grid gap-2 sm:grid-cols-3">
+        {CAMP_HOW_STEPS.map((step, index) => (
+          <li key={step.titleKey} className="rounded-lg border border-border bg-surface px-3 py-2.5">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-border bg-surface-alt font-display text-[11px] font-bold text-text-bright">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <span className="mt-2 block text-sm font-semibold text-text-bright">{t(step.titleKey)}</span>
+            <span className="mt-0.5 block text-xs leading-5 text-text-dim">{t(step.descKey)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function CampStatusCard({ camp, onEdit }: { camp: CampDto; onEdit: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="rounded-card border border-border bg-surface-alt/80 p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base font-bold text-text-bright truncate">{camp.name}</h2>
+        <span className={`shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-bold ${ARCHETYPE_ACCENT[camp.archetype]}`}>
+          {t(ARCHETYPE_NAME_KEY[camp.archetype])}
+        </span>
+      </div>
+      <div className="grid grid-cols-3 gap-2 text-center">
+        <div>
+          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stats_rating')}</p>
+          <p className="text-sm font-bold text-text-bright">{camp.rating}</p>
+        </div>
+        <div>
+          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stats_level')}</p>
+          <p className="text-sm font-bold text-text-bright">{camp.level}</p>
+        </div>
+        <div>
+          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stats_record')}</p>
+          <p className="text-sm font-bold text-text-bright">
+            {t('camp.record_value', { wins: camp.wins, losses: camp.losses, draws: camp.draws })}
+          </p>
+        </div>
+      </div>
+      <p className="text-xs text-text-dim">
+        {t('camp.division_value', { division: camp.division })}
+      </p>
+      <div className="pt-2 border-t border-border">
+        <p className="text-xs font-semibold text-text-bright mb-1">{t('camp.style_title')}</p>
+        <p className="text-xs text-text-dim">
+          {t('camp.style_summary', {
+            aggression: formatStyleValue(camp.style.aggression),
+            caution: formatStyleValue(camp.style.caution),
+            trickiness: formatStyleValue(camp.style.trickiness),
+          })}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-bright hover:bg-surface-hover transition-colors"
+      >
+        {t('camp.edit_style')}
+      </button>
+    </div>
+  );
+}
+
+function BoutHistoryList({
+  bouts,
+  selectedBoutId,
+  onSelect,
+}: {
+  bouts: CampBoutDto[];
+  selectedBoutId: string | null;
+  onSelect: (boutId: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-2">
+      <h2 className="text-base font-bold text-text-bright">{t('camp.recent_title')}</h2>
+      {bouts.length === 0 ? (
+        <p className="text-sm text-text-dim">{t('camp.recent_empty')}</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {bouts.map((bout) => (
+            <li key={bout.id}>
+              <button
+                type="button"
+                onClick={() => onSelect(bout.id)}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+                  selectedBoutId === bout.id
+                    ? 'border-primary/40 bg-primary/10'
+                    : 'border-border bg-surface hover:bg-surface-hover'
+                }`}
+              >
+                <span className="truncate text-text-bright">
+                  <span className="font-semibold">{t(campOutcomeLabelKey(bout.outcome))}</span>
+                  {' '}{t('camp.vs_opponent', { opponent: bout.opponentName })}
+                </span>
+                <span className="shrink-0 text-xs text-text-dim">
+                  {`${bout.ratingBefore} → ${bout.ratingAfter}`}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function CampPage() {
   const { t } = useTranslation();
   const { data, isLoading, isError } = useCampQuery();
@@ -383,71 +498,13 @@ export default function CampPage() {
           </div>
         ) : !camp ? (
           <div className="space-y-4">
-            <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5">
-              <h2 className="text-base font-bold text-text-bright">{t('camp.how_title')}</h2>
-              <ol className="mt-3 grid gap-2 sm:grid-cols-3">
-                {CAMP_HOW_STEPS.map((step, index) => (
-                  <li key={step.titleKey} className="rounded-lg border border-border bg-surface px-3 py-2.5">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md border border-border bg-surface-alt font-display text-[11px] font-bold text-text-bright">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span className="mt-2 block text-sm font-semibold text-text-bright">{t(step.titleKey)}</span>
-                    <span className="mt-0.5 block text-xs leading-5 text-text-dim">{t(step.descKey)}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <CampHowItWorks />
             <CampForm saving={saveCamp.isPending} onSave={handleSave} />
           </div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
             <div className="space-y-4">
-              <div className="rounded-card border border-border bg-surface-alt/80 p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-bold text-text-bright truncate">{camp.name}</h2>
-                  <span className={`shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-bold ${ARCHETYPE_ACCENT[camp.archetype]}`}>
-                    {t(ARCHETYPE_NAME_KEY[camp.archetype])}
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stats_rating')}</p>
-                    <p className="text-sm font-bold text-text-bright">{camp.rating}</p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stats_level')}</p>
-                    <p className="text-sm font-bold text-text-bright">{camp.level}</p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stats_record')}</p>
-                    <p className="text-sm font-bold text-text-bright">
-                      {t('camp.record_value', { wins: camp.wins, losses: camp.losses, draws: camp.draws })}
-                    </p>
-                  </div>
-                </div>
-                <p className="text-xs text-text-dim">
-                  {t('camp.division_value', { division: camp.division })}
-                </p>
-                <div className="pt-2 border-t border-border">
-                  <p className="text-xs font-semibold text-text-bright mb-1">{t('camp.style_title')}</p>
-                  <p className="text-xs text-text-dim">
-                    {t('camp.style_summary', {
-                      aggression: formatStyleValue(camp.style.aggression),
-                      caution: formatStyleValue(camp.style.caution),
-                      trickiness: formatStyleValue(camp.style.trickiness),
-                    })}
-                  </p>
-                </div>
-                {!editing && (
-                  <button
-                    type="button"
-                    onClick={() => setEditing(true)}
-                    className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-bright hover:bg-surface-hover transition-colors"
-                  >
-                    {t('camp.edit_style')}
-                  </button>
-                )}
-              </div>
+              <CampStatusCard camp={camp} onEdit={() => setEditing(true)} />
 
               {editing && (
                 <CampForm
@@ -496,38 +553,7 @@ export default function CampPage() {
                 </div>
               </div>
 
-              <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-2">
-                <h2 className="text-base font-bold text-text-bright">{t('camp.recent_title')}</h2>
-                {bouts.length === 0 ? (
-                  <p className="text-sm text-text-dim">{t('camp.recent_empty')}</p>
-                ) : (
-                  <ul className="space-y-1.5">
-                    {bouts.map((bout: CampBoutDto) => (
-                      <li key={bout.id}>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedBoutId(bout.id)}
-                          className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-                            selectedBout?.id === bout.id
-                              ? 'border-primary/40 bg-primary/10'
-                              : 'border-border bg-surface hover:bg-surface-hover'
-                          }`}
-                        >
-                          <span className="truncate text-text-bright">
-                            <span className="font-semibold">
-                              {bout.outcome === 'win' ? t('camp.bout_win') : bout.outcome === 'loss' ? t('camp.bout_loss') : t('camp.bout_draw')}
-                            </span>
-                            {' '}{t('camp.vs_opponent', { opponent: bout.opponentName })}
-                          </span>
-                          <span className="shrink-0 text-xs text-text-dim">
-                            {`${bout.ratingBefore} → ${bout.ratingAfter}`}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <BoutHistoryList bouts={bouts} selectedBoutId={selectedBout?.id ?? null} onSelect={setSelectedBoutId} />
             </div>
           </div>
         )}

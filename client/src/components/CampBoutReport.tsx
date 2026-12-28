@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Board from './Board';
 import { useTranslation } from '../lib/i18n';
 import type { CampBoutDto } from '../queries/camp';
+import type { CampBoutTurningPoint } from '@shared/campBout';
+import { campOutcomeLabelKey, campOutcomeTone, formatRatingDelta } from '../lib/campUi';
 import { createInitialGameState, makeMove } from '@shared/engine';
 import type { GameState, Move, PieceColor } from '@shared/types';
 
@@ -102,25 +104,42 @@ function CampReplay({ moves, campSide }: { moves: Move[]; campSide: PieceColor }
   );
 }
 
+function ReportStat({ label, campValue, opponentValue }: { label: string; campValue: number; opponentValue: number }) {
+  return (
+    <div className="rounded-lg border border-border bg-surface px-2 py-2">
+      <p className="text-[11px] uppercase tracking-wide text-text-dim">{label}</p>
+      <p className="text-sm font-bold text-text-bright">
+        {campValue} <span className="text-text-dim">–</span> {opponentValue}
+      </p>
+    </div>
+  );
+}
+
+function TurningPointNote({
+  turningPoint,
+  campName,
+  opponentName,
+}: {
+  turningPoint: CampBoutTurningPoint | null;
+  campName: string;
+  opponentName: string;
+}) {
+  const { t } = useTranslation();
+  if (!turningPoint) {
+    return <p className="text-text-dim">{t('camp.turning_point_none')}</p>;
+  }
+  const side = turningPoint.side === 'camp' ? campName : opponentName;
+  const key = turningPoint.capturedType ? 'camp.turning_point_capture' : 'camp.turning_point_swing';
+  return (
+    <p className="text-text-dim">
+      {t(key, { ply: turningPoint.ply, side })}
+    </p>
+  );
+}
+
 export default function CampBoutReport({ bout, campName }: { bout: CampBoutDto; campName: string }) {
   const { t } = useTranslation();
   const { report } = bout;
-  const outcomeTone = report.outcome === 'win'
-    ? 'border-primary/40 bg-primary/10 text-primary-light'
-    : report.outcome === 'loss'
-      ? 'border-danger/40 bg-danger/10 text-danger'
-      : 'border-border bg-surface text-text-dim';
-  const outcomeLabel = report.outcome === 'win'
-    ? t('camp.bout_win')
-    : report.outcome === 'loss'
-      ? t('camp.bout_loss')
-      : t('camp.bout_draw');
-  const ratingDelta = bout.ratingAfter - bout.ratingBefore;
-  const ratingDeltaLabel = `${ratingDelta >= 0 ? '+' : ''}${ratingDelta}`;
-  const turningPoint = report.turningPoint;
-  const turningPointSide = turningPoint
-    ? turningPoint.side === 'camp' ? campName : bout.opponentName
-    : null;
 
   return (
     <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-4">
@@ -137,30 +156,19 @@ export default function CampBoutReport({ bout, campName }: { bout: CampBoutDto; 
               {t('camp.league_badge')}
             </span>
           )}
-          <span className={`px-3 py-1 rounded-full border text-xs font-bold ${outcomeTone}`}>{outcomeLabel}</span>
-          <span className="text-xs text-text-dim">{t('camp.rating_shift', { delta: ratingDeltaLabel })}</span>
+          <span className={`px-3 py-1 rounded-full border text-xs font-bold ${campOutcomeTone(report.outcome)}`}>
+            {t(campOutcomeLabelKey(report.outcome))}
+          </span>
+          <span className="text-xs text-text-dim">
+            {t('camp.rating_shift', { delta: formatRatingDelta(bout.ratingBefore, bout.ratingAfter) })}
+          </span>
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-lg border border-border bg-surface px-2 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stat_captures')}</p>
-          <p className="text-sm font-bold text-text-bright">
-            {report.campStats.captures} <span className="text-text-dim">–</span> {report.opponentStats.captures}
-          </p>
-        </div>
-        <div className="rounded-lg border border-border bg-surface px-2 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stat_checks')}</p>
-          <p className="text-sm font-bold text-text-bright">
-            {report.campStats.checks} <span className="text-text-dim">–</span> {report.opponentStats.checks}
-          </p>
-        </div>
-        <div className="rounded-lg border border-border bg-surface px-2 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stat_peak_lead')}</p>
-          <p className="text-sm font-bold text-text-bright">
-            {report.campStats.maxMaterialLead} <span className="text-text-dim">–</span> {report.opponentStats.maxMaterialLead}
-          </p>
-        </div>
+        <ReportStat label={t('camp.stat_captures')} campValue={report.campStats.captures} opponentValue={report.opponentStats.captures} />
+        <ReportStat label={t('camp.stat_checks')} campValue={report.campStats.checks} opponentValue={report.opponentStats.checks} />
+        <ReportStat label={t('camp.stat_peak_lead')} campValue={report.campStats.maxMaterialLead} opponentValue={report.opponentStats.maxMaterialLead} />
       </div>
 
       <p className="text-xs text-text-dim">
@@ -173,15 +181,7 @@ export default function CampBoutReport({ bout, campName }: { bout: CampBoutDto; 
 
       <div className="text-sm text-text-bright">
         <p className="font-semibold mb-1">{t('camp.turning_point_title')}</p>
-        {turningPoint && turningPointSide ? (
-          <p className="text-text-dim">
-            {turningPoint.capturedType
-              ? t('camp.turning_point_capture', { ply: turningPoint.ply, side: turningPointSide })
-              : t('camp.turning_point_swing', { ply: turningPoint.ply, side: turningPointSide })}
-          </p>
-        ) : (
-          <p className="text-text-dim">{t('camp.turning_point_none')}</p>
-        )}
+        <TurningPointNote turningPoint={report.turningPoint} campName={campName} opponentName={bout.opponentName} />
       </div>
 
       {report.moves.length > 0 && (

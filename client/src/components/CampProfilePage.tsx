@@ -9,6 +9,7 @@ import {
   ARCHETYPE_ACCENT,
   ARCHETYPE_NAME_KEY,
   ARCHETYPE_TAGLINE_KEY,
+  campOutcomeLabelKey,
   formatStyleValue,
 } from '../lib/campUi';
 
@@ -104,9 +105,7 @@ export default function CampProfilePage({ campId }: { campId: string }) {
                         }`}
                       >
                         <span className="truncate text-text-bright">
-                          <span className="font-semibold">
-                            {bout.outcome === 'win' ? t('camp.bout_win') : bout.outcome === 'loss' ? t('camp.bout_loss') : t('camp.bout_draw')}
-                          </span>
+                          <span className="font-semibold">{t(campOutcomeLabelKey(bout.outcome))}</span>
                           {' '}{t('camp.vs_opponent', { opponent: bout.opponentName })}
                         </span>
                         <span className="shrink-0 text-xs text-text-dim">{bout.ratingAfter}</span>
