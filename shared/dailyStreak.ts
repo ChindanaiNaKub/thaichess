@@ -54,12 +54,10 @@ export interface DailyStreakSummary {
   nextMilestone: number | null;
 }
 
-export interface DailyStreakRecordLike {
-  currentStreak: number;
-  longestStreak: number;
-  lastDay: string | null;
-  hidden: boolean;
-}
+export type DailyStreakRecordLike = Pick<
+  DailyStreakSummary,
+  'currentStreak' | 'longestStreak' | 'lastDay' | 'hidden'
+>;
 
 export function summarizeDailyStreak(
   record: DailyStreakRecordLike | null,

@@ -1,13 +1,7 @@
 import type { PrivateGameColorPreference } from '@shared/types';
+import type { TimePreset } from './quickPlayTimePresets';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from '../lib/i18n';
-
-type TimePreset = {
-  label: string;
-  nameKey: string;
-  initial: number;
-  increment: number;
-};
 
 const FEATURED_TIME_LABELS = new Set(['3+0', '5+0', '10+0', '15+10']);
 

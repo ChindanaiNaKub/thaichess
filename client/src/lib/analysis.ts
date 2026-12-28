@@ -1,5 +1,5 @@
-import type { GameAnalysis } from '@shared/analysis';
-import type { GameState, Move } from '@shared/types';
+import type { GameAnalysis, GameAnalysisRequest } from '@shared/analysis';
+import type { Move } from '@shared/types';
 import {
   serializeAnalysisPosition,
   type AnalysisPositionSnapshot,
@@ -7,13 +7,6 @@ import {
   type BotMoveResult,
   type PositionAnalysisResult,
 } from '@shared/engineAdapter';
-
-interface AnalyzeGameRequest {
-  analysisId?: string | null;
-  moves: Move[];
-  depth?: number;
-  movetimeMs?: number;
-}
 
 export interface InlineAnalysisPayload {
   source: AnalysisSource;
@@ -67,7 +60,7 @@ export function writeInlineAnalysisPayload(payload: InlineAnalysisPayload): stri
   }
 }
 
-export async function requestGameAnalysis({ analysisId, moves, depth, movetimeMs }: AnalyzeGameRequest): Promise<GameAnalysis> {
+export async function requestGameAnalysis({ analysisId, moves, depth, movetimeMs }: GameAnalysisRequest): Promise<GameAnalysis> {
   const response = await fetch('/api/analysis/game', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -121,7 +114,7 @@ export async function requestPositionAnalysis(
 }
 
 export async function requestBotMove(
-  state: Pick<GameState, 'board' | 'turn' | 'counting'>,
+  state: AnalysisPositionSnapshot,
   level: number,
   options?: { signal?: AbortSignal; botId?: string },
 ): Promise<BotMoveResult> {

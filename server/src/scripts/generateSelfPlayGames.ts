@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import { playSelfPlayGame } from '../../../shared/selfPlay';
+import { playSelfPlayGame, type SelfPlayGameRecord } from '../../../shared/selfPlay';
 import type { BotDifficulty } from '../../../shared/botEngine';
 import { mulberry32 } from '../../../shared/random';
 
@@ -16,18 +16,7 @@ interface ScriptOptions {
   seed: number;
 }
 
-interface ExportedSelfPlayGame {
-  id: string;
-  source: string;
-  moves: ReturnType<typeof playSelfPlayGame>['moves'];
-  result: string;
-  resultReason: string;
-  moveCount: number;
-  whiteDifficulty: BotDifficulty;
-  blackDifficulty: BotDifficulty;
-  openingRandomPlies: number;
-  seed: number;
-}
+
 
 function clampOpeningRange(minimum: number, maximum: number) {
   const min = Math.max(0, Math.min(minimum, maximum));
@@ -108,7 +97,7 @@ function parseOptions(argv: string[]): ScriptOptions {
   return options;
 }
 
-function writeOutput(filePath: string, games: ExportedSelfPlayGame[]): void {
+function writeOutput(filePath: string, games: SelfPlayGameRecord[]): void {
   const absolutePath = path.resolve(filePath);
   fs.mkdirSync(path.dirname(absolutePath), { recursive: true });
   fs.writeFileSync(absolutePath, `${JSON.stringify(games, null, 2)}\n`, 'utf8');
@@ -118,7 +107,7 @@ function main() {
   const options = parseOptions(process.argv.slice(2));
   const openingRange = clampOpeningRange(options.openingMin, options.openingMax);
   const random = mulberry32(options.seed);
-  const games: ExportedSelfPlayGame[] = [];
+  const games: SelfPlayGameRecord[] = [];
 
   for (let index = 0; index < options.count; index += 1) {
     const openingRandomPlies = openingRange.min + Math.floor(random() * (openingRange.max - openingRange.min + 1));

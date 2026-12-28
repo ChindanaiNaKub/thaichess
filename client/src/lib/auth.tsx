@@ -3,28 +3,13 @@ import { maybeCaptureSignup } from './analytics';
 import { authClient } from './authClient';
 import { scheduleOnUserIntent } from './defer';
 
-export interface AuthUser {
-  id: string;
+import type { AuthUser as SharedAuthUser } from '@shared/contracts';
+
+export type AuthUser = Omit<SharedAuthUser, 'name' | 'email_verified' | 'image'> & {
   name?: string;
-  email: string;
   email_verified?: boolean;
-  twoFactorEnabled: boolean;
   image?: string | null;
-  username: string | null;
-  username_updated_at?: number | null;
-  role: 'user' | 'admin';
-  fair_play_status: 'clear' | 'restricted';
-  rated_restricted_at: number | null;
-  rated_restriction_note: string | null;
-  rating: number;
-  rated_games: number;
-  wins: number;
-  losses: number;
-  draws: number;
-  created_at: number;
-  updated_at: number;
-  last_login_at: number | null;
-}
+};
 
 interface AuthContextValue {
   user: AuthUser | null;

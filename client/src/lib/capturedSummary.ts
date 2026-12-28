@@ -15,7 +15,18 @@ function getMoveColor(index: number): PieceColor {
   return index % 2 === 0 ? 'white' : 'black';
 }
 
-export function getCapturedSummary(moves: Move[], captorColor: PieceColor) {
+export interface CapturedPieceSummary {
+  type: PieceType;
+  count: number;
+  capturedColor: PieceColor;
+}
+
+export interface CaptureSummary {
+  pieces: CapturedPieceSummary[];
+  material: number | null;
+}
+
+export function getCapturedSummary(moves: Move[], captorColor: PieceColor): CaptureSummary {
   const capturedPieces: PieceType[] = [];
   for (let index = 0; index < moves.length; index++) {
     const move = moves[index];
@@ -24,7 +35,7 @@ export function getCapturedSummary(moves: Move[], captorColor: PieceColor) {
     }
   }
   const capturedColor: PieceColor = captorColor === 'white' ? 'black' : 'white';
-  const pieces: Array<{ type: PieceType; count: number; capturedColor: PieceColor }> = [];
+  const pieces: CapturedPieceSummary[] = [];
   for (const type of CAPTURE_DISPLAY_ORDER) {
     const count = capturedPieces.filter((piece) => piece === type).length;
     if (count > 0) {

@@ -1,5 +1,6 @@
 import type { NavigateFunction } from 'react-router-dom';
 import type { PrivateGameColorPreference, PieceType } from '@shared/types';
+import type { TimePreset } from './quickPlayTimePresets';
 import { routes } from '../lib/routes';
 import {
   loadBotGameRoute,
@@ -10,13 +11,6 @@ import { useTranslation } from '../lib/i18n';
 import HomeHeroBoard from './HomeHeroBoard';
 import { HomeFriendPanel } from './HomeFriendPanel';
 import PieceSVG from './PieceSVG';
-
-type TimePreset = {
-  label: string;
-  nameKey: string;
-  initial: number;
-  increment: number;
-};
 
 export interface HomeHeroSectionProps {
   navigate: NavigateFunction;

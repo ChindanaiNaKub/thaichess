@@ -1,14 +1,9 @@
-import type { AnalysisProgress, GameAnalysis } from '@shared/analysis';
-import type { Move } from '@shared/types';
+import type { AnalysisProgress, GameAnalysis, GameAnalysisRequest } from '@shared/analysis';
 import { DEFAULT_GAME_ANALYSIS_MOVETIME_MS } from '../lib/analysisCache';
 import type { WorkerResponse as BrowserEngineWorkerResponse } from '../lib/browserEngineAnalysisProtocol';
 
-interface AnalyzeMessage {
+interface AnalyzeMessage extends GameAnalysisRequest {
   type: 'analyze';
-  analysisId?: string | null;
-  moves: Move[];
-  depth?: number;
-  movetimeMs?: number;
 }
 
 interface ProgressMessage {

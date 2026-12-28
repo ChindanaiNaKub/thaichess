@@ -13,17 +13,13 @@ import {
   createEmptyEditorBoard,
   getEditorValidationMessage,
   type EditorPieceTool,
+  type EditorPositionStatus,
   type EditorTool,
 } from './AnalysisEditorLogic';
 import { EditorPieceBank } from './AnalysisEditorTools';
 import Header from './Header';
 import { EvalBar } from './analysis/EvalBar';
 import type { TranslateFn } from './analysisPageHelpers';
-
-type EditorPositionStatus = {
-  canAnalyze: boolean;
-  errors: string[];
-};
 
 type AnalysisEditorViewProps = {
   t: TranslateFn;

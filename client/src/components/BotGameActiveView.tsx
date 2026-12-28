@@ -1,3 +1,4 @@
+import type { CaptureSummary } from '../lib/capturedSummary';
 import type { BotPersona } from '@shared/botPersonas';
 import type { Move, PieceColor, Position, GameState } from '@shared/types';
 import { useState } from 'react';
@@ -27,11 +28,6 @@ import { BOT_GAME_TIME_CONTROL, type BotTranslationFields, type TranslateFn } fr
 import { CLOCK_CRITICAL_MS, gameMetaChipClass, gameMetaChipInteractiveClass, shouldOfferPieceGuideStatusHelp } from './gamePageHelpers';
 import { MoveAnnouncer } from './MoveAnnouncer';
 import PieceGuideStatusHelp from './PieceGuideStatusHelp';
-
-type CaptureSummary = {
-  pieces: ReturnType<typeof import('../lib/capturedSummary').getCapturedSummary>['pieces'];
-  material: number | null;
-};
 
 export type BotGameActiveViewProps = {
   t: TranslateFn;

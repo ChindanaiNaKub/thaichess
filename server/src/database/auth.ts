@@ -2,7 +2,10 @@ import type { Row } from '@libsql/client';
 import { USERNAME_CHANGE_COOLDOWN_SECONDS } from '../../../shared/authLimits';
 import { logError, logInfo } from '../logger';
 import { db, executeWithTiming, type SqlExecutor, INITIAL_USER_RATING } from './connection';
-import { normalizeFairPlayStatus, type FairPlayStatus } from './fairPlay';
+import { normalizeFairPlayStatus } from './fairPlay';
+import type { AuthUser, LeaderboardEntry } from '../../../shared/contracts';
+
+export type { AuthUser, LeaderboardEntry };
 
 export { INITIAL_USER_RATING } from './connection';
 
@@ -17,39 +20,6 @@ function getPublicDisplayName(username: string | null, email: string): string {
   }
 
   return `${localPart.slice(0, 2)}***`;
-}
-
-export interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-  email_verified: boolean;
-  twoFactorEnabled: boolean;
-  image: string | null;
-  username: string | null;
-  username_updated_at?: number | null;
-  role: 'user' | 'admin';
-  fair_play_status: FairPlayStatus;
-  rated_restricted_at: number | null;
-  rated_restriction_note: string | null;
-  rating: number;
-  rated_games: number;
-  wins: number;
-  losses: number;
-  draws: number;
-  created_at: number;
-  updated_at: number;
-  last_login_at: number | null;
-}
-
-export interface LeaderboardEntry {
-  id: string;
-  display_name: string;
-  rating: number;
-  rated_games: number;
-  wins: number;
-  losses: number;
-  draws: number;
 }
 
 function rowToAuthUser(row: Row): AuthUser {

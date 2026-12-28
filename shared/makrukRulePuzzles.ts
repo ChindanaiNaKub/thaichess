@@ -1,6 +1,5 @@
 import type { Board, Piece, PieceColor, PieceType, Position } from './types';
-
-type Placement = [square: string, type: PieceType, color: PieceColor];
+import type { Placement } from './puzzlePosition';
 
 function piece(type: PieceType, color: PieceColor): Piece {
   return { type, color };

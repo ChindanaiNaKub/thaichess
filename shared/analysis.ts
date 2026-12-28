@@ -155,7 +155,14 @@ export function evaluatePosition(board: Board, perspective: PieceColor): number 
   return Math.round(score);
 }
 
-interface ScoredMove {
+export interface GameAnalysisRequest {
+  analysisId?: string | null;
+  moves: Move[];
+  movetimeMs?: number;
+  depth?: number;
+}
+
+export interface ScoredMove {
   from: Position;
   to: Position;
   score: number;

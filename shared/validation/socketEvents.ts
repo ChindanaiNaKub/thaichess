@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { PositionSchema, TimeControlSchema, PieceColorSchema } from './types';
+import {
+  PlayerPresenceStatusSchema,
+  PositionSchema,
+  PrivateGameColorPreferenceSchema,
+  TimeControlSchema,
+} from './types';
 
 /**
  * Socket.IO Event Payload Schemas
@@ -18,7 +23,7 @@ import { PositionSchema, TimeControlSchema, PieceColorSchema } from './types';
 
 export const CreateGamePayloadSchema = z.object({
   timeControl: TimeControlSchema,
-  colorPreference: z.union([PieceColorSchema, z.literal('random')]),
+  colorPreference: PrivateGameColorPreferenceSchema,
 });
 export type CreateGamePayload = z.infer<typeof CreateGamePayloadSchema>;
 
@@ -37,7 +42,7 @@ export type SpectateGamePayload = z.infer<typeof SpectateGamePayloadSchema>;
 export const PresenceHeartbeatPayloadSchema = z.object({
   gameId: GameIdSchema,
   sentAt: z.number().int(),
-  clientStatus: z.enum(['active', 'idle', 'away']),
+  clientStatus: PlayerPresenceStatusSchema.exclude(['disconnected']),
   latencyMs: z.number().int().nullable().optional(),
 });
 export type PresenceHeartbeatPayload = z.infer<typeof PresenceHeartbeatPayloadSchema>;

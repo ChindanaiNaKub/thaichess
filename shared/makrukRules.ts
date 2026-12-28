@@ -1,4 +1,4 @@
-import type { Board, CountingState, PieceColor, PieceType } from './types';
+import type { Board, CountingState, GameState, PieceColor, PieceType } from './types';
 
 export interface MakrukRuleReference {
   id: string;
@@ -14,10 +14,7 @@ export interface MakrukPieceRule {
   movement: string;
 }
 
-export interface MakrukTimeoutOutcome {
-  winner: PieceColor | null;
-  isDraw: boolean;
-}
+export type MakrukTimeoutOutcome = Pick<GameState, 'winner' | 'isDraw'>;
 
 const MATERIAL_VALUES: Record<Exclude<PieceType, 'K'>, number> = {
   R: 500,

@@ -1,10 +1,9 @@
 import { createEmptyBoard, createInitialBoard } from '@shared/engine';
 import type { Board, PieceColor, PieceType, Position } from '@shared/types';
 
-export type Localized = {
-  en: string;
-  th: string;
-};
+import type { Localized } from './localized';
+
+export type { Localized };
 
 export type GuideStepId = 'intro' | 'met' | 'khon' | 'pawn' | 'quiz' | 'counting' | 'ready';
 

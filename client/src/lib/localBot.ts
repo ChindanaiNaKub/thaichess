@@ -1,8 +1,8 @@
-import type { GameState } from '@shared/types';
+import type { AnalysisPositionSnapshot } from '@shared/engineAdapter';
 import type { WorkerResponse } from '../workers/botWorker';
 
 export async function requestLocalBotMove(
-  state: Pick<GameState, 'board' | 'turn' | 'counting'>,
+  state: AnalysisPositionSnapshot,
   level: number,
   botId?: string,
 ): Promise<{ from: { row: number; col: number }; to: { row: number; col: number } } | null> {

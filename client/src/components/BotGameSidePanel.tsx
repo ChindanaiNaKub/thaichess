@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { BotPersona } from '@shared/botPersonas';
-import type { Move, PieceColor, Position, GameState } from '@shared/types';
+import type { GameState, PieceColor } from '@shared/types';
 import { createInitialBoard } from '@shared/engine';
 import type { BotChatMessage } from '../lib/botDialogue';
 import BotAvatar from './BotAvatar';
@@ -19,6 +19,9 @@ import MoveHistory from './MoveHistory';
 import PostGameReviewPanel from './PostGameReviewPanel';
 import PostGameSharePanel from './PostGameSharePanel';
 import ResignConfirmControls from './ResignConfirmControls';
+import type { ReviewControls, ReviewEngineControls } from '../lib/reviewControlTypes';
+
+export type { ReviewControls, ReviewEngineControls } from '../lib/reviewControlTypes';
 import {
   BOT_GAME_TIME_CONTROL,
   getBotTranslation,
@@ -26,39 +29,6 @@ import {
   type TranslateFn,
 } from './botGameHelpers';
 import { shouldShowMoveNavHint, sidePanelHelpActionClass } from './gamePageHelpers';
-
-export type ReviewControls = {
-  mode: 'mainLine' | 'analysis';
-  currentState: GameState;
-  currentMoveHistory: Move[];
-  currentLastMove: Move | import('@shared/types').LastMove | null;
-  currentCheckSquare: Position | null;
-  selectedMainLineMoveIndex: number;
-  analysisRootMoveIndex: number | null;
-  analysisLine: Move[];
-  legalMoves: Position[];
-  selectedSquare: Position | null;
-  canEnterAnalysis: boolean;
-  canResetAnalysis: boolean;
-  canStepBackward: boolean;
-  canStepForward: boolean;
-  enterAnalysis: () => void;
-  returnToMainLine: () => void;
-  resetAnalysis: () => void;
-  stepBackward: () => void;
-  stepForward: () => void;
-  jumpToStart: () => void;
-  jumpToEnd: () => void;
-  jumpToMainLine: (moveIndex: number) => void;
-  handleSquareClick: (pos: Position) => void;
-  handlePieceDrop: (from: Position, to: Position) => void;
-};
-
-export type ReviewEngineControls = {
-  analysis: import('@shared/engineAdapter').PositionAnalysisResult | null;
-  analyzing: boolean;
-  error: string | null;
-};
 
 type BotGameSidePanelProps = {
   t: TranslateFn;
