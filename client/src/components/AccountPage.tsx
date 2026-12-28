@@ -465,6 +465,7 @@ function useAccountPageScreen() {
                     ref={avatarInputRef}
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
+                    aria-label={t('account.avatar_change')}
                     className="sr-only"
                     onChange={(event) => void handleAvatarSelect(event)}
                   />

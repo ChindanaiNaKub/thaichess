@@ -14,19 +14,27 @@ export class AvatarImageError extends Error {
   }
 }
 
-function loadImageElement(file: File): Promise<HTMLImageElement> {
+function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const image = new Image();
-    image.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(image);
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+        return;
+      }
       reject(new AvatarImageError('decode'));
     };
-    image.src = url;
+    reader.onerror = () => reject(new AvatarImageError('decode'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImageElement(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new AvatarImageError('decode'));
+    image.src = src;
   });
 }
 
@@ -58,7 +66,7 @@ export async function createAvatarBlob(file: File): Promise<Blob> {
     throw new AvatarImageError('size');
   }
 
-  const image = await loadImageElement(file);
+  const image = await loadImageElement(await readFileAsDataUrl(file));
   const width = image.naturalWidth || image.width;
   const height = image.naturalHeight || image.height;
   if (!width || !height) {
