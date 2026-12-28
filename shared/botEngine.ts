@@ -6,8 +6,10 @@ import {
   getAllLegalMoves,
   getAllPieces,
   getLegalMoves,
+  getCheckStatus,
   isInCheck,
   makeMove,
+  moveGivesCheck as engineMoveGivesCheck,
 } from './engine';
 import { getBotPersonaById, type BotEnginePersona } from './botPersonas';
 import {
@@ -104,10 +106,11 @@ function evaluateBoard(board: Board, color: PieceColor): number {
     }
   }
 
-  if (isInCheck(board, opponent)) {
+  const checkStatus = getCheckStatus(board);
+  if (opponent === 'white' ? checkStatus.white : checkStatus.black) {
     score += 50;
   }
-  if (isInCheck(board, color)) {
+  if (color === 'white' ? checkStatus.white : checkStatus.black) {
     score -= 50;
   }
 
@@ -446,10 +449,9 @@ function getMoveOrderingScore(board: Board, move: ScoredMove): number {
 function getTacticalOrderingScore(state: GameState, move: ScoredMove): number {
   const captured = state.board[move.to.row][move.to.col];
   const movingPiece = state.board[move.from.row][move.from.col];
-  const nextState = makeMove(state, move.from, move.to);
   let score = getMoveOrderingScore(state.board, move);
 
-  if (nextState?.isCheck) score += 900;
+  if (engineMoveGivesCheck(state.board, move.from, move.to)) score += 900;
   if (captured && movingPiece) {
     score += (PIECE_VALUES[captured.type] - PIECE_VALUES[movingPiece.type] * 0.08) * 4;
   }
@@ -502,11 +504,13 @@ function getRootSafetyOrderingScore(state: GameState, move: ScoredMove): number 
 }
 
 function orderMoves(moves: ScoredMove[], board: Board, state?: GameState): ScoredMove[] {
-  return moves.sort((a, b) => {
-    const scoreA = state ? getTacticalOrderingScore(state, a) : getMoveOrderingScore(board, a);
-    const scoreB = state ? getTacticalOrderingScore(state, b) : getMoveOrderingScore(board, b);
-    return scoreB - scoreA;
-  });
+  return moves
+    .map((move) => ({
+      move,
+      score: state ? getTacticalOrderingScore(state, move) : getMoveOrderingScore(board, move),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.move);
 }
 
 function orderRootMoves(moves: ScoredMove[], state: GameState, profile: BotLevelConfig, style?: BotEnginePersona | null): ScoredMove[] {
@@ -575,8 +579,7 @@ function isCaptureMove(state: GameState, move: ScoredMove): boolean {
 }
 
 function moveGivesCheck(state: GameState, move: ScoredMove): boolean {
-  const nextState = makeMove(state, move.from, move.to);
-  return Boolean(nextState?.isCheck);
+  return engineMoveGivesCheck(state.board, move.from, move.to);
 }
 
 function createSearchBudget(maxDepth: number, maxNodes: number, maxMs: number | null): SearchBudget {
