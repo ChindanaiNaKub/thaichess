@@ -877,8 +877,32 @@
     100% { opacity: 0; transform: translateY(-4px) scale(1); }
   }
 
+  @keyframes jellyBounce {
+    0%   { transform: scale(1, 1) rotate(0deg); }
+    24%  { transform: scale(0.86, 1.14) rotate(-6deg); }
+    52%  { transform: scale(1.12, 0.9) rotate(4deg); }
+    76%  { transform: scale(0.95, 1.04) rotate(-1deg); }
+    100% { transform: scale(1, 1) rotate(0deg); }
+  }
+
+  .jelly-icon {
+    transform-origin: center;
+  }
+
+  .jelly-bounce {
+    animation: jellyBounce 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .group:hover .jelly-bounce-hover,
+  .group:focus-within .jelly-bounce-hover {
+    animation: jellyBounce 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .board-action-caption {
+    .board-action-caption,
+    .jelly-bounce,
+    .group:hover .jelly-bounce-hover,
+    .group:focus-within .jelly-bounce-hover {
       animation: none;
     }
   }

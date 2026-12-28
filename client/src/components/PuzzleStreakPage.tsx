@@ -15,6 +15,7 @@ import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } fr
 import { useTranslation } from '../lib/i18n';
 import { usePuzzleProgress, usePuzzleProgressSummary } from '../lib/puzzleProgress';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
+import { JellySparkles } from './jelly/jelly-icons';
 import BoardActionCaption, { type BoardActionCaptionData } from './BoardActionCaption';
 import Header from './Header';
 import Board from './Board';
@@ -491,7 +492,7 @@ function usePuzzleStreakPageScreen() {
     : milestoneTone === 'improving'
       ? t('puzzle.streak_milestone_improving')
       : null;
-  const streakPulseIcon = milestoneTone === 'harder' ? '🔥' : milestoneTone === 'improving' ? '⚡' : null;
+
   const feedbackTitle = t(feedback.titleKey);
   const feedbackDetail = feedback.detailText !== undefined
     ? translatePuzzleContent(feedback.detailText, t)
@@ -616,12 +617,13 @@ function usePuzzleStreakPageScreen() {
                   )}
                   {' · '}
                   <span className="font-semibold text-text-bright">{t('puzzle.streak_label')}: {streak}</span>
-                  {streakPulseIcon && (
+                  {milestoneTone && (
                     <span
+                      key={`${milestoneTone}-${solvedCount}`}
                       aria-label={t('puzzle.streak_pulse_aria', { message: milestoneMessage ?? '' })}
-                      className="ml-1 inline-block text-accent"
+                      className="ml-1 inline-flex align-[-2px]"
                     >
-                      {streakPulseIcon}
+                      <JellySparkles size={16} className="jelly-bounce" />
                     </span>
                   )}
                   {' · '}
