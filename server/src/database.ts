@@ -105,5 +105,8 @@ export {
   getDailyStreakRecord,
   qualifyDailyStreak,
   setDailyStreakHidden,
+  markDailyPuzzleSolved,
+  getDailyPuzzleCompletions,
   type DailyStreakRecord,
+  type DailyPuzzleCompletion,
 } from './database/dailyHabits';

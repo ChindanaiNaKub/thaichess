@@ -1,15 +1,21 @@
 import { Router, type RequestHandler } from 'express';
 import {
+  addDaysToDayKey,
+  countDaysBetweenDayKeys,
   isValidDayKey,
   summarizeDailyStreak,
   toDayKeyInTimeZone,
+  type DailyStreakSummary,
 } from '../../../shared/dailyStreak';
 import {
+  DailyPuzzleCompleteSchema,
   DailyStreakVisibilitySchema,
   QualifyDailyStreakSchema,
 } from '../../../shared/validation';
 import {
+  getDailyPuzzleCompletions,
   getDailyStreakRecord,
+  markDailyPuzzleSolved,
   qualifyDailyStreak,
   setDailyStreakHidden,
 } from '../database';
@@ -18,6 +24,8 @@ import { requireUser } from './authGuards';
 export interface DailyHabitsRouterDeps {
   requireTrustedWriteOriginMiddleware: RequestHandler;
 }
+
+const MAX_COMPLETION_RANGE_DAYS = 60;
 
 function resolveRequestedDay(value: unknown): string | null {
   if (value === undefined || value === null || value === '') {
@@ -81,6 +89,49 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
     }
 
     res.json({ ok: true, hidden: record.hidden });
+  });
+
+  router.get('/api/daily-puzzle/completions', async (req, res) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+
+    const toDay = resolveRequestedDay(req.query.to);
+    const fromDay = isValidDayKey(req.query.from) ? req.query.from : toDay ? addDaysToDayKey(toDay, -6) : null;
+    if (!toDay || !fromDay) {
+      res.status(400).json({ error: 'from and to must be valid YYYY-MM-DD dates.' });
+      return;
+    }
+
+    const range = countDaysBetweenDayKeys(fromDay, toDay);
+    if (range < 0 || range >= MAX_COMPLETION_RANGE_DAYS) {
+      res.status(400).json({ error: 'Requested range must stay between 1 and 60 days.' });
+      return;
+    }
+
+    const completedDays = await getDailyPuzzleCompletions(user.id, fromDay, toDay);
+    res.json({ from: fromDay, to: toDay, completedDays });
+  });
+
+  router.post('/api/daily-puzzle/complete', requireTrustedWriteOriginMiddleware, async (req, res) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+
+    const parseResult = DailyPuzzleCompleteSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({ error: parseResult.error.issues[0]?.message ?? 'Invalid daily puzzle payload.' });
+      return;
+    }
+
+    const { day, puzzleId } = parseResult.data;
+    const completion = await markDailyPuzzleSolved(user.id, day, puzzleId);
+    const record = await qualifyDailyStreak(user.id, day);
+    if (!record) {
+      res.status(500).json({ error: 'Could not record the daily puzzle.' });
+      return;
+    }
+
+    const streak: DailyStreakSummary = summarizeDailyStreak(record, day);
+    res.json({ ok: true, alreadyCompleted: completion.alreadyCompleted, streak });
   });
 
   return router;

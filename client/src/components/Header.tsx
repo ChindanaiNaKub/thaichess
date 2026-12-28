@@ -256,6 +256,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                 {puzzleMenuOpen && (
                   <div className="absolute left-0 top-full z-50 min-w-[200px] pt-2">
                     <div className="overflow-hidden rounded-xl border border-surface-hover bg-surface-alt shadow-xl">
+                      {dropdownMenuItem('daily', routes.dailyPuzzle, t('nav.puzzles_daily'))}
                       {dropdownMenuItem('practice', routes.puzzles, t('nav.puzzles_practice'))}
                       {dropdownMenuItem('random', routes.puzzleRandom, t('nav.puzzles_random'))}
                       {dropdownMenuItem('streak', routes.puzzleStreak, t('nav.puzzles_streak'))}

@@ -3,6 +3,7 @@ export const routes = {
   local: '/local',
   bot: '/bot',
   puzzles: '/puzzles',
+  dailyPuzzle: '/puzzles/daily',
   puzzleRandom: '/puzzles/random',
   puzzleStreak: '/puzzles/streak',
   puzzleThemes: '/puzzles/themes',

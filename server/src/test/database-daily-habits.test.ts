@@ -90,4 +90,23 @@ describe('database daily streak and daily puzzle persistence', () => {
     const visible = await database.setDailyStreakHidden('streak-5', false);
     expect(visible).toMatchObject({ hidden: false, currentStreak: 1 });
   });
+
+  it('records daily puzzle completions once per day and lists them by range', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    await database.upsertUserByEmail({ id: 'puzzle-1', email: 'puzzle1@example.com', role: 'user' });
+
+    const first = await database.markDailyPuzzleSolved('puzzle-1', '2026-12-01', 42);
+    expect(first.alreadyCompleted).toBe(false);
+    const repeat = await database.markDailyPuzzleSolved('puzzle-1', '2026-12-01', 42);
+    expect(repeat.alreadyCompleted).toBe(true);
+
+    await database.markDailyPuzzleSolved('puzzle-1', '2026-12-03', 43);
+    await database.markDailyPuzzleSolved('puzzle-1', '2026-12-09', 44);
+
+    expect(await database.getDailyPuzzleCompletions('puzzle-1', '2026-12-01', '2026-12-07')).toEqual([
+      { day: '2026-12-01', puzzleId: 42 },
+      { day: '2026-12-03', puzzleId: 43 },
+    ]);
+  });
 });

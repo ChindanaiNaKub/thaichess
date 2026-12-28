@@ -8,6 +8,11 @@ export interface DailyStreakRecord extends DailyStreakRecordLike {
   updatedAt: number | null;
 }
 
+export interface DailyPuzzleCompletion {
+  day: string;
+  puzzleId: number;
+}
+
 function rowToDailyStreakRecord(row: Row): DailyStreakRecord {
   const lastDay = typeof row.last_day === 'string' && row.last_day.length > 0 ? row.last_day : null;
   return {
@@ -97,5 +102,57 @@ export async function setDailyStreakHidden(userId: string, hidden: boolean): Pro
   } catch (err) {
     logError('database_set_daily_streak_visibility_failed', err, { userId, hidden });
     return null;
+  }
+}
+
+export async function markDailyPuzzleSolved(
+  userId: string,
+  day: string,
+  puzzleId: number,
+): Promise<{ alreadyCompleted: boolean }> {
+  try {
+    const existing = await db.execute({
+      sql: 'SELECT day FROM daily_puzzle_completions WHERE user_id = ? AND day = ?',
+      args: [userId, day],
+    });
+    const alreadyCompleted = existing.rows.length > 0;
+    if (!alreadyCompleted) {
+      await db.execute({
+        sql: `
+          INSERT OR IGNORE INTO daily_puzzle_completions (user_id, day, puzzle_id)
+          VALUES (?, ?, ?)
+        `,
+        args: [userId, day, puzzleId],
+      });
+    }
+    return { alreadyCompleted };
+  } catch (err) {
+    logError('database_mark_daily_puzzle_solved_failed', err, { userId, day, puzzleId });
+    return { alreadyCompleted: false };
+  }
+}
+
+export async function getDailyPuzzleCompletions(
+  userId: string,
+  fromDay: string,
+  toDay: string,
+): Promise<DailyPuzzleCompletion[]> {
+  try {
+    const result = await db.execute({
+      sql: `
+        SELECT day, puzzle_id
+        FROM daily_puzzle_completions
+        WHERE user_id = ? AND day >= ? AND day <= ?
+        ORDER BY day ASC
+      `,
+      args: [userId, fromDay, toDay],
+    });
+    return result.rows.map(row => ({
+      day: String(row.day),
+      puzzleId: Number(row.puzzle_id),
+    }));
+  } catch (err) {
+    logError('database_get_daily_puzzle_completions_failed', err, { userId, fromDay, toDay });
+    return [];
   }
 }
