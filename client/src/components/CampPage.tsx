@@ -5,6 +5,7 @@ import CampBoutReport from './CampBoutReport';
 import BotAvatar from './BotAvatar';
 import { useTranslation } from '../lib/i18n';
 import {
+  useBackFixtureMutation,
   useCampBoutMutation,
   useCampQuery,
   useDailyBoutMutation,
@@ -15,7 +16,9 @@ import {
   type CampBoutDto,
   type CampDto,
   type CampFeaturedBoutDto,
+  type CampFixtureBetDto,
   type CampLeagueDto,
+  type CampPointLedgerEntryDto,
   type CampProfileInput,
   type HouseOpponentDto,
 } from '../queries/camp';
@@ -40,8 +43,27 @@ import {
   CAMP_SPECIALIZATIONS,
   type CampSpecializationId,
 } from '@shared/campTraining';
+import {
+  CAMP_FIXTURE_MAX_STAKE,
+  CAMP_FIXTURE_MIN_STAKE,
+} from '@shared/campPoints';
 import { getBotPersonaById } from '@shared/botPersonas';
 import { getBotDisplayedStrength, MAX_BOT_LEVEL } from '@shared/botStrength';
+
+const POINT_REASON_KEY: Record<CampPointLedgerEntryDto['reason'], string> = {
+  welcome: 'camp.points_reason_welcome',
+  daily_bout: 'camp.points_reason_daily_bout',
+  fixture_stake: 'camp.points_reason_fixture_stake',
+  fixture_payout: 'camp.points_reason_fixture_payout',
+  fixture_refund: 'camp.points_reason_fixture_refund',
+};
+
+function betStatusLabelKey(status: CampFixtureBetDto['status']): string {
+  if (status === 'won') return 'camp.bet_won';
+  if (status === 'lost') return 'camp.bet_lost';
+  if (status === 'push') return 'camp.bet_push';
+  return 'camp.bet_pending';
+}
 
 const CAMP_HOW_STEPS = [
   { titleKey: 'camp.how_step1_title', descKey: 'camp.how_step1_desc' },
@@ -243,77 +265,136 @@ function OpponentCard({
 function LeagueSection({
   league,
   campId,
+  sitePoints,
   pendingFixtureId,
+  pendingBackFixtureId,
   onPlay,
   onOpenBout,
+  onBack,
 }: {
   league: CampLeagueDto;
   campId: string;
+  sitePoints: number;
   pendingFixtureId: string | null;
+  pendingBackFixtureId: string | null;
   onPlay: (fixtureId: string) => void;
   onOpenBout: (boutId: string) => void;
+  onBack: (fixtureId: string, stake: number) => void;
 }) {
   const { t } = useTranslation();
-  const playDisabled = pendingFixtureId !== null;
+  const [stakes, setStakes] = useState<Record<string, number>>({});
+  const playDisabled = pendingFixtureId !== null || pendingBackFixtureId !== null;
 
   return (
     <div className="ui-card space-y-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-semibold tracking-tight text-text-bright">{t('camp.league_title')}</h2>
-        <p className="text-xs text-text-dim">
-          {t('camp.league_meta', { week: league.weekKey, division: league.division })}
-        </p>
+        <div className="text-right">
+          <p className="text-xs text-text-dim">
+            {t('camp.league_meta', { week: league.weekKey, division: league.division })}
+          </p>
+          <p className="mt-0.5 text-xs font-semibold tabular-nums text-text-bright">
+            {t('camp.points_balance', { points: sitePoints })}
+          </p>
+        </div>
       </div>
 
       <div className="space-y-2">
         <p className="text-xs font-medium uppercase tracking-wide text-text-dim">{t('camp.league_fixtures')}</p>
-        {league.fixtures.map((fixture) => (
-          <div key={fixture.id} className="rounded-control border border-border bg-surface px-3 py-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-semibold text-text-bright">{fixture.opponentName}</p>
-                  {fixture.opponentCampId && (
-                    <Link
-                      to={campProfileRoute(fixture.opponentCampId)}
-                      className="text-xs font-medium text-primary-light hover:underline"
-                    >
-                      {t('camp.scout')}
-                    </Link>
+        <p className="text-[11px] text-text-dim">{t('camp.fixture_back_hint')}</p>
+        {league.fixtures.map((fixture) => {
+          const stake = stakes[fixture.id] ?? CAMP_FIXTURE_MIN_STAKE;
+          const canBack = fixture.status === 'pending'
+            && !fixture.bet
+            && pendingBackFixtureId === null
+            && stake >= CAMP_FIXTURE_MIN_STAKE
+            && stake <= CAMP_FIXTURE_MAX_STAKE
+            && stake <= sitePoints;
+          return (
+            <div key={fixture.id} className="rounded-control border border-border bg-surface px-3 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="truncate text-sm font-semibold text-text-bright">{fixture.opponentName}</p>
+                    {fixture.opponentCampId && (
+                      <Link
+                        to={campProfileRoute(fixture.opponentCampId)}
+                        className="text-xs font-medium text-primary-light hover:underline"
+                      >
+                        {t('camp.scout')}
+                      </Link>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-xs tabular-nums text-text-dim">
+                    {t('camp.opponent_meta', { level: fixture.opponentLevel, rating: fixture.opponentRating })}
+                  </p>
+                  {fixture.bet && (
+                    <p className="mt-1 text-[11px] font-medium text-accent-text">
+                      {t('camp.fixture_backed', { stake: fixture.bet.stake })}
+                      {' · '}
+                      {t(betStatusLabelKey(fixture.bet.status), { payout: fixture.bet.payout })}
+                    </p>
                   )}
                 </div>
-                <p className="mt-0.5 text-xs tabular-nums text-text-dim">
-                  {t('camp.opponent_meta', { level: fixture.opponentLevel, rating: fixture.opponentRating })}
-                </p>
-              </div>
-              {fixture.status === 'played' ? (
-                <div className="flex items-center gap-3">
-                  <span className={`text-xs font-semibold ${outcomeTextTone(fixture.outcome ?? 'draw')}`}>
-                    {fixture.outcome === 'win' ? t('camp.bout_win') : fixture.outcome === 'loss' ? t('camp.bout_loss') : t('camp.bout_draw')}
-                  </span>
-                  {fixture.boutId && (
+                {fixture.status === 'played' ? (
+                  <div className="flex items-center gap-3">
+                    <span className={`text-xs font-semibold ${outcomeTextTone(fixture.outcome ?? 'draw')}`}>
+                      {fixture.outcome === 'win' ? t('camp.bout_win') : fixture.outcome === 'loss' ? t('camp.bout_loss') : t('camp.bout_draw')}
+                    </span>
+                    {fixture.boutId && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenBout(fixture.boutId ?? '')}
+                        className="ui-btn-secondary h-8 px-3 text-xs"
+                      >
+                        {t('camp.view_report')}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!fixture.bet && (
+                      <>
+                        <label className="flex items-center gap-1.5 text-[11px] text-text-dim">
+                          {t('camp.fixture_stake_label')}
+                          <input
+                            type="number"
+                            min={CAMP_FIXTURE_MIN_STAKE}
+                            max={CAMP_FIXTURE_MAX_STAKE}
+                            step={5}
+                            value={stake}
+                            onChange={(event) => setStakes((previous) => ({
+                              ...previous,
+                              [fixture.id]: Number(event.target.value),
+                            }))}
+                            aria-label={t('camp.fixture_stake_label')}
+                            className="h-8 w-16 rounded-control border border-border bg-surface px-2 text-xs tabular-nums text-text-bright"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => onBack(fixture.id, stake)}
+                          disabled={!canBack}
+                          className="ui-btn-secondary h-8 px-3 text-xs disabled:opacity-50"
+                        >
+                          {pendingBackFixtureId === fixture.id ? t('camp.fixture_backing') : t('camp.fixture_back')}
+                        </button>
+                      </>
+                    )}
                     <button
                       type="button"
-                      onClick={() => onOpenBout(fixture.boutId ?? '')}
+                      onClick={() => onPlay(fixture.id)}
+                      disabled={playDisabled}
                       className="ui-btn-secondary h-8 px-3 text-xs"
                     >
-                      {t('camp.view_report')}
+                      {pendingFixtureId === fixture.id ? t('camp.sparring') : t('camp.play_fixture')}
                     </button>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onPlay(fixture.id)}
-                  disabled={playDisabled}
-                  className="ui-btn-secondary h-8 px-3 text-xs"
-                >
-                  {pendingFixtureId === fixture.id ? t('camp.sparring') : t('camp.play_fixture')}
-                </button>
-              )}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="space-y-2">
@@ -363,6 +444,43 @@ function LeagueSection({
           </table>
         </div>
       </div>
+    </div>
+  );
+}
+
+function SitePointsSection({
+  camp,
+  pointLedger,
+}: {
+  camp: CampDto;
+  pointLedger: CampPointLedgerEntryDto[];
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="ui-card space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2 className="text-base font-semibold tracking-tight text-text-bright">{t('camp.points_title')}</h2>
+          <p className="mt-0.5 text-xs text-text-dim">{t('camp.points_desc')}</p>
+        </div>
+        <p className="text-sm font-semibold tabular-nums text-text-bright">
+          {t('camp.points_balance', { points: camp.sitePoints })}
+        </p>
+      </div>
+      {pointLedger.length === 0 ? (
+        <p className="text-xs text-text-dim">{t('camp.points_ledger_empty')}</p>
+      ) : (
+        <ul className="-my-1 divide-y divide-border">
+          {pointLedger.map((entry) => (
+            <li key={entry.id} className="flex items-center justify-between gap-2 px-1 py-2 text-xs">
+              <span className="text-text-dim">{t(POINT_REASON_KEY[entry.reason])}</span>
+              <span className={`font-semibold tabular-nums ${entry.amount >= 0 ? 'text-accent-text' : 'text-text-bright'}`}>
+                {entry.amount > 0 ? `+${entry.amount}` : entry.amount}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -764,6 +882,7 @@ function CampDashboard({
   opponents,
   bouts,
   league,
+  pointLedger,
   selectedBout,
   featuredBouts,
   actionError,
@@ -771,6 +890,7 @@ function CampDashboard({
   saving,
   sparPendingLevel,
   pendingFixtureId,
+  pendingBackFixtureId,
   pendingSpecialization,
   dailyPending,
   onEdit,
@@ -778,6 +898,7 @@ function CampDashboard({
   onSave,
   onSpar,
   onPlayFixture,
+  onBackFixture,
   onOpenBout,
   onSelectBout,
   onSelectSpecialization,
@@ -787,6 +908,7 @@ function CampDashboard({
   opponents: HouseOpponentDto[];
   bouts: CampBoutDto[];
   league: CampLeagueDto | null;
+  pointLedger: CampPointLedgerEntryDto[];
   selectedBout: CampBoutDto | null;
   featuredBouts: CampFeaturedBoutDto[];
   actionError: string | null;
@@ -794,6 +916,7 @@ function CampDashboard({
   saving: boolean;
   sparPendingLevel: number | null;
   pendingFixtureId: string | null;
+  pendingBackFixtureId: string | null;
   pendingSpecialization: boolean;
   dailyPending: boolean;
   onEdit: () => void;
@@ -801,6 +924,7 @@ function CampDashboard({
   onSave: (profile: CampProfileInput) => void;
   onSpar: (opponent: HouseOpponentDto) => void;
   onPlayFixture: (fixtureId: string) => void;
+  onBackFixture: (fixtureId: string, stake: number) => void;
   onOpenBout: (boutId: string) => void;
   onSelectBout: (boutId: string) => void;
   onSelectSpecialization: (specialization: CampSpecializationId | null) => void;
@@ -827,6 +951,8 @@ function CampDashboard({
       )}
 
       <DailyBoutSection camp={camp} pending={dailyPending} onPlay={onDailyBout} />
+
+      <SitePointsSection camp={camp} pointLedger={pointLedger} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="ui-card space-y-3">
@@ -862,9 +988,12 @@ function CampDashboard({
         <LeagueSection
           league={league}
           campId={camp.id}
+          sitePoints={camp.sitePoints}
           pendingFixtureId={pendingFixtureId}
+          pendingBackFixtureId={pendingBackFixtureId}
           onPlay={onPlayFixture}
           onOpenBout={onOpenBout}
+          onBack={onBackFixture}
         />
       )}
 
@@ -882,6 +1011,7 @@ export default function CampPage() {
   const saveCamp = useSaveCampMutation();
   const playBout = useCampBoutMutation();
   const playFixture = usePlayFixtureMutation();
+  const backFixture = useBackFixtureMutation();
   const setSpecialization = useSetSpecializationMutation();
   const dailyBout = useDailyBoutMutation();
   const featured = useFeaturedBoutsQuery();
@@ -893,9 +1023,11 @@ export default function CampPage() {
   const opponents = data?.opponents ?? [];
   const bouts = data?.bouts ?? [];
   const league = data?.league ?? null;
+  const pointLedger = data?.pointLedger ?? [];
   const featuredBouts = featured.data?.bouts ?? [];
   const selectedBout = bouts.find((bout) => bout.id === selectedBoutId) ?? bouts[0] ?? null;
   const pendingFixtureId = playFixture.isPending ? playFixture.variables ?? null : null;
+  const pendingBackFixtureId = backFixture.isPending ? backFixture.variables?.fixtureId ?? null : null;
   const sparPendingLevel = playBout.isPending ? playBout.variables ?? null : null;
 
   const failWith = (error: unknown) => {
@@ -921,6 +1053,11 @@ export default function CampPage() {
       onSuccess: (result) => setSelectedBoutId(result.bout.id),
       onError: failWith,
     });
+  };
+
+  const handleBackFixture = (fixtureId: string, stake: number) => {
+    setActionError(null);
+    backFixture.mutate({ fixtureId, stake }, { onError: failWith });
   };
 
   const openBout = (boutId: string) => {
@@ -960,6 +1097,7 @@ export default function CampPage() {
         opponents={opponents}
         bouts={bouts}
         league={league}
+        pointLedger={pointLedger}
         selectedBout={selectedBout}
         featuredBouts={featuredBouts}
         actionError={actionError}
@@ -967,6 +1105,7 @@ export default function CampPage() {
         saving={saveCamp.isPending}
         sparPendingLevel={sparPendingLevel}
         pendingFixtureId={pendingFixtureId}
+        pendingBackFixtureId={pendingBackFixtureId}
         pendingSpecialization={setSpecialization.isPending}
         dailyPending={dailyBout.isPending}
         onEdit={() => setEditing(true)}
@@ -974,6 +1113,7 @@ export default function CampPage() {
         onSave={handleSave}
         onSpar={handleSpar}
         onPlayFixture={handlePlayFixture}
+        onBackFixture={handleBackFixture}
         onOpenBout={openBout}
         onSelectBout={setSelectedBoutId}
         onSelectSpecialization={handleSelectSpecialization}

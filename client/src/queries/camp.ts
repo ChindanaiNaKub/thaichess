@@ -37,8 +37,28 @@ export interface CampDto {
   unlockedSpecializations: CampSpecializationId[];
   nextUnlock: CampNextUnlock | null;
   dailyBout: CampDailyBoutDto;
+  sitePoints: number;
   createdAt: number | null;
   updatedAt: number | null;
+}
+
+export interface CampPointLedgerEntryDto {
+  id: string;
+  amount: number;
+  reason: 'welcome' | 'daily_bout' | 'fixture_stake' | 'fixture_payout' | 'fixture_refund';
+  referenceId: string | null;
+  balanceAfter: number;
+  createdAt: number | null;
+}
+
+export interface CampFixtureBetDto {
+  id: string;
+  fixtureId: string;
+  stake: number;
+  status: 'pending' | 'won' | 'lost' | 'push';
+  payout: number;
+  createdAt: number | null;
+  settledAt: number | null;
 }
 
 export interface HouseOpponentDto {
@@ -85,6 +105,7 @@ export interface CampFixtureDto {
   gameId: string | null;
   boutId: string | null;
   outcome: CampBoutOutcome | null;
+  bet: CampFixtureBetDto | null;
 }
 
 export interface CampStandingDto {
@@ -111,6 +132,7 @@ export interface CampStateResponse {
   opponents: HouseOpponentDto[];
   bouts: CampBoutDto[];
   league: CampLeagueDto | null;
+  pointLedger: CampPointLedgerEntryDto[];
 }
 
 export interface CampProfileResponse {
@@ -220,6 +242,42 @@ export function usePlayFixtureMutation() {
           camp: data.camp,
           league: data.league,
           bouts: [data.bout, ...previous.bouts.filter((bout) => bout.id !== data.bout.id)].slice(0, 8),
+        };
+      });
+      void queryClient.invalidateQueries({ queryKey: ['camp'] });
+    },
+  });
+}
+
+export function useBackFixtureMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ fixtureId, stake }: { fixtureId: string; stake: number }) => campFetch<{
+      bet: CampFixtureBetDto;
+      camp: CampDto;
+      pointLedger: CampPointLedgerEntryDto[];
+    }>(
+      `/api/camp/league/${encodeURIComponent(fixtureId)}/back`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ stake }),
+      },
+    ),
+    onSuccess: (data) => {
+      queryClient.setQueryData<CampStateResponse>(['camp'], (previous) => {
+        if (!previous) return previous;
+        return {
+          ...previous,
+          camp: data.camp,
+          pointLedger: data.pointLedger,
+          league: previous.league
+            ? {
+              ...previous.league,
+              fixtures: previous.league.fixtures.map((fixture) => (
+                fixture.id === data.bet.fixtureId ? { ...fixture, bet: data.bet } : fixture
+              )),
+            }
+            : previous.league,
         };
       });
       void queryClient.invalidateQueries({ queryKey: ['camp'] });

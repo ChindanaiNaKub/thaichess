@@ -3,6 +3,10 @@ import {
   CAMP_NAME_MAX_LENGTH,
   CAMP_NAME_MIN_LENGTH,
 } from '../campMode';
+import {
+  CAMP_FIXTURE_MAX_STAKE,
+  CAMP_FIXTURE_MIN_STAKE,
+} from '../campPoints';
 
 const CampStyleValueSchema = z.number().finite().min(-10).max(10);
 
@@ -24,3 +28,8 @@ export const CampSpecializationRequestSchema = z.object({
   specialization: z.enum(['opening', 'endgame', 'tactics']).nullable(),
 });
 export type CampSpecializationRequestPayload = z.infer<typeof CampSpecializationRequestSchema>;
+
+export const CampFixtureBackSchema = z.object({
+  stake: z.number().int().min(CAMP_FIXTURE_MIN_STAKE).max(CAMP_FIXTURE_MAX_STAKE),
+});
+export type CampFixtureBackPayload = z.infer<typeof CampFixtureBackSchema>;

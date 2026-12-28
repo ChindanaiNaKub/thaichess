@@ -23,6 +23,13 @@ const databaseMocks = vi.hoisted(() => ({
   markCampFixturePlayed: vi.fn(),
   getDivisionStandings: vi.fn(),
   saveCompletedGame: vi.fn(),
+  listCampPointLedger: vi.fn(),
+  addCampSitePoints: vi.fn(),
+  deductCampSitePoints: vi.fn(),
+  getCampFixtureBet: vi.fn(),
+  listCampFixtureBets: vi.fn(),
+  createCampFixtureBet: vi.fn(),
+  settleCampFixtureBet: vi.fn(),
 }));
 
 vi.mock('../database', () => databaseMocks);
@@ -60,6 +67,7 @@ function campRecord(overrides: Record<string, unknown> = {}) {
     dailyStreak: 0,
     dailyStreakLongest: 0,
     dailyBoutLastDay: null,
+    sitePoints: 50,
     createdAt: 1,
     updatedAt: 1,
     ...overrides,
@@ -171,6 +179,22 @@ describe('camp routes', () => {
     databaseMocks.saveCompletedGame.mockResolvedValue(undefined);
     databaseMocks.recordCampDailyBout.mockResolvedValue({ currentStreak: 1, longestStreak: 1, lastDay: '2026-12-28' });
     databaseMocks.setCampSpecialization.mockImplementation(async ({ specialization }) => campRecord({ specialization }));
+    databaseMocks.listCampPointLedger.mockResolvedValue([]);
+    databaseMocks.listCampFixtureBets.mockResolvedValue([]);
+    databaseMocks.getCampFixtureBet.mockResolvedValue(null);
+    databaseMocks.addCampSitePoints.mockResolvedValue(60);
+    databaseMocks.deductCampSitePoints.mockResolvedValue(40);
+    databaseMocks.createCampFixtureBet.mockImplementation(async ({ fixtureId, campId, stake }) => ({
+      id: 'bet-1',
+      fixtureId,
+      campId,
+      stake,
+      status: 'pending',
+      payout: 0,
+      createdAt: 1,
+      settledAt: null,
+    }));
+    databaseMocks.settleCampFixtureBet.mockResolvedValue(null);
 
     const app = express();
     app.use(express.json());
@@ -378,6 +402,86 @@ describe('camp routes', () => {
       mode: 'league',
       opponentName: 'Rival Camp',
     }));
+    expect(databaseMocks.settleCampFixtureBet).toHaveBeenCalledWith({
+      fixtureId: 'fixture-1',
+      outcome: 'win',
+    });
+  });
+
+  it('backs a pending league fixture with site points', async () => {
+    authMocks.getAuthenticatedPlayer.mockResolvedValue({ user: { id: 'user-1' }, guestPlayerId: null });
+    databaseMocks.getCampByOwner
+      .mockResolvedValueOnce(campRecord({ sitePoints: 50 }))
+      .mockResolvedValueOnce(campRecord({ sitePoints: 40 }));
+    databaseMocks.getCampFixtureById.mockResolvedValue(fixtureRecord());
+
+    const response = await fetch(`${baseUrl}/api/camp/league/fixture-1/back`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stake: 10 }),
+    });
+    const body = await response.json() as { bet: { stake: number; status: string }; camp: { sitePoints: number } };
+
+    expect(response.status).toBe(200);
+    expect(body.bet).toMatchObject({ stake: 10, status: 'pending' });
+    expect(body.camp.sitePoints).toBe(40);
+    expect(databaseMocks.deductCampSitePoints).toHaveBeenCalledWith({
+      campId: 'camp-1',
+      amount: 10,
+      reason: 'fixture_stake',
+      referenceId: 'fixture-1',
+    });
+    expect(databaseMocks.createCampFixtureBet).toHaveBeenCalledWith({
+      fixtureId: 'fixture-1',
+      campId: 'camp-1',
+      stake: 10,
+    });
+  });
+
+  it('rejects a fixture backing with an invalid or unaffordable stake', async () => {
+    authMocks.getAuthenticatedPlayer.mockResolvedValue({ user: { id: 'user-1' }, guestPlayerId: null });
+    databaseMocks.getCampByOwner.mockResolvedValue(campRecord({ sitePoints: 3 }));
+    databaseMocks.getCampFixtureById.mockResolvedValue(fixtureRecord());
+
+    const invalid = await fetch(`${baseUrl}/api/camp/league/fixture-1/back`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stake: 1 }),
+    });
+    expect(invalid.status).toBe(400);
+    expect(databaseMocks.deductCampSitePoints).not.toHaveBeenCalled();
+
+    const unaffordable = await fetch(`${baseUrl}/api/camp/league/fixture-1/back`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stake: 10 }),
+    });
+    expect(unaffordable.status).toBe(400);
+    expect(databaseMocks.deductCampSitePoints).not.toHaveBeenCalled();
+  });
+
+  it('rejects backing a fixture twice', async () => {
+    authMocks.getAuthenticatedPlayer.mockResolvedValue({ user: { id: 'user-1' }, guestPlayerId: null });
+    databaseMocks.getCampByOwner.mockResolvedValue(campRecord());
+    databaseMocks.getCampFixtureById.mockResolvedValue(fixtureRecord());
+    databaseMocks.getCampFixtureBet.mockResolvedValue({
+      id: 'bet-1',
+      fixtureId: 'fixture-1',
+      campId: 'camp-1',
+      stake: 10,
+      status: 'pending',
+      payout: 0,
+      createdAt: 1,
+      settledAt: null,
+    });
+
+    const response = await fetch(`${baseUrl}/api/camp/league/fixture-1/back`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stake: 10 }),
+    });
+    expect(response.status).toBe(409);
+    expect(databaseMocks.createCampFixtureBet).not.toHaveBeenCalled();
   });
 
   it('rejects a fixture that belongs to another camp', async () => {
@@ -491,6 +595,12 @@ describe('camp routes', () => {
     expect(databaseMocks.recordCampDailyBout).toHaveBeenCalledWith({
       campId: 'camp-1',
       day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    });
+    expect(databaseMocks.addCampSitePoints).toHaveBeenCalledWith({
+      campId: 'camp-1',
+      amount: 15,
+      reason: 'daily_bout',
+      referenceId: 'bout-1',
     });
 
     const todayKey = new Intl.DateTimeFormat('en-CA', {
