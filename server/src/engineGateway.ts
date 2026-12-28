@@ -12,6 +12,7 @@ import {
   refineMoveClassification,
   type AnalyzedMove,
   type GameAnalysis,
+  type GameAnalysisRequest,
 } from '../../shared/analysis';
 import {
   getBotLevelConfig,
@@ -55,11 +56,7 @@ interface EngineAnalysisOptions {
   allowLocalFallback?: boolean;
 }
 
-interface GameAnalysisOptions {
-  analysisId?: string | null;
-  movetimeMs?: number;
-  depth?: number;
-}
+type GameAnalysisOptions = Omit<GameAnalysisRequest, 'moves'>;
 
 interface ExternalPositionAnalysisResult {
   response: EngineServiceAnalyzeResponse;

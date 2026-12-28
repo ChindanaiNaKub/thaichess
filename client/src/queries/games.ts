@@ -1,4 +1,16 @@
 import { queryOptions, keepPreviousData } from '@tanstack/react-query';
+import type {
+  BotPerformanceStats,
+  BotRecordStats,
+  OpeningStatsResult,
+} from '@shared/contracts';
+
+export type {
+  BotPerformanceStats,
+  BotRecordStats,
+  OpeningMoveStat,
+  OpeningStatsResult,
+} from '@shared/contracts';
 
 // Types matching your GamesPage
 export interface GameEntry {
@@ -21,23 +33,6 @@ export interface GameEntry {
   time_control_increment: number;
   move_count: number;
   finished_at: number;
-}
-
-export interface BotRecordStats {
-  botId: string;
-  gamesCount: number;
-  botWins: number;
-  botLosses: number;
-  draws: number;
-  botWinRate: number;
-  playersWhoBeatBot: number;
-}
-
-export interface BotPerformanceStats {
-  gamesCount: number;
-  winRate: number;
-  highestBotLevelDefeated: number | null;
-  bots: BotRecordStats[];
 }
 
 export interface GamesResponse {
@@ -158,27 +153,9 @@ export function gameSearchQueryOptions(params: GameSearchParams) {
 // Opening Explorer
 // ============================================
 
-export interface OpeningMoveStat {
-  moveUci: string;
-  totalGames: number;
-  whiteWins: number;
-  blackWins: number;
-  draws: number;
-  avgWhiteRating: number | null;
-  avgBlackRating: number | null;
-}
+export type OpeningStatsResponse = OpeningStatsResult;
 
-export interface OpeningStatsResponse {
-  positionHash: string;
-  totalGames: number;
-  moves: OpeningMoveStat[];
-}
-
-export interface OpeningGamesResponse {
-  games: GameEntry[];
-  total: number;
-  page: number;
-  limit: number;
+export interface OpeningGamesResponse extends GameSearchResponse {
   position: string;
   move: string | null;
 }

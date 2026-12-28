@@ -9,12 +9,9 @@ export interface StreakReminderSettings {
   timezoneOffsetMinutes: number;
 }
 
-export interface StreakReminderStreak {
+export interface StreakReminderStreak extends StreakReminderSettings {
   currentStreak: number;
   lastDay: string | null;
-  enabled: boolean;
-  hour: number;
-  timezoneOffsetMinutes: number;
   lastSentDay: string | null;
 }
 

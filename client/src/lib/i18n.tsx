@@ -13,10 +13,12 @@ import {
 
 export type { Language } from './i18nRuntime';
 
+export type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
+
 interface I18nContextType {
   lang: Language;
   setLang: (lang: Language) => void;
-  t: (key: string, params?: Record<string, string | number>) => string;
+  t: TranslateFn;
 }
 
 const I18nContext = createContext<I18nContextType | null>(null);

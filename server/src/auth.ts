@@ -44,11 +44,9 @@ function hashAuthValue(value: string) {
     .digest('hex');
 }
 
-export interface GuestCredentials {
-  playerId: string;
-  token: string;
-  expiresAt: number;
-}
+import type { GuestCredentials } from '../../shared/contracts';
+
+export type { GuestCredentials };
 
 const GUEST_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 

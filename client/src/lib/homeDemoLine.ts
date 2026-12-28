@@ -1,6 +1,6 @@
 import { createInitialBoard, createInitialGameState, getAllLegalMoves, makeMove } from '@shared/engine';
 import { mulberry32 } from '@shared/random';
-import type { GameState, PieceColor, PieceType, Position } from '@shared/types';
+import type { GameState, Piece, PieceColor, PieceType, Position } from '@shared/types';
 
 export interface HomeDemoPly {
   from: Position;
@@ -88,10 +88,8 @@ export function buildHomeDemoLine(seed: number = DEMO_SEED, maxPlies: number = H
   return plies;
 }
 
-export interface HomeDemoPiece {
+export interface HomeDemoPiece extends Piece {
   id: string;
-  type: PieceType;
-  color: PieceColor;
   row: number;
   col: number;
   captured: boolean;

@@ -1,19 +1,15 @@
 import crypto from 'crypto';
 import type { Row } from '@libsql/client';
 import { countDaysBetweenDayKeys } from '../../../shared/dailyStreak';
-import { getNextFriendStreakCount } from '../../../shared/friendStreak';
+import { getNextFriendStreakCount, type FriendStreakLike } from '../../../shared/friendStreak';
 import { logError } from '../logger';
 import { db } from './connection';
 
-export interface FriendStreakRecord {
+export interface FriendStreakRecord extends FriendStreakLike {
   id: string;
   inviteCode: string;
   creatorUserId: string;
-  partnerUserId: string | null;
   partnerLabel: string | null;
-  currentStreak: number;
-  longestStreak: number;
-  lastDay: string | null;
   createdAt: number;
   acceptedAt: number | null;
 }

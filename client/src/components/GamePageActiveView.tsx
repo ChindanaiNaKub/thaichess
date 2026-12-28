@@ -1,3 +1,4 @@
+import type { CaptureSummary } from '../lib/capturedSummary';
 import type { RefObject } from 'react';
 import { useState } from 'react';
 import type { ClientGameState, Move, PieceColor, Position, TimeControl } from '@shared/types';
@@ -28,11 +29,6 @@ import { CLOCK_CRITICAL_MS, gameMetaChipClass, shouldOfferPieceGuideStatusHelp }
 import { useAuth } from '../lib/auth';
 import { getGuestProfile } from '../lib/guestProfile';
 import PieceGuideStatusHelp from './PieceGuideStatusHelp';
-
-type CaptureSummary = {
-  pieces: ReturnType<typeof import('../lib/capturedSummary').getCapturedSummary>['pieces'];
-  material: number | null;
-};
 
 type ClockPresenceStatus = 'online' | 'offline' | 'active' | 'idle' | 'away' | 'disconnected' | 'reconnecting';
 

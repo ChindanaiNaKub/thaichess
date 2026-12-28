@@ -1,6 +1,8 @@
 import { createEmptyBoard, posToAlgebraic } from './engine';
 import type { Board, Piece, PieceColor, PieceType, Position } from './types';
 
+export type Placement = [square: string, type: PieceType, color: PieceColor];
+
 export interface PuzzlePiecePlacement {
   square: string;
   type: PieceType;

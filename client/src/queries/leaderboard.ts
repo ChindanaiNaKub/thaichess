@@ -1,14 +1,8 @@
 import { queryOptions } from '@tanstack/react-query';
 
-export interface LeaderboardEntry {
-  id: string;
-  display_name: string;
-  rating: number;
-  rated_games: number;
-  wins: number;
-  losses: number;
-  draws: number;
-}
+import type { LeaderboardEntry } from '@shared/contracts';
+
+export type { LeaderboardEntry };
 
 export interface LeaderboardResponse {
   players: LeaderboardEntry[];

@@ -33,10 +33,7 @@
     "concurrently": "^9.2.5",
     "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
-    "tsx": "^4.23.1",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6",
-    "vitest": "^5.1.2",
     "zod": "^4.3.6"
   }
 }

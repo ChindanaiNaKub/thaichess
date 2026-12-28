@@ -6,7 +6,7 @@ import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { mapGameplayErrorMessage } from '../lib/gameplayErrors';
 import { liveGameRoute, routes } from '../lib/routes';
-import type { LobbyStatus, PieceColor } from '@shared/types';
+import type { LobbyStatus, PieceColor, TimeControl } from '@shared/types';
 import Header from './Header';
 import QuickPlayLobbyPanel from './QuickPlayLobbyPanel';
 import QuickPlaySearchingPanel from './QuickPlaySearchingPanel';
@@ -37,7 +37,7 @@ export default function QuickPlay() {
   const autostartDoneRef = useRef(false);
   const latestTRef = useRef(t);
   const findGameSentRef = useRef(false);
-  const pendingTimeControlRef = useRef<{ initial: number; increment: number } | null>(null);
+  const pendingTimeControlRef = useRef<TimeControl | null>(null);
 
   const failPendingRequest = (message?: string) => {
     findGameSentRef.current = false;

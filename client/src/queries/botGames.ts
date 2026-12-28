@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { PieceColor, Move, Board } from '@shared/types';
+import type { Board, Move, PieceColor, TimeControl } from '@shared/types';
 import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/socket';
 
 export interface BotGameResult {
@@ -10,7 +10,7 @@ export interface BotGameResult {
   botId: string;
   result: PieceColor | 'draw';
   resultReason: string;
-  timeControl: { initial: number; increment: number };
+  timeControl: TimeControl;
   moves: Move[];
   finalBoard: Board;
   moveCount: number;

@@ -1,4 +1,4 @@
-import type { PieceColor, GameState } from '@shared/types';
+import type { GameState, PieceColor, PrivateGameColorPreference } from '@shared/types';
 import { hasAnyLegalMoves, isInCheck } from '@shared/engine';
 import type { TranslateFn } from '../lib/countingLabel';
 
@@ -21,7 +21,7 @@ const BOT_ID_TO_I18N_KEY: Record<string, string> = {
   'ajarn-krailert': 'ajarn_krailert',
 };
 
-export type SideChoice = PieceColor | 'random';
+export type SideChoice = PrivateGameColorPreference;
 
 export type BotTranslationFields = {
   backstory: string;

@@ -2,7 +2,9 @@ import type { Row } from '@libsql/client';
 import { logError } from '../logger';
 import { db, type SqlExecutor } from './connection';
 
-export type FairPlayStatus = 'clear' | 'restricted';
+import type { FairPlayStatus } from '../../../shared/contracts';
+
+export type { FairPlayStatus };
 export type FairPlayEventType = 'analysis_blocked' | 'user_reported';
 export type FairPlayCaseStatus = 'open' | 'reviewed' | 'restricted' | 'dismissed';
 

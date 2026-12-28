@@ -38,13 +38,9 @@ export interface Move {
   promotion?: PieceType | null;
 }
 
-export interface LastMove {
-  from: Position;
-  to: Position;
+export type LastMove = Pick<Move, 'from' | 'to' | 'capturedPiece' | 'promotion'> & {
   movedPiece: Piece;
-  capturedPiece?: Piece | null;
-  promotion?: PieceType | null;
-}
+};
 
 export type Board = (Piece | null)[][];
 
@@ -116,22 +112,7 @@ export interface GameRoom {
   blackPresence: PlayerPresence;
 }
 
-export interface ClientGameState {
-  board: Board;
-  turn: PieceColor;
-  moveHistory: Move[];
-  lastMove: LastMove | null;
-  isCheck: boolean;
-  isCheckmate: boolean;
-  isStalemate: boolean;
-  isDraw: boolean;
-  gameOver: boolean;
-  winner: PieceColor | null;
-  resultReason: ResultReason;
-  counting: CountingState | null;
-  whiteTime: number;
-  blackTime: number;
-  moveCount: number;
+export interface ClientGameState extends Omit<GameState, 'lastMoveTime'> {
   status: 'waiting' | 'playing' | 'finished';
   playerColor: PieceColor | null;
   whitePlayerName: string | null;
@@ -159,21 +140,27 @@ export interface RatingChangeSummary {
   blackAfter: number;
 }
 
-export interface PublicLiveGameSummary {
-  id: string;
+export type PublicLiveGameSummary = Omit<
+  Pick<
+    GameRoom,
+    | 'id'
+    | 'status'
+    | 'whitePlayerName'
+    | 'blackPlayerName'
+    | 'whiteRating'
+    | 'blackRating'
+    | 'timeControl'
+    | 'gameMode'
+    | 'rated'
+    | 'createdAt'
+  >,
+  'status'
+> & {
   status: 'playing' | 'finished';
-  whitePlayerName: string | null;
-  blackPlayerName: string | null;
-  whiteRating: number | null;
-  blackRating: number | null;
-  timeControl: TimeControl;
   moveCount: number;
   spectatorCount: number;
-  rated: boolean;
-  gameMode: GameMode;
-  createdAt: number;
   lastMoveAt: number;
-}
+};
 
 export interface LobbyQueueCount {
   initial: number;
