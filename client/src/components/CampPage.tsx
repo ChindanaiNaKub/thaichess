@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import Header from './Header';
 import CampBoutReport from './CampBoutReport';
@@ -424,6 +424,155 @@ function BoutHistoryList({
   );
 }
 
+function resolveErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error ? error.message : fallback;
+}
+
+function CampIntro() {
+  const { t } = useTranslation();
+  return (
+    <div className="rounded-card border border-border bg-surface-alt/80 px-4 py-4 sm:px-5 sm:py-5 mb-6">
+      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-light">{t('camp.eyebrow')}</p>
+      <h1 className="text-2xl sm:text-3xl font-bold text-text-bright mt-2">{t('camp.title')}</h1>
+      <p className="text-sm text-text-dim mt-2 max-w-2xl">{t('camp.desc')}</p>
+    </div>
+  );
+}
+
+function CampLoadingView() {
+  return (
+    <div className="flex justify-center py-12">
+      <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
+
+function CampErrorView() {
+  const { t } = useTranslation();
+  return (
+    <div className="text-center py-16 rounded-card border border-danger/30 bg-danger/10 px-6">
+      <p className="text-danger">{t('camp.error_generic')}</p>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="mt-4 px-4 py-2 bg-primary text-white rounded-lg"
+      >
+        {t('common.retry')}
+      </button>
+    </div>
+  );
+}
+
+function CampOnboarding({
+  saving,
+  onSave,
+}: {
+  saving: boolean;
+  onSave: (profile: CampProfileInput) => void;
+}) {
+  return (
+    <div className="space-y-4">
+      <CampHowItWorks />
+      <CampForm saving={saving} onSave={onSave} />
+    </div>
+  );
+}
+
+function CampDashboard({
+  camp,
+  opponents,
+  bouts,
+  league,
+  selectedBout,
+  actionError,
+  editing,
+  saving,
+  sparPendingLevel,
+  pendingFixtureId,
+  onEdit,
+  onCancelEdit,
+  onSave,
+  onSpar,
+  onPlayFixture,
+  onOpenBout,
+  onSelectBout,
+}: {
+  camp: CampDto;
+  opponents: HouseOpponentDto[];
+  bouts: CampBoutDto[];
+  league: CampLeagueDto | null;
+  selectedBout: CampBoutDto | null;
+  actionError: string | null;
+  editing: boolean;
+  saving: boolean;
+  sparPendingLevel: number | null;
+  pendingFixtureId: string | null;
+  onEdit: () => void;
+  onCancelEdit: () => void;
+  onSave: (profile: CampProfileInput) => void;
+  onSpar: (opponent: HouseOpponentDto) => void;
+  onPlayFixture: (fixtureId: string) => void;
+  onOpenBout: (boutId: string) => void;
+  onSelectBout: (boutId: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
+      <div className="space-y-4">
+        <CampStatusCard camp={camp} onEdit={onEdit} />
+        {editing && (
+          <CampForm
+            initial={camp}
+            saving={saving}
+            onSave={onSave}
+            onCancel={onCancelEdit}
+          />
+        )}
+      </div>
+
+      <div className="space-y-4">
+        {actionError && (
+          <div className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
+            {actionError}
+          </div>
+        )}
+
+        {selectedBout && (
+          <CampBoutReport bout={selectedBout} campName={camp.name} />
+        )}
+
+        {league && (
+          <LeagueSection
+            league={league}
+            pendingFixtureId={pendingFixtureId}
+            onPlay={onPlayFixture}
+            onOpenBout={onOpenBout}
+          />
+        )}
+
+        <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 className="text-base font-bold text-text-bright">{t('camp.opponents_title')}</h2>
+            <p className="text-xs text-text-dim mt-1">{t('camp.opponents_desc')}</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {opponents.map((opponent) => (
+              <OpponentCard
+                key={opponent.botId}
+                opponent={opponent}
+                pending={sparPendingLevel === opponent.level}
+                onSpar={() => onSpar(opponent)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <BoutHistoryList bouts={bouts} selectedBoutId={selectedBout?.id ?? null} onSelect={onSelectBout} />
+      </div>
+    </div>
+  );
+}
+
 export default function CampPage() {
   const { t } = useTranslation();
   const { data, isLoading, isError } = useCampQuery();
@@ -440,20 +589,22 @@ export default function CampPage() {
   const league = data?.league ?? null;
   const selectedBout = bouts.find((bout) => bout.id === selectedBoutId) ?? bouts[0] ?? null;
   const pendingFixtureId = playFixture.isPending ? playFixture.variables ?? null : null;
+  const sparPendingLevel = playBout.isPending ? playBout.variables ?? null : null;
+
+  const failWith = (error: unknown) => {
+    setActionError(resolveErrorMessage(error, t('camp.error_generic')));
+  };
 
   const handleSave = (profile: CampProfileInput) => {
     setActionError(null);
-    saveCamp.mutate(profile, {
-      onSuccess: () => setEditing(false),
-      onError: (error) => setActionError(error instanceof Error ? error.message : t('camp.error_generic')),
-    });
+    saveCamp.mutate(profile, { onSuccess: () => setEditing(false), onError: failWith });
   };
 
   const handleSpar = (opponent: HouseOpponentDto) => {
     setActionError(null);
     playBout.mutate(opponent.level, {
       onSuccess: (result) => setSelectedBoutId(result.bout.id),
-      onError: (error) => setActionError(error instanceof Error ? error.message : t('camp.error_generic')),
+      onError: failWith,
     });
   };
 
@@ -461,7 +612,7 @@ export default function CampPage() {
     setActionError(null);
     playFixture.mutate(fixtureId, {
       onSuccess: (result) => setSelectedBoutId(result.bout.id),
-      onError: (error) => setActionError(error instanceof Error ? error.message : t('camp.error_generic')),
+      onError: failWith,
     });
   };
 
@@ -470,93 +621,43 @@ export default function CampPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  let content: ReactNode;
+  if (isLoading) {
+    content = <CampLoadingView />;
+  } else if (isError) {
+    content = <CampErrorView />;
+  } else if (!camp) {
+    content = <CampOnboarding saving={saveCamp.isPending} onSave={handleSave} />;
+  } else {
+    content = (
+      <CampDashboard
+        camp={camp}
+        opponents={opponents}
+        bouts={bouts}
+        league={league}
+        selectedBout={selectedBout}
+        actionError={actionError}
+        editing={editing}
+        saving={saveCamp.isPending}
+        sparPendingLevel={sparPendingLevel}
+        pendingFixtureId={pendingFixtureId}
+        onEdit={() => setEditing(true)}
+        onCancelEdit={() => setEditing(false)}
+        onSave={handleSave}
+        onSpar={handleSpar}
+        onPlayFixture={handlePlayFixture}
+        onOpenBout={openBout}
+        onSelectBout={setSelectedBoutId}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-surface flex flex-col">
       <Header active="camp" subtitle={t('camp.title')} />
-
       <main id="main-content" className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 w-full">
-        <div className="rounded-card border border-border bg-surface-alt/80 px-4 py-4 sm:px-5 sm:py-5 mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-light">{t('camp.eyebrow')}</p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-text-bright mt-2">{t('camp.title')}</h1>
-          <p className="text-sm text-text-dim mt-2 max-w-2xl">{t('camp.desc')}</p>
-        </div>
-
-        {isLoading ? (
-          <div className="flex justify-center py-12">
-            <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : isError ? (
-          <div className="text-center py-16 rounded-card border border-danger/30 bg-danger/10 px-6">
-            <p className="text-danger">{t('camp.error_generic')}</p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="mt-4 px-4 py-2 bg-primary text-white rounded-lg"
-            >
-              {t('common.retry')}
-            </button>
-          </div>
-        ) : !camp ? (
-          <div className="space-y-4">
-            <CampHowItWorks />
-            <CampForm saving={saveCamp.isPending} onSave={handleSave} />
-          </div>
-        ) : (
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
-            <div className="space-y-4">
-              <CampStatusCard camp={camp} onEdit={() => setEditing(true)} />
-
-              {editing && (
-                <CampForm
-                  initial={camp}
-                  saving={saveCamp.isPending}
-                  onSave={handleSave}
-                  onCancel={() => setEditing(false)}
-                />
-              )}
-            </div>
-
-            <div className="space-y-4">
-              {actionError && (
-                <div className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
-                  {actionError}
-                </div>
-              )}
-
-              {selectedBout && (
-                <CampBoutReport bout={selectedBout} campName={camp.name} />
-              )}
-
-              {league && (
-                <LeagueSection
-                  league={league}
-                  pendingFixtureId={pendingFixtureId}
-                  onPlay={handlePlayFixture}
-                  onOpenBout={openBout}
-                />
-              )}
-
-              <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-3">
-                <div>
-                  <h2 className="text-base font-bold text-text-bright">{t('camp.opponents_title')}</h2>
-                  <p className="text-xs text-text-dim mt-1">{t('camp.opponents_desc')}</p>
-                </div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {opponents.map((opponent) => (
-                    <OpponentCard
-                      key={opponent.botId}
-                      opponent={opponent}
-                      pending={playBout.isPending && playBout.variables === opponent.level}
-                      onSpar={() => handleSpar(opponent)}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <BoutHistoryList bouts={bouts} selectedBoutId={selectedBout?.id ?? null} onSelect={setSelectedBoutId} />
-            </div>
-          </div>
-        )}
+        <CampIntro />
+        {content}
       </main>
     </div>
   );
