@@ -151,7 +151,7 @@ export function HomeHeroSection({
         </div>
 
         <figure className="home-hero-board mx-auto w-full max-w-[25rem] self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[30rem] lg:justify-self-end">
-          <div className="home-demo-frame rounded-[22px] border border-surface-hover/70 bg-surface-alt/70 p-2.5 shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.35)] sm:p-3">
+          <div className="home-demo-frame rounded-[1.7rem] p-2.5 sm:p-3">
             <HomeHeroBoard />
           </div>
           <figcaption className="mt-3 px-1 text-xs text-text">
