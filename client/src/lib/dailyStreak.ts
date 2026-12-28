@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { toLocalDayKey, type DailyStreakSummary } from '@shared/dailyStreak';
 import { captureProductEvent } from './analytics';
 
@@ -105,20 +105,23 @@ export async function setDailyStreakHidden(hidden: boolean): Promise<boolean> {
   }
 }
 
+function subscribeToLoadedDailyStreak(listener: (summary: DailyStreakSummary | null) => void): () => void {
+  listeners.add(listener);
+  if (listeners.size === 1) {
+    void loadDailyStreak(true);
+  }
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 /**
- * Loads the signed-in user's daily streak into a shared store so the header badge
- * and the daily puzzle page see the same value without prop drilling.
+ * Reads the signed-in user's daily streak from the shared store so the header
+ * badge and the daily puzzle page see the same value without prop drilling.
+ * The first subscriber starts one load; the server's 401 for guests clears it.
  */
 export function useDailyStreak(): DailyStreakSummary | null {
-  const [summary, setSummary] = useState<DailyStreakSummary | null>(getCachedDailyStreak());
-
-  useEffect(() => {
-    const unsubscribe = subscribeDailyStreak(setSummary);
-    void loadDailyStreak(true);
-    return unsubscribe;
-  }, []);
-
-  return summary;
+  return useSyncExternalStore(subscribeToLoadedDailyStreak, getCachedDailyStreak, getCachedDailyStreak);
 }
 
 export function useQualifyDailyActivity(): (action: DailyStreakAction) => Promise<DailyStreakSummary | null> {
