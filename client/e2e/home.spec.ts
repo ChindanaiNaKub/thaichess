@@ -3,23 +3,34 @@ import { test, expect, type Page } from '@playwright/test';
 async function gotoHome(page: Page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#main-content')).toBeVisible();
-  await expect(page.locator('#main-content').getByRole('button', { name: /^play now$/i })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: /play makruk/i })).toBeVisible();
+  await expect(page.locator('#main-content').getByRole('button', { name: /^start today's puzzle$/i })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /the daily makruk puzzle/i })).toBeVisible();
 }
 
 test.describe('Homepage', () => {
-  test('puts the quick-play CTA and every main way to play above the fold', async ({ page }) => {
+  test('puts the daily challenge first and every main way to play above the fold', async ({ page }) => {
     await gotoHome(page);
 
     await expect(page).toHaveTitle(/หมากรุกไทย/);
 
-    await expect(page.locator('#home-cta').getByRole('button', { name: /play vs bot/i })).toBeVisible();
+    const cta = page.locator('#home-cta');
+    await expect(cta.getByRole('button', { name: /^start today's puzzle$/i })).toBeVisible();
+    await expect(cta.getByRole('button', { name: /^play makruk$/i })).toBeVisible();
+    await expect(cta.getByRole('button', { name: /^train your weak spots$/i })).toBeVisible();
     const ways = page.locator('#home-ways');
     await expect(ways.getByRole('button', { name: /play a friend/i })).toBeVisible();
-    await expect(ways.getByRole('button', { name: /puzzles/i })).toBeVisible();
+    await expect(ways.getByRole('button', { name: /play vs bot/i })).toBeVisible();
     await expect(ways.getByRole('button', { name: /lessons/i })).toBeVisible();
     await expect(page.locator('#main-content').getByRole('button', { name: /play locally/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /more ways to play/i })).toHaveCount(0);
+  });
+
+  test('opens the daily puzzle in one click as a guest', async ({ page }) => {
+    await gotoHome(page);
+
+    await page.locator('#home-cta').getByRole('button', { name: /^start today's puzzle$/i }).click();
+    await expect(page).toHaveURL(/\/puzzles\/daily$/);
+    await expect(page.getByTestId('board')).toBeVisible({ timeout: 30000 });
   });
 
   test('renders the hero board still at first paint, then animates it after idle', async ({ page }) => {
@@ -80,9 +91,9 @@ test.describe('Homepage', () => {
   test('navigates to quick play', async ({ page }) => {
     await gotoHome(page);
 
-    await page.locator('#main-content').getByRole('button', { name: /^play now$/i }).click();
+    await page.locator('#home-cta').getByRole('button', { name: /^play makruk$/i }).click();
     await expect(page).toHaveURL(/\/quick-play$/);
-    // The hero CTA opens the time-control lobby instead of auto-starting one preset.
+    // The secondary CTA opens the time-control lobby instead of auto-starting one preset.
     await expect(page.getByTestId('quick-play-lobby')).toBeVisible({ timeout: 30000 });
     await expect(page.getByRole('heading', { name: /quick play/i })).toBeVisible();
   });
@@ -90,7 +101,7 @@ test.describe('Homepage', () => {
   test('navigates to puzzle streak', async ({ page }) => {
     await gotoHome(page);
 
-    await page.locator('#home-ways').getByRole('button', { name: /puzzles/i }).click();
+    await page.locator('#home-cta').getByRole('button', { name: /^train your weak spots$/i }).click();
     await expect(page).toHaveURL('/puzzles/streak');
     await expect(page.getByRole('heading', { name: /puzzle streak/i })).toBeVisible({ timeout: 30000 });
   });
@@ -120,7 +131,7 @@ test.describe('Homepage', () => {
   test('navigates to bot game', async ({ page }) => {
     await gotoHome(page);
 
-    await page.locator('#home-cta').getByRole('button', { name: /play vs bot/i }).click();
+    await page.locator('#home-ways').getByRole('button', { name: /play vs bot/i }).click();
     await expect(page).toHaveURL('/bot');
     await expect(page.locator('[data-testid="start-game-button"]:visible').first()).toBeVisible({ timeout: 30000 });
   });

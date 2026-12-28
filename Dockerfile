@@ -21,6 +21,12 @@ COPY server/ ./server/
 COPY client/ ./client/
 COPY scripts/ ./scripts/
 
+# Build-time client env (Vite inlines these into the client bundle)
+ARG VITE_POSTHOG_KEY
+ARG VITE_POSTHOG_HOST
+ENV VITE_POSTHOG_KEY=$VITE_POSTHOG_KEY
+ENV VITE_POSTHOG_HOST=$VITE_POSTHOG_HOST
+
 # Build the client (prepare:engine needs scripts/setup-browser-fairy-stockfish.mjs) and the server
 RUN npm run build --workspace=client && npm run build --workspace=server
 

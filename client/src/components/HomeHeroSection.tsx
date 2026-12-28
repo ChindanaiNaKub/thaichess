@@ -1,9 +1,10 @@
 import type { NavigateFunction } from 'react-router-dom';
+import type { DailyStreakSummary } from '@shared/dailyStreak';
 import type { PrivateGameColorPreference, PieceType } from '@shared/types';
 import type { TimePreset } from './quickPlayTimePresets';
 import { routes } from '../lib/routes';
 import {
-  loadBotGameRoute,
+  loadDailyPuzzleRoute,
   loadLocalGameRoute,
   loadQuickPlayRoute,
 } from '../lib/routePrefetch';
@@ -26,6 +27,8 @@ export interface HomeHeroSectionProps {
   setJoinId: (value: string) => void;
   joinError: string | null;
   timePresets: TimePreset[];
+  dailyPuzzleNumber: number;
+  dailyStreak: DailyStreakSummary | null;
   openCreatePanel: () => void;
   openJoinPanel: () => void;
   closePrivatePanel: () => void;
@@ -47,6 +50,8 @@ export function HomeHeroSection({
   setJoinId,
   joinError,
   timePresets,
+  dailyPuzzleNumber,
+  dailyStreak,
   openCreatePanel,
   openJoinPanel,
   closePrivatePanel,
@@ -54,6 +59,7 @@ export function HomeHeroSection({
   handleJoinGame,
 }: HomeHeroSectionProps) {
   const { t } = useTranslation();
+  const streakCount = dailyStreak?.currentStreak ?? 0;
 
   const ways: Array<{
     key: string;
@@ -70,11 +76,11 @@ export function HomeHeroSection({
       onClick: openCreatePanel,
     },
     {
-      key: 'puzzles',
-      title: t('home.puzzles'),
-      desc: t('home.puzzles_desc'),
+      key: 'bot',
+      title: t('home.play_bot'),
+      desc: t('home.play_bot_desc'),
       piece: 'N',
-      onClick: () => navigate(routes.puzzleStreak),
+      onClick: () => navigate(routes.bot),
     },
     {
       key: 'lessons',
@@ -94,33 +100,54 @@ export function HomeHeroSection({
             {t('home.hero_eyebrow')}
           </p>
           <h1 className="home-hero-title ui-title mt-4 font-display text-4xl font-bold tracking-tight text-text-bright sm:text-5xl lg:text-[3.4rem]">
-            {t('home.hero_title')}
+            {t('home.daily_title')}
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-text sm:text-lg sm:leading-8">
-            {t('home.hero_desc')}
+            {t('home.daily_desc')}
           </p>
 
-          <div id="home-cta" className="mt-8 flex w-full max-w-[23rem] flex-col gap-2.5">
+          <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span className="rounded-full border border-border bg-surface-alt/70 px-3 py-1 text-text">
+              {t('home.daily_issue', { number: dailyPuzzleNumber })}
+            </span>
+            {streakCount > 0 && (
+              <span className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-accent-text">
+                {dailyStreak?.qualifiedToday
+                  ? t('home.daily_streak_kept', { count: streakCount })
+                  : t('home.daily_streak_waiting', { count: streakCount })}
+              </span>
+            )}
+          </div>
+
+          <div id="home-cta" className="mt-6 flex w-full max-w-[23rem] flex-col gap-2.5">
             <button
               type="button"
-              onClick={() => navigate(routes.quickPlay)}
-              onMouseEnter={() => void loadQuickPlayRoute()}
-              onFocus={() => void loadQuickPlayRoute()}
+              onClick={() => navigate(routes.dailyPuzzle)}
+              onMouseEnter={() => void loadDailyPuzzleRoute()}
+              onFocus={() => void loadDailyPuzzleRoute()}
               className="button-accent-contrast inline-flex min-h-14 w-full items-center justify-center px-7 py-4 text-lg font-bold"
             >
-              {t('home.quick_play')}
+              {t('home.daily_cta')}
             </button>
-            <button
-              type="button"
-              onClick={() => navigate(routes.bot)}
-              onMouseEnter={() => void loadBotGameRoute()}
-              onFocus={() => void loadBotGameRoute()}
-              className="ui-btn-secondary inline-flex min-h-12 w-full items-center justify-center px-6 py-3 text-base"
-            >
-              {t('home.play_bot')}
-            </button>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => navigate(routes.quickPlay)}
+                onMouseEnter={() => void loadQuickPlayRoute()}
+                onFocus={() => void loadQuickPlayRoute()}
+                className="ui-btn-secondary inline-flex min-h-12 w-full items-center justify-center px-4 py-3 text-base"
+              >
+                {t('home.play_makruk')}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(routes.puzzleStreak)}
+                className="ui-btn-secondary inline-flex min-h-12 w-full items-center justify-center px-4 py-3 text-base"
+              >
+                {t('home.train_weak_spots')}
+              </button>
+            </div>
           </div>
-          <p className="mt-3 max-w-lg text-sm leading-6 text-text">{t('home.quick_play_hint')}</p>
 
           {privateExpanded && (
             <HomeFriendPanel

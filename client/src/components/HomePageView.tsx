@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
+import type { DailyStreakSummary } from '@shared/dailyStreak';
 import type { PrivateGameColorPreference } from '@shared/types';
 import type { TimePreset } from './quickPlayTimePresets';
 import Header from './Header';
@@ -29,6 +30,8 @@ export interface HomePageViewProps {
   joinError: string | null;
   timePresets: TimePreset[];
   learnCards: Array<{ href: string; title: string; desc: string }>;
+  dailyPuzzleNumber: number;
+  dailyStreak: DailyStreakSummary | null;
   openCreatePanel: () => void;
   openJoinPanel: () => void;
   closePrivatePanel: () => void;
@@ -55,6 +58,8 @@ export function HomePageView({
   joinError,
   timePresets,
   learnCards,
+  dailyPuzzleNumber,
+  dailyStreak,
   openCreatePanel,
   openJoinPanel,
   closePrivatePanel,
@@ -80,6 +85,8 @@ export function HomePageView({
           setJoinId={setJoinId}
           joinError={joinError}
           timePresets={timePresets}
+          dailyPuzzleNumber={dailyPuzzleNumber}
+          dailyStreak={dailyStreak}
           openCreatePanel={openCreatePanel}
           openJoinPanel={openJoinPanel}
           closePrivatePanel={closePrivatePanel}
