@@ -97,30 +97,66 @@ export const MAKRUK_PIECE_RULES: MakrukPieceRule[] = [
   },
 ];
 
-function countPieces(board: Board): number {
-  let total = 0;
-
-  for (const row of board) {
-    for (const piece of row) {
-      if (piece) total += 1;
-    }
-  }
-
-  return total;
+interface ColorPieceCounts {
+  nonKings: number;
+  material: number;
+  rooks: number;
+  khons: number;
+  knights: number;
+  metLike: number;
 }
 
-function countNonKings(board: Board, color: PieceColor): number {
-  let total = 0;
+export interface BoardSummary {
+  hasUnpromotedPawn: boolean;
+  totalPieces: number;
+  white: ColorPieceCounts;
+  black: ColorPieceCounts;
+}
 
-  for (const row of board) {
-    for (const piece of row) {
-      if (piece && piece.color === color && piece.type !== 'K') {
-        total += 1;
+export function summarizeBoard(board: Board): BoardSummary {
+  const summary: BoardSummary = {
+    hasUnpromotedPawn: false,
+    totalPieces: 0,
+    white: { nonKings: 0, material: 0, rooks: 0, khons: 0, knights: 0, metLike: 0 },
+    black: { nonKings: 0, material: 0, rooks: 0, khons: 0, knights: 0, metLike: 0 },
+  };
+
+  for (let row = 0; row < 8; row += 1) {
+    const cells = board[row];
+    for (let col = 0; col < 8; col += 1) {
+      const piece = cells[col];
+      if (!piece) continue;
+      summary.totalPieces += 1;
+      if (piece.type === 'K') continue;
+      const counts = piece.color === 'white' ? summary.white : summary.black;
+      counts.nonKings += 1;
+      counts.material += MATERIAL_VALUES[piece.type];
+      if (piece.type === 'P') {
+        summary.hasUnpromotedPawn = true;
+      } else if (piece.type === 'R') {
+        counts.rooks += 1;
+      } else if (piece.type === 'S') {
+        counts.khons += 1;
+      } else if (piece.type === 'N') {
+        counts.knights += 1;
+      } else {
+        counts.metLike += 1;
       }
     }
   }
 
-  return total;
+  return summary;
+}
+
+function getPieceHonorLimit(counts: ColorPieceCounts): number {
+  if (counts.rooks >= 2) return 8;
+  if (counts.rooks === 1) return 16;
+  if (counts.khons >= 2) return 22;
+  if (counts.knights >= 2) return 32;
+  if (counts.khons === 1) return 44;
+  if (counts.knights === 1) return 64;
+  if (counts.metLike > 0) return 64;
+  return 64;
 }
 
 function countPiecesOfType(board: Board, color: PieceColor, type: PieceType): number {
@@ -137,20 +173,6 @@ function countPiecesOfType(board: Board, color: PieceColor, type: PieceType): nu
   return total;
 }
 
-function getMaterialScore(board: Board, color: PieceColor): number {
-  let score = 0;
-
-  for (const row of board) {
-    for (const piece of row) {
-      if (piece && piece.color === color && piece.type !== 'K') {
-        score += MATERIAL_VALUES[piece.type];
-      }
-    }
-  }
-
-  return score;
-}
-
 export function hasUnpromotedPawns(board: Board): boolean {
   for (const row of board) {
     for (const piece of row) {
@@ -163,8 +185,12 @@ export function hasUnpromotedPawns(board: Board): boolean {
   return false;
 }
 
+export function isBareKingsOnlyFromSummary(summary: BoardSummary): boolean {
+  return summary.white.nonKings === 0 && summary.black.nonKings === 0;
+}
+
 export function hasBareKingsOnly(board: Board): boolean {
-  return countNonKings(board, 'white') === 0 && countNonKings(board, 'black') === 0;
+  return isBareKingsOnlyFromSummary(summarizeBoard(board));
 }
 
 export function getMakrukPieceHonorLimit(board: Board, strongerColor: PieceColor): number {
@@ -183,18 +209,29 @@ export function getMakrukPieceHonorLimit(board: Board, strongerColor: PieceColor
   return 64;
 }
 
+export function isPiecesHonorImmediateDrawFromSummary(
+  summary: BoardSummary,
+  strongerColor: PieceColor,
+): boolean {
+  const limit = getPieceHonorLimit(strongerColor === 'white' ? summary.white : summary.black);
+  return summary.totalPieces + 1 > limit;
+}
+
 export function isMakrukPiecesHonorImmediateDraw(board: Board, strongerColor: PieceColor): boolean {
-  const limit = getMakrukPieceHonorLimit(board, strongerColor);
-  return countPieces(board) + 1 > limit;
+  return isPiecesHonorImmediateDrawFromSummary(summarizeBoard(board), strongerColor);
 }
 
 export function getMakrukCountingState(board: Board): CountingState | null {
-  if (hasUnpromotedPawns(board)) {
+  return getCountingStateFromSummary(summarizeBoard(board));
+}
+
+export function getCountingStateFromSummary(summary: BoardSummary): CountingState | null {
+  if (summary.hasUnpromotedPawn) {
     return null;
   }
 
-  const whiteNonKings = countNonKings(board, 'white');
-  const blackNonKings = countNonKings(board, 'black');
+  const whiteNonKings = summary.white.nonKings;
+  const blackNonKings = summary.black.nonKings;
 
   if (whiteNonKings === 0 && blackNonKings === 0) {
     return null;
@@ -203,7 +240,7 @@ export function getMakrukCountingState(board: Board): CountingState | null {
   if (whiteNonKings === 0 || blackNonKings === 0) {
     const countingColor: PieceColor = whiteNonKings === 0 ? 'white' : 'black';
     const strongerColor: PieceColor = countingColor === 'white' ? 'black' : 'white';
-    const currentCount = countPieces(board);
+    const currentCount = summary.totalPieces;
 
     return {
       active: true,
@@ -212,13 +249,13 @@ export function getMakrukCountingState(board: Board): CountingState | null {
       strongerColor,
       currentCount,
       startCount: currentCount,
-      limit: getMakrukPieceHonorLimit(board, strongerColor),
+      limit: getPieceHonorLimit(strongerColor === 'white' ? summary.white : summary.black),
       finalAttackPending: false,
     };
   }
 
-  const whiteMaterial = getMaterialScore(board, 'white');
-  const blackMaterial = getMaterialScore(board, 'black');
+  const whiteMaterial = summary.white.material;
+  const blackMaterial = summary.black.material;
 
   if (whiteMaterial === blackMaterial) {
     return null;
