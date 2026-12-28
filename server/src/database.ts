@@ -123,3 +123,13 @@ export {
   type FriendStreakRecord,
   type AcceptFriendStreakResult,
 } from './database/friendStreaks';
+
+export {
+  getStreakReminderRecord,
+  setStreakReminderSettings,
+  listStreakReminderCandidates,
+  markStreakReminderSent,
+  getDefaultStreakReminderSettings,
+  type StreakReminderRecord,
+  type StreakReminderCandidate,
+} from './database/streakReminders';

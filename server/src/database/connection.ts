@@ -405,6 +405,16 @@ async function runSchemaMigration() {
       )
     `,
     `
+      CREATE TABLE IF NOT EXISTS streak_reminders (
+        user_id TEXT PRIMARY KEY,
+        enabled INTEGER NOT NULL DEFAULT 0,
+        hour INTEGER NOT NULL DEFAULT 19,
+        timezone_offset_minutes INTEGER NOT NULL DEFAULT 420,
+        last_sent_day TEXT,
+        updated_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
       CREATE TABLE IF NOT EXISTS login_codes (
         id TEXT PRIMARY KEY,
         email TEXT NOT NULL,
