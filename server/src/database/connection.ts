@@ -104,6 +104,11 @@ async function ensureColumn(table: string, column: string, definition: string) {
       logInfo('ensureColumn_skipped_table_not_exists', { table });
       return;
     }
+    // Another process may have added the column between PRAGMA and ALTER
+    if (error instanceof Error && error.message.toLowerCase().includes('duplicate column name')) {
+      logInfo('ensureColumn_already_added', { table, column });
+      return;
+    }
     throw error;
   }
 }
@@ -230,6 +235,13 @@ async function runSchemaMigration() {
   // First pass: Create all tables
   const tableStatements: InStatement[] = [
     'PRAGMA foreign_keys = ON',
+    'PRAGMA busy_timeout = 5000',
+    `
+      CREATE TABLE IF NOT EXISTS schema_migrations (
+        id TEXT PRIMARY KEY,
+        applied_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
     `
       CREATE TABLE IF NOT EXISTS games (
         id TEXT PRIMARY KEY,
@@ -694,8 +706,8 @@ async function runSchemaMigration() {
   await ensureColumn('puzzle_progress', 'successes', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('puzzle_progress', 'failures', 'INTEGER NOT NULL DEFAULT 0');
 
-  try {
-    await db.execute(`
+  await runMigrationOnce('users-name-backfill-v1', async (executor) => {
+    await executor.execute(`
       UPDATE users
       SET name = COALESCE(
             NULLIF(TRIM(name), ''),
@@ -707,61 +719,70 @@ async function runSchemaMigration() {
           )
       WHERE name IS NULL OR TRIM(name) = ''
     `);
-  } catch (error) {
-    // Skip if table doesn't exist or has no data (fresh database)
-    if (error instanceof Error && error.message.includes('no such table')) {
-      logInfo('migration_update_users_name_skipped');
-    } else {
-      throw error;
-    }
-  }
+  });
 
-  try {
-    await db.execute(`
+  await runMigrationOnce('users-email-verified-backfill-v1', async (executor) => {
+    await executor.execute(`
       UPDATE users
       SET email_verified = 1
       WHERE email_verified = 0
         AND email IS NOT NULL
         AND email != ''
     `);
-  } catch (error) {
-    // Skip if table doesn't exist or has no data (fresh database)
-    if (error instanceof Error && error.message.includes('no such table')) {
-      logInfo('migration_update_users_email_verified_skipped');
-    } else {
-      throw error;
-    }
-  }
+  });
 
-  try {
-    await db.execute(`
+  await runMigrationOnce('puzzle-progress-timestamps-backfill-v1', async (executor) => {
+    await executor.execute(`
       UPDATE puzzle_progress
       SET last_played_at = COALESCE(last_played_at, completed_at, unixepoch())
       WHERE last_played_at IS NULL
     `);
-  } catch (error) {
-    // Skip if table doesn't exist or has no data (fresh database)
-    if (error instanceof Error && error.message.includes('no such table')) {
-      logInfo('migration_update_puzzle_progress_last_played_skipped');
-    } else {
-      throw error;
-    }
-  }
+  });
 
-  try {
-    await db.execute(`
+  await runMigrationOnce('puzzle-progress-counters-backfill-v1', async (executor) => {
+    await executor.execute(`
       UPDATE puzzle_progress
       SET attempts = COALESCE(attempts, 0),
           successes = COALESCE(successes, CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END),
           failures = COALESCE(failures, 0)
     `);
-  } catch (error) {
-    // Skip if table doesn't exist or has no data (fresh database)
-    if (error instanceof Error && error.message.includes('no such table')) {
-      logInfo('migration_update_puzzle_progress_attempts_skipped');
-    } else {
-      throw error;
+  });
+
+  await runMigrationOnce('game-positions-unique-ply-v1', async (executor) => {
+    await executor.execute(`
+      DELETE FROM game_positions
+      WHERE id NOT IN (
+        SELECT MIN(id) FROM game_positions GROUP BY game_id, ply
+      )
+    `);
+    await executor.execute(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_game_positions_game_ply_unique ON game_positions(game_id, ply)',
+    );
+  });
+}
+
+async function runMigrationOnce(
+  id: string,
+  migrate: (executor: SqlExecutor) => Promise<void>,
+): Promise<void> {
+  const transaction = await db.transaction('write');
+  try {
+    const claim = await transaction.execute({
+      sql: 'INSERT OR IGNORE INTO schema_migrations (id, applied_at) VALUES (?, unixepoch())',
+      args: [id],
+    });
+    if (claim.rowsAffected > 0) {
+      await migrate(transaction);
+      logInfo('schema_migration_applied', { id });
     }
+    await transaction.commit();
+  } catch (error) {
+    if (!transaction.closed) {
+      await transaction.rollback().catch(() => undefined);
+    }
+    throw error;
+  } finally {
+    transaction.close();
   }
 }
 
@@ -805,7 +826,7 @@ export async function initDatabase(): Promise<void> {
   const config = getDatabaseConfig();
   db = config.client;
 
-  await runSchemaMigration();
+  await withDatabaseWriteLock(() => runSchemaMigration());
 
   logInfo('database_initialized', {
     mode: config.mode,
@@ -845,4 +866,21 @@ export async function pingDatabase(): Promise<void> {
 
 export function isSqliteBusyError(error: unknown) {
   return error instanceof Error && error.message.includes('SQLITE_BUSY');
+}
+
+let databaseWriteQueue: Promise<void> = Promise.resolve();
+
+export async function withDatabaseWriteLock<T>(work: () => Promise<T>): Promise<T> {
+  let release!: () => void;
+  const queued = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const previous = databaseWriteQueue;
+  databaseWriteQueue = queued;
+  await previous;
+  try {
+    return await work();
+  } finally {
+    release();
+  }
 }

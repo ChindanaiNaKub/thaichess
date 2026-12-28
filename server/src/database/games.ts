@@ -1,7 +1,7 @@
 import type { Client, InStatement, Row } from '@libsql/client';
 import type { Move, Board, TimeControl, RatingChangeSummary, PieceColor } from '../../../shared/types';
 import { logError } from '../logger';
-import { db, isSqliteBusyError } from './connection';
+import { db, isSqliteBusyError, withDatabaseWriteLock } from './connection';
 import { getUserByIdFromExecutor } from './auth';
 import { BOT_PERSONAS } from '../../../shared/botPersonas';
 import type {
@@ -119,6 +119,7 @@ export async function saveCompletedGame(data: {
   whiteRatingAfter?: number | null;
   blackRatingAfter?: number | null;
 }): Promise<SaveCompletedGameResult> {
+  return withDatabaseWriteLock(async () => {
   let busyRetries = 0;
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -144,21 +145,11 @@ export async function saveCompletedGame(data: {
       const existingRow = existingResult.rows[0];
       if (existingRow) {
         await transaction.commit();
-        if (existingRow.white_rating_after !== null && existingRow.black_rating_after !== null) {
-          return {
-            ratingChange: {
-              whiteBefore: Number(existingRow.white_rating_before ?? existingRow.white_rating_after),
-              blackBefore: Number(existingRow.black_rating_before ?? existingRow.black_rating_after),
-              whiteAfter: Number(existingRow.white_rating_after),
-              blackAfter: Number(existingRow.black_rating_after),
-            },
-            persistence: 'duplicate',
-            busyRetries,
-          };
-        }
-
-        return { ratingChange: null, persistence: 'duplicate', busyRetries };
+        return buildDuplicateResult(existingRow, busyRetries)
+          ?? { ratingChange: null, persistence: 'duplicate', busyRetries };
       }
+
+      let ratedPair: { whiteUserId: string; blackUserId: string } | null = null;
 
       if (shouldRate) {
         const [whiteUser, blackUser] = await Promise.all([
@@ -173,36 +164,7 @@ export async function saveCompletedGame(data: {
           const ratingUpdate = calculateEloUpdate(whiteUser.rating, blackUser.rating, data.result);
           whiteRatingAfter = ratingUpdate.whiteAfter;
           blackRatingAfter = ratingUpdate.blackAfter;
-
-          await transaction.execute({
-            sql: `
-              UPDATE users
-              SET rating = ?, rated_games = rated_games + 1, wins = wins + ?, losses = losses + ?, draws = draws + ?, updated_at = unixepoch()
-              WHERE id = ?
-            `,
-            args: [
-              whiteRatingAfter,
-              data.result === 'white' ? 1 : 0,
-              data.result === 'black' ? 1 : 0,
-              data.result === 'draw' ? 1 : 0,
-              data.whiteUserId!,
-            ],
-          });
-
-          await transaction.execute({
-            sql: `
-              UPDATE users
-              SET rating = ?, rated_games = rated_games + 1, wins = wins + ?, losses = losses + ?, draws = draws + ?, updated_at = unixepoch()
-              WHERE id = ?
-            `,
-            args: [
-              blackRatingAfter,
-              data.result === 'black' ? 1 : 0,
-              data.result === 'white' ? 1 : 0,
-              data.result === 'draw' ? 1 : 0,
-              data.blackUserId!,
-            ],
-          });
+          ratedPair = { whiteUserId: data.whiteUserId!, blackUserId: data.blackUserId! };
         }
       }
 
@@ -212,14 +174,15 @@ export async function saveCompletedGame(data: {
         && whiteRatingAfter !== null
         && blackRatingAfter !== null;
 
-      await transaction.execute({
+      const insertResult = await transaction.execute({
         sql: `
-          INSERT OR REPLACE INTO games (
+          INSERT INTO games (
             id, white_name, black_name, white_user_id, black_user_id, result, result_reason, rated, game_mode, game_type,
             opponent_type, opponent_name, bot_level, bot_color, bot_id, white_rating_before, black_rating_before,
             white_rating_after, black_rating_after, time_control_initial, time_control_increment, moves, final_board, move_count, finished_at
           )
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, unixepoch())
+          ON CONFLICT(id) DO NOTHING
         `,
         args: [
           data.id,
@@ -248,6 +211,59 @@ export async function saveCompletedGame(data: {
           data.moveCount,
         ],
       });
+
+      if (insertResult.rowsAffected === 0) {
+        await transaction.rollback();
+        const existing = await db.execute({
+          sql: `
+            SELECT white_rating_before, black_rating_before, white_rating_after, black_rating_after
+            FROM games
+            WHERE id = ?
+            LIMIT 1
+          `,
+          args: [data.id],
+        });
+        const duplicate = buildDuplicateResult(existing.rows[0], busyRetries);
+        if (duplicate) return duplicate;
+        logError(
+          'database_save_completed_game_duplicate_missing',
+          new Error('Duplicate game row not found after insert conflict'),
+          { gameId: data.id },
+        );
+        return { ratingChange: null, persistence: 'failed', busyRetries };
+      }
+
+      if (ratedPair) {
+        await transaction.execute({
+          sql: `
+            UPDATE users
+            SET rating = ?, rated_games = rated_games + 1, wins = wins + ?, losses = losses + ?, draws = draws + ?, updated_at = unixepoch()
+            WHERE id = ?
+          `,
+          args: [
+            whiteRatingAfter,
+            data.result === 'white' ? 1 : 0,
+            data.result === 'black' ? 1 : 0,
+            data.result === 'draw' ? 1 : 0,
+            ratedPair.whiteUserId,
+          ],
+        });
+
+        await transaction.execute({
+          sql: `
+            UPDATE users
+            SET rating = ?, rated_games = rated_games + 1, wins = wins + ?, losses = losses + ?, draws = draws + ?, updated_at = unixepoch()
+            WHERE id = ?
+          `,
+          args: [
+            blackRatingAfter,
+            data.result === 'black' ? 1 : 0,
+            data.result === 'white' ? 1 : 0,
+            data.result === 'draw' ? 1 : 0,
+            ratedPair.blackUserId,
+          ],
+        });
+      }
 
       await saveGamePositions(
         transaction,
@@ -291,23 +307,8 @@ export async function saveCompletedGame(data: {
           `,
           args: [data.id],
         });
-        const existingRow = existingResult.rows[0];
-        if (existingRow) {
-          if (existingRow.white_rating_after !== null && existingRow.black_rating_after !== null) {
-            return {
-              ratingChange: {
-                whiteBefore: Number(existingRow.white_rating_before ?? existingRow.white_rating_after),
-                blackBefore: Number(existingRow.black_rating_before ?? existingRow.black_rating_after),
-                whiteAfter: Number(existingRow.white_rating_after),
-                blackAfter: Number(existingRow.black_rating_after),
-              },
-              persistence: 'duplicate',
-              busyRetries,
-            };
-          }
-
-          return { ratingChange: null, persistence: 'duplicate', busyRetries };
-        }
+        const duplicate = buildDuplicateResult(existingResult.rows[0], busyRetries);
+        if (duplicate) return duplicate;
       }
       logError('database_save_completed_game_failed', err, { gameId: data.id, attempt: attempt + 1 });
       return { ratingChange: null, persistence: 'failed', busyRetries };
@@ -317,6 +318,25 @@ export async function saveCompletedGame(data: {
   }
 
   return { ratingChange: null, persistence: 'failed', busyRetries };
+  });
+}
+
+function buildDuplicateResult(row: Row | undefined, busyRetries: number): SaveCompletedGameResult | null {
+  if (!row) return null;
+  if (row.white_rating_after !== null && row.white_rating_after !== undefined
+    && row.black_rating_after !== null && row.black_rating_after !== undefined) {
+    return {
+      ratingChange: {
+        whiteBefore: Number(row.white_rating_before ?? row.white_rating_after),
+        blackBefore: Number(row.black_rating_before ?? row.black_rating_after),
+        whiteAfter: Number(row.white_rating_after),
+        blackAfter: Number(row.black_rating_after),
+      },
+      persistence: 'duplicate',
+      busyRetries,
+    };
+  }
+  return { ratingChange: null, persistence: 'duplicate', busyRetries };
 }
 
 async function saveGamePositions(
@@ -334,6 +354,12 @@ async function saveGamePositions(
     const insertSql = `
       INSERT INTO game_positions (game_id, ply, position_hash, move_uci, result, white_rating, black_rating)
       VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(game_id, ply) DO UPDATE SET
+        position_hash = excluded.position_hash,
+        move_uci = excluded.move_uci,
+        result = excluded.result,
+        white_rating = excluded.white_rating,
+        black_rating = excluded.black_rating
     `;
 
     // Batch every statement into one round trip: a per-ply execute loop holds the
@@ -370,7 +396,7 @@ async function saveGamePositions(
     await transaction.batch(statements);
   } catch (err) {
     logError('database_save_game_positions_failed', err, { gameId });
-    // Non-fatal: don't fail the whole transaction
+    throw err;
   }
 }
 
