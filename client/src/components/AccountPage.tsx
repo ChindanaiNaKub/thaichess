@@ -436,12 +436,8 @@ function useAccountPageScreen() {
             </div>
           )}
 
-          <section className="relative overflow-hidden rounded-2xl border border-surface-hover/70 bg-surface-alt p-5 sm:p-7">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-24 h-60 w-60 rounded-full bg-accent/10 blur-3xl"
-            />
-            <div className="relative flex flex-col gap-6 sm:flex-row sm:items-start">
+          <section className="rounded-2xl border border-surface-hover/70 bg-surface-alt p-5 sm:p-7">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
               <div className="flex shrink-0 flex-col items-center gap-2">
                 <div className="relative">
                   <button
