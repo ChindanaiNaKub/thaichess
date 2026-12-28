@@ -8,12 +8,15 @@ export default function DailyStreakSetting() {
   if (!summary) return null;
 
   return (
-    <section className="space-y-3 border-t border-border pt-8" data-testid="daily-streak-setting">
-      <h2 className="text-xl font-bold text-text-bright">{t('account.streak_title')}</h2>
-      <p className="max-w-2xl text-sm leading-6 text-text-dim">{t('account.streak_desc')}</p>
-      <label className="flex cursor-pointer items-center gap-2 text-sm text-text-bright">
+    <div className="space-y-3" data-testid="daily-streak-setting">
+      <div>
+        <h3 className="text-base font-semibold text-text-bright">{t('account.streak_title')}</h3>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-text-dim">{t('account.streak_desc')}</p>
+      </div>
+      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-text-bright">
         <input
           type="checkbox"
+          className="ui-checkbox mt-0.5"
           checked={!summary.hidden}
           onChange={(event) => {
             void setDailyStreakHidden(!event.target.checked);
@@ -21,6 +24,6 @@ export default function DailyStreakSetting() {
         />
         {t('account.streak_show')}
       </label>
-    </section>
+    </div>
   );
 }
