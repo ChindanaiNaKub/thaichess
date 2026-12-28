@@ -3,13 +3,53 @@ import { getBotMoveForLevel } from './botEngine';
 import { mulberry32 } from './random';
 import { PIECE_VALUES } from './makrukEval';
 import type { Board, Move, PieceColor, PieceType, GameState } from './types';
-import type { BotEnginePersona } from './botPersonas';
 import {
   campStyleToEnginePersona,
   type CampArchetypeId,
   type CampBoutOutcome,
   type CampStyle,
 } from './campMode';
+
+export interface CampBoutCombatant {
+  archetype: CampArchetypeId;
+  style: CampStyle;
+  level: number;
+  /** When set, the house bot persona provides the style instead of the camp sliders. */
+  botId?: string;
+}
+
+export interface CampVsCampSimulationOptions {
+  white: CampBoutCombatant;
+  black: CampBoutCombatant;
+  maxPlies?: number;
+  moveBudgetMs?: number;
+  seed?: number;
+}
+
+export interface CampSideStats {
+  captures: number;
+  checks: number;
+  maxMaterialLead: number;
+}
+
+export interface CampVsCampTurningPoint {
+  ply: number;
+  side: PieceColor;
+  capturedType: PieceType | null;
+  move: Move;
+}
+
+export interface CampVsCampSimulationResult {
+  moves: Move[];
+  finalBoard: Board;
+  finalState: GameState;
+  winner: 'white' | 'black' | 'draw';
+  resultReason: string;
+  moveCount: number;
+  whiteStats: CampSideStats;
+  blackStats: CampSideStats;
+  turningPoint: CampVsCampTurningPoint | null;
+}
 
 export interface CampBoutSimulationOptions {
   campArchetype: CampArchetypeId;
@@ -21,12 +61,6 @@ export interface CampBoutSimulationOptions {
   maxPlies?: number;
   moveBudgetMs?: number;
   seed?: number;
-}
-
-export interface CampSideStats {
-  captures: number;
-  checks: number;
-  maxMaterialLead: number;
 }
 
 export interface CampBoutTurningPoint {
@@ -67,34 +101,37 @@ function materialBalance(board: Board): number {
   return balance;
 }
 
-export function simulateCampBout(options: CampBoutSimulationOptions): CampBoutSimulationResult {
+export function simulateCampVsCampBout(options: CampVsCampSimulationOptions): CampVsCampSimulationResult {
   const seed = options.seed ?? Date.now();
   const randomFn = mulberry32(seed);
   const maxPlies = options.maxPlies ?? CAMP_BOUT_DEFAULT_MAX_PLIES;
   const moveBudgetMs = options.moveBudgetMs ?? CAMP_BOUT_DEFAULT_MOVE_BUDGET_MS;
-  const campPersona: BotEnginePersona = campStyleToEnginePersona(
-    options.campArchetype,
-    options.campStyle,
-    options.campLevel,
-  );
+
+  const whitePersona = options.white.botId
+    ? undefined
+    : campStyleToEnginePersona(options.white.archetype, options.white.style, options.white.level);
+  const blackPersona = options.black.botId
+    ? undefined
+    : campStyleToEnginePersona(options.black.archetype, options.black.style, options.black.level);
 
   let state = createInitialGameState(0, 0);
   const moves: Move[] = [];
-  const campStats: CampSideStats = { captures: 0, checks: 0, maxMaterialLead: 0 };
-  const opponentStats: CampSideStats = { captures: 0, checks: 0, maxMaterialLead: 0 };
+  const whiteStats: CampSideStats = { captures: 0, checks: 0, maxMaterialLead: 0 };
+  const blackStats: CampSideStats = { captures: 0, checks: 0, maxMaterialLead: 0 };
 
   let bestSwing = 0;
-  let turningPoint: CampBoutTurningPoint | null = null;
-  let lastCampLead = 0;
+  let turningPoint: CampVsCampTurningPoint | null = null;
+  let lastWhiteLead = 0;
 
   while (!state.gameOver && state.moveCount < maxPlies) {
     const mover = state.turn;
-    const isCampMove = mover === options.campColor;
-    const move = getBotMoveForLevel(state, isCampMove ? options.campLevel : options.opponentLevel, {
+    const isWhiteMove = mover === 'white';
+    const combatant = isWhiteMove ? options.white : options.black;
+    const move = getBotMoveForLevel(state, combatant.level, {
       maxMs: moveBudgetMs,
       randomFn,
-      campStyle: isCampMove ? campPersona : undefined,
-      botId: isCampMove ? undefined : options.opponentBotId,
+      campStyle: isWhiteMove ? whitePersona : blackPersona,
+      botId: combatant.botId,
     });
     if (!move) break;
 
@@ -105,53 +142,150 @@ export function simulateCampBout(options: CampBoutSimulationOptions): CampBoutSi
     const playedMove: Move = { from: move.from, to: move.to };
     moves.push(playedMove);
 
-    const sideKey = isCampMove ? 'camp' : 'opponent';
-    const stats = isCampMove ? campStats : opponentStats;
+    const stats = isWhiteMove ? whiteStats : blackStats;
     if (captured) stats.captures += 1;
     if (nextState.isCheck) stats.checks += 1;
 
-    const material = materialBalance(nextState.board);
-    const campLead = options.campColor === 'white' ? material : -material;
-    campStats.maxMaterialLead = Math.max(campStats.maxMaterialLead, campLead);
-    opponentStats.maxMaterialLead = Math.max(opponentStats.maxMaterialLead, -campLead);
+    const whiteLead = materialBalance(nextState.board);
+    whiteStats.maxMaterialLead = Math.max(whiteStats.maxMaterialLead, whiteLead);
+    blackStats.maxMaterialLead = Math.max(blackStats.maxMaterialLead, -whiteLead);
 
-    const leadDelta = campLead - lastCampLead;
-    const swing = Math.abs(leadDelta);
+    const swing = Math.abs(whiteLead - lastWhiteLead);
     if (swing > bestSwing) {
       bestSwing = swing;
       turningPoint = {
         ply: moves.length,
-        side: sideKey,
+        side: mover,
         capturedType: captured ? captured.type : null,
         move: playedMove,
       };
     }
-    lastCampLead = campLead;
+    lastWhiteLead = whiteLead;
 
     state = nextState;
   }
 
-  const winner = state.gameOver ? state.winner : null;
-  const outcome: CampBoutOutcome = winner === null
-    ? 'draw'
-    : winner === options.campColor ? 'win' : 'loss';
+  const winner: 'white' | 'black' | 'draw' = state.gameOver && state.winner
+    ? state.winner
+    : 'draw';
   const resultReason = state.gameOver
     ? String(state.resultReason ?? 'game_over')
     : state.moveCount >= maxPlies
       ? 'max_plies'
       : 'no_moves';
-  const reportTurningPoint = outcome === 'draw' ? null : turningPoint;
+
+  return {
+    moves,
+    finalBoard: state.board,
+    finalState: state,
+    winner,
+    resultReason,
+    moveCount: moves.length,
+    whiteStats,
+    blackStats,
+    turningPoint: winner === 'draw' ? null : turningPoint,
+  };
+}
+
+export function simulateCampBout(options: CampBoutSimulationOptions): CampBoutSimulationResult {
+  const campCombatant: CampBoutCombatant = {
+    archetype: options.campArchetype,
+    style: options.campStyle,
+    level: options.campLevel,
+  };
+  const opponentCombatant: CampBoutCombatant = {
+    archetype: options.campArchetype,
+    style: options.campStyle,
+    level: options.opponentLevel,
+    botId: options.opponentBotId,
+  };
+
+  const white = options.campColor === 'white' ? campCombatant : opponentCombatant;
+  const black = options.campColor === 'white' ? opponentCombatant : campCombatant;
+  const raw = simulateCampVsCampBout({
+    white,
+    black,
+    maxPlies: options.maxPlies,
+    moveBudgetMs: options.moveBudgetMs,
+    seed: options.seed,
+  });
+
+  const outcome: CampBoutOutcome = raw.winner === 'draw'
+    ? 'draw'
+    : raw.winner === options.campColor ? 'win' : 'loss';
+  const campStats = options.campColor === 'white' ? raw.whiteStats : raw.blackStats;
+  const opponentStats = options.campColor === 'white' ? raw.blackStats : raw.whiteStats;
+  const turningPoint: CampBoutTurningPoint | null = raw.turningPoint
+    ? {
+      ply: raw.turningPoint.ply,
+      side: raw.turningPoint.side === options.campColor ? 'camp' : 'opponent',
+      capturedType: raw.turningPoint.capturedType,
+      move: raw.turningPoint.move,
+    }
+    : null;
 
   return {
     campSide: options.campColor,
     outcome,
-    resultReason,
-    moveCount: moves.length,
+    resultReason: raw.resultReason,
+    moveCount: raw.moveCount,
     campStats,
     opponentStats,
-    turningPoint: reportTurningPoint,
-    moves,
-    finalBoard: state.board,
-    finalState: state,
+    turningPoint,
+    moves: raw.moves,
+    finalBoard: raw.finalBoard,
+    finalState: raw.finalState,
   };
+}
+
+export function campResultFromVsCampResult(
+  raw: CampVsCampSimulationResult,
+  campColor: PieceColor,
+): CampBoutSimulationResult {
+  const outcome: CampBoutOutcome = raw.winner === 'draw'
+    ? 'draw'
+    : raw.winner === campColor ? 'win' : 'loss';
+  const campStats = campColor === 'white' ? raw.whiteStats : raw.blackStats;
+  const opponentStats = campColor === 'white' ? raw.blackStats : raw.whiteStats;
+  const turningPoint: CampBoutTurningPoint | null = raw.turningPoint
+    ? {
+      ply: raw.turningPoint.ply,
+      side: raw.turningPoint.side === campColor ? 'camp' : 'opponent',
+      capturedType: raw.turningPoint.capturedType,
+      move: raw.turningPoint.move,
+    }
+    : null;
+
+  return {
+    campSide: campColor,
+    outcome,
+    resultReason: raw.resultReason,
+    moveCount: raw.moveCount,
+    campStats,
+    opponentStats,
+    turningPoint,
+    moves: raw.moves,
+    finalBoard: raw.finalBoard,
+    finalState: raw.finalState,
+  };
+}
+
+export function simulateCampVsCampBoutFromPerspective(params: {
+  camp: CampBoutCombatant;
+  opponent: CampBoutCombatant;
+  campColor: PieceColor;
+  maxPlies?: number;
+  moveBudgetMs?: number;
+  seed?: number;
+}): CampBoutSimulationResult {
+  const white = params.campColor === 'white' ? params.camp : params.opponent;
+  const black = params.campColor === 'white' ? params.opponent : params.camp;
+  const raw = simulateCampVsCampBout({
+    white,
+    black,
+    maxPlies: params.maxPlies,
+    moveBudgetMs: params.moveBudgetMs,
+    seed: params.seed,
+  });
+  return campResultFromVsCampResult(raw, params.campColor);
 }

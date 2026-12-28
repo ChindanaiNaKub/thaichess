@@ -1,11 +1,21 @@
 import { parentPort } from 'node:worker_threads';
-import { simulateCampBout, type CampBoutSimulationOptions } from '../../shared/campBout';
+import {
+  simulateCampBout,
+  simulateCampVsCampBout,
+  type CampBoutSimulationOptions,
+  type CampVsCampSimulationOptions,
+} from '../../shared/campBout';
 
-parentPort?.on('message', (options: CampBoutSimulationOptions) => {
+export type CampSimulationWorkerJob =
+  | { kind: 'house'; options: CampBoutSimulationOptions }
+  | { kind: 'camp'; options: CampVsCampSimulationOptions };
+
+parentPort?.on('message', (job: CampSimulationWorkerJob) => {
   try {
-    const result = simulateCampBout(options);
-    const { finalState: _finalState, ...serializable } = result;
-    parentPort?.postMessage({ ok: true, result: serializable });
+    const result = job.kind === 'camp'
+      ? simulateCampVsCampBout(job.options)
+      : simulateCampBout(job.options);
+    parentPort?.postMessage({ ok: true, result });
   } catch (error) {
     parentPort?.postMessage({
       ok: false,

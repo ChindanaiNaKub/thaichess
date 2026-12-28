@@ -1,10 +1,17 @@
 import { Worker } from 'node:worker_threads';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { simulateCampBout, type CampBoutSimulationOptions } from '../../shared/campBout';
+import {
+  simulateCampBout,
+  simulateCampVsCampBout,
+  type CampBoutSimulationOptions,
+  type CampBoutSimulationResult,
+  type CampVsCampSimulationOptions,
+  type CampVsCampSimulationResult,
+} from '../../shared/campBout';
 import { logWarn } from './logger';
 
-const WORKER_TIMEOUT_MS = 20_000;
+const WORKER_TIMEOUT_MS = 25_000;
 
 let workerUnavailable = false;
 
@@ -21,10 +28,10 @@ function resolveWorkerModulePath(): string | null {
   return null;
 }
 
-function simulateInWorker(
+function runInWorker<T>(
   modulePath: string,
-  options: CampBoutSimulationOptions,
-): Promise<ReturnType<typeof simulateCampBout>> {
+  job: Record<string, unknown>,
+): Promise<T> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(modulePath);
     worker.unref();
@@ -33,7 +40,7 @@ function simulateInWorker(
       reject(new Error('camp bout simulation timed out'));
     }, WORKER_TIMEOUT_MS);
 
-    worker.once('message', (payload: { ok: boolean; result?: ReturnType<typeof simulateCampBout>; error?: string }) => {
+    worker.once('message', (payload: { ok: boolean; result?: T; error?: string }) => {
       clearTimeout(timer);
       void worker.terminate().catch(() => undefined);
       if (payload.ok && payload.result) {
@@ -47,18 +54,18 @@ function simulateInWorker(
       reject(error);
     });
 
-    worker.postMessage(options);
+    worker.postMessage(job);
   });
 }
 
 export async function runCampBoutSimulation(
   options: CampBoutSimulationOptions,
-): Promise<ReturnType<typeof simulateCampBout>> {
+): Promise<CampBoutSimulationResult> {
   if (!workerUnavailable) {
     const modulePath = resolveWorkerModulePath();
     if (modulePath) {
       try {
-        return await simulateInWorker(modulePath, options);
+        return await runInWorker<CampBoutSimulationResult>(modulePath, { kind: 'house', options });
       } catch (error) {
         logWarn('camp_bout_worker_failed', {
           reason: error instanceof Error ? error.message : String(error),
@@ -69,4 +76,24 @@ export async function runCampBoutSimulation(
     }
   }
   return simulateCampBout(options);
+}
+
+export async function runCampVsCampBoutSimulation(
+  options: CampVsCampSimulationOptions,
+): Promise<CampVsCampSimulationResult> {
+  if (!workerUnavailable) {
+    const modulePath = resolveWorkerModulePath();
+    if (modulePath) {
+      try {
+        return await runInWorker<CampVsCampSimulationResult>(modulePath, { kind: 'camp', options });
+      } catch (error) {
+        logWarn('camp_bout_worker_failed', {
+          reason: error instanceof Error ? error.message : String(error),
+        });
+      }
+    } else {
+      workerUnavailable = true;
+    }
+  }
+  return simulateCampVsCampBout(options);
 }

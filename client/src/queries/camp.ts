@@ -11,6 +11,7 @@ export interface CampDto {
   style: CampStyle;
   rating: number;
   level: number;
+  division: number;
   wins: number;
   losses: number;
   draws: number;
@@ -37,13 +38,55 @@ export interface CampBoutDto {
   outcome: CampBoutOutcome;
   ratingBefore: number;
   ratingAfter: number;
+  mode: 'sparring' | 'league';
   report: CampBoutReport & { moves: Move[] };
   createdAt: number | null;
+}
+
+export interface CampFixtureDto {
+  id: string;
+  slot: number;
+  weekKey: string;
+  division: number;
+  opponentCampId: string | null;
+  opponentBotId: string | null;
+  opponentName: string;
+  opponentLevel: number;
+  opponentRating: number;
+  status: 'pending' | 'played';
+  gameId: string | null;
+  boutId: string | null;
+  outcome: CampBoutOutcome | null;
+}
+
+export interface CampStandingDto {
+  campId: string;
+  name: string;
+  rating: number;
+  played: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  points: number;
+  rank: number;
+}
+
+export interface CampLeagueDto {
+  weekKey: string;
+  division: number;
+  fixtures: CampFixtureDto[];
+  standings: CampStandingDto[];
 }
 
 export interface CampStateResponse {
   camp: CampDto | null;
   opponents: HouseOpponentDto[];
+  bouts: CampBoutDto[];
+  league: CampLeagueDto | null;
+}
+
+export interface CampProfileResponse {
+  camp: CampDto;
   bouts: CampBoutDto[];
 }
 
@@ -92,6 +135,14 @@ export function useCampQuery() {
   return useQuery(campQueryOptions());
 }
 
+export function useCampProfileQuery(campId: string) {
+  return useQuery({
+    queryKey: ['camp', 'profile', campId] as const,
+    queryFn: () => campFetch<CampProfileResponse>(`/api/camp/profile/${encodeURIComponent(campId)}`),
+    enabled: campId.length > 0,
+  });
+}
+
 export function useSaveCampMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -118,6 +169,28 @@ export function useCampBoutMutation() {
         return {
           ...previous,
           camp: data.camp,
+          bouts: [data.bout, ...previous.bouts.filter((bout) => bout.id !== data.bout.id)].slice(0, 8),
+        };
+      });
+      void queryClient.invalidateQueries({ queryKey: ['camp'] });
+    },
+  });
+}
+
+export function usePlayFixtureMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (fixtureId: string) => campFetch<{ bout: CampBoutDto; camp: CampDto; league: CampLeagueDto }>(
+      `/api/camp/league/${encodeURIComponent(fixtureId)}/play`,
+      { method: 'POST' },
+    ),
+    onSuccess: (data) => {
+      queryClient.setQueryData<CampStateResponse>(['camp'], (previous) => {
+        if (!previous) return previous;
+        return {
+          ...previous,
+          camp: data.camp,
+          league: data.league,
           bouts: [data.bout, ...previous.bouts.filter((bout) => bout.id !== data.bout.id)].slice(0, 8),
         };
       });

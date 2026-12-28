@@ -1,49 +1,32 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Header from './Header';
-import Board from './Board';
+import CampBoutReport from './CampBoutReport';
 import { useTranslation } from '../lib/i18n';
 import {
   useCampBoutMutation,
   useCampQuery,
+  usePlayFixtureMutation,
   useSaveCampMutation,
   type CampBoutDto,
   type CampDto,
+  type CampLeagueDto,
   type CampProfileInput,
   type HouseOpponentDto,
 } from '../queries/camp';
+import { campProfileRoute } from '../lib/routes';
+import {
+  ARCHETYPE_ACCENT,
+  ARCHETYPE_NAME_KEY,
+  ARCHETYPE_TAGLINE_KEY,
+  formatStyleValue,
+} from '../lib/campUi';
 import {
   CAMP_ARCHETYPES,
   getCampArchetype,
   type CampArchetypeId,
   type CampStyle,
 } from '@shared/campMode';
-import { createInitialGameState, makeMove } from '@shared/engine';
-import type { GameState, Move, PieceColor } from '@shared/types';
-
-const ARCHETYPE_NAME_KEY: Record<CampArchetypeId, string> = {
-  mat: 'camp.archetype_mat_name',
-  tae: 'camp.archetype_tae_name',
-  khao: 'camp.archetype_khao_name',
-  fimeu: 'camp.archetype_fimeu_name',
-};
-
-const ARCHETYPE_TAGLINE_KEY: Record<CampArchetypeId, string> = {
-  mat: 'camp.archetype_mat_tagline',
-  tae: 'camp.archetype_tae_tagline',
-  khao: 'camp.archetype_khao_tagline',
-  fimeu: 'camp.archetype_fimeu_tagline',
-};
-
-const ARCHETYPE_ACCENT: Record<CampArchetypeId, string> = {
-  mat: 'bg-danger/15 text-danger border-danger/40',
-  tae: 'bg-primary/15 text-primary-light border-primary/40',
-  khao: 'bg-accent/15 text-accent border-accent/40',
-  fimeu: 'bg-surface-hover text-text-bright border-border',
-};
-
-function formatStyleValue(value: number): string {
-  return value.toFixed(2);
-}
 
 function CampForm({
   initial,
@@ -181,186 +164,6 @@ function CampForm({
   );
 }
 
-function CampReplay({ moves, campSide }: { moves: Move[]; campSide: PieceColor }) {
-  const { t } = useTranslation();
-  const [ply, setPly] = useState(moves.length);
-  const [playing, setPlaying] = useState(false);
-
-  const states = useMemo(() => {
-    const list: GameState[] = [createInitialGameState(0, 0)];
-    let state = list[0];
-    for (const move of moves) {
-      const next = makeMove(state, move.from, move.to);
-      if (!next) break;
-      list.push(next);
-      state = next;
-    }
-    return list;
-  }, [moves]);
-
-  useEffect(() => {
-    if (!playing) return;
-    if (ply >= states.length - 1) {
-      setPlaying(false);
-      return;
-    }
-    const timer = setTimeout(() => setPly((current) => Math.min(current + 1, states.length - 1)), 650);
-    return () => clearTimeout(timer);
-  }, [playing, ply, states.length]);
-
-  const currentState = states[Math.min(ply, states.length - 1)] ?? states[0];
-  const lastMove = ply > 0 && ply - 1 < moves.length ? moves[ply - 1] : null;
-  const noop = () => undefined;
-  const maxPly = states.length - 1;
-
-  return (
-    <div className="space-y-3">
-      <div className="mx-auto w-full max-w-[420px]">
-        <Board
-          board={currentState.board}
-          playerColor={campSide}
-          draggableColor={null}
-          isMyTurn={false}
-          legalMoves={[]}
-          selectedSquare={null}
-          lastMove={lastMove}
-          isCheck={currentState.isCheck}
-          checkSquare={null}
-          onSquareClick={noop}
-          onPieceDrop={noop}
-          disabled
-        />
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={() => { setPlaying(false); setPly(0); }}
-          className="px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-text-bright hover:bg-surface-hover"
-        >
-          {t('camp.replay_first')}
-        </button>
-        <button
-          type="button"
-          onClick={() => { setPlaying(false); setPly((current) => Math.max(0, current - 1)); }}
-          className="px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-text-bright hover:bg-surface-hover"
-        >
-          {t('camp.replay_prev')}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (ply >= maxPly) setPly(0);
-            setPlaying((current) => !current);
-          }}
-          className="px-4 py-1.5 rounded-lg bg-primary text-xs font-semibold text-white hover:bg-primary-light"
-        >
-          {playing ? t('camp.replay_pause') : t('camp.replay_play')}
-        </button>
-        <button
-          type="button"
-          onClick={() => { setPlaying(false); setPly((current) => Math.min(maxPly, current + 1)); }}
-          className="px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-text-bright hover:bg-surface-hover"
-        >
-          {t('camp.replay_next')}
-        </button>
-        <button
-          type="button"
-          onClick={() => { setPlaying(false); setPly(maxPly); }}
-          className="px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-semibold text-text-bright hover:bg-surface-hover"
-        >
-          {t('camp.replay_last')}
-        </button>
-      </div>
-      <p className="text-center text-xs text-text-dim">
-        {t('camp.replay_move', { current: ply, total: moves.length })}
-      </p>
-    </div>
-  );
-}
-
-function BoutReport({ bout, campName }: { bout: CampBoutDto; campName: string }) {
-  const { t } = useTranslation();
-  const { report } = bout;
-  const outcomeTone = report.outcome === 'win'
-    ? 'border-primary/40 bg-primary/10 text-primary-light'
-    : report.outcome === 'loss'
-      ? 'border-danger/40 bg-danger/10 text-danger'
-      : 'border-border bg-surface text-text-dim';
-  const outcomeLabel = report.outcome === 'win'
-    ? t('camp.bout_win')
-    : report.outcome === 'loss'
-      ? t('camp.bout_loss')
-      : t('camp.bout_draw');
-  const ratingDelta = bout.ratingAfter - bout.ratingBefore;
-  const ratingDeltaLabel = `${ratingDelta >= 0 ? '+' : ''}${ratingDelta}`;
-  const turningPoint = report.turningPoint;
-  const turningPointSide = turningPoint
-    ? turningPoint.side === 'camp' ? campName : bout.opponentName
-    : null;
-
-  return (
-    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold text-text-bright">{t('camp.report_title')}</h2>
-          <p className="text-sm text-text-dim">
-            {campName} <span className="px-1">{t('camp.vs_opponent', { opponent: bout.opponentName })}</span>
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className={`px-3 py-1 rounded-full border text-xs font-bold ${outcomeTone}`}>{outcomeLabel}</span>
-          <span className="text-xs text-text-dim">{t('camp.rating_shift', { delta: ratingDeltaLabel })}</span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-lg border border-border bg-surface px-2 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stat_captures')}</p>
-          <p className="text-sm font-bold text-text-bright">
-            {report.campStats.captures} <span className="text-text-dim">–</span> {report.opponentStats.captures}
-          </p>
-        </div>
-        <div className="rounded-lg border border-border bg-surface px-2 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stat_checks')}</p>
-          <p className="text-sm font-bold text-text-bright">
-            {report.campStats.checks} <span className="text-text-dim">–</span> {report.opponentStats.checks}
-          </p>
-        </div>
-        <div className="rounded-lg border border-border bg-surface px-2 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-text-dim">{t('camp.stat_peak_lead')}</p>
-          <p className="text-sm font-bold text-text-bright">
-            {report.campStats.maxMaterialLead} <span className="text-text-dim">–</span> {report.opponentStats.maxMaterialLead}
-          </p>
-        </div>
-      </div>
-
-      <p className="text-xs text-text-dim">
-        {t('camp.report_plies', { count: report.moveCount })}
-      </p>
-
-      <div className="text-sm text-text-bright">
-        <p className="font-semibold mb-1">{t('camp.turning_point_title')}</p>
-        {turningPoint && turningPointSide ? (
-          <p className="text-text-dim">
-            {turningPoint.capturedType
-              ? t('camp.turning_point_capture', { ply: turningPoint.ply, side: turningPointSide })
-              : t('camp.turning_point_swing', { ply: turningPoint.ply, side: turningPointSide })}
-          </p>
-        ) : (
-          <p className="text-text-dim">{t('camp.turning_point_none')}</p>
-        )}
-      </div>
-
-      {report.moves.length > 0 && (
-        <div className="pt-2 border-t border-border">
-          <p className="font-semibold text-sm text-text-bright mb-2">{t('camp.replay_title')}</p>
-          <CampReplay moves={report.moves} campSide={bout.campSide} />
-        </div>
-      )}
-    </div>
-  );
-}
-
 function OpponentCard({
   opponent,
   pending,
@@ -391,11 +194,121 @@ function OpponentCard({
   );
 }
 
+function LeagueSection({
+  league,
+  pendingFixtureId,
+  onPlay,
+  onOpenBout,
+}: {
+  league: CampLeagueDto;
+  pendingFixtureId: string | null;
+  onPlay: (fixtureId: string) => void;
+  onOpenBout: (boutId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const playDisabled = pendingFixtureId !== null;
+
+  return (
+    <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="text-base font-bold text-text-bright">{t('camp.league_title')}</h2>
+          <p className="text-xs text-text-dim mt-1">
+            {t('camp.league_meta', { week: league.weekKey, division: league.division })}
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-dim">{t('camp.league_fixtures')}</p>
+        {league.fixtures.map((fixture) => (
+          <div key={fixture.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <p className="truncate text-sm font-semibold text-text-bright">{fixture.opponentName}</p>
+                {fixture.opponentCampId && (
+                  <Link
+                    to={campProfileRoute(fixture.opponentCampId)}
+                    className="text-[11px] font-semibold text-primary-light hover:underline"
+                  >
+                    {t('camp.scout')}
+                  </Link>
+                )}
+              </div>
+              <p className="text-xs text-text-dim">
+                {t('camp.opponent_meta', { level: fixture.opponentLevel, rating: fixture.opponentRating })}
+              </p>
+            </div>
+            {fixture.status === 'played' ? (
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-text-bright">
+                  {fixture.outcome === 'win' ? t('camp.bout_win') : fixture.outcome === 'loss' ? t('camp.bout_loss') : t('camp.bout_draw')}
+                </span>
+                {fixture.boutId && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenBout(fixture.boutId ?? '')}
+                    className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright hover:bg-surface-hover"
+                  >
+                    {t('camp.view_report')}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onPlay(fixture.id)}
+                disabled={playDisabled}
+                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-light transition-colors disabled:opacity-60"
+              >
+                {pendingFixtureId === fixture.id ? t('camp.sparring') : t('camp.play_fixture')}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-dim">{t('camp.league_standings')}</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="text-text-dim">
+              <tr className="border-b border-border">
+                <th className="py-1.5 pr-2 font-semibold">#</th>
+                <th className="py-1.5 pr-2 font-semibold">{t('camp.league_camp')}</th>
+                <th className="py-1.5 pr-2 text-center font-semibold">{t('camp.league_played')}</th>
+                <th className="py-1.5 pr-2 text-center font-semibold">{t('camp.league_record')}</th>
+                <th className="py-1.5 text-right font-semibold">{t('camp.league_points')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {league.standings.map((row) => (
+                <tr key={row.campId} className="border-b border-border/60 last:border-b-0">
+                  <td className="py-1.5 pr-2 text-text-dim">{row.rank}</td>
+                  <td className="py-1.5 pr-2">
+                    <Link to={campProfileRoute(row.campId)} className="font-semibold text-text-bright hover:text-primary-light">
+                      {row.name}
+                    </Link>
+                  </td>
+                  <td className="py-1.5 pr-2 text-center text-text-dim">{row.played}</td>
+                  <td className="py-1.5 pr-2 text-center text-text-dim">{row.wins}-{row.losses}-{row.draws}</td>
+                  <td className="py-1.5 text-right font-bold text-text-bright">{row.points}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CampPage() {
   const { t } = useTranslation();
   const { data, isLoading, isError } = useCampQuery();
   const saveCamp = useSaveCampMutation();
   const playBout = useCampBoutMutation();
+  const playFixture = usePlayFixtureMutation();
   const [editing, setEditing] = useState(false);
   const [selectedBoutId, setSelectedBoutId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -403,7 +316,9 @@ export default function CampPage() {
   const camp = data?.camp ?? null;
   const opponents = data?.opponents ?? [];
   const bouts = data?.bouts ?? [];
+  const league = data?.league ?? null;
   const selectedBout = bouts.find((bout) => bout.id === selectedBoutId) ?? bouts[0] ?? null;
+  const pendingFixtureId = playFixture.isPending ? playFixture.variables ?? null : null;
 
   const handleSave = (profile: CampProfileInput) => {
     setActionError(null);
@@ -419,6 +334,19 @@ export default function CampPage() {
       onSuccess: (result) => setSelectedBoutId(result.bout.id),
       onError: (error) => setActionError(error instanceof Error ? error.message : t('camp.error_generic')),
     });
+  };
+
+  const handlePlayFixture = (fixtureId: string) => {
+    setActionError(null);
+    playFixture.mutate(fixtureId, {
+      onSuccess: (result) => setSelectedBoutId(result.bout.id),
+      onError: (error) => setActionError(error instanceof Error ? error.message : t('camp.error_generic')),
+    });
+  };
+
+  const openBout = (boutId: string) => {
+    setSelectedBoutId(boutId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -475,6 +403,9 @@ export default function CampPage() {
                     </p>
                   </div>
                 </div>
+                <p className="text-xs text-text-dim">
+                  {t('camp.division_value', { division: camp.division })}
+                </p>
                 <div className="pt-2 border-t border-border">
                   <p className="text-xs font-semibold text-text-bright mb-1">{t('camp.style_title')}</p>
                   <p className="text-xs text-text-dim">
@@ -514,7 +445,16 @@ export default function CampPage() {
               )}
 
               {selectedBout && (
-                <BoutReport bout={selectedBout} campName={camp.name} />
+                <CampBoutReport bout={selectedBout} campName={camp.name} />
+              )}
+
+              {league && (
+                <LeagueSection
+                  league={league}
+                  pendingFixtureId={pendingFixtureId}
+                  onPlay={handlePlayFixture}
+                  onOpenBout={openBout}
+                />
               )}
 
               <div className="rounded-card border border-border bg-surface-alt/80 p-4 sm:p-5 space-y-3">
@@ -540,7 +480,7 @@ export default function CampPage() {
                   <p className="text-sm text-text-dim">{t('camp.recent_empty')}</p>
                 ) : (
                   <ul className="space-y-1.5">
-                    {bouts.map((bout) => (
+                    {bouts.map((bout: CampBoutDto) => (
                       <li key={bout.id}>
                         <button
                           type="button"

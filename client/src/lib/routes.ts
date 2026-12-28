@@ -3,6 +3,7 @@ export const routes = {
   local: '/local',
   bot: '/bot',
   camp: '/camp',
+  campProfilePattern: '/camp/:campId',
   puzzles: '/puzzles',
   dailyPuzzle: '/puzzles/daily',
   puzzleRandom: '/puzzles/random',
@@ -57,6 +58,10 @@ export function liveGameRoute(gameId: string): string {
 
 export function spectatorGameRoute(gameId: string): string {
   return `/spectate/${gameId}`;
+}
+
+export function campProfileRoute(campId: string): string {
+  return `/camp/${encodeURIComponent(campId)}`;
 }
 
 

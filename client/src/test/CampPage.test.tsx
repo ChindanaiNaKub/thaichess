@@ -15,6 +15,7 @@ vi.mock('../queries/camp', () => ({
   useCampQuery: () => ({ data: campState.current, isLoading: false, isError: false }),
   useSaveCampMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
   useCampBoutMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+  usePlayFixtureMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
 }));
 
 vi.mock('../components/Header', () => ({
@@ -51,7 +52,7 @@ describe('CampPage', () => {
   });
 
   it('shows the camp founding form when the player has no camp yet', () => {
-    campState.current = { camp: null, opponents, bouts: [] };
+    campState.current = { camp: null, opponents, bouts: [], league: null };
 
     renderPage();
 
@@ -69,6 +70,7 @@ describe('CampPage', () => {
         style: { aggression: 1.5, caution: 0.45, trickiness: 0.9 },
         rating: 766,
         level: 3,
+        division: 1,
         wins: 1,
         losses: 0,
         draws: 0,
@@ -87,6 +89,7 @@ describe('CampPage', () => {
         outcome: 'win',
         ratingBefore: 760,
         ratingAfter: 766,
+        mode: 'sparring',
         report: {
           campSide: 'white',
           outcome: 'win',
@@ -99,6 +102,18 @@ describe('CampPage', () => {
         },
         createdAt: 2,
       }],
+      league: {
+        weekKey: '2026-W52',
+        division: 1,
+        fixtures: [
+          { id: 'fixture-1', slot: 1, weekKey: '2026-W52', division: 1, opponentCampId: 'camp-2', opponentBotId: null, opponentName: 'Rival Camp', opponentLevel: 3, opponentRating: 760, status: 'pending', gameId: null, boutId: null, outcome: null },
+          { id: 'fixture-2', slot: 2, weekKey: '2026-W52', division: 1, opponentCampId: null, opponentBotId: 'mae-mali', opponentName: 'Mae Mali', opponentLevel: 2, opponentRating: 560, status: 'played', gameId: 'game-2', boutId: 'bout-1', outcome: 'draw' },
+        ],
+        standings: [
+          { campId: 'camp-1', name: 'Golden Elephant', rating: 766, played: 1, wins: 1, losses: 0, draws: 0, points: 3, rank: 1 },
+          { campId: 'camp-2', name: 'Rival Camp', rating: 760, played: 0, wins: 0, losses: 0, draws: 0, points: 0, rank: 2 },
+        ],
+      },
     };
 
     renderPage();
@@ -108,5 +123,8 @@ describe('CampPage', () => {
     expect(screen.getByText(/Move 34: Golden Elephant landed the decisive capture/)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Spar' })).toHaveLength(2);
     expect(screen.getAllByText('Mae Mali').length).toBeGreaterThan(0);
+    expect(screen.getByText('Weekly league')).toBeInTheDocument();
+    expect(screen.getAllByText('Rival Camp').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Play fixture' })).toBeInTheDocument();
   });
 });

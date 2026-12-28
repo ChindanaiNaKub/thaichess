@@ -126,12 +126,23 @@ export {
 
 export {
   getCampByOwner,
+  getCampById,
   createCamp,
   updateCampProfile,
+  updateCampLeague,
+  listOtherCampsInDivision,
   recordCampBout,
   listCampBouts,
+  createCampFixtures,
+  listCampFixtures,
+  getCampFixtureById,
+  markCampFixturePlayed,
+  getDivisionStandings,
   type CampRecord,
   type CampBoutRecord,
+  type CampBoutMode,
+  type CampFixtureRecord,
+  type CampStandingRow,
   type StoredCampBoutReport,
 } from './database/camps';
 
