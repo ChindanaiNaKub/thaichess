@@ -50,16 +50,8 @@ export function createInitialGameState(whiteTime: number, blackTime: number): Ga
   };
 }
 
-function isInBounds(row: number, col: number): boolean {
-  return row >= 0 && row < 8 && col >= 0 && col < 8;
-}
-
 export function cloneBoard(board: Board): Board {
   return board.map(row => row.map(cell => cell ? { ...cell } : null));
-}
-
-function getForwardDirection(color: PieceColor): number {
-  return color === 'white' ? 1 : -1;
 }
 
 export function getPromotionRank(color: PieceColor): number {
@@ -176,261 +168,245 @@ export function stopCounting(state: GameState): GameState | null {
   };
 }
 
-function getRawMoves(board: Board, pos: Position): Position[] {
-  const piece = board[pos.row][pos.col];
-  if (!piece) return [];
+const PIECE_CODES: Record<PieceType, number> = {
+  K: 1,
+  M: 2,
+  S: 3,
+  R: 4,
+  N: 5,
+  P: 6,
+  PM: 7,
+};
 
-  const moves: Position[] = [];
-  const { row, col } = pos;
-  const forward = getForwardDirection(piece.color);
+const KING_OFFSETS: ReadonlyArray<readonly [number, number]> = [
+  [-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1],
+];
+const DIAGONAL_OFFSETS: ReadonlyArray<readonly [number, number]> = [
+  [-1, -1], [-1, 1], [1, -1], [1, 1],
+];
+const ROOK_OFFSETS: ReadonlyArray<readonly [number, number]> = [
+  [-1, 0], [1, 0], [0, -1], [0, 1],
+];
+const KNIGHT_OFFSETS: ReadonlyArray<readonly [number, number]> = [
+  [-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1],
+];
 
-  switch (piece.type) {
-    case 'K': {
-      // King: 1 square in any direction
-      const kingDirs = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
-      for (const [dr, dc] of kingDirs) {
-        const nr = row + dr, nc = col + dc;
-        if (isInBounds(nr, nc)) {
-          const target = board[nr][nc];
-          if (!target || (target.color !== piece.color && target.type !== 'K')) {
-            moves.push({ row: nr, col: nc });
-          }
-        }
-      }
-      break;
+function boardToFlat(board: Board): Int8Array {
+  const flat = new Int8Array(64);
+  for (let row = 0; row < 8; row++) {
+    const cells = board[row];
+    for (let col = 0; col < 8; col++) {
+      const piece = cells[col];
+      if (!piece) continue;
+      const code = PIECE_CODES[piece.type];
+      flat[row * 8 + col] = piece.color === 'white' ? code : -code;
     }
+  }
+  return flat;
+}
 
-    case 'M':
-    case 'PM': {
-      // Met / Promoted Pawn: 1 square diagonally
-      const metDirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
-      for (const [dr, dc] of metDirs) {
-        const nr = row + dr, nc = col + dc;
-        if (isInBounds(nr, nc)) {
-          const target = board[nr][nc];
-          if (!target || (target.color !== piece.color && target.type !== 'K')) {
-            moves.push({ row: nr, col: nc });
-          }
-        }
-      }
-      break;
-    }
+function flatToPosition(index: number): Position {
+  return { row: index >> 3, col: index & 7 };
+}
 
-    case 'S': {
-      // Khon (Silver/Bishop): 1 square diagonally OR 1 square forward
-      const khonDirs = [[-1,-1],[-1,1],[1,-1],[1,1],[forward, 0]];
-      for (const [dr, dc] of khonDirs) {
-        const nr = row + dr, nc = col + dc;
-        if (isInBounds(nr, nc)) {
-          const target = board[nr][nc];
-          if (!target || (target.color !== piece.color && target.type !== 'K')) {
-            moves.push({ row: nr, col: nc });
-          }
-        }
-      }
-      break;
-    }
+function pieceKind(code: number): number {
+  return code < 0 ? -code : code;
+}
 
-    case 'R': {
-      // Rua (Rook): slides horizontally/vertically
-      const rookDirs = [[-1,0],[1,0],[0,-1],[0,1]];
-      for (const [dr, dc] of rookDirs) {
-        for (let dist = 1; dist < 8; dist++) {
-          const nr = row + dr * dist, nc = col + dc * dist;
-          if (!isInBounds(nr, nc)) break;
-          const target = board[nr][nc];
-          if (!target) {
-            moves.push({ row: nr, col: nc });
-          } else {
-            if (target.color !== piece.color && target.type !== 'K') {
-              moves.push({ row: nr, col: nc });
-            }
+function canLandOn(flat: Int8Array, target: number, white: boolean): boolean {
+  const occupant = flat[target];
+  if (occupant === 0) return true;
+  return (occupant > 0) !== white && pieceKind(occupant) !== 1;
+}
+
+function isSquareAttackedFlat(flat: Int8Array, target: number, byWhite: boolean): boolean {
+  const targetRow = target >> 3;
+  const targetCol = target & 7;
+  for (let square = 0; square < 64; square++) {
+    const piece = flat[square];
+    if (piece === 0 || (piece > 0) !== byWhite) continue;
+    const kind = pieceKind(piece);
+    const row = square >> 3;
+    const col = square & 7;
+    const dr = targetRow - row;
+    const dc = targetCol - col;
+    const absDr = dr < 0 ? -dr : dr;
+    const absDc = dc < 0 ? -dc : dc;
+    const forward = byWhite ? 1 : -1;
+
+    if (kind === 1) {
+      if (absDr <= 1 && absDc <= 1 && (dr !== 0 || dc !== 0)) return true;
+    } else if (kind === 2 || kind === 7) {
+      if (absDr === 1 && absDc === 1) return true;
+    } else if (kind === 3) {
+      if (absDr === 1 && absDc === 1) return true;
+      if (dc === 0 && dr === forward) return true;
+    } else if (kind === 4) {
+      if (dr === 0 && dc !== 0) {
+        const step = dc > 0 ? 1 : -1;
+        let blocked = false;
+        for (let dist = 1; dist < absDc; dist++) {
+          if (flat[row * 8 + col + step * dist] !== 0) {
+            blocked = true;
             break;
           }
         }
-      }
-      break;
-    }
-
-    case 'N': {
-      // Ma (Knight): L-shape
-      const knightMoves = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-      for (const [dr, dc] of knightMoves) {
-        const nr = row + dr, nc = col + dc;
-        if (isInBounds(nr, nc)) {
-          const target = board[nr][nc];
-          if (!target || (target.color !== piece.color && target.type !== 'K')) {
-            moves.push({ row: nr, col: nc });
+        if (!blocked) return true;
+      } else if (dc === 0 && dr !== 0) {
+        const step = dr > 0 ? 1 : -1;
+        let blocked = false;
+        for (let dist = 1; dist < absDr; dist++) {
+          if (flat[(row + step * dist) * 8 + col] !== 0) {
+            blocked = true;
+            break;
           }
         }
+        if (!blocked) return true;
       }
-      break;
+    } else if (kind === 5) {
+      if ((absDr === 2 && absDc === 1) || (absDr === 1 && absDc === 2)) return true;
+    } else if (kind === 6) {
+      if (dr === forward && absDc === 1) return true;
     }
+  }
+  return false;
+}
 
-    case 'P': {
-      // Bia (Pawn): 1 forward, captures 1 diagonally forward. No double step.
-      const nr = row + forward;
-      if (isInBounds(nr, col) && !board[nr][col]) {
-        moves.push({ row: nr, col });
+function isInCheckFlat(flat: Int8Array, white: boolean): boolean {
+  const kingCode = white ? 1 : -1;
+  for (let square = 0; square < 64; square++) {
+    if (flat[square] === kingCode) return isSquareAttackedFlat(flat, square, !white);
+  }
+  return false;
+}
+
+function applyFlatMove(flat: Int8Array, from: number, to: number): void {
+  const piece = flat[from];
+  flat[to] = piece;
+  flat[from] = 0;
+  const rank = to >> 3;
+  if (piece === 6 && rank === 5) flat[to] = 7;
+  else if (piece === -6 && rank === 2) flat[to] = -7;
+}
+
+function isLegalFlatMove(flat: Int8Array, from: number, to: number, white: boolean): boolean {
+  const next = flat.slice();
+  applyFlatMove(next, from, to);
+  return !isInCheckFlat(next, white);
+}
+
+function getRawTargets(flat: Int8Array, from: number): number[] {
+  const piece = flat[from];
+  if (piece === 0) return [];
+  const kind = pieceKind(piece);
+  const white = piece > 0;
+  const row = from >> 3;
+  const col = from & 7;
+  const forward = white ? 1 : -1;
+  const targets: number[] = [];
+
+  if (kind === 1) {
+    for (const [dr, dc] of KING_OFFSETS) {
+      const r = row + dr;
+      const c = col + dc;
+      if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
+      const target = r * 8 + c;
+      if (canLandOn(flat, target, white)) targets.push(target);
+    }
+  } else if (kind === 2 || kind === 7) {
+    for (const [dr, dc] of DIAGONAL_OFFSETS) {
+      const r = row + dr;
+      const c = col + dc;
+      if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
+      const target = r * 8 + c;
+      if (canLandOn(flat, target, white)) targets.push(target);
+    }
+  } else if (kind === 3) {
+    for (const [dr, dc] of DIAGONAL_OFFSETS) {
+      const r = row + dr;
+      const c = col + dc;
+      if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
+      const target = r * 8 + c;
+      if (canLandOn(flat, target, white)) targets.push(target);
+    }
+    const r = row + forward;
+    if (r >= 0 && r < 8) {
+      const target = r * 8 + col;
+      if (canLandOn(flat, target, white)) targets.push(target);
+    }
+  } else if (kind === 4) {
+    for (const [dr, dc] of ROOK_OFFSETS) {
+      for (let dist = 1; dist < 8; dist++) {
+        const r = row + dr * dist;
+        const c = col + dc * dist;
+        if (r < 0 || r >= 8 || c < 0 || c >= 8) break;
+        const target = r * 8 + c;
+        if (canLandOn(flat, target, white)) targets.push(target);
+        if (flat[target] !== 0) break;
       }
+    }
+  } else if (kind === 5) {
+    for (const [dr, dc] of KNIGHT_OFFSETS) {
+      const r = row + dr;
+      const c = col + dc;
+      if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
+      const target = r * 8 + c;
+      if (canLandOn(flat, target, white)) targets.push(target);
+    }
+  } else if (kind === 6) {
+    const r = row + forward;
+    if (r >= 0 && r < 8) {
+      const straight = r * 8 + col;
+      if (flat[straight] === 0) targets.push(straight);
       for (const dc of [-1, 1]) {
-        const nc = col + dc;
-        if (isInBounds(nr, nc)) {
-          const target = board[nr][nc];
-          if (target && target.color !== piece.color && target.type !== 'K') {
-            moves.push({ row: nr, col: nc });
-          }
+        const c = col + dc;
+        if (c < 0 || c >= 8) continue;
+        const target = r * 8 + c;
+        const occupant = flat[target];
+        if (occupant !== 0 && (occupant > 0) !== white && pieceKind(occupant) !== 1) {
+          targets.push(target);
         }
       }
-      break;
     }
   }
 
-  return moves;
+  return targets;
 }
 
-function getAttackSquares(board: Board, pos: Position): Position[] {
-  const piece = board[pos.row][pos.col];
-  if (!piece) return [];
-
-  const attacks: Position[] = [];
-  const { row, col } = pos;
-  const forward = getForwardDirection(piece.color);
-
-  switch (piece.type) {
-    case 'K': {
-      const kingDirs = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
-      for (const [dr, dc] of kingDirs) {
-        const nr = row + dr, nc = col + dc;
-        if (isInBounds(nr, nc)) {
-          attacks.push({ row: nr, col: nc });
-        }
-      }
-      break;
-    }
-
-    case 'M':
-    case 'PM': {
-      const metDirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
-      for (const [dr, dc] of metDirs) {
-        const nr = row + dr, nc = col + dc;
-        if (isInBounds(nr, nc)) {
-          attacks.push({ row: nr, col: nc });
-        }
-      }
-      break;
-    }
-
-    case 'S': {
-      const khonDirs = [[-1,-1],[-1,1],[1,-1],[1,1],[forward, 0]];
-      for (const [dr, dc] of khonDirs) {
-        const nr = row + dr, nc = col + dc;
-        if (isInBounds(nr, nc)) {
-          attacks.push({ row: nr, col: nc });
-        }
-      }
-      break;
-    }
-
-    case 'R': {
-      const rookDirs = [[-1,0],[1,0],[0,-1],[0,1]];
-      for (const [dr, dc] of rookDirs) {
-        for (let dist = 1; dist < 8; dist++) {
-          const nr = row + dr * dist, nc = col + dc * dist;
-          if (!isInBounds(nr, nc)) break;
-          attacks.push({ row: nr, col: nc });
-          if (board[nr][nc]) break;
-        }
-      }
-      break;
-    }
-
-    case 'N': {
-      const knightMoves = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-      for (const [dr, dc] of knightMoves) {
-        const nr = row + dr, nc = col + dc;
-        if (isInBounds(nr, nc)) {
-          attacks.push({ row: nr, col: nc });
-        }
-      }
-      break;
-    }
-
-    case 'P': {
-      const nr = row + forward;
-      for (const dc of [-1, 1]) {
-        const nc = col + dc;
-        if (isInBounds(nr, nc)) {
-          attacks.push({ row: nr, col: nc });
-        }
-      }
-      break;
-    }
+function collectLegalTargets(flat: Int8Array, from: number, white: boolean, out: number[]): void {
+  const raw = getRawTargets(flat, from);
+  for (const to of raw) {
+    if (isLegalFlatMove(flat, from, to, white)) out.push(to);
   }
-
-  return attacks;
 }
 
-function isSquareAttacked(board: Board, pos: Position, byColor: PieceColor): boolean {
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const piece = board[row][col];
-      if (piece && piece.color === byColor) {
-        const attacks = getAttackSquares(board, { row, col });
-        if (attacks.some(m => m.row === pos.row && m.col === pos.col)) {
-          return true;
-        }
-      }
+function hasAnyLegalMoveFlat(flat: Int8Array, white: boolean): boolean {
+  for (let square = 0; square < 64; square++) {
+    const piece = flat[square];
+    if (piece === 0 || (piece > 0) !== white) continue;
+    for (const to of getRawTargets(flat, square)) {
+      if (isLegalFlatMove(flat, square, to, white)) return true;
     }
   }
   return false;
 }
 
 export function isInCheck(board: Board, color: PieceColor): boolean {
-  const kingPos = findKing(board, color);
-  if (!kingPos) return false;
-  const opponent = color === 'white' ? 'black' : 'white';
-  return isSquareAttacked(board, kingPos, opponent);
+  return isInCheckFlat(boardToFlat(board), color === 'white');
 }
 
 export function getLegalMoves(board: Board, pos: Position): Position[] {
-  const piece = board[pos.row][pos.col];
-  if (!piece) return [];
-
-  const rawMoves = getRawMoves(board, pos);
-  const legalMoves: Position[] = [];
-
-  for (const target of rawMoves) {
-    const testBoard = cloneBoard(board);
-    testBoard[target.row][target.col] = testBoard[pos.row][pos.col];
-    testBoard[pos.row][pos.col] = null;
-
-    // Handle promotion for testing
-    const movedPiece = testBoard[target.row][target.col]!;
-    if (shouldPromotePawn(movedPiece, target)) {
-      testBoard[target.row][target.col] = createPromotedPawn(movedPiece.color);
-    }
-
-    if (!isInCheck(testBoard, piece.color)) {
-      legalMoves.push(target);
-    }
-  }
-
-  return legalMoves;
+  const flat = boardToFlat(board);
+  const from = pos.row * 8 + pos.col;
+  const piece = flat[from];
+  if (piece === 0) return [];
+  const targets: number[] = [];
+  collectLegalTargets(flat, from, piece > 0, targets);
+  return targets.map(flatToPosition);
 }
 
 export function hasAnyLegalMoves(board: Board, color: PieceColor): boolean {
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const piece = board[row][col];
-      if (piece && piece.color === color) {
-        if (getLegalMoves(board, { row, col }).length > 0) {
-          return true;
-        }
-      }
-    }
-  }
-  return false;
+  return hasAnyLegalMoveFlat(boardToFlat(board), color === 'white');
 }
 
 export function makeMove(state: GameState, from: Position, to: Position): GameState | null {
@@ -476,9 +452,10 @@ export function makeMove(state: GameState, from: Position, to: Position): GameSt
     promotion,
   };
   const nextTurn: PieceColor = state.turn === 'white' ? 'black' : 'white';
-
-  const check = isInCheck(newBoard, nextTurn);
-  const hasLegal = hasAnyLegalMoves(newBoard, nextTurn);
+  const nextFlat = boardToFlat(newBoard);
+  const nextWhite = nextTurn === 'white';
+  const check = isInCheckFlat(nextFlat, nextWhite);
+  const hasLegal = hasAnyLegalMoveFlat(nextFlat, nextWhite);
 
   const isCheckmate = check && !hasLegal;
   const isStalemate = !check && !hasLegal;
@@ -704,9 +681,17 @@ export function getLastMoveForView(
 
 export function getAllLegalMoves(board: Board, color: PieceColor): Array<{ from: Position; to: Position }> {
   const moves: Array<{ from: Position; to: Position }> = [];
-  for (const { pos } of getAllPieces(board, color)) {
-    for (const to of getLegalMoves(board, pos)) {
-      moves.push({ from: pos, to });
+  const flat = boardToFlat(board);
+  const white = color === 'white';
+  for (let square = 0; square < 64; square++) {
+    const piece = flat[square];
+    if (piece === 0 || (piece > 0) !== white) continue;
+    const targets: number[] = [];
+    collectLegalTargets(flat, square, white, targets);
+    if (targets.length === 0) continue;
+    const from = flatToPosition(square);
+    for (const to of targets) {
+      moves.push({ from, to: flatToPosition(to) });
     }
   }
   return moves;
