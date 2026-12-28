@@ -10,6 +10,7 @@ import {
   makeMove,
 } from './engine';
 import { getBotPersonaById, type BotEnginePersona } from './botPersonas';
+import { getEndgameTablebaseMove } from './endgameTablebase';
 import {
   clampBotLevel,
   getBotDisplayedStrength,
@@ -1170,6 +1171,9 @@ export function getBotMoveForLevel(
 ): { from: Position; to: Position } | null {
   if (state.gameOver) return null;
 
+  const tablebaseMove = getEndgameTablebaseMove(state);
+  if (tablebaseMove) return tablebaseMove;
+
   const normalizedLevel = clampBotLevel(level);
   const profile = getBotLevelConfig(normalizedLevel);
   const searchOptions: BotSearchOptions = {
@@ -1200,6 +1204,11 @@ export function getBotMove(
   state: GameState,
   difficulty: BotDifficulty,
 ): { from: Position; to: Position } | null {
+  if (state.gameOver) return null;
+
+  const tablebaseMove = getEndgameTablebaseMove(state);
+  if (tablebaseMove) return tablebaseMove;
+
   const legacyLevel = difficulty === 'easy' ? 2 : difficulty === 'medium' ? 6 : 10;
   const profile = getBotLevelConfig(legacyLevel);
   const seenPositionKeys = collectSeenPositionKeys(state);
