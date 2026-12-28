@@ -7,16 +7,9 @@ import { useCurrentLanguage } from '../lib/i18n';
 import { useBoardAppearance } from '../lib/pieceStyle';
 import PieceSVG from './PieceSVG';
 
-export interface Arrow {
-  from: Position;
-  to: Position;
-  color: string;
-}
+import type { Arrow, SquareHighlight } from '../lib/boardTypes';
 
-export interface SquareHighlight {
-  pos: Position;
-  color: string;
-}
+export type { Arrow, SquareHighlight };
 
 export interface SquareAnnotation {
   pos: Position;

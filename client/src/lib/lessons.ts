@@ -22,16 +22,10 @@ export type LessonConceptTag =
   | 'endgame'
   | 'planning';
 
-export interface LessonArrow {
-  from: Position;
-  to: Position;
-  color: string;
-}
+import type { Arrow, SquareHighlight } from './boardTypes';
 
-export interface LessonHighlight {
-  pos: Position;
-  color: string;
-}
+export type LessonArrow = Arrow;
+export type LessonHighlight = SquareHighlight;
 
 export interface LessonAnnotation {
   pos: Position;
@@ -95,7 +89,7 @@ export interface LessonRuleContext {
   ruleImpact: string;
 }
 
-export interface MakrukLesson {
+export interface MakrukLesson extends LessonRuleContext {
   id: string;
   level: LessonLevel;
   moduleId: string;
@@ -103,8 +97,6 @@ export interface MakrukLesson {
   title: string;
   shortTitle: string;
   objective: string;
-  dependsOnCounting: boolean;
-  ruleImpact: string;
   conceptExplanation: string;
   summary: string;
   estimatedMinutes: number;
@@ -135,7 +127,7 @@ export interface LessonValidationIssue {
   message: string;
 }
 
-type Placement = [square: string, type: PieceType, color: PieceColor];
+import type { Placement } from '@shared/puzzlePosition';
 
 function piece(type: PieceType, color: PieceColor): Piece {
   return { type, color };

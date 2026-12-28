@@ -1,15 +1,11 @@
 import { cloneBoard, createEmptyBoard } from './engine';
-import type { Board, CountingState, Move, Piece, PieceColor, PieceType, Position } from './types';
+import type { Board, CountingState, GameState, Move, Piece, PieceColor, PieceType, Position } from './types';
 
 export { cloneBoard };
 
 export type AnalysisSource = 'game' | 'local' | 'bot' | 'editor';
 
-export interface AnalysisPositionSnapshot {
-  board: Board;
-  turn: PieceColor;
-  counting: CountingState | null;
-}
+export type AnalysisPositionSnapshot = Pick<GameState, 'board' | 'turn' | 'counting'>;
 
 export interface SerializedAnalysisPosition {
   position: string;

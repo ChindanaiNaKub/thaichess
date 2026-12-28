@@ -155,7 +155,7 @@ export function evaluatePosition(board: Board, perspective: PieceColor): number 
   return Math.round(score);
 }
 
-interface ScoredMove {
+export interface ScoredMove {
   from: Position;
   to: Position;
   score: number;

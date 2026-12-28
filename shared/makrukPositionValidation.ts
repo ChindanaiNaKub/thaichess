@@ -239,10 +239,7 @@ export interface MakrukGeneratedPositionValidationOptions {
   replayMoves?: Move[];
 }
 
-export interface MakrukGeneratedPositionValidationResult {
-  valid: boolean;
-  errors: string[];
-}
+export type MakrukGeneratedPositionValidationResult = Pick<MakrukReplayValidationResult, 'valid' | 'errors'>;
 
 export function validateMakrukReplay(options: MakrukReplayValidationOptions): MakrukReplayValidationResult {
   const errors: string[] = [];

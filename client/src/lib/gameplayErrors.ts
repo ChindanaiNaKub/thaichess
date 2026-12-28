@@ -1,4 +1,6 @@
-export type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
+import type { TranslateFn } from './i18n';
+
+export type { TranslateFn };
 
 /** Server string that triggers spectator redirect before any UI mapping. */
 export const GAME_FULL_SPECTATOR_MESSAGE = 'Game is full. Redirecting to spectator mode.';

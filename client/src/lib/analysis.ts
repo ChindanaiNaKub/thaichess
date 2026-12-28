@@ -1,5 +1,5 @@
 import type { GameAnalysis } from '@shared/analysis';
-import type { GameState, Move } from '@shared/types';
+import type { Move } from '@shared/types';
 import {
   serializeAnalysisPosition,
   type AnalysisPositionSnapshot,
@@ -121,7 +121,7 @@ export async function requestPositionAnalysis(
 }
 
 export async function requestBotMove(
-  state: Pick<GameState, 'board' | 'turn' | 'counting'>,
+  state: AnalysisPositionSnapshot,
   level: number,
   options?: { signal?: AbortSignal; botId?: string },
 ): Promise<BotMoveResult> {
