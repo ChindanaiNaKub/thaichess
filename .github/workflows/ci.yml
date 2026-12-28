@@ -33,12 +33,12 @@ jobs:
         run: npm run lint
 
   test-client-shards:
-    name: Unit Tests - Client (${{ matrix.shard }}/3)
+    name: Unit Tests - Client (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
 
     steps:
       - name: Check out repository
@@ -54,7 +54,7 @@ jobs:
         run: npm ci
 
       - name: Run client unit and integration tests
-        run: npm run test:run --workspace=client -- --shard=${{ matrix.shard }}/3
+        run: npm run test:run --workspace=client -- --shard=${{ matrix.shard }}/4
 
   test-client:
     name: Unit Tests - Client
