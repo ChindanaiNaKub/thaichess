@@ -9,12 +9,12 @@ import {
   Sparkles,
   Star,
   TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconProps,
+} from './icons';
 import { getClassificationColor, type MoveClassification } from '@shared/analysis';
 import type { PieceColor } from '@shared/types';
 
-const CLASSIFICATION_ICONS: Record<MoveClassification, { icon: LucideIcon; filled?: boolean }> = {
+const CLASSIFICATION_ICONS: Record<MoveClassification, { icon: (props: IconProps) => ReactNode; filled?: boolean }> = {
   brilliant: { icon: Sparkles },
   great: { icon: Gem, filled: true },
   best: { icon: Star, filled: true },
