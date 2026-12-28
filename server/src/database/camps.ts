@@ -5,6 +5,14 @@ import type { CampArchetypeId, CampBoutOutcome, CampStyle } from '../../../share
 import type { CampBoutReport } from '../../../shared/campBout';
 import { invertOutcome, leaguePointsForOutcome } from '../../../shared/campLeague';
 import {
+  CAMP_POINTS_WELCOME_BONUS,
+  fixtureBetCreditReason,
+  fixtureBetPayout,
+  fixtureBetStatusForOutcome,
+  type CampFixtureBetStatus,
+  type CampPointLedgerReason,
+} from '../../../shared/campPoints';
+import {
   advanceCampDailyStreak,
   isCampSpecializationId,
   type CampSpecializationId,
@@ -28,8 +36,30 @@ export interface CampRecord {
   dailyStreak: number;
   dailyStreakLongest: number;
   dailyBoutLastDay: string | null;
+  sitePoints: number;
   createdAt: number | null;
   updatedAt: number | null;
+}
+
+export interface CampPointLedgerRecord {
+  id: string;
+  campId: string;
+  amount: number;
+  reason: CampPointLedgerReason;
+  referenceId: string | null;
+  balanceAfter: number;
+  createdAt: number | null;
+}
+
+export interface CampFixtureBetRecord {
+  id: string;
+  fixtureId: string;
+  campId: string;
+  stake: number;
+  status: CampFixtureBetStatus;
+  payout: number;
+  createdAt: number | null;
+  settledAt: number | null;
 }
 
 export type StoredCampBoutReport = CampBoutReport & { moves: Move[] };
@@ -121,8 +151,35 @@ function rowToCamp(row: Row): CampRecord {
     dailyStreak: Math.max(0, Number(row.daily_streak ?? 0)),
     dailyStreakLongest: Math.max(0, Number(row.daily_streak_longest ?? 0)),
     dailyBoutLastDay: nullableString(row.daily_bout_last_day),
+    sitePoints: Math.max(0, Number(row.site_points ?? 0)),
     createdAt: nullableNumber(row.created_at),
     updatedAt: nullableNumber(row.updated_at),
+  };
+}
+
+function rowToPointLedger(row: Row): CampPointLedgerRecord {
+  return {
+    id: String(row.id),
+    campId: String(row.camp_id),
+    amount: Number(row.amount),
+    reason: String(row.reason) as CampPointLedgerReason,
+    referenceId: nullableString(row.reference_id),
+    balanceAfter: Number(row.balance_after),
+    createdAt: nullableNumber(row.created_at),
+  };
+}
+
+function rowToFixtureBet(row: Row): CampFixtureBetRecord {
+  const status = String(row.status);
+  return {
+    id: String(row.id),
+    fixtureId: String(row.fixture_id),
+    campId: String(row.camp_id),
+    stake: Number(row.stake),
+    status: status === 'won' || status === 'lost' || status === 'push' ? status : 'pending',
+    payout: Math.max(0, Number(row.payout ?? 0)),
+    createdAt: nullableNumber(row.created_at),
+    settledAt: nullableNumber(row.settled_at),
   };
 }
 
@@ -218,8 +275,8 @@ export async function createCamp(input: {
   const id = randomUUID();
   await db.execute({
     sql: `
-      INSERT INTO camps (id, owner_key, name, archetype, aggression, caution, trickiness, rating)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO camps (id, owner_key, name, archetype, aggression, caution, trickiness, rating, site_points)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
     args: [
       id,
@@ -230,7 +287,15 @@ export async function createCamp(input: {
       input.style.caution,
       input.style.trickiness,
       input.rating,
+      CAMP_POINTS_WELCOME_BONUS,
     ],
+  });
+  await insertCampPointLedger({
+    campId: id,
+    amount: CAMP_POINTS_WELCOME_BONUS,
+    reason: 'welcome',
+    referenceId: null,
+    balanceAfter: CAMP_POINTS_WELCOME_BONUS,
   });
   const created = await getCampByOwner(input.ownerKey);
   if (!created) {
@@ -566,4 +631,169 @@ export async function getDivisionStandings(
   });
 
   return standings;
+}
+
+async function insertCampPointLedger(input: {
+  campId: string;
+  amount: number;
+  reason: CampPointLedgerReason;
+  referenceId: string | null;
+  balanceAfter: number;
+}): Promise<void> {
+  await db.execute({
+    sql: `
+      INSERT INTO camp_point_ledger (id, camp_id, amount, reason, reference_id, balance_after)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `,
+    args: [
+      randomUUID(),
+      input.campId,
+      input.amount,
+      input.reason,
+      input.referenceId,
+      input.balanceAfter,
+    ],
+  });
+}
+
+export async function listCampPointLedger(campId: string, limit = 8): Promise<CampPointLedgerRecord[]> {
+  const result = await db.execute({
+    sql: `
+      SELECT * FROM camp_point_ledger
+      WHERE camp_id = ?
+      ORDER BY created_at DESC, rowid DESC
+      LIMIT ?
+    `,
+    args: [campId, Math.max(1, limit)],
+  });
+  return result.rows.map(rowToPointLedger);
+}
+
+export async function addCampSitePoints(input: {
+  campId: string;
+  amount: number;
+  reason: CampPointLedgerReason;
+  referenceId?: string | null;
+}): Promise<number> {
+  const amount = Math.max(0, Math.round(input.amount));
+  if (amount === 0) {
+    const camp = await getCampById(input.campId);
+    return camp?.sitePoints ?? 0;
+  }
+  await db.execute({
+    sql: 'UPDATE camps SET site_points = site_points + ?, updated_at = unixepoch() WHERE id = ?',
+    args: [amount, input.campId],
+  });
+  const camp = await getCampById(input.campId);
+  const balanceAfter = camp?.sitePoints ?? 0;
+  await insertCampPointLedger({
+    campId: input.campId,
+    amount,
+    reason: input.reason,
+    referenceId: input.referenceId ?? null,
+    balanceAfter,
+  });
+  return balanceAfter;
+}
+
+export async function deductCampSitePoints(input: {
+  campId: string;
+  amount: number;
+  reason: CampPointLedgerReason;
+  referenceId?: string | null;
+}): Promise<number | null> {
+  const amount = Math.max(0, Math.round(input.amount));
+  if (amount === 0) {
+    const camp = await getCampById(input.campId);
+    return camp?.sitePoints ?? 0;
+  }
+  const result = await db.execute({
+    sql: `
+      UPDATE camps
+      SET site_points = site_points - ?, updated_at = unixepoch()
+      WHERE id = ? AND site_points >= ?
+    `,
+    args: [amount, input.campId, amount],
+  });
+  if (result.rowsAffected === 0) return null;
+  const camp = await getCampById(input.campId);
+  const balanceAfter = camp?.sitePoints ?? 0;
+  await insertCampPointLedger({
+    campId: input.campId,
+    amount: -amount,
+    reason: input.reason,
+    referenceId: input.referenceId ?? null,
+    balanceAfter,
+  });
+  return balanceAfter;
+}
+
+export async function getCampFixtureBet(fixtureId: string): Promise<CampFixtureBetRecord | null> {
+  const result = await db.execute({
+    sql: 'SELECT * FROM camp_fixture_bets WHERE fixture_id = ?',
+    args: [fixtureId],
+  });
+  const row = result.rows[0];
+  return row ? rowToFixtureBet(row) : null;
+}
+
+export async function listCampFixtureBets(campId: string, weekKey: string): Promise<CampFixtureBetRecord[]> {
+  const result = await db.execute({
+    sql: `
+      SELECT b.* FROM camp_fixture_bets b
+      JOIN camp_fixtures f ON f.id = b.fixture_id
+      WHERE b.camp_id = ? AND f.week_key = ?
+    `,
+    args: [campId, weekKey],
+  });
+  return result.rows.map(rowToFixtureBet);
+}
+
+export async function createCampFixtureBet(input: {
+  fixtureId: string;
+  campId: string;
+  stake: number;
+}): Promise<CampFixtureBetRecord> {
+  const id = randomUUID();
+  await db.execute({
+    sql: `
+      INSERT INTO camp_fixture_bets (id, fixture_id, camp_id, stake)
+      VALUES (?, ?, ?, ?)
+    `,
+    args: [id, input.fixtureId, input.campId, input.stake],
+  });
+  const result = await db.execute({
+    sql: 'SELECT * FROM camp_fixture_bets WHERE id = ?',
+    args: [id],
+  });
+  const row = result.rows[0];
+  if (!row) throw new Error('Fixture bet was not persisted');
+  return rowToFixtureBet(row);
+}
+
+export async function settleCampFixtureBet(input: {
+  fixtureId: string;
+  outcome: CampBoutOutcome;
+}): Promise<CampFixtureBetRecord | null> {
+  const bet = await getCampFixtureBet(input.fixtureId);
+  if (!bet || bet.status !== 'pending') return null;
+  const status = fixtureBetStatusForOutcome(input.outcome);
+  const payout = fixtureBetPayout(bet.stake, input.outcome);
+  await db.execute({
+    sql: `
+      UPDATE camp_fixture_bets
+      SET status = ?, payout = ?, settled_at = unixepoch()
+      WHERE id = ?
+    `,
+    args: [status, payout, bet.id],
+  });
+  if (payout > 0) {
+    await addCampSitePoints({
+      campId: bet.campId,
+      amount: payout,
+      reason: fixtureBetCreditReason(input.outcome),
+      referenceId: input.fixtureId,
+    });
+  }
+  return { ...bet, status, payout };
 }

@@ -51,7 +51,7 @@ const VALID_MIGRATION_COLUMNS: Record<string, Set<string>> = {
   twoFactor: new Set(['verified', 'failedVerificationCount', 'lockedUntil']),
   camps: new Set([
     'league_division', 'league_week', 'training_points', 'specialization',
-    'daily_streak', 'daily_streak_longest', 'daily_bout_last_day',
+    'daily_streak', 'daily_streak_longest', 'daily_bout_last_day', 'site_points',
   ]),
   camp_bouts: new Set(['mode', 'training_gained']),
   camp_fixtures: new Set(['opponent_specialization']),
@@ -469,6 +469,7 @@ async function runSchemaMigration() {
         daily_streak INTEGER NOT NULL DEFAULT 0,
         daily_streak_longest INTEGER NOT NULL DEFAULT 0,
         daily_bout_last_day TEXT,
+        site_points INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER DEFAULT (unixepoch()),
         updated_at INTEGER DEFAULT (unixepoch())
       )
@@ -515,6 +516,29 @@ async function runSchemaMigration() {
         outcome TEXT,
         created_at INTEGER DEFAULT (unixepoch()),
         played_at INTEGER
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS camp_point_ledger (
+        id TEXT PRIMARY KEY,
+        camp_id TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        reason TEXT NOT NULL,
+        reference_id TEXT,
+        balance_after INTEGER NOT NULL,
+        created_at INTEGER DEFAULT (unixepoch())
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS camp_fixture_bets (
+        id TEXT PRIMARY KEY,
+        fixture_id TEXT NOT NULL UNIQUE,
+        camp_id TEXT NOT NULL,
+        stake INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        payout INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER DEFAULT (unixepoch()),
+        settled_at INTEGER
       )
     `,
     `
@@ -579,6 +603,8 @@ async function runSchemaMigration() {
     'CREATE INDEX IF NOT EXISTS idx_camp_bouts_camp ON camp_bouts(camp_id, created_at DESC)',
     'CREATE INDEX IF NOT EXISTS idx_camp_fixtures_camp_week ON camp_fixtures(camp_id, week_key)',
     'CREATE INDEX IF NOT EXISTS idx_camp_fixtures_week_division ON camp_fixtures(week_key, division)',
+    'CREATE INDEX IF NOT EXISTS idx_camp_point_ledger_camp ON camp_point_ledger(camp_id, created_at DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_camp_fixture_bets_camp ON camp_fixture_bets(camp_id)',
   ];
 
   for (const statement of indexStatements) {
@@ -659,6 +685,7 @@ async function runSchemaMigration() {
   await ensureColumn('camps', 'daily_streak', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('camps', 'daily_streak_longest', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('camps', 'daily_bout_last_day', 'TEXT');
+  await ensureColumn('camps', 'site_points', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('camp_bouts', 'mode', "TEXT NOT NULL DEFAULT 'sparring'");
   await ensureColumn('camp_bouts', 'training_gained', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('camp_fixtures', 'opponent_specialization', 'TEXT');

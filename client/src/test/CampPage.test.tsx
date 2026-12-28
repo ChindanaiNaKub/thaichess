@@ -16,6 +16,7 @@ vi.mock('../queries/camp', () => ({
   useSaveCampMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
   useCampBoutMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
   usePlayFixtureMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+  useBackFixtureMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
   useSetSpecializationMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
   useDailyBoutMutation: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
   useFeaturedBoutsQuery: () => ({ data: { bouts: [] }, isLoading: false, isError: false }),
@@ -55,7 +56,7 @@ describe('CampPage', () => {
   });
 
   it('shows the camp founding form when the player has no camp yet', () => {
-    campState.current = { camp: null, opponents, bouts: [], league: null };
+    campState.current = { camp: null, opponents, bouts: [], league: null, pointLedger: [] };
 
     renderPage();
 
@@ -88,6 +89,7 @@ describe('CampPage', () => {
           qualifiedToday: false,
           opponent: { botId: 'mae-mali', level: 2, name: 'Mae Mali', rating: 560 },
         },
+        sitePoints: 45,
         createdAt: 1,
         updatedAt: 1,
       },
@@ -121,14 +123,15 @@ describe('CampPage', () => {
         weekKey: '2026-W52',
         division: 1,
         fixtures: [
-          { id: 'fixture-1', slot: 1, weekKey: '2026-W52', division: 1, opponentCampId: 'camp-2', opponentBotId: null, opponentName: 'Rival Camp', opponentLevel: 3, opponentRating: 760, status: 'pending', gameId: null, boutId: null, outcome: null },
-          { id: 'fixture-2', slot: 2, weekKey: '2026-W52', division: 1, opponentCampId: null, opponentBotId: 'mae-mali', opponentName: 'Mae Mali', opponentLevel: 2, opponentRating: 560, status: 'played', gameId: 'game-2', boutId: 'bout-1', outcome: 'draw' },
+          { id: 'fixture-1', slot: 1, weekKey: '2026-W52', division: 1, opponentCampId: 'camp-2', opponentBotId: null, opponentName: 'Rival Camp', opponentLevel: 3, opponentRating: 760, status: 'pending', gameId: null, boutId: null, outcome: null, bet: null },
+          { id: 'fixture-2', slot: 2, weekKey: '2026-W52', division: 1, opponentCampId: null, opponentBotId: 'mae-mali', opponentName: 'Mae Mali', opponentLevel: 2, opponentRating: 560, status: 'played', gameId: 'game-2', boutId: 'bout-1', outcome: 'draw', bet: null },
         ],
         standings: [
           { campId: 'camp-1', name: 'Golden Elephant', rating: 766, played: 1, wins: 1, losses: 0, draws: 0, points: 3, rank: 1 },
           { campId: 'camp-2', name: 'Rival Camp', rating: 760, played: 0, wins: 0, losses: 0, draws: 0, points: 0, rank: 2 },
         ],
       },
+      pointLedger: [],
     };
 
     renderPage();
@@ -145,5 +148,8 @@ describe('CampPage', () => {
     expect(screen.getByText('Opening Repertoire')).toBeInTheDocument();
     expect(screen.getByText('Daily bout')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Play daily bout' })).toBeInTheDocument();
+    expect(screen.getByText('Site points')).toBeInTheDocument();
+    expect(screen.getAllByText('Site points: 45').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Back fixture' })).toBeInTheDocument();
   });
 });

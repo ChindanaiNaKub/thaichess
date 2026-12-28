@@ -1,8 +1,10 @@
 import { Board, Piece, PieceColor, PieceType, Position, Move, GameState, CountingState, ResultReason, LastMove } from './types';
 import {
-  getMakrukCountingState,
-  hasBareKingsOnly,
-  isMakrukPiecesHonorImmediateDraw,
+  getCountingStateFromSummary,
+  isBareKingsOnlyFromSummary,
+  isPiecesHonorImmediateDrawFromSummary,
+  summarizeBoard,
+  type BoardSummary,
 } from './makrukRules';
 
 export function createEmptyBoard(): Board {
@@ -51,7 +53,17 @@ export function createInitialGameState(whiteTime: number, blackTime: number): Ga
 }
 
 export function cloneBoard(board: Board): Board {
-  return board.map(row => row.map(cell => cell ? { ...cell } : null));
+  const copy: Board = new Array(8);
+  for (let row = 0; row < 8; row++) {
+    const cells = board[row];
+    const clonedRow: (Piece | null)[] = new Array(8);
+    for (let col = 0; col < 8; col++) {
+      const cell = cells[col];
+      clonedRow[col] = cell ? { type: cell.type, color: cell.color } : null;
+    }
+    copy[row] = clonedRow;
+  }
+  return copy;
 }
 
 export function getPromotionRank(color: PieceColor): number {
@@ -83,15 +95,15 @@ export function findKing(board: Board, color: PieceColor): Position | null {
 }
 
 function getInitialCountingState(board: Board): CountingState | null {
-  return getMakrukCountingState(board);
+  return getCountingStateFromSummary(summarizeBoard(board));
 }
 
 function cloneCountingState(counting: CountingState): CountingState {
   return { ...counting };
 }
 
-function getNextCountingState(previous: CountingState | null, board: Board): CountingState | null {
-  const fresh = getInitialCountingState(board);
+function getNextCountingState(previous: CountingState | null, summary: BoardSummary): CountingState | null {
+  const fresh = getCountingStateFromSummary(summary);
   if (!fresh) return null;
 
   if (
@@ -111,10 +123,6 @@ function getNextCountingState(previous: CountingState | null, board: Board): Cou
   }
 
   return fresh;
-}
-
-function getAutomaticDrawReason(board: Board): ResultReason | null {
-  return hasBareKingsOnly(board) ? 'insufficient_material' : null;
 }
 
 export function canStartCounting(state: GameState): boolean {
@@ -222,53 +230,70 @@ function canLandOn(flat: Int8Array, target: number, white: boolean): boolean {
 function isSquareAttackedFlat(flat: Int8Array, target: number, byWhite: boolean): boolean {
   const targetRow = target >> 3;
   const targetCol = target & 7;
-  for (let square = 0; square < 64; square++) {
-    const piece = flat[square];
-    if (piece === 0 || (piece > 0) !== byWhite) continue;
-    const kind = pieceKind(piece);
-    const row = square >> 3;
-    const col = square & 7;
-    const dr = targetRow - row;
-    const dc = targetCol - col;
-    const absDr = dr < 0 ? -dr : dr;
-    const absDc = dc < 0 ? -dc : dc;
-    const forward = byWhite ? 1 : -1;
+  const sign = byWhite ? 1 : -1;
+  const forward = byWhite ? 1 : -1;
 
-    if (kind === 1) {
-      if (absDr <= 1 && absDc <= 1 && (dr !== 0 || dc !== 0)) return true;
-    } else if (kind === 2 || kind === 7) {
-      if (absDr === 1 && absDc === 1) return true;
-    } else if (kind === 3) {
-      if (absDr === 1 && absDc === 1) return true;
-      if (dc === 0 && dr === forward) return true;
-    } else if (kind === 4) {
-      if (dr === 0 && dc !== 0) {
-        const step = dc > 0 ? 1 : -1;
-        let blocked = false;
-        for (let dist = 1; dist < absDc; dist++) {
-          if (flat[row * 8 + col + step * dist] !== 0) {
-            blocked = true;
-            break;
-          }
-        }
-        if (!blocked) return true;
-      } else if (dc === 0 && dr !== 0) {
-        const step = dr > 0 ? 1 : -1;
-        let blocked = false;
-        for (let dist = 1; dist < absDr; dist++) {
-          if (flat[(row + step * dist) * 8 + col] !== 0) {
-            blocked = true;
-            break;
-          }
-        }
-        if (!blocked) return true;
-      }
-    } else if (kind === 5) {
-      if ((absDr === 2 && absDc === 1) || (absDr === 1 && absDc === 2)) return true;
-    } else if (kind === 6) {
-      if (dr === forward && absDc === 1) return true;
+  const pawnRow = targetRow - forward;
+  if (pawnRow >= 0 && pawnRow < 8) {
+    const base = pawnRow * 8;
+    if (targetCol > 0 && flat[base + targetCol - 1] === 6 * sign) return true;
+    if (targetCol < 7 && flat[base + targetCol + 1] === 6 * sign) return true;
+    if (flat[base + targetCol] === 3 * sign) return true;
+  }
+
+  for (const [dr, dc] of KING_OFFSETS) {
+    const r = targetRow + dr;
+    const c = targetCol + dc;
+    if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
+    if (flat[r * 8 + c] === sign) return true;
+  }
+
+  for (const [dr, dc] of DIAGONAL_OFFSETS) {
+    const r = targetRow + dr;
+    const c = targetCol + dc;
+    if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
+    const code = flat[r * 8 + c];
+    if (code === 2 * sign || code === 3 * sign || code === 7 * sign) return true;
+  }
+
+  for (const [dr, dc] of KNIGHT_OFFSETS) {
+    const r = targetRow + dr;
+    const c = targetCol + dc;
+    if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
+    if (flat[r * 8 + c] === 5 * sign) return true;
+  }
+
+  const rookCode = 4 * sign;
+  const rowBase = targetRow * 8;
+  for (let c = targetCol - 1; c >= 0; c--) {
+    const code = flat[rowBase + c];
+    if (code !== 0) {
+      if (code === rookCode) return true;
+      break;
     }
   }
+  for (let c = targetCol + 1; c < 8; c++) {
+    const code = flat[rowBase + c];
+    if (code !== 0) {
+      if (code === rookCode) return true;
+      break;
+    }
+  }
+  for (let r = targetRow - 1; r >= 0; r--) {
+    const code = flat[r * 8 + targetCol];
+    if (code !== 0) {
+      if (code === rookCode) return true;
+      break;
+    }
+  }
+  for (let r = targetRow + 1; r < 8; r++) {
+    const code = flat[r * 8 + targetCol];
+    if (code !== 0) {
+      if (code === rookCode) return true;
+      break;
+    }
+  }
+
   return false;
 }
 
@@ -290,9 +315,17 @@ function applyFlatMove(flat: Int8Array, from: number, to: number): void {
 }
 
 function isLegalFlatMove(flat: Int8Array, from: number, to: number, white: boolean): boolean {
-  const next = flat.slice();
-  applyFlatMove(next, from, to);
-  return !isInCheckFlat(next, white);
+  const piece = flat[from];
+  const captured = flat[to];
+  flat[from] = 0;
+  flat[to] = piece;
+  const rank = to >> 3;
+  if (piece === 6 && rank === 5) flat[to] = 7;
+  else if (piece === -6 && rank === 2) flat[to] = -7;
+  const inCheck = isInCheckFlat(flat, white);
+  flat[from] = piece;
+  flat[to] = captured;
+  return !inCheck;
 }
 
 function getRawTargets(flat: Int8Array, from: number): number[] {
@@ -395,6 +428,14 @@ export function isInCheck(board: Board, color: PieceColor): boolean {
   return isInCheckFlat(boardToFlat(board), color === 'white');
 }
 
+export function getCheckStatus(board: Board): { white: boolean; black: boolean } {
+  const flat = boardToFlat(board);
+  return {
+    white: isInCheckFlat(flat, true),
+    black: isInCheckFlat(flat, false),
+  };
+}
+
 export function getLegalMoves(board: Board, pos: Position): Position[] {
   const flat = boardToFlat(board);
   const from = pos.row * 8 + pos.col;
@@ -409,15 +450,27 @@ export function hasAnyLegalMoves(board: Board, color: PieceColor): boolean {
   return hasAnyLegalMoveFlat(boardToFlat(board), color === 'white');
 }
 
+export function moveGivesCheck(board: Board, from: Position, to: Position): boolean {
+  const flat = boardToFlat(board);
+  const fromIndex = from.row * 8 + from.col;
+  const toIndex = to.row * 8 + to.col;
+  const piece = flat[fromIndex];
+  if (piece === 0) return false;
+  applyFlatMove(flat, fromIndex, toIndex);
+  return isInCheckFlat(flat, piece < 0);
+}
+
 export function makeMove(state: GameState, from: Position, to: Position): GameState | null {
   if (state.gameOver) return null;
   const piece = state.board[from.row][from.col];
   if (!piece) return null;
   if (piece.color !== state.turn) return null;
 
-  const legalMoves = getLegalMoves(state.board, from);
-  const isLegal = legalMoves.some(m => m.row === to.row && m.col === to.col);
-  if (!isLegal) return null;
+  const flat = boardToFlat(state.board);
+  const fromIndex = from.row * 8 + from.col;
+  const toIndex = to.row * 8 + to.col;
+  if (!getRawTargets(flat, fromIndex).includes(toIndex)) return null;
+  if (!isLegalFlatMove(flat, fromIndex, toIndex, piece.color === 'white')) return null;
 
   const newBoard = cloneBoard(state.board);
   const captured = newBoard[to.row][to.col];
@@ -452,20 +505,22 @@ export function makeMove(state: GameState, from: Position, to: Position): GameSt
     promotion,
   };
   const nextTurn: PieceColor = state.turn === 'white' ? 'black' : 'white';
-  const nextFlat = boardToFlat(newBoard);
+  const nextFlat = flat.slice();
+  applyFlatMove(nextFlat, fromIndex, toIndex);
   const nextWhite = nextTurn === 'white';
   const check = isInCheckFlat(nextFlat, nextWhite);
   const hasLegal = hasAnyLegalMoveFlat(nextFlat, nextWhite);
 
   const isCheckmate = check && !hasLegal;
   const isStalemate = !check && !hasLegal;
-  let counting = getNextCountingState(state.counting, newBoard);
+  const summary = summarizeBoard(newBoard);
+  let counting = getNextCountingState(state.counting, summary);
   let winner: PieceColor | null = isCheckmate ? state.turn : null;
   let resultReason: ResultReason = isCheckmate ? 'checkmate' : null;
   let isDraw = false;
   let gameOver = false;
 
-  if (!gameOver && counting?.type === 'pieces_honor' && isMakrukPiecesHonorImmediateDraw(newBoard, counting.strongerColor)) {
+  if (!gameOver && counting?.type === 'pieces_honor' && isPiecesHonorImmediateDrawFromSummary(summary, counting.strongerColor)) {
     isDraw = true;
     gameOver = true;
     winner = null;
@@ -515,14 +570,11 @@ export function makeMove(state: GameState, from: Position, to: Position): GameSt
     resultReason = 'stalemate';
   }
 
-  if (!gameOver) {
-    const automaticDrawReason = getAutomaticDrawReason(newBoard);
-    if (automaticDrawReason) {
-      isDraw = true;
-      gameOver = true;
-      winner = null;
-      resultReason = automaticDrawReason;
-    }
+  if (!gameOver && isBareKingsOnlyFromSummary(summary)) {
+    isDraw = true;
+    gameOver = true;
+    winner = null;
+    resultReason = 'insufficient_material';
   }
 
   return {

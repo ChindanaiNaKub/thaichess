@@ -19,8 +19,17 @@ import {
   setCampSpecialization,
   updateCampLeague,
   updateCampProfile,
+  listCampPointLedger,
+  addCampSitePoints,
+  deductCampSitePoints,
+  getCampFixtureBet,
+  listCampFixtureBets,
+  createCampFixtureBet,
+  settleCampFixtureBet,
   type CampBoutRecord,
+  type CampFixtureBetRecord,
   type CampFixtureRecord,
+  type CampPointLedgerRecord,
   type CampRecord,
   type CampStandingRow,
 } from '../database';
@@ -45,9 +54,11 @@ import { getBotDisplayedStrength } from '../../../shared/botStrength';
 import { runCampBoutSimulation, runCampVsCampBoutSimulation } from '../campBoutRunner';
 import {
   CampBoutRequestSchema,
+  CampFixtureBackSchema,
   CampProfileSchema,
   CampSpecializationRequestSchema,
 } from '../../../shared/validation';
+import { computeDailyBoutPoints } from '../../../shared/campPoints';
 import { DEFAULT_STREAK_TIME_ZONE, toDayKeyInTimeZone } from '../../../shared/dailyStreak';
 import {
   computeCampTrainingGain,
@@ -110,6 +121,7 @@ function campToDto(camp: CampRecord) {
         rating: getBotDisplayedStrength(dailyOpponent.level).rating,
       },
     },
+    sitePoints: Math.max(0, Number(camp.sitePoints ?? 0)),
     createdAt: camp.createdAt,
     updatedAt: camp.updatedAt,
   };
@@ -148,7 +160,7 @@ function boutToDto(bout: CampBoutRecord) {
   };
 }
 
-function fixtureToDto(fixture: CampFixtureRecord) {
+function fixtureToDto(fixture: CampFixtureRecord, bet: CampFixtureBetRecord | null = null) {
   return {
     id: fixture.id,
     slot: fixture.slot,
@@ -164,6 +176,30 @@ function fixtureToDto(fixture: CampFixtureRecord) {
     gameId: fixture.gameId,
     boutId: fixture.boutId,
     outcome: fixture.outcome,
+    bet: bet ? betToDto(bet) : null,
+  };
+}
+
+function betToDto(bet: CampFixtureBetRecord) {
+  return {
+    id: bet.id,
+    fixtureId: bet.fixtureId,
+    stake: bet.stake,
+    status: bet.status,
+    payout: bet.payout,
+    createdAt: bet.createdAt,
+    settledAt: bet.settledAt,
+  };
+}
+
+function ledgerToDto(entry: CampPointLedgerRecord) {
+  return {
+    id: entry.id,
+    amount: entry.amount,
+    reason: entry.reason,
+    referenceId: entry.referenceId,
+    balanceAfter: entry.balanceAfter,
+    createdAt: entry.createdAt,
   };
 }
 
@@ -265,13 +301,15 @@ async function ensureCampLeague(currentCamp: CampRecord) {
     fixtures = await generateLeagueFixtures(camp, weekKey);
   }
   const standings = await getDivisionStandings(weekKey, divisionForCamp(camp));
+  const bets = await listCampFixtureBets(camp.id, weekKey);
+  const betByFixtureId = new Map(bets.map((bet) => [bet.fixtureId, bet]));
 
   return {
     camp,
     league: {
       weekKey,
       division: divisionForCamp(camp),
-      fixtures: fixtures.map(fixtureToDto),
+      fixtures: fixtures.map((fixture) => fixtureToDto(fixture, betByFixtureId.get(fixture.id) ?? null)),
       standings: standingsToDto(standings),
     },
   };
@@ -302,16 +340,19 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
           opponents: houseOpponents(),
           bouts: [],
           league: null,
+          pointLedger: [],
         });
         return;
       }
       const { camp, league } = await ensureCampLeague(storedCamp);
       const bouts = await listCampBouts(camp.id, 8);
+      const ledger = await listCampPointLedger(camp.id, 8);
       res.json({
         camp: campToDto(camp),
         opponents: houseOpponents(),
         bouts: bouts.map(boutToDto),
         league,
+        pointLedger: ledger.map(ledgerToDto),
       });
     } catch (error) {
       logError('camp_load_failed', error, { ownerKey });
@@ -656,6 +697,7 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
         boutId: bout.id,
         outcome,
       });
+      const settledBet = await settleCampFixtureBet({ fixtureId: fixture.id, outcome });
 
       const updatedCamp = (await getCampByOwner(ownerKey)) ?? camp;
       const { league } = await ensureCampLeague(updatedCamp);
@@ -664,12 +706,94 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
         bout: boutToDto(bout),
         camp: campToDto(freshCamp),
         league,
+        bet: settledBet ? betToDto(settledBet) : null,
       });
     } catch (error) {
       logError('camp_league_bout_failed', error, { ownerKey, campId: camp.id, fixtureId });
       res.status(500).json({ error: 'The league fixture could not be simulated' });
     } finally {
       boutsInFlight.delete(camp.id);
+    }
+  });
+
+  router.post('/api/camp/league/:fixtureId/back', writeMiddleware, async (req, res) => {
+    const player = await getAuthenticatedPlayer(req);
+    const ownerKey = player ? ownerKeyFor(player) : null;
+    if (!ownerKey) {
+      res.status(401).json({ error: 'Sign in or start a guest session to run a camp.' });
+      return;
+    }
+
+    const parsed = CampFixtureBackSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Choose a valid stake.' });
+      return;
+    }
+
+    const camp = await getCampByOwner(ownerKey);
+    if (!camp) {
+      res.status(400).json({ error: 'Create a camp before backing a league fixture.' });
+      return;
+    }
+
+    const fixtureId = String(req.params.fixtureId ?? '');
+    const fixture = await getCampFixtureById(fixtureId);
+    if (!fixture || fixture.campId !== camp.id) {
+      res.status(404).json({ error: 'League fixture not found' });
+      return;
+    }
+    if (fixture.status !== 'pending') {
+      res.status(400).json({ error: 'This fixture has already been played.' });
+      return;
+    }
+    if (fixture.weekKey !== getIsoWeekKey(new Date())) {
+      res.status(400).json({ error: 'This fixture belongs to a past week.' });
+      return;
+    }
+    const existingBet = await getCampFixtureBet(fixture.id);
+    if (existingBet) {
+      res.status(409).json({ error: 'This fixture has already been backed.' });
+      return;
+    }
+    const stake = parsed.data.stake;
+    if (Math.max(0, Number(camp.sitePoints ?? 0)) < stake) {
+      res.status(400).json({ error: 'Not enough site points for that stake.' });
+      return;
+    }
+
+    try {
+      const balanceAfter = await deductCampSitePoints({
+        campId: camp.id,
+        amount: stake,
+        reason: 'fixture_stake',
+        referenceId: fixture.id,
+      });
+      if (balanceAfter === null) {
+        res.status(400).json({ error: 'Not enough site points for that stake.' });
+        return;
+      }
+      let bet: CampFixtureBetRecord;
+      try {
+        bet = await createCampFixtureBet({ fixtureId: fixture.id, campId: camp.id, stake });
+      } catch (error) {
+        await addCampSitePoints({
+          campId: camp.id,
+          amount: stake,
+          reason: 'fixture_refund',
+          referenceId: fixture.id,
+        });
+        throw error;
+      }
+      const updatedCamp = await getCampByOwner(ownerKey);
+      const ledger = await listCampPointLedger(camp.id, 8);
+      res.json({
+        bet: betToDto(bet),
+        camp: updatedCamp ? campToDto(updatedCamp) : campToDto({ ...camp, sitePoints: balanceAfter }),
+        pointLedger: ledger.map(ledgerToDto),
+      });
+    } catch (error) {
+      logError('camp_fixture_back_failed', error, { ownerKey, campId: camp.id, fixtureId });
+      res.status(500).json({ error: 'The fixture backing could not be saved' });
     }
   });
 
@@ -819,11 +943,19 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
           },
         });
 
-        await recordCampDailyBout({ campId: camp.id, day: dayKey });
+        const streak = await recordCampDailyBout({ campId: camp.id, day: dayKey });
+        const dailyPoints = computeDailyBoutPoints(outcome, streak.currentStreak);
+        await addCampSitePoints({
+          campId: camp.id,
+          amount: dailyPoints,
+          reason: 'daily_bout',
+          referenceId: bout.id,
+        });
         const updatedCamp = await getCampByOwner(ownerKey);
         res.json({
           bout: boutToDto(bout),
           camp: updatedCamp ? campToDto(updatedCamp) : campToDto(camp),
+          dailyPoints,
         });
       } finally {
         boutsInFlight.delete(camp.id);
