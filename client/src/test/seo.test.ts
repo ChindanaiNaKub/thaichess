@@ -35,6 +35,7 @@ describe('shared SEO routes', () => {
       routes.quickPlay,
       routes.bot,
       routes.local,
+    '/studies',
       ...SEO_PUZZLES.map((puzzle) => `/puzzle/${puzzle.id}`),
     ]);
   });

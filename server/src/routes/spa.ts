@@ -5,6 +5,8 @@ import { shouldServeSpaShell } from '../spa';
 import { isKnownAppPath } from '../appRoutes';
 import { renderSeoHtml } from '../seoHtml';
 import { logWarn } from '../logger';
+import { getStudyDetails } from '../database';
+import type { SeoStudyData } from '../../../shared/seo';
 import { getSiteUrl } from './siteUrl';
 
 export interface SpaRouterDeps {
@@ -16,7 +18,7 @@ export function createSpaRouter(deps: SpaRouterDeps): Router {
   const router = Router();
 
   // SPA fallback (must be mounted last)
-  router.get('*', (req, res) => {
+  router.get('*', async (req, res) => {
     // Never answer asset/file requests with the SPA shell.
     if (!shouldServeSpaShell(req.path)) {
       res.status(404).type('text/plain').send('Not found');
@@ -38,7 +40,27 @@ export function createSpaRouter(deps: SpaRouterDeps): Router {
 
     try {
       const template = fs.readFileSync(indexPath, 'utf8');
-      const html = renderSeoHtml(template, req.path, getSiteUrl(req));
+      let study: SeoStudyData | undefined;
+      const studyMatch = req.path.match(/^\/study\/([^/]+)/);
+      if (studyMatch) {
+        try {
+          const details = await getStudyDetails(decodeURIComponent(studyMatch[1]));
+          if (details && details.visibility !== 'private') {
+            study = {
+              id: details.id,
+              name: details.name,
+              description: details.description,
+              visibility: details.visibility,
+            };
+          }
+        } catch (error) {
+          logWarn('study_seo_lookup_failed', {
+            studyId: studyMatch[1],
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      }
+      const html = renderSeoHtml(template, req.path, getSiteUrl(req), study);
       res.status(isKnownRoute ? 200 : 404);
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.type('html').send(html);

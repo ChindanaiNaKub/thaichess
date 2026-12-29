@@ -25,6 +25,9 @@ export * from './api';
 // Puzzle data
 export * from './puzzle';
 
+// Makruk Studies
+export * from './study';
+
 // Daily streak and daily puzzle payloads
 export * from './dailyHabits';
 

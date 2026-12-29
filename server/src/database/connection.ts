@@ -32,6 +32,10 @@ const VALID_MIGRATION_TABLES = new Set([
   'camps',
   'camp_bouts',
   'camp_fixtures',
+  'studies',
+  'study_chapters',
+  'study_members',
+  'study_likes',
 ]);
 
 // Valid column names for each table (prevents SQL injection)
@@ -565,6 +569,55 @@ async function runSchemaMigration() {
         created_at INTEGER DEFAULT (unixepoch())
       )
     `,
+    `
+      CREATE TABLE IF NOT EXISTS studies (
+        id TEXT PRIMARY KEY,
+        owner_user_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        visibility TEXT NOT NULL CHECK (visibility IN ('public','unlisted','private')),
+        topics TEXT NOT NULL DEFAULT '[]',
+        revision INTEGER NOT NULL DEFAULT 1,
+        likes_count INTEGER NOT NULL DEFAULT 0,
+        views_count INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS study_chapters (
+        id TEXT PRIMARY KEY,
+        study_id TEXT NOT NULL REFERENCES studies(id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        source TEXT NOT NULL,
+        position TEXT NOT NULL,
+        counting TEXT,
+        orientation TEXT NOT NULL DEFAULT 'white',
+        tags TEXT NOT NULL DEFAULT '{}',
+        tree_json TEXT NOT NULL DEFAULT '[]',
+        hide_moves INTEGER NOT NULL DEFAULT 0,
+        order_index INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS study_members (
+        study_id TEXT NOT NULL REFERENCES studies(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('owner','contributor','reader')),
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (study_id, user_id)
+      )
+    `,
+    `
+      CREATE TABLE IF NOT EXISTS study_likes (
+        study_id TEXT NOT NULL REFERENCES studies(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (study_id, user_id)
+      )
+    `,
   ];
 
   for (const statement of tableStatements) {
@@ -616,6 +669,10 @@ async function runSchemaMigration() {
     'CREATE INDEX IF NOT EXISTS idx_camp_fixtures_week_division ON camp_fixtures(week_key, division)',
     'CREATE INDEX IF NOT EXISTS idx_camp_point_ledger_camp ON camp_point_ledger(camp_id, created_at DESC)',
     'CREATE INDEX IF NOT EXISTS idx_camp_fixture_bets_camp ON camp_fixture_bets(camp_id)',
+    'CREATE INDEX IF NOT EXISTS idx_studies_visibility_updated ON studies(visibility, updated_at DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_studies_owner ON studies(owner_user_id)',
+    'CREATE INDEX IF NOT EXISTS idx_study_chapters_study_order ON study_chapters(study_id, order_index)',
+    'CREATE INDEX IF NOT EXISTS idx_study_members_user ON study_members(user_id)',
   ];
 
   for (const statement of indexStatements) {

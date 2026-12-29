@@ -84,7 +84,39 @@ export function SeoHeadManager() {
       ]);
       if (cancelled) return;
 
-      const seo = getPublicSeoRoute(location.pathname, baseUrl, puzzleSource?.seoPuzzleSource);
+      let study: {
+        id: string;
+        name: string;
+        description: string;
+        visibility: 'public' | 'unlisted' | 'private';
+      } | undefined;
+      const studyMatch = location.pathname.match(/^\/study\/([^/]+)/);
+      if (studyMatch) {
+        try {
+          const response = await fetch(`/api/studies/${encodeURIComponent(studyMatch[1])}`);
+          if (response.ok) {
+            const data = await response.json() as {
+              id?: string;
+              name?: string;
+              description?: string;
+              visibility?: 'public' | 'unlisted' | 'private';
+            };
+            if (data.id && data.name && data.visibility && data.visibility !== 'private') {
+              study = {
+                id: data.id,
+                name: data.name,
+                description: data.description ?? '',
+                visibility: data.visibility,
+              };
+            }
+          }
+        } catch {
+          study = undefined;
+        }
+      }
+      if (cancelled) return;
+
+      const seo = getPublicSeoRoute(location.pathname, baseUrl, puzzleSource?.seoPuzzleSource, study);
       const canonicalUrl = new URL(seo.path, `${baseUrl}/`).toString();
       const imageUrl = seo.image ?? getSeoImageUrl(baseUrl);
 

@@ -18,6 +18,23 @@ export const DEFAULT_SEO_IMAGE_PATH = '/og-felt-table.jpg';
  */
 export const SEO_SITEMAP_LASTMOD = '2026-12-27';
 
+export interface SeoStudyData {
+  id: string;
+  name: string;
+  description: string;
+  visibility: 'public' | 'unlisted' | 'private';
+}
+
+export function truncateSeoDescription(value: string, maxLength = 160): string {
+  const normalized = value.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= maxLength) return normalized;
+  return `${normalized.slice(0, Math.max(0, maxLength - 1)).trimEnd()}…`;
+}
+
+export function getStudySeoTitle(name: string): string {
+  return `${name.trim().slice(0, 100)} • Study • ThaiChess`;
+}
+
 export interface SeoRouteData {
   title: string;
   description: string;
@@ -249,7 +266,12 @@ function normalizeSeoPath(pathname: string): string {
   return pathOnly.replace(/\/+$/, '') || '/';
 }
 
-export function getPublicSeoRoute(pathname: string, baseUrl: string, puzzles?: SeoPuzzleSource): SeoRouteData {
+export function getPublicSeoRoute(
+  pathname: string,
+  baseUrl: string,
+  puzzles?: SeoPuzzleSource,
+  study?: SeoStudyData,
+): SeoRouteData {
   const cleanPath = normalizeSeoPath(pathname);
   const defaultImage = getSeoImageUrl(baseUrl);
 
@@ -948,6 +970,84 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string, puzzles?: S
     };
   }
 
+  if (cleanPath === '/studies') {
+    return {
+      title: 'Makruk Studies | Interactive ThaiChess Study Boards',
+      description: 'Browse public Makruk studies on ThaiChess: interactive study boards with chapters, variations, comments, and annotations for learning Thai chess.',
+      path: '/studies',
+      lang: 'en',
+      keywords: [...defaultKeywords, 'Makruk studies', 'Thai chess study', 'หมากรุกไทยศึกษา'],
+      image: defaultImage,
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'Makruk Studies',
+          url: `${baseUrl}/studies`,
+          description: 'Public interactive Makruk study boards on ThaiChess.',
+        },
+      ],
+      snapshot: {
+        heading: { text: 'Makruk Studies' },
+        paragraphs: [
+          { text: 'Interactive study boards for Makruk: create chapters with positions, variations, comments, and annotations, or browse public studies to learn.' },
+          { text: 'กระดานศึกษาหมากรุกไทยแบบโต้ตอบ สร้างบทเรียนของตัวเองหรือดูบทเรียนสาธารณะจากผู้เล่นคนอื่นได้' },
+        ],
+        links: [
+          { href: '/lessons', label: 'Makruk lessons' },
+          { href: '/puzzles', label: 'Makruk puzzles' },
+          { href: '/analysis', label: 'Analysis board' },
+        ],
+      },
+    };
+  }
+
+  if (cleanPath === '/study' || cleanPath.startsWith('/study/')) {
+    const studyPathMatch = cleanPath.match(/^\/study\/([^/]+)(\/.*)?$/);
+    const studyId = studyPathMatch?.[1];
+    const subPath = studyPathMatch?.[2] ?? '';
+    const hasMatchingStudy = Boolean(study && studyId && study.id === studyId);
+
+    if (hasMatchingStudy && study) {
+      const isPublic = study.visibility === 'public';
+      const description = truncateSeoDescription(
+        study.description || `Interactive Makruk study "${study.name}" on ThaiChess.`,
+      );
+      const canonicalPath = subPath ? cleanPath : `/study/${study.id}`;
+      const robots = isPublic && !subPath ? undefined : 'noindex, follow';
+      return {
+        title: getStudySeoTitle(study.name),
+        description,
+        path: canonicalPath,
+        lang: 'en',
+        image: defaultImage,
+        robots,
+        structuredData: isPublic && !subPath
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'LearningResource',
+                name: study.name,
+                url: `${baseUrl}/study/${study.id}`,
+                description,
+                learningResourceType: 'Study board',
+                about: 'Makruk',
+                isAccessibleForFree: true,
+              },
+            ]
+          : undefined,
+      };
+    }
+
+    return {
+      title: 'Makruk Study | ThaiChess',
+      description: 'Interactive Makruk study board on ThaiChess.',
+      path: cleanPath,
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
   if (cleanPath === '/puzzles/streak') {
     return {
       title: 'Makruk Puzzle Streak | ThaiChess',
@@ -1067,6 +1167,11 @@ export function getIndexablePaths(puzzles?: SeoPuzzleSource): string[] {
     '/quick-play',
     '/bot',
     '/local',
+    '/studies',
     ...(puzzles?.paths() ?? []),
   ];
+}
+
+export function getStudySitemapPaths(studies: Array<{ id: string }>): string[] {
+  return studies.map((study) => `/study/${encodeURIComponent(study.id)}`);
 }

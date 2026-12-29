@@ -1,3 +1,16 @@
+import type {
+  StudyChatSendAck,
+  StudyChatSendPayload,
+  StudyChatMessageBroadcast,
+  StudyChapterUpdateAck,
+  StudyChapterUpdatePayload,
+  StudyJoinAck,
+  StudyJoinPayload,
+  StudyLeavePayload,
+  StudyPresenceBroadcast,
+  StudyUpdatedBroadcast,
+} from './studySocket';
+
 export type PieceColor = 'white' | 'black';
 export type PrivateGameColorPreference = PieceColor | 'random';
 export type GameMode = 'quick_play' | 'private' | 'bot' | 'local';
@@ -195,6 +208,9 @@ export interface ServerToClientEvents {
   queue_status: (data: { playersInQueue: number }) => void;
   lobby_status: (data: LobbyStatus) => void;
   game_left: (data: { gameId: string }) => void;
+  study_updated: (data: StudyUpdatedBroadcast) => void;
+  study_presence: (data: StudyPresenceBroadcast) => void;
+  study_chat_message: (data: StudyChatMessageBroadcast) => void;
 }
 
 export interface ClientToServerEvents {
@@ -217,4 +233,8 @@ export interface ClientToServerEvents {
   request_rematch: () => void;
   find_game: (data: { timeControl: TimeControl }) => void;
   cancel_matchmaking: () => void;
+  study_join: (data: StudyJoinPayload, ack: (result: StudyJoinAck) => void) => void;
+  study_leave: (data: StudyLeavePayload) => void;
+  study_chapter_update: (data: StudyChapterUpdatePayload, ack: (result: StudyChapterUpdateAck) => void) => void;
+  study_chat_send: (data: StudyChatSendPayload, ack: (result: StudyChatSendAck) => void) => void;
 }

@@ -8,6 +8,7 @@ import { authClient } from '../lib/authClient';
 import { useTranslation } from '../lib/i18n';
 import { AccountSecondaryAction } from './AccountSecondaryAction';
 import { DeleteAccountSection } from './DeleteAccountSection';
+import MyStudiesSection from './MyStudiesSection';
 import DailyStreakSetting from './DailyStreakSetting';
 import AwardsSection from './AwardsSection';
 import StreakReminderSetting from './StreakReminderSetting';
@@ -844,6 +845,8 @@ function useAccountPageScreen() {
                 </section>
 
                 <AwardsSection />
+
+                <MyStudiesSection />
 
                 <section id="account-preferences" className="ui-card scroll-mt-24 p-5 sm:p-6">
                   <div>

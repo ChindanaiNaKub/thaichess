@@ -36,6 +36,7 @@ type AnalysisQuickViewProps = {
   onNavigateToEnd: () => void;
   onResetQuickAnalysis: () => void;
   onOpenEditor: () => void;
+  onSaveToStudy?: () => void;
 };
 
 export function AnalysisQuickView({
@@ -61,6 +62,7 @@ export function AnalysisQuickView({
   onNavigateToEnd,
   onResetQuickAnalysis,
   onOpenEditor,
+  onSaveToStudy,
 }: AnalysisQuickViewProps) {
   const quickSelectedPlyIndex = review.mode === 'analysis' ? review.selectedAnalysisMoveIndex : review.selectedMainLineMoveIndex;
   const quickMoveCount = review.analysisLine.length;
@@ -76,7 +78,14 @@ export function AnalysisQuickView({
 
   return (
     <div data-testid="analysis-quick-view" className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>
-      <Header subtitle={t('analysis.quick.title')} />
+      <Header
+        subtitle={t('analysis.quick.title')}
+        right={onSaveToStudy ? (
+          <button type="button" onClick={onSaveToStudy} className="ui-btn-secondary px-2.5 py-1.5 text-xs">
+            {t('studies.save_to_study')}
+          </button>
+        ) : undefined}
+      />
 
       <main id="main-content" className="flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
         <div className="grid w-full max-w-[1240px] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,28rem)] lg:items-start">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderSeoHtml } from '../seoHtml';
+import { getIndexablePaths, getStudySitemapPaths } from '../../../shared/seo';
 
 const template = `<!DOCTYPE html>
 <html lang="en">
@@ -119,5 +120,50 @@ describe('renderSeoHtml', () => {
     const html = renderSeoHtml(staleTemplate, '/', 'https://thaichess.dev');
     expect(html).not.toContain('hreflang');
     expect(html).not.toContain('og:locale:alternate');
+  });
+});
+
+describe('study SEO', () => {
+  it('indexes public studies with escaped title and description', () => {
+    const html = renderSeoHtml(template, '/study/study-1', 'https://thaichess.dev', {
+      id: 'study-1',
+      name: 'Tactics <script>alert(1)</script>',
+      description: 'Learn "Makruk" & tactics <b>fast</b>',
+      visibility: 'public',
+    });
+
+    expect(html).toContain('<title>Tactics &lt;script&gt;alert(1)&lt;/script&gt; • Study • ThaiChess</title>');
+    expect(html).not.toContain('<script>alert(1)</script>');
+    expect(html).toContain('Learn &quot;Makruk&quot; &amp; tactics &lt;b&gt;fast&lt;/b&gt;');
+    expect(html).toContain('<meta name="robots" content="index, follow');
+    expect(html).toContain('data-seo-snapshot="true"');
+  });
+
+  it('noindexes unlisted and private studies and excludes them from the sitemap list', () => {
+    const unlisted = renderSeoHtml(template, '/study/study-2', 'https://thaichess.dev', {
+      id: 'study-2',
+      name: 'Unlisted Study',
+      description: '',
+      visibility: 'unlisted',
+    });
+    expect(unlisted).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(unlisted).not.toContain('data-seo-snapshot="true"');
+
+    const privateHtml = renderSeoHtml(template, '/study/study-3', 'https://thaichess.dev', {
+      id: 'study-3',
+      name: 'Private Study',
+      description: '',
+      visibility: 'private',
+    });
+    expect(privateHtml).toContain('<meta name="robots" content="noindex, follow" />');
+
+    const unknown = renderSeoHtml(template, '/study/unknown', 'https://thaichess.dev');
+    expect(unknown).toContain('noindex, nofollow');
+
+    expect(getIndexablePaths()).toContain('/studies');
+    expect(getStudySitemapPaths([{ id: 'study-1' }, { id: 'study-2' }])).toEqual([
+      '/study/study-1',
+      '/study/study-2',
+    ]);
   });
 });
