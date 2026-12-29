@@ -348,6 +348,31 @@ describe('Board Component', () => {
       expect(pieces.length).toBe(0);
     });
 
+    it('hides coordinates and can label every square', () => {
+      const { queryByTestId } = render(
+        <Board {...createProps({ showCoordinates: false })} />
+      );
+      expect(queryByTestId('board-file-label-0')).toBeNull();
+
+      const labeled = render(
+        <Board {...createProps({ showCoordinates: true, coordinatesOnEverySquare: true })} />
+      );
+      expect(labeled.getByTestId('board-square-coord-0-0')).toHaveTextContent('a1');
+    });
+
+    it('does not drag pieces in click-only mode', () => {
+      const onPieceDrop = vi.fn();
+      const onSquareClick = vi.fn();
+      const { getByTestId } = render(
+        <Board {...createProps({ clickOnly: true, onPieceDrop, onSquareClick })} />
+      );
+      fireEvent.mouseDown(getByTestId('board-square-0-0'));
+      fireEvent.mouseUp(getByTestId('board'));
+      fireEvent.click(getByTestId('board-square-0-0'));
+      expect(onPieceDrop).not.toHaveBeenCalled();
+      expect(onSquareClick).toHaveBeenCalledWith({ row: 0, col: 0 });
+    });
+
     it('should render square highlights and annotations', () => {
       const { getByTestId, getByText } = render(
         <Board

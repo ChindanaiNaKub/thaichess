@@ -419,6 +419,17 @@ async function runSchemaMigration() {
       )
     `,
     `
+      CREATE TABLE IF NOT EXISTS coordinate_training_stats (
+        user_id TEXT PRIMARY KEY,
+        best_find_square_timed_score INTEGER NOT NULL DEFAULT 0,
+        best_name_square_timed_score INTEGER NOT NULL DEFAULT 0,
+        rounds_played INTEGER NOT NULL DEFAULT 0,
+        total_correct INTEGER NOT NULL DEFAULT 0,
+        total_wrong INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL DEFAULT 0
+      )
+    `,
+    `
       CREATE TABLE IF NOT EXISTS friend_streaks (
         id TEXT PRIMARY KEY,
         invite_code TEXT NOT NULL UNIQUE,

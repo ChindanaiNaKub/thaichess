@@ -37,6 +37,8 @@ interface BoardSquareProps {
   premove: boolean;
   animationState?: 'lift' | 'settle';
   lang: Language;
+  showEdgeCoordinates: boolean;
+  coordinatesOnEverySquare: boolean;
   onMouseDown: (e: MouseEvent<HTMLDivElement>, row: number, col: number) => void;
   onTouchStart: (e: TouchEvent<HTMLDivElement>, row: number, col: number) => void;
   onClick: (row: number, col: number) => void;
@@ -58,6 +60,8 @@ const BoardSquare = memo(function BoardSquare({
   premove,
   animationState,
   lang,
+  showEdgeCoordinates,
+  coordinatesOnEverySquare,
   onMouseDown,
   onTouchStart,
   onClick,
@@ -109,7 +113,7 @@ const BoardSquare = memo(function BoardSquare({
         }
       }}
     >
-      {displayCol === 0 && (
+      {showEdgeCoordinates && displayCol === 0 && (
         <span
           className="board-coordinate board-coordinate-rank top-0.5 left-1"
           data-testid={`board-rank-label-${boardRow}`}
@@ -119,7 +123,7 @@ const BoardSquare = memo(function BoardSquare({
           {getBoardRankLabel(boardRow)}
         </span>
       )}
-      {displayRow === 7 && (
+      {showEdgeCoordinates && displayRow === 7 && (
         <span
           className="board-coordinate board-coordinate-file bottom-0.5 right-1"
           data-testid={`board-file-label-${boardCol}`}
@@ -127,6 +131,16 @@ const BoardSquare = memo(function BoardSquare({
           style={{ color: 'var(--board-coordinate)' }}
         >
           {getBoardFileLabel(boardCol, lang)}
+        </span>
+      )}
+      {coordinatesOnEverySquare && (
+        <span
+          className="board-coordinate board-coordinate-square bottom-0.5 left-1"
+          data-testid={`board-square-coord-${boardRow}-${boardCol}`}
+          aria-hidden="true"
+          style={{ color: 'var(--board-coordinate)' }}
+        >
+          {coordinateLabel}
         </span>
       )}
 
@@ -204,6 +218,9 @@ interface BoardProps {
   squareAnnotations?: SquareAnnotation[];
   allowAnyPieceDrag?: boolean;
   className?: string;
+  showCoordinates?: boolean;
+  coordinatesOnEverySquare?: boolean;
+  clickOnly?: boolean;
 }
 
 export default memo(function Board({
@@ -226,8 +243,12 @@ export default memo(function Board({
   squareAnnotations,
   allowAnyPieceDrag = false,
   className,
+  showCoordinates: showCoordinatesProp,
+  coordinatesOnEverySquare = false,
+  clickOnly = false,
 }: BoardProps) {
-  const { boardTheme, showCoordinates = true, pieceScale = 100 } = useBoardAppearance();
+  const { boardTheme, showCoordinates: appearanceShowCoordinates = true, pieceScale = 100 } = useBoardAppearance();
+  const showCoordinates = showCoordinatesProp ?? appearanceShowCoordinates;
   const lang = useCurrentLanguage();
   const [dragPiece, setDragPiece] = useState<Position | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
@@ -317,6 +338,7 @@ export default memo(function Board({
     }
 
     if (disabled) return;
+    if (clickOnly) return;
     const piece = board[row][col];
     if (piece && (allowAnyPieceDrag || piece.color === draggableColor)) {
       setDragPiece({ row, col });
@@ -328,7 +350,7 @@ export default memo(function Board({
       }), 150);
       onSquareClick({ row, col });
     }
-  }, [arrows, setArrows, disabled, board, allowAnyPieceDrag, draggableColor, onSquareClick]);
+  }, [arrows, setArrows, disabled, board, allowAnyPieceDrag, draggableColor, onSquareClick, clickOnly]);
 
   const handleMouseMove = (e: MouseEvent) => {
     if (rightClickStart && boardRef.current) {
@@ -410,6 +432,7 @@ export default memo(function Board({
 
   const handleTouchStart = useCallback((e: TouchEvent, row: number, col: number) => {
     if (disabled) return;
+    if (clickOnly) return;
     const piece = board[row][col];
     if (piece && (allowAnyPieceDrag || piece.color === draggableColor)) {
       e.preventDefault();
@@ -424,7 +447,7 @@ export default memo(function Board({
         });
       }
     }
-  }, [disabled, board, allowAnyPieceDrag, draggableColor, onSquareClick]);
+  }, [disabled, board, allowAnyPieceDrag, draggableColor, onSquareClick, clickOnly]);
 
   const handleTouchMove = (e: TouchEvent) => {
     if (!dragPiece || !boardRef.current) return;
@@ -586,6 +609,8 @@ export default memo(function Board({
             premove={isPremoveSquare(boardRow, boardCol)}
             animationState={pieceAnimations.get(`${boardRow}-${boardCol}`)}
             lang={lang}
+            showEdgeCoordinates={showCoordinates}
+            coordinatesOnEverySquare={showCoordinates && coordinatesOnEverySquare}
             onMouseDown={handleMouseDown}
             onTouchStart={handleTouchStart}
             onClick={handleClick}

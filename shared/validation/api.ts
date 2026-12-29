@@ -284,3 +284,13 @@ export const OpeningGamesSchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 export type OpeningGamesPayload = z.infer<typeof OpeningGamesSchema>;
+
+export const CoordinateTrainingStatsSchema = z.object({
+  bestFindSquareTimedScore: z.number().int().min(0).max(200),
+  bestNameSquareTimedScore: z.number().int().min(0).max(200),
+  roundsPlayed: z.number().int().min(0).max(1_000_000),
+  totalCorrect: z.number().int().min(0).max(1_000_000),
+  totalWrong: z.number().int().min(0).max(1_000_000),
+  updatedAt: z.number().int().min(0),
+});
+export type CoordinateTrainingStatsPayload = z.infer<typeof CoordinateTrainingStatsSchema>;

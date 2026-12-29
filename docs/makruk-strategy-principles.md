@@ -156,6 +156,7 @@ Practical consequences:
 - Wikipedia, *Makruk* — rules, counting table, Thai terminology. https://en.wikipedia.org/wiki/Makruk
 - AncientChess, *How to Play Thai Chess (Makruk)* — counting rules explained from the traditional brochure. https://ancientchess.com/page/play-makruk.htm
 - PyChess, *Makruk variant guide* — piece roles, counting rules, strategy notes, "Makruk compared to an anticipated endgame" (Kramnik quote). https://www.pychess.org/variants/makruk
+- René Gralla, *Kramnik plays Makruk Thai* — two annotated games (Kramnik–Gralla 2004, "The Great Blockade"), imported as validated PGNs in `docs/classic-games/`. https://www.chessvariants.com/oriental.dir/thaikramnik.html
 - ChessSiam (Thai classical theory), *การเปิดเกมหมากรุก 2* — named opening formations and their evaluation. https://www.geocities.ws/chesssiam/D_Opening1.html
 - หมากรุกไทย (makrukthai.blogspot.com), *โครงสร้างหน้าเบี้ยที่ดี* — good/bad pawn structures and the high-pawn value ranking. http://makrukthai.blogspot.com/p/blog-page_30.html
 - หมากรุกไทย, *การได้เปรียบเสียเปรียบ* and *มองการได้เปรียบให้เป็น* — the Thai definition of advantage and how to expand it. http://makrukthai.blogspot.com/2014/01/blog-post_2.html , http://makrukthai.blogspot.com/2014/01/blog-post_7417.html
