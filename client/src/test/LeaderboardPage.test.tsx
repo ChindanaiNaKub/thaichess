@@ -122,6 +122,7 @@ describe('LeaderboardPage', () => {
     expect(within(aliceRow).getByText('12')).toBeInTheDocument();
     expect(within(aliceRow).getByText('7-3-2')).toBeInTheDocument();
     expect(within(aliceRow).getByText('58%')).toBeInTheDocument();
+    expect(within(aliceRow).getByRole('link', { name: 'Alice' })).toHaveAttribute('href', '/player/alice');
     expect(within(aliceRow).getByText('12 games • 7-3-2 • 58%')).toBeInTheDocument();
     expect(within(aliceRow).getByText('Last played 1h ago')).toBeInTheDocument();
     expect(within(aliceRow).queryByTitle('Provisional: fewer than 5 rated games')).not.toBeInTheDocument();

@@ -27,6 +27,7 @@ const PuzzlePlayer = lazy(() => import('./routes/PuzzlePlayerRoute'));
 const AboutPage = lazy(() => import('./components/AboutPage'));
 const GamesPage = lazy(() => import('./components/GamesPage'));
 const LeaderboardPage = lazy(() => import('./components/LeaderboardPage'));
+const PlayerProfilePage = lazy(() => import('./components/PlayerProfilePage'));
 const GuidePage = lazy(() => import('./components/GuidePage'));
 const ChessToMakrukGuidePage = lazy(() => import('./components/ChessToMakrukGuidePage'));
 const MakrukStrategyGuidePage = lazy(() => import('./components/MakrukStrategyGuidePage'));
@@ -163,6 +164,7 @@ export default function App() {
           <Route path={routes.about} element={<AboutPage />} />
           <Route path={routes.games} element={<GamesPage />} />
           <Route path={routes.leaderboard} element={<LeaderboardPage />} />
+          <Route path={routes.playerPattern} element={<PlayerProfilePage />} />
           <Route path={routes.whatIsMakruk} element={<GuidePage slug="what-is-makruk" />} />
           <Route path={routes.howToPlayMakruk} element={<GuidePage slug="how-to-play-makruk" />} />
           <Route path={routes.chessToMakruk} element={<ChessToMakrukGuidePage />} />

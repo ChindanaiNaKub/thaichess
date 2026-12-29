@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { PROVISIONAL_RATED_GAMES } from '@shared/rating';
 import { TIME_PACE_ORDER, isTimePace, type TimePace } from '@shared/timePace';
 import Header from './Header';
 import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
-import { routes } from '../lib/routes';
+import { playerRoute, routes } from '../lib/routes';
 import { formatTimeAgo } from '../lib/gamePresentation';
 import { leaderboardQueryOptions } from '../queries/leaderboard';
 import { JellyStar } from './jelly/jelly-icons';
@@ -104,7 +104,7 @@ export default function LeaderboardPage() {
               <ul className="divide-y divide-border/70 border-t border-border">
                 {activePlayers.map((player) => (
                   <li key={player.id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
-                    <span className="font-semibold text-text-bright truncate min-w-0">{player.display_name}</span>
+                    <Link to={playerRoute(player.id)} className="font-semibold text-text-bright truncate min-w-0 hover:underline">{player.display_name}</Link>
                     <div className="text-right text-xs text-text-dim">
                       <div>{t('leaderboard.active_games', { count: player.recent_games })}</div>
                       {typeof player.last_played_at === 'number' && (

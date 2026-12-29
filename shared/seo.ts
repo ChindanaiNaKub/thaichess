@@ -1002,6 +1002,28 @@ export function getPublicSeoRoute(
     };
   }
 
+  if (cleanPath.startsWith('/player/')) {
+    return {
+      title: 'Player Profile | ThaiChess',
+      description: 'View a ThaiChess player profile with Makruk rating, record, win rate, and recent finished games.',
+      path: cleanPath,
+      lang: 'en',
+      keywords: [...defaultKeywords, 'Makruk player profile', 'Thai chess player'],
+      image: defaultImage,
+      snapshot: {
+        heading: { text: 'ThaiChess Player Profile' },
+        paragraphs: [
+          { text: 'View a public ThaiChess player profile with Makruk rating, record, win rate, and recent finished games.' },
+          { text: 'ดูโปรไฟล์ผู้เล่นหมากรุกไทย พร้อมเรตติ้ง สถิติ และเกมล่าสุด', lang: 'th' },
+        ],
+        links: [
+          { href: '/leaderboard', label: 'Leaderboard' },
+          { href: '/database', label: 'Game Database' },
+        ],
+      },
+    };
+  }
+
   if (cleanPath === '/study' || cleanPath.startsWith('/study/')) {
     const studyPathMatch = cleanPath.match(/^\/study\/([^/]+)(\/.*)?$/);
     const studyId = studyPathMatch?.[1];
