@@ -35,10 +35,10 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@nubjs/nub": "^0.6.0",
+    "@nubjs/nub": "^0.11.9",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.12",
     "vitest": "^5.1.2"
   },
   "optionalDependencies": {
