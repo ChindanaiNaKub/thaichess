@@ -13,7 +13,7 @@ function Icon({
   strokeWidth = 2,
   fill = 'none',
   className,
-  'aria-hidden': ariaHidden,
+  'aria-hidden': ariaHidden = true,
   children,
 }: IconProps & { children: ReactNode }) {
   return (

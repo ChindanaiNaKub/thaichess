@@ -5,7 +5,14 @@ export function getCanonicalRedirectUrl(options: {
 }): string | null {
   const { host, protocol, originalUrl } = options;
   const requestHost = host || 'localhost';
-  const parsedUrl = new URL(originalUrl, `https://${requestHost}`);
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(originalUrl, `https://${requestHost}`);
+  } catch {
+    return null;
+  }
+
   let canonicalHost = requestHost;
   let canonicalProtocol = protocol;
   let canonicalPathname = parsedUrl.pathname;

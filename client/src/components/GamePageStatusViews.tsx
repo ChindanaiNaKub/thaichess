@@ -10,8 +10,8 @@ export function GamePageLoadingView({ t }: GamePageLoadingViewProps) {
     <div className="min-h-screen bg-surface flex flex-col">
       <Header active="play" />
       <div className="flex-1 flex items-center justify-center p-4">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="text-center" role="status" aria-live="polite">
+          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" aria-hidden="true" />
           <p className="text-text-dim text-sm sm:text-base">{t('game.connecting')}</p>
         </div>
       </div>

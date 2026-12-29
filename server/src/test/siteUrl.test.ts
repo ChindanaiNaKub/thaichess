@@ -36,6 +36,15 @@ describe('getSiteUrl', () => {
     expect(getSiteUrl(req as never)).toBe('https://thaichess.dev');
   });
 
+  it('falls back to the production domain when the request has no host header', () => {
+    delete process.env.SITE_URL;
+    delete process.env.PUBLIC_SITE_URL;
+    delete process.env.APP_URL;
+    delete process.env.RENDER_EXTERNAL_URL;
+    const req = { protocol: 'https', get: () => undefined };
+    expect(getSiteUrl(req as never)).toBe('https://thaichess.dev');
+  });
+
   it('falls back to the production domain without a request', () => {
     delete process.env.SITE_URL;
     delete process.env.PUBLIC_SITE_URL;

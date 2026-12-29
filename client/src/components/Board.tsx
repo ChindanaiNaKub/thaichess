@@ -494,6 +494,7 @@ export default memo(function Board({
 
     return (
       <svg
+        aria-hidden="true"
         className="absolute inset-0 w-full h-full pointer-events-none"
         viewBox="0 0 800 800"
         style={{ zIndex: 50 }}
