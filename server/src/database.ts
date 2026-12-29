@@ -91,6 +91,7 @@ export {
 
 export {
   getPuzzleProgressForUser,
+  getPuzzleSolveStatistics,
   getCompletedPuzzleIdsForUser,
   markPuzzlePlayed,
   markPuzzleCompleted,
@@ -98,4 +99,5 @@ export {
   mergePuzzleProgress,
   mergeCompletedPuzzles,
   type PuzzleProgressRecord,
+  type PuzzleSolveStatistics,
 } from './database/puzzleProgress';

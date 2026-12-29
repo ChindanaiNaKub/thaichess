@@ -537,6 +537,20 @@ vi.mock('../lib/i18n', () => ({
           return 'Try this instead';
         case 'puzzle.hint_nudge':
           return 'Tap hint if you want a nudge.';
+        case 'puzzle.objective_label':
+          return 'Objective';
+        case 'puzzle.hint_label':
+          return 'Hint';
+        case 'puzzle.hint_show':
+          return 'Show hint';
+        case 'puzzle.hint_next':
+          return 'Next hint';
+        case 'puzzle.advice_label':
+          return 'Advice';
+        case 'puzzle.teaching_label':
+          return 'Teaching';
+        case 'puzzle.reason_label':
+          return 'Reason';
         case 'puzzle.source_game_link':
           return 'Source game';
         case 'puzzle.hint_label_1':
@@ -906,41 +920,34 @@ describe('Puzzle surfaces', () => {
   });
 
   it('still exposes lesson player details separately from streak mode', () => {
-    progressState.progressRecords = [{
-      puzzleId: 77,
-      lastPlayedAt: 1711600000,
-      completedAt: null,
-      attempts: 1,
-      successes: 0,
-      failures: 1,
-    }];
-
     renderLessonPlayer();
 
     expect(recordPuzzleVisitedMock).toHaveBeenCalledWith(77);
-    expect(screen.getByText(/Lesson #77/)).toBeInTheDocument();
     expect(screen.getByText('Checking Rua')).toBeInTheDocument();
-    expect(screen.getByText(/Beginner/)).toBeInTheDocument();
-    expect(screen.getByText('More in this theme')).toBeInTheDocument();
+    expect(screen.getByText('Objective')).toBeInTheDocument();
+    expect(screen.getByText('Advice')).toBeInTheDocument();
+    expect(screen.getByText('Teaching')).toBeInTheDocument();
+    expect(screen.getByText('Reason')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Play Streak' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'All Lessons' })).not.toBeInTheDocument();
   });
 
-  it('renders lesson mode as an editorial coach with scene, task, mistake, and source evidence', () => {
+  it('renders lesson mode with only objective, hint, advice, teaching, and reason', () => {
     renderLessonPlayer();
 
-    expect(screen.getByText('Scene')).toBeInTheDocument();
-    expect(screen.getByText('White already has pressure, but only one calm move keeps Black boxed in.')).toBeInTheDocument();
-    expect(screen.getByText('Task')).toBeInTheDocument();
+    expect(screen.getByText('Objective')).toBeInTheDocument();
     expect(screen.getByText('Close the mating net before you grab material.')).toBeInTheDocument();
-    expect(screen.getByText("Coach's eye")).toBeInTheDocument();
-    expect(screen.getByText('Source evidence')).toBeInTheDocument();
-    expect(screen.getByText(/CC BY-SA/)).toBeInTheDocument();
-    expect(screen.getAllByText(/Engine verified/).length).toBeGreaterThan(0);
-    expect(screen.getByText('Tempting mistake')).toBeInTheDocument();
-    expect(screen.getByText('Greedy material wins release the king net and let Black untangle.')).toBeInTheDocument();
-    expect(screen.getByText('Takeaway')).toBeInTheDocument();
+    expect(screen.getAllByText('Hint').length).toBeGreaterThan(0);
+    expect(screen.getByText('Tap hint if you want a nudge.')).toBeInTheDocument();
+    expect(screen.getByText('Advice')).toBeInTheDocument();
+    expect(screen.getByText('Keep the initiative with a forcing move.')).toBeInTheDocument();
+    expect(screen.getByText('Teaching')).toBeInTheDocument();
     expect(screen.getByText('Build the net first, then collect what falls.')).toBeInTheDocument();
+    expect(screen.getByText('Reason')).toBeInTheDocument();
+    expect(screen.getByText('Greedy material wins release the king net and let Black untangle.')).toBeInTheDocument();
+    expect(screen.queryByText('Scene')).not.toBeInTheDocument();
+    expect(screen.queryByText('Source evidence')).not.toBeInTheDocument();
+    expect(screen.queryByText('More in this theme')).not.toBeInTheDocument();
   });
 
   it('sends missing puzzle ids back to the puzzle hub', () => {
