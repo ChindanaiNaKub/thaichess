@@ -161,8 +161,16 @@ export function buildInlineAnalysisRoute(payload: InlineAnalysisPayload): string
 }
 
 export function buildEditorAnalysisRoute(snapshot?: AnalysisPositionSnapshot): string {
+  return buildPositionAnalysisRoute('editor', snapshot);
+}
+
+export function buildQuickAnalysisRoute(snapshot?: AnalysisPositionSnapshot): string {
+  return buildPositionAnalysisRoute('quick', snapshot);
+}
+
+function buildPositionAnalysisRoute(mode: 'editor' | 'quick', snapshot?: AnalysisPositionSnapshot): string {
   const params = new URLSearchParams();
-  params.set('mode', 'editor');
+  params.set('mode', mode);
 
   if (snapshot) {
     const serialized = serializeAnalysisPosition(snapshot);

@@ -7,7 +7,7 @@ import {
   uciToMove,
 } from '@shared/engineAdapter';
 import type { CountingState } from '@shared/types';
-import { buildEditorAnalysisRoute, buildInlineAnalysisRoute, readInlineAnalysisPayload } from '../lib/analysis';
+import { buildEditorAnalysisRoute, buildInlineAnalysisRoute, buildQuickAnalysisRoute, readInlineAnalysisPayload } from '../lib/analysis';
 
 const sampleCounting = (currentCount: number): CountingState => ({
   active: true,
@@ -75,6 +75,18 @@ describe('analysis helpers', () => {
 
     expect(route).toContain('/analysis?mode=editor');
     expect(route).toContain('position=');
+  });
+
+  it('builds quick analysis routes that start from a custom position', () => {
+    const route = buildQuickAnalysisRoute({
+      board: createInitialBoard(),
+      turn: 'black',
+      counting: null,
+    });
+    const params = new URLSearchParams(route.split('?')[1]);
+
+    expect(route).toContain('/analysis?mode=quick');
+    expect(params.get('position')).toContain(' b');
   });
 
   it('preserves promoted pawn ownership through position serialization', () => {
