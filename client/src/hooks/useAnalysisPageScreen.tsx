@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo, useLayoutEffect } fr
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Position, PieceColor, Move, Board as BoardType } from '@shared/types';
-import { createInitialBoard, posToAlgebraic } from '@shared/engine';
+import { createInitialBoard, createPositionState, posToAlgebraic } from '@shared/engine';
 import {
   GameAnalysis, AnalyzedMove,
   centipawnToWinPercent,
@@ -14,10 +14,9 @@ import {
   deserializeAnalysisPosition,
   serializeAnalysisPosition,
   type AnalysisPositionSnapshot,
-  type PositionAnalysisResult,
 } from '@shared/engineAdapter';
-import { buildEditorAnalysisRoute, readInlineAnalysisPayload, requestPositionAnalysis } from '../lib/analysis';
-import { requestBrowserPositionAnalysis, warmBrowserEngine } from '../lib/browserEngineAnalysis';
+import { buildEditorAnalysisRoute, buildQuickAnalysisRoute, readInlineAnalysisPayload } from '../lib/analysis';
+import { warmBrowserEngine } from '../lib/browserEngineAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { resolveAnalysisRouteMode } from '../lib/analysisMode';
@@ -27,10 +26,11 @@ import { useReviewEngineAnalysis } from './useReviewEngineAnalysis';
 import type { Arrow, SquareHighlight, SquareAnnotation } from '../components/Board';
 import { ClassificationIcon } from '../components/ReviewOrnaments';
 import {
-  getEditorAnalysisSnapshotKey,
   getEditorPositionStatus,
   movePieceOnBoard,
+  parseEditorFen,
   withPieceAt,
+  type EditorHistoryEntry,
   type EditorTool,
 } from '../components/AnalysisEditorLogic';
 import type { WorkerResponse } from '../workers/analysisWorker';
@@ -85,9 +85,10 @@ export function useAnalysisPageScreen() {
   const [editorTurn, setEditorTurn] = useState<PieceColor>('white');
   const [editorTool, setEditorTool] = useState<EditorTool>(DEFAULT_EDITOR_TOOL);
   const [editorSelectedSquare, setEditorSelectedSquare] = useState<Position | null>(null);
-  const [positionAnalysis, setPositionAnalysis] = useState<PositionAnalysisResult | null>(null);
-  const [positionAnalysisKey, setPositionAnalysisKey] = useState<string | null>(null);
-  const [positionAnalyzing, setPositionAnalyzing] = useState(false);
+  const [editorHistory, setEditorHistory] = useState<EditorHistoryEntry[]>([]);
+  const [editorCopyFeedback, setEditorCopyFeedback] = useState<'position' | 'link' | 'failed' | null>(null);
+  const editorCopyTimerRef = useRef<number | null>(null);
+  const syncedEditorRouteRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeMoveRef = useRef<HTMLElement | null>(null);
   const setActiveMoveElement = useCallback((node: HTMLElement | null) => {
@@ -100,6 +101,13 @@ export function useAnalysisPageScreen() {
 
   // Load game from URL params (local) or API
   useEffect(() => {
+    const routeMode = resolveAnalysisRouteMode({ gameId, searchParams });
+    const currentRoute = `${window.location.pathname}${window.location.search}`;
+    if (routeMode === 'editor' && syncedEditorRouteRef.current === currentRoute) {
+      syncedEditorRouteRef.current = null;
+      return;
+    }
+
     workerRef.current?.terminate();
     workerRef.current = null;
     analysisRunKeyRef.current = null;
@@ -112,17 +120,15 @@ export function useAnalysisPageScreen() {
     setError(null);
     setLoading(true);
     setGameData(null);
-    setPositionAnalysis(null);
-    setPositionAnalysisKey(null);
-    setPositionAnalyzing(false);
     setEditorSelectedSquare(null);
     setEditorTool(DEFAULT_EDITOR_TOOL);
+    setEditorHistory([]);
+    setEditorCopyFeedback(null);
 
     const localMoves = searchParams.get('moves');
     const inlinePayloadKey = searchParams.get('payload');
     const localResult = searchParams.get('result');
     const localReason = searchParams.get('reason');
-    const routeMode = resolveAnalysisRouteMode({ gameId, searchParams });
     const encodedPosition = searchParams.get('position');
     const encodedCounting = searchParams.get('counting');
 
@@ -317,9 +323,23 @@ export function useAnalysisPageScreen() {
     };
   }, [analysisStartedAt, analyzing]);
 
+  const quickInitialSnapshot = useMemo<AnalysisPositionSnapshot | null>(() => {
+    if (mode !== 'quick') return null;
+    const encodedPosition = searchParams.get('position');
+    if (!encodedPosition) return null;
+    return deserializeAnalysisPosition(encodedPosition, searchParams.get('counting'));
+  }, [mode, searchParams]);
+  const quickInitialState = useMemo(
+    () => (quickInitialSnapshot
+      ? createPositionState(quickInitialSnapshot.board, quickInitialSnapshot.turn, quickInitialSnapshot.counting)
+      : null),
+    [quickInitialSnapshot],
+  );
+
   const review = usePostGameReview({
     enabled: (mode === 'game' && Boolean(gameData)) || mode === 'quick',
     mainLine: mode === 'quick' ? QUICK_ANALYSIS_MAIN_LINE : gameData?.moves ?? QUICK_ANALYSIS_MAIN_LINE,
+    finalState: mode === 'quick' ? quickInitialState : null,
   });
 
   useEffect(() => {
@@ -456,51 +476,81 @@ export function useAnalysisPageScreen() {
     turn: editorTurn,
     counting: null,
   }), [editorBoard, editorTurn]);
-  const editorAnalysisKey = useMemo(
-    () => getEditorAnalysisSnapshotKey(editorSnapshot),
-    [editorSnapshot],
-  );
   const editorPositionStatus = useMemo(
     () => getEditorPositionStatus(editorBoard),
     [editorBoard],
   );
+  const editorUrl = useMemo(() => {
+    const route = buildEditorAnalysisRoute(editorSnapshot);
+    return typeof window === 'undefined' ? route : new URL(route, window.location.origin).toString();
+  }, [editorSnapshot]);
 
-  const handleAnalyzeEditorPosition = useCallback(async () => {
+  useEffect(() => {
+    if (mode !== 'editor' || loading) return;
+    const route = buildEditorAnalysisRoute(editorSnapshot);
+    const currentRoute = `${window.location.pathname}${window.location.search}`;
+    if (currentRoute === route) return;
+    syncedEditorRouteRef.current = route;
+    void navigate(route, { replace: true });
+  }, [editorSnapshot, loading, mode, navigate]);
+
+  useEffect(() => {
+    return () => {
+      if (editorCopyTimerRef.current !== null) {
+        window.clearTimeout(editorCopyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const commitEditorChange = useCallback((nextBoard: BoardType, nextTurn: PieceColor) => {
+    setEditorHistory((prev) => [
+      ...prev.slice(-49),
+      { board: cloneBoard(editorBoard), turn: editorTurn },
+    ]);
+    setEditorBoard(nextBoard);
+    setEditorTurn(nextTurn);
+    setEditorSelectedSquare(null);
+  }, [editorBoard, editorTurn]);
+
+  const handleEditorTurnChange = useCallback((color: PieceColor) => {
+    if (color === editorTurn) return;
+    commitEditorChange(editorBoard, color);
+  }, [commitEditorChange, editorBoard, editorTurn]);
+
+  const handleEditorBoardChange = useCallback((board: BoardType) => {
+    commitEditorChange(board, editorTurn);
+  }, [commitEditorChange, editorTurn]);
+
+  const handleEditorUndo = useCallback(() => {
+    if (editorHistory.length === 0) return;
+    const previous = editorHistory[editorHistory.length - 1];
+    setEditorHistory(editorHistory.slice(0, -1));
+    setEditorBoard(cloneBoard(previous.board));
+    setEditorTurn(previous.turn);
+    setEditorSelectedSquare(null);
+  }, [editorHistory]);
+
+  const handleEditorFenSubmit = useCallback((fen: string) => {
+    const snapshot = parseEditorFen(fen);
+    if (!snapshot) return false;
+    commitEditorChange(snapshot.board, snapshot.turn);
+    return true;
+  }, [commitEditorChange]);
+
+  const handleAnalyzeEditorPosition = useCallback(() => {
     if (!editorPositionStatus.canAnalyze) return;
-
-    setPositionAnalyzing(true);
-    setError(null);
-
-    try {
-      const result = await requestBrowserPositionAnalysis(editorSnapshot, {
-        movetimeMs: 700,
-      }).catch((browserError) => {
-        if (!user || authLoading) throw browserError;
-        return requestPositionAnalysis(editorSnapshot, {
-          movetimeMs: 700,
-          multipv: 1,
-        });
-      });
-      setPositionAnalysis(result);
-      setPositionAnalysisKey(editorAnalysisKey);
-    } catch {
-      setError(!user && !authLoading ? t('analysis.sign_in_required') : t('analysis.editor.error'));
-    } finally {
-      setPositionAnalyzing(false);
-    }
-  }, [authLoading, editorAnalysisKey, editorPositionStatus.canAnalyze, editorSnapshot, t, user]);
+    void navigate(buildQuickAnalysisRoute(editorSnapshot));
+  }, [editorPositionStatus.canAnalyze, editorSnapshot, navigate]);
 
   const handleEditorSquareClick = useCallback((pos: Position) => {
     if (editorTool === 'erase') {
-      setEditorBoard((prev) => withPieceAt(prev, pos, null));
-      setEditorSelectedSquare(null);
+      commitEditorChange(withPieceAt(editorBoard, pos, null), editorTurn);
       return;
     }
 
     if (editorTool !== 'move') {
       const [color, type] = editorTool.split(':') as ['white' | 'black', 'K' | 'M' | 'S' | 'R' | 'N' | 'P' | 'PM'];
-      setEditorBoard((prev) => withPieceAt(prev, pos, { color, type }));
-      setEditorSelectedSquare(null);
+      commitEditorChange(withPieceAt(editorBoard, pos, { color, type }), editorTurn);
       return;
     }
 
@@ -509,25 +559,48 @@ export function useAnalysisPageScreen() {
       return;
     }
 
-    setEditorBoard((prev) => movePieceOnBoard(prev, editorSelectedSquare, pos));
-    setEditorSelectedSquare(null);
-  }, [editorBoard, editorSelectedSquare, editorTool]);
+    commitEditorChange(movePieceOnBoard(editorBoard, editorSelectedSquare, pos), editorTurn);
+  }, [commitEditorChange, editorBoard, editorSelectedSquare, editorTool, editorTurn]);
+
+  const handleEditorSquareRightClick = useCallback((pos: Position) => {
+    if (!editorBoard[pos.row][pos.col]) return;
+    commitEditorChange(withPieceAt(editorBoard, pos, null), editorTurn);
+  }, [commitEditorChange, editorBoard, editorTurn]);
 
   const handleEditorPieceDrop = useCallback((from: Position, to: Position) => {
-    setEditorBoard((prev) => movePieceOnBoard(prev, from, to));
-    setEditorSelectedSquare(null);
+    commitEditorChange(movePieceOnBoard(editorBoard, from, to), editorTurn);
     setEditorTool(DEFAULT_EDITOR_TOOL);
+  }, [commitEditorChange, editorBoard, editorTurn]);
+
+  const reportEditorCopy = useCallback((target: 'position' | 'link' | 'failed') => {
+    setEditorCopyFeedback(target);
+    if (editorCopyTimerRef.current !== null) {
+      window.clearTimeout(editorCopyTimerRef.current);
+    }
+    editorCopyTimerRef.current = window.setTimeout(() => {
+      setEditorCopyFeedback(null);
+      editorCopyTimerRef.current = null;
+    }, 2000);
   }, []);
 
   const handleCopyEditorPosition = useCallback(async () => {
-    const serialized = serializeAnalysisPosition(editorSnapshot);
-    await navigator.clipboard.writeText(serialized.position);
-  }, [editorSnapshot]);
+    try {
+      const serialized = serializeAnalysisPosition(editorSnapshot);
+      await navigator.clipboard.writeText(serialized.position);
+      reportEditorCopy('position');
+    } catch {
+      reportEditorCopy('failed');
+    }
+  }, [editorSnapshot, reportEditorCopy]);
 
   const handleCopyEditorLink = useCallback(async () => {
-    const url = new URL(buildEditorAnalysisRoute(editorSnapshot), window.location.origin);
-    await navigator.clipboard.writeText(url.toString());
-  }, [editorSnapshot]);
+    try {
+      await navigator.clipboard.writeText(editorUrl);
+      reportEditorCopy('link');
+    } catch {
+      reportEditorCopy('failed');
+    }
+  }, [editorUrl, reportEditorCopy]);
 
   const analysisArrows = useMemo((): Arrow[] => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return [];
@@ -670,18 +743,20 @@ export function useAnalysisPageScreen() {
         editorTool={editorTool}
         editorSelectedSquare={editorSelectedSquare}
         editorSnapshot={editorSnapshot}
-        editorAnalysisKey={editorAnalysisKey}
         editorPositionStatus={editorPositionStatus}
-        positionAnalysis={positionAnalysis}
-        positionAnalysisKey={positionAnalysisKey}
-        positionAnalyzing={positionAnalyzing}
+        editorUrl={editorUrl}
+        editorCopyFeedback={editorCopyFeedback}
+        canUndo={editorHistory.length > 0}
         arrows={arrows}
         onViewAsChange={setViewAs}
-        onEditorTurnChange={setEditorTurn}
+        onEditorTurnChange={handleEditorTurnChange}
         onEditorToolChange={setEditorTool}
-        onEditorBoardChange={setEditorBoard}
+        onEditorBoardChange={handleEditorBoardChange}
         onEditorSquareClick={handleEditorSquareClick}
+        onEditorSquareRightClick={handleEditorSquareRightClick}
         onEditorPieceDrop={handleEditorPieceDrop}
+        onEditorUndo={handleEditorUndo}
+        onEditorFenSubmit={handleEditorFenSubmit}
         onArrowsChange={setArrows}
         onAnalyzePosition={handleAnalyzeEditorPosition}
         onCopyPosition={handleCopyEditorPosition}

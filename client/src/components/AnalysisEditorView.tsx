@@ -1,10 +1,9 @@
+import { useState } from 'react';
 import type { Position, PieceColor, Board as BoardType } from '@shared/types';
-import { createInitialBoard, posToAlgebraic } from '@shared/engine';
-import { formatEval } from '@shared/analysis';
+import { createInitialBoard } from '@shared/engine';
 import {
   serializeAnalysisPosition,
   type AnalysisPositionSnapshot,
-  type PositionAnalysisResult,
 } from '@shared/engineAdapter';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
@@ -18,7 +17,6 @@ import {
 } from './AnalysisEditorLogic';
 import { EditorPieceBank } from './AnalysisEditorTools';
 import Header from './Header';
-import { EvalBar } from './analysis/EvalBar';
 import type { TranslateFn } from './analysisPageHelpers';
 
 type AnalysisEditorViewProps = {
@@ -29,24 +27,67 @@ type AnalysisEditorViewProps = {
   editorTool: EditorTool;
   editorSelectedSquare: Position | null;
   editorSnapshot: AnalysisPositionSnapshot;
-  editorAnalysisKey: string;
   editorPositionStatus: EditorPositionStatus;
-  positionAnalysis: PositionAnalysisResult | null;
-  positionAnalysisKey: string | null;
-  positionAnalyzing: boolean;
+  editorUrl: string;
+  editorCopyFeedback: 'position' | 'link' | 'failed' | null;
+  canUndo: boolean;
   arrows: Arrow[];
   onViewAsChange: (color: PieceColor) => void;
   onEditorTurnChange: (color: PieceColor) => void;
   onEditorToolChange: (tool: EditorTool) => void;
   onEditorBoardChange: (board: BoardType) => void;
   onEditorSquareClick: (pos: Position) => void;
+  onEditorSquareRightClick: (pos: Position) => void;
   onEditorPieceDrop: (from: Position, to: Position) => void;
+  onEditorUndo: () => void;
+  onEditorFenSubmit: (fen: string) => boolean;
   onArrowsChange: (arrows: Arrow[]) => void;
   onAnalyzePosition: () => void;
   onCopyPosition: () => void;
   onCopyLink: () => void;
   onBackHome: () => void;
 };
+
+function EditorFenField({
+  position,
+  t,
+  onFenSubmit,
+}: {
+  position: string;
+  t: TranslateFn;
+  onFenSubmit: (fen: string) => boolean;
+}) {
+  const [draft, setDraft] = useState(position);
+  const [invalid, setInvalid] = useState(false);
+
+  return (
+    <>
+      <textarea
+        aria-label={t('analysis.editor.position')}
+        value={draft}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setInvalid(false);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            setInvalid(!onFenSubmit(draft));
+          }
+        }}
+        spellCheck={false}
+        className="ui-input min-h-24 w-full font-mono text-xs"
+      />
+      <p className="mt-1 text-xs text-text-dim">
+        {invalid ? (
+          <span className="text-danger">{t('analysis.editor.invalid_fen')}</span>
+        ) : (
+          t('analysis.editor.fen_hint')
+        )}
+      </p>
+    </>
+  );
+}
 
 export function AnalysisEditorView({
   t,
@@ -56,32 +97,26 @@ export function AnalysisEditorView({
   editorTool,
   editorSelectedSquare,
   editorSnapshot,
-  editorAnalysisKey,
   editorPositionStatus,
-  positionAnalysis,
-  positionAnalysisKey,
-  positionAnalyzing,
+  editorUrl,
+  editorCopyFeedback,
+  canUndo,
   arrows,
   onViewAsChange,
   onEditorTurnChange,
   onEditorToolChange,
   onEditorBoardChange,
   onEditorSquareClick,
+  onEditorSquareRightClick,
   onEditorPieceDrop,
+  onEditorUndo,
+  onEditorFenSubmit,
   onArrowsChange,
   onAnalyzePosition,
   onCopyPosition,
   onCopyLink,
   onBackHome,
 }: AnalysisEditorViewProps) {
-  const visiblePositionAnalysis = positionAnalysisKey === editorAnalysisKey ? positionAnalysis : null;
-  const editorArrow = visiblePositionAnalysis?.bestMove
-    ? [{
-        from: visiblePositionAnalysis.bestMove.from,
-        to: visiblePositionAnalysis.bestMove.to,
-        color: '#56b33080',
-      }]
-    : [];
   const serialized = serializeAnalysisPosition(editorSnapshot);
 
   return (
@@ -90,9 +125,7 @@ export function AnalysisEditorView({
 
       <main id="main-content" className="flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
         <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4 sm:gap-6 w-full max-w-[1200px]">
-          <div className="flex gap-2 w-full lg:flex-1 lg:max-w-[calc(100vh-140px)] max-w-[720px] lg:sticky lg:top-4 lg:self-start">
-            <EvalBar eval={positionAnalysis?.evaluation ?? 0} mate={positionAnalysis?.mate ?? null} />
-
+          <div className="flex w-full lg:flex-1 lg:max-w-[calc(100vh-140px)] max-w-[720px] lg:sticky lg:top-4 lg:self-start">
             <div className="flex flex-col items-center gap-2 flex-1">
               <div className="flex items-center gap-2 text-sm w-full justify-between">
                 <div className="flex items-center gap-2">
@@ -110,7 +143,6 @@ export function AnalysisEditorView({
                     {t('analysis.editor.turn_to_move', { color: t('common.black') })}
                   </button>
                 </div>
-                <div className="text-text-dim text-xs">{formatEval(visiblePositionAnalysis?.evaluation ?? 0, visiblePositionAnalysis?.mate)}</div>
               </div>
 
               <EditorPieceBank
@@ -133,9 +165,10 @@ export function AnalysisEditorView({
                   isCheck={false}
                   checkSquare={null}
                   onSquareClick={onEditorSquareClick}
+                  onSquareRightClick={onEditorSquareRightClick}
                   onPieceDrop={onEditorPieceDrop}
                   disabled={false}
-                  arrows={[...editorArrow, ...arrows]}
+                  arrows={arrows}
                   onArrowsChange={onArrowsChange}
                 />
               </BoardErrorBoundary>
@@ -152,7 +185,7 @@ export function AnalysisEditorView({
           <div className="flex flex-col gap-3 lg:w-80 w-full max-w-[720px] lg:self-start">
             <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.tools')}</h3>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <button type="button"
                   onClick={() => onEditorToolChange('move')}
                   className={`rounded-lg border px-3 py-2 text-sm ${editorTool === 'move' ? 'border-primary bg-primary/15 text-primary-light' : 'border-border bg-surface-alt text-text'}`}
@@ -165,7 +198,15 @@ export function AnalysisEditorView({
                 >
                   {t('analysis.editor.erase_square')}
                 </button>
+                <button type="button"
+                  onClick={onEditorUndo}
+                  disabled={!canUndo}
+                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text disabled:opacity-50"
+                >
+                  {t('analysis.editor.undo')}
+                </button>
               </div>
+              <p className="mt-2 text-xs text-text-dim">{t('analysis.editor.right_click_hint')}</p>
             </div>
 
             <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
@@ -213,71 +254,44 @@ export function AnalysisEditorView({
                 </button>
                 <button type="button"
                   onClick={onAnalyzePosition}
-                  disabled={positionAnalyzing || !editorPositionStatus.canAnalyze}
+                  disabled={!editorPositionStatus.canAnalyze}
                   className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
                 >
-                  {positionAnalyzing
-                    ? t('analysis.editor.analyzing_position')
-                    : t('analysis.editor.analyze_position')}
+                  {t('analysis.editor.analyze_position')}
                 </button>
               </div>
             </div>
 
             <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.position')}</h3>
-              <textarea
-                readOnly
-                aria-label={t('analysis.editor.position')}
-                value={serialized.position}
-                className="ui-input min-h-24 font-mono text-xs"
+              <EditorFenField
+                key={serialized.position}
+                position={serialized.position}
+                t={t}
+                onFenSubmit={onEditorFenSubmit}
               />
+              <label className="mt-3 block text-xs text-text-dim">
+                {t('analysis.editor.url')}
+                <input
+                  readOnly
+                  aria-label={t('analysis.editor.url')}
+                  value={editorUrl}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="ui-input mt-1 w-full font-mono text-xs"
+                />
+              </label>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button type="button" onClick={onCopyPosition} className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text">
-                  {t('analysis.editor.copy_position')}
+                  {editorCopyFeedback === 'position' ? t('analysis.editor.copied') : t('analysis.editor.copy_position')}
                 </button>
                 <button type="button" onClick={onCopyLink} className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text">
-                  {t('analysis.editor.copy_link')}
+                  {editorCopyFeedback === 'link' ? t('analysis.editor.copied') : t('analysis.editor.copy_link')}
                 </button>
               </div>
+              {editorCopyFeedback === 'failed' && (
+                <p className="mt-2 text-xs text-danger">{t('analysis.editor.copy_failed')}</p>
+              )}
             </div>
-
-            {visiblePositionAnalysis && (
-              <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
-                <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.engine')}</h3>
-                <div className="space-y-2 text-sm text-text">
-                  <div className="flex items-center justify-between">
-                    <span>{t('analysis.editor.eval')}</span>
-                      <span className="font-mono text-text-bright">{formatEval(visiblePositionAnalysis.evaluation, visiblePositionAnalysis.mate)}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>{t('analysis.editor.best_move')}</span>
-                    <span className="font-mono text-text-bright">
-                      {visiblePositionAnalysis.bestMove
-                        ? `${posToAlgebraic(visiblePositionAnalysis.bestMove.from)}-${posToAlgebraic(visiblePositionAnalysis.bestMove.to)}`
-                        : t('analysis.editor.none')}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>{t('analysis.editor.source')}</span>
-                    <span className="text-text-bright">{visiblePositionAnalysis.stats.source}</span>
-                  </div>
-                  {visiblePositionAnalysis.stats.depth && (
-                    <div className="flex items-center justify-between">
-                      <span>{t('analysis.editor.depth')}</span>
-                      <span className="font-mono text-text-bright">{visiblePositionAnalysis.stats.depth}</span>
-                    </div>
-                  )}
-                  {visiblePositionAnalysis.principalVariation.length > 0 && (
-                    <div>
-                      <div className="mb-1 text-xs uppercase tracking-eyebrow text-text-dim">{t('analysis.editor.pv')}</div>
-                      <div className="rounded-lg border border-border bg-surface-alt px-3 py-2 font-mono text-xs text-text">
-                        {visiblePositionAnalysis.principalVariation.join(' ')}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
 
             <div className="grid grid-cols-1 gap-2">
               <button type="button"

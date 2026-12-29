@@ -1,5 +1,6 @@
 import type { PieceColor } from '@shared/types';
-import { pieceLabel } from '@shared/engineAdapter';
+import { useTranslation } from '../lib/i18n';
+import { getPieceColorKey, getPieceNameKey } from '../lib/pieceLabels';
 import PieceSVG from './PieceSVG';
 import {
   EDITOR_PIECE_ORDER,
@@ -14,12 +15,9 @@ interface EditorPieceBankProps {
   label?: string;
 }
 
-function getDefaultBankLabel(color: PieceColor): string {
-  return color === 'white' ? 'White pieces' : 'Black pieces';
-}
-
 export function EditorPieceBank({ color, selectedTool, onSelectTool, label }: EditorPieceBankProps) {
-  const bankLabel = label ?? getDefaultBankLabel(color);
+  const { t } = useTranslation();
+  const bankLabel = label ?? t(color === 'white' ? 'analysis.editor.white_pieces' : 'analysis.editor.black_pieces');
 
   return (
     <div
@@ -31,7 +29,10 @@ export function EditorPieceBank({ color, selectedTool, onSelectTool, label }: Ed
       {EDITOR_PIECE_ORDER.map(type => {
         const tool = `${color}:${type}` as EditorPieceTool;
         const selected = selectedTool === tool;
-        const labelText = pieceLabel({ type, color });
+        const labelText = t('analysis.editor.piece_label', {
+          color: t(getPieceColorKey(color)),
+          piece: t(getPieceNameKey(type)),
+        });
         const contrastClass = color === 'black'
           ? 'editor-piece-bank-button-black bg-[#d7c3a0] shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_8px_18px_rgba(0,0,0,0.22)]'
           : 'bg-surface';
