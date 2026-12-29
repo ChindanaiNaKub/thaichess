@@ -235,7 +235,7 @@ export const MAKRUK_STRATEGY_COPY: Record<'en' | 'th', StrategyCopy> = {
     ctaPlay: 'Play vs bot',
     ctaPuzzles: 'Solve puzzles',
     ctaRules: 'How to play Makruk',
-    sources: 'Sources: Wikipedia “Makruk”; AncientChess “How to Play Thai Chess”; PyChess Makruk guide (Kramnik quote, piece roles); ChessSiam classical opening theory; the makrukthai.blogspot.com coaching archive on pawn structure, advantage and endgame chases. Piece values follow the ThaiChess engine evaluation. Board diagrams are schematic.',
+    sources: 'Sources: Wikipedia “Makruk”; AncientChess “How to Play Thai Chess”; PyChess Makruk guide (Kramnik quote, piece roles); René Gralla “Kramnik plays Makruk Thai” on The Chess Variant Pages (annotated games); ChessSiam classical opening theory; the makrukthai.blogspot.com coaching archive on pawn structure, advantage and endgame chases. Piece values follow the ThaiChess engine evaluation. Board diagrams are schematic.',
   },
   th: {
     eyebrow: 'คู่มือกลยุทธ์',
@@ -378,7 +378,7 @@ export const MAKRUK_STRATEGY_COPY: Record<'en' | 'th', StrategyCopy> = {
     ctaPlay: 'เล่นกับบอท',
     ctaPuzzles: 'แก้โจทย์',
     ctaRules: 'วิธีเล่นหมากรุกไทย',
-    sources: 'แหล่งอ้างอิง: Wikipedia “Makruk”; AncientChess “How to Play Thai Chess”; PyChess Makruk guide (คำกล่าวของ Kramnik และบทบาทของตัวหมาก); ตำราการเปิดเกมคลาสสิกของ ChessSiam; บทความสอนของ makrukthai.blogspot.com เรื่องโครงสร้างหน้าเบี้ย ความได้เปรียบ และกลไล่ในเกมท้าย ค่าหมากอ้างอิงการประเมินของเอนจิน ThaiChess แผนภาพกระดานเป็นภาพประกอบเชิงหลักการ',
+    sources: 'แหล่งอ้างอิง: Wikipedia “Makruk”; AncientChess “How to Play Thai Chess”; PyChess Makruk guide (คำกล่าวของ Kramnik และบทบาทของตัวหมาก); René Gralla “Kramnik plays Makruk Thai” จาก The Chess Variant Pages (เกมที่มีคำบรรยาย); ตำราการเปิดเกมคลาสสิกของ ChessSiam; บทความสอนของ makrukthai.blogspot.com เรื่องโครงสร้างหน้าเบี้ย ความได้เปรียบ และกลไล่ในเกมท้าย ค่าหมากอ้างอิงการประเมินของเอนจิน ThaiChess แผนภาพกระดานเป็นภาพประกอบเชิงหลักการ',
   },
 };
 

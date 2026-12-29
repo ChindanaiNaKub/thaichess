@@ -1,0 +1,31 @@
+[Event "Kramnik plays Makruk: opening"]
+[Site "Bonn, Germany"]
+[Date "2004.05.01"]
+[White "Vladimir Kramnik"]
+[Black "Rene Gralla"]
+[Result "*"]
+[ChapterTitle "Opening: the world champion tries Makruk"]
+[Annotator "ThaiChess, after Rene Gralla (The Chess Variant Pages)"]
+
+1. c4 f5 2. Nc3 Nf6 3. Ne2 Nd7
+{ The first recorded Makruk game by a reigning World Chess Champion. Makruk pawns start on the third rank (Black's on the sixth), the king starts on d1 and the met (queen) stands on e1. Pawns never take a double step, the met moves one square diagonally, and the khon moves one square diagonally or one square forward. White's setup resembles an English Opening against a Dutch Defence, transformed into Makruk. The original score jumps from here to the critical position below. } *
+
+[Event "Kramnik plays Makruk: the critical position"]
+[Site "Bonn, Germany"]
+[Date "2004.05.01"]
+[White "Vladimir Kramnik"]
+[Black "Rene Gralla"]
+[SetUp "1"]
+[FEN "5r2/3k4/ps5p/1p1Pp1ps/1P2P3/P2S1P1P/2K5/N4R2 b"]
+[Result "1-0"]
+[ChapterTitle "The lost pawn: Black to move"]
+[Annotator "ThaiChess, after Rene Gralla (The Chess Variant Pages)"]
+
+{ After some tough play Black is a pawn down and White's d5 pawn is passed. Black to move. }
+1... g4?
+{ A lively try that loses. The calm defence was 1... Sh4! 2. Se2 Rf6 3. Rh1 Kd6, threatening ...Sg3. }
+(1... Sh4 2. Se2 Rf6 3. Rh1 Kd6)
+2. h3g4 Sxg4 3. Rh1!
+{ The point: the rook lift wins material. }
+3... Rxf3 4. Rxh6 Rf2+ 5. Kc3
+{ Black resigned. After 5... Sa7 6. Rh7+; after 5... Kc7 6. d6=M+; and 6. Rxb6 also wins. Note the "wrong movie" moment: viewed as international chess, Black would have ...Sd4+ and ...Rb2 mate here, but a Makruk khon only moves one square diagonally, so that mating net does not exist. } 1-0

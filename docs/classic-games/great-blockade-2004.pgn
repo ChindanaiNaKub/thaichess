@@ -1,0 +1,27 @@
+[Event "The Great Blockade"]
+[Site "Hamburg, Germany"]
+[Date "2004.06.06"]
+[White "Torsten Mendel"]
+[Black "Rene Gralla"]
+[Result "0-1"]
+[ChapterTitle "The Great Blockade: a total paralysis"]
+[Annotator "ThaiChess, after Rene Gralla (The Chess Variant Pages)"]
+
+1. d4 f5 2. Sc2 Nf6 3. Nd2 Sf7 4. Nc4?!?!
+{ A premature knight excursion that loses time and soon has to retreat. }
+4... Mc7 5. Sf2 b8d7 6. f4?
+{ The decisive strategic slip: White voluntarily creates a hole on e4. Slow as they are, the Makruk pieces can still enter it. }
+6... Rg8 7. Ne2 g5 8. Rg1 xf4 9. g3f4 Rxg1 10. Nxg1 Ke7 11. Sf3 Sb7
+{ A Makruk "fianchetto": the bishop heads for e4 by way of c6 and d5. }
+12. Ne2 Rg8 13. Kd2 c5 14. Kd3 Sc6 15. b4 Sd5!
+{ The bishop starts its long march to e4; the plan is ...b5 and ...c4+. }
+16. Rb1 b5 17. Nb2
+{ Barely avoiding 17. Nd2?? c4+ 18. Nxc4 bxc4+ 19. Kd2, when White would have to sac a knight. }
+17... c4+ 18. Kd2 Se4 19. Sxe4 Nxe4+ 20. Kd1 Rg2
+{ The rook arrives on the second rank "like a tank". }
+21. a4 Mb6! 22. xb5 xb5 23. Ra1 Rh2 24. Ra6 Rxh3 25. Md2 h5 26. Ra8 h4 27. Rh8 Rh1+ 28. Me1 h3=M
+{ Promotion on the sixth rank: the black h-pawn becomes a met. }
+29. Rh7 Kf6 30. Rh8 Kg7 31. Rh4?
+{ The rook should have gone to d8 to make at least some threats; on h4 it can hardly move. }
+31... Nf6
+{ White is completely paralysed with almost all his pieces still on the board. Black threatens ...Ng4, and White resigned. } 0-1
