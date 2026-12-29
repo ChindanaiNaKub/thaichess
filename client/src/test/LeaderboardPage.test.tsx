@@ -48,6 +48,7 @@ describe('LeaderboardPage', () => {
   });
 
   it('renders a semantic table with column headers and player rows', async () => {
+    const now = Math.floor(Date.now() / 1000);
     fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -61,6 +62,8 @@ describe('LeaderboardPage', () => {
             losses: 3,
             draws: 2,
             provisional: false,
+            last_played_at: now - 3600,
+            recent_games: 4,
           },
           {
             id: 'bob',
@@ -71,6 +74,22 @@ describe('LeaderboardPage', () => {
             losses: 1,
             draws: 0,
             provisional: true,
+            last_played_at: null,
+            recent_games: 0,
+          },
+        ],
+        active_players: [
+          {
+            id: 'alice',
+            display_name: 'Alice',
+            rating: 1512,
+            rated_games: 12,
+            wins: 7,
+            losses: 3,
+            draws: 2,
+            provisional: false,
+            last_played_at: now - 3600,
+            recent_games: 4,
           },
         ],
         total: 2,
@@ -99,14 +118,53 @@ describe('LeaderboardPage', () => {
     expect(within(aliceRow).getByText('7-3-2')).toBeInTheDocument();
     expect(within(aliceRow).getByText('58%')).toBeInTheDocument();
     expect(within(aliceRow).getByText('12 games • 7-3-2 • 58%')).toBeInTheDocument();
+    expect(within(aliceRow).getByText('Last played 1h ago')).toBeInTheDocument();
     expect(within(aliceRow).queryByTitle('Provisional: fewer than 5 rated games')).not.toBeInTheDocument();
 
     const bobRow = rows[2];
     expect(within(bobRow).getByTitle('Provisional: fewer than 5 rated games')).toHaveTextContent('?');
     expect(within(bobRow).getByRole('img', { name: 'Provisional: fewer than 5 rated games' })).toBeInTheDocument();
+    expect(within(bobRow).queryByText(/Last played/)).not.toBeInTheDocument();
     expect(screen.getByText('? marks provisional ratings with fewer than 5 rated games.')).toBeInTheDocument();
+
+    const activeSection = screen.getByRole('region', { name: 'Active players' });
+    expect(within(activeSection).getByText('Alice')).toBeInTheDocument();
+    expect(within(activeSection).getByText('4 recent games')).toBeInTheDocument();
+    expect(within(activeSection).getByText('Last played 1h ago')).toBeInTheDocument();
+
     expect(fetchMock).toHaveBeenCalledWith('/api/leaderboard?limit=50&page=0');
     expect(screen.queryByRole('button', { name: 'Next page of leaderboard' })).not.toBeInTheDocument();
+  });
+
+  it('shows the active players empty state when nobody played recently', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        players: [
+          {
+            id: 'veteran',
+            display_name: 'Veteran',
+            rating: 1490,
+            rated_games: 15,
+            wins: 8,
+            losses: 5,
+            draws: 2,
+            provisional: false,
+            last_played_at: null,
+            recent_games: 0,
+          },
+        ],
+        active_players: [],
+        total: 1,
+      }),
+    });
+
+    const Wrapper = createWrapper();
+    render(<LeaderboardPage />, { wrapper: Wrapper });
+
+    expect(await screen.findByText('Veteran')).toBeInTheDocument();
+    const activeSection = screen.getByRole('region', { name: 'Active players' });
+    expect(within(activeSection).getByText('No rated quick-play games in the last 30 days.')).toBeInTheDocument();
   });
 
   it('paginates with rank offsets and disabled controls at the ends', async () => {
@@ -126,8 +184,11 @@ describe('LeaderboardPage', () => {
                 losses: 5,
                 draws: 3,
                 provisional: false,
+                last_played_at: null,
+                recent_games: 0,
               },
             ],
+            active_players: [],
             total: 51,
             page: 0,
             limit: 50,
@@ -148,8 +209,11 @@ describe('LeaderboardPage', () => {
               losses: 3,
               draws: 2,
               provisional: false,
+              last_played_at: null,
+              recent_games: 0,
             },
           ],
+          active_players: [],
           total: 51,
           page: 1,
           limit: 50,

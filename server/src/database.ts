@@ -16,6 +16,7 @@ export {
   INITIAL_USER_RATING,
   getLeaderboard,
   getLeaderboardCount,
+  getActivePlayers,
   getLoginCodeByEmail,
   upsertUserByEmail,
   getUserByEmail,

@@ -24,6 +24,9 @@ function getPublicDisplayName(username: string | null, email: string): string {
 }
 
 
+
+const RECENT_PLAYER_WINDOW_SECONDS = 30 * 24 * 60 * 60;
+
 function rowToAuthUser(row: Row): AuthUser {
   return {
     id: String(row.id),
@@ -69,6 +72,10 @@ function rowToLeaderboardEntry(row: Row): LeaderboardEntry {
     losses: Number(row.losses ?? 0),
     draws: Number(row.draws ?? 0),
     provisional: ratedGames < PROVISIONAL_RATED_GAMES,
+    last_played_at: row.last_played_at === null || row.last_played_at === undefined
+      ? null
+      : Number(row.last_played_at),
+    recent_games: Number(row.recent_games ?? 0),
   };
 }
 
@@ -84,22 +91,72 @@ export async function getUserByIdFromExecutor(executor: SqlExecutor, id: string)
 
 export async function getLeaderboard(limit: number = 50, offset: number = 0): Promise<LeaderboardEntry[]> {
   try {
+    const recentCutoff = Math.floor(Date.now() / 1000) - RECENT_PLAYER_WINDOW_SECONDS;
     const result = await db.execute({
       sql: `
-        SELECT id, username, email, rating, rated_games, wins, losses, draws
-        FROM users
-        WHERE rated_games > 0 AND fair_play_status != 'restricted'
+        SELECT
+          u.id, u.username, u.email, u.rating, u.rated_games, u.wins, u.losses, u.draws,
+          (
+            SELECT MAX(g.finished_at)
+            FROM games g
+            WHERE g.rated = 1
+              AND g.game_mode = 'quick_play'
+              AND g.finished_at IS NOT NULL
+              AND (g.white_user_id = u.id OR g.black_user_id = u.id)
+          ) AS last_played_at,
+          (
+            SELECT COUNT(*)
+            FROM games g
+            WHERE g.rated = 1
+              AND g.game_mode = 'quick_play'
+              AND g.finished_at IS NOT NULL
+              AND g.finished_at >= ?
+              AND (g.white_user_id = u.id OR g.black_user_id = u.id)
+          ) AS recent_games
+        FROM users u
+        WHERE u.rated_games > 0 AND u.fair_play_status != 'restricted'
         ORDER BY
-          CASE WHEN rated_games >= ? THEN 0 ELSE 1 END ASC,
-          rating DESC, rated_games DESC, wins DESC, draws DESC, updated_at ASC
+          CASE WHEN u.rated_games >= ? THEN 0 ELSE 1 END ASC,
+          u.rating DESC, u.rated_games DESC, u.wins DESC, u.draws DESC, u.updated_at ASC
         LIMIT ? OFFSET ?
       `,
-      args: [PROVISIONAL_RATED_GAMES, limit, offset],
+      args: [recentCutoff, PROVISIONAL_RATED_GAMES, limit, offset],
     });
 
     return result.rows.map(rowToLeaderboardEntry);
   } catch (err) {
     logError('database_get_leaderboard_failed', err, { limit, offset });
+    return [];
+  }
+}
+
+export async function getActivePlayers(limit: number = 5): Promise<LeaderboardEntry[]> {
+  try {
+    const recentCutoff = Math.floor(Date.now() / 1000) - RECENT_PLAYER_WINDOW_SECONDS;
+    const result = await db.execute({
+      sql: `
+        SELECT
+          u.id, u.username, u.email, u.rating, u.rated_games, u.wins, u.losses, u.draws,
+          MAX(g.finished_at) AS last_played_at,
+          COUNT(g.id) AS recent_games
+        FROM users u
+        INNER JOIN games g
+          ON (g.white_user_id = u.id OR g.black_user_id = u.id)
+          AND g.rated = 1
+          AND g.game_mode = 'quick_play'
+          AND g.finished_at IS NOT NULL
+          AND g.finished_at >= ?
+        WHERE u.rated_games > 0 AND u.fair_play_status != 'restricted'
+        GROUP BY u.id, u.username, u.email, u.rating, u.rated_games, u.wins, u.losses, u.draws
+        ORDER BY recent_games DESC, last_played_at DESC, u.rating DESC
+        LIMIT ?
+      `,
+      args: [recentCutoff, limit],
+    });
+
+    return result.rows.map(rowToLeaderboardEntry);
+  } catch (err) {
+    logError('database_get_active_players_failed', err, { limit });
     return [];
   }
 }

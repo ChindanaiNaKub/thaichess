@@ -762,4 +762,75 @@ describe('database rated game persistence', () => {
     expect(leaderboard[1]).toMatchObject({ rating: 1400, rated_games: 5, provisional: false });
     expect(leaderboard[2]).toMatchObject({ rating: 1513, rated_games: 1, provisional: true });
   });
+
+  it('tracks last played and 30-day recent games for both colors and active players', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    const { db } = await import('../database/connection');
+    const now = Math.floor(Date.now() / 1000);
+    const day = 24 * 60 * 60;
+
+    for (const [id, email] of [
+      ['white-player', 'white@example.com'],
+      ['black-player', 'black@example.com'],
+      ['old-player', 'old@example.com'],
+      ['filler-player', 'filler@example.com'],
+    ] as const) {
+      await database.upsertUserByEmail({ id, email, role: 'user' });
+    }
+
+    const games = [
+      { id: 'recent-white', whiteUserId: 'white-player', blackUserId: 'filler-player', rated: true, gameMode: 'quick_play', finishedAt: now - day },
+      { id: 'recent-black', whiteUserId: 'filler-player', blackUserId: 'black-player', rated: true, gameMode: 'quick_play', finishedAt: now - 2 * day },
+      { id: 'old-game', whiteUserId: 'old-player', blackUserId: 'filler-player', rated: true, gameMode: 'quick_play', finishedAt: now - 40 * day },
+      { id: 'private-game', whiteUserId: 'white-player', blackUserId: 'filler-player', rated: true, gameMode: 'private', finishedAt: now - 3600 },
+      { id: 'casual-game', whiteUserId: 'black-player', blackUserId: 'filler-player', rated: false, gameMode: 'quick_play', finishedAt: now - 3600 },
+      { id: 'unfinished-game', whiteUserId: 'white-player', blackUserId: 'filler-player', rated: true, gameMode: 'quick_play', finishedAt: null },
+    ] as const;
+
+    for (const game of games) {
+      await database.saveCompletedGame({
+        id: game.id,
+        result: 'white',
+        resultReason: 'checkmate',
+        whiteUserId: game.whiteUserId,
+        blackUserId: game.blackUserId,
+        rated: game.rated,
+        gameMode: game.gameMode,
+        timeControl: { initial: 300, increment: 0 },
+        moves: [],
+        finalBoard: [],
+        moveCount: 10,
+      });
+      await db.execute({
+        sql: 'UPDATE games SET finished_at = ? WHERE id = ?',
+        args: [game.finishedAt, game.id],
+      });
+    }
+
+    const leaderboard = await database.getLeaderboard(10, 0);
+    const byId = (id: string) => leaderboard.find((entry) => entry.id === id);
+
+    expect(byId('white-player')).toMatchObject({
+      recent_games: 1,
+      last_played_at: now - day,
+    });
+    expect(byId('black-player')).toMatchObject({
+      recent_games: 1,
+      last_played_at: now - 2 * day,
+    });
+    expect(byId('old-player')).toMatchObject({
+      recent_games: 0,
+      last_played_at: now - 40 * day,
+    });
+
+    const activePlayers = await database.getActivePlayers(5);
+    expect(activePlayers.map((entry) => entry.id)).toEqual([
+      'filler-player',
+      'white-player',
+      'black-player',
+    ]);
+    expect(activePlayers[0]).toMatchObject({ recent_games: 2, last_played_at: now - day });
+    expect(activePlayers.find((entry) => entry.id === 'old-player')).toBeUndefined();
+  });
 });
