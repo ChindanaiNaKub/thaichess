@@ -16,6 +16,7 @@ import {
   type EditorTool,
 } from './AnalysisEditorLogic';
 import { EditorPieceBank } from './AnalysisEditorTools';
+import BoardImageImportModal from './BoardImageImportModal';
 import Header from './Header';
 import type { TranslateFn } from './analysisPageHelpers';
 
@@ -120,6 +121,7 @@ export function AnalysisEditorView({
   onSaveToStudy,
 }: AnalysisEditorViewProps) {
   const serialized = serializeAnalysisPosition(editorSnapshot);
+  const [imageImportOpen, setImageImportOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>
@@ -215,6 +217,12 @@ export function AnalysisEditorView({
                   {t('analysis.editor.undo')}
                 </button>
               </div>
+              <button type="button"
+                onClick={() => setImageImportOpen(true)}
+                className="mt-2 w-full rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text"
+              >
+                {t('analysis.editor.import_image')}
+              </button>
               <p className="mt-2 text-xs text-text-dim">{t('analysis.editor.right_click_hint')}</p>
             </div>
 
@@ -313,6 +321,12 @@ export function AnalysisEditorView({
           </div>
         </div>
       </main>
+      {imageImportOpen && (
+        <BoardImageImportModal
+          onClose={() => setImageImportOpen(false)}
+          onApply={onEditorFenSubmit}
+        />
+      )}
     </div>
   );
 }
