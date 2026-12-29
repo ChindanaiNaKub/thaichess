@@ -1,4 +1,5 @@
 type PerfDebugDetail = Record<string, string | number | boolean | null | undefined>;
+import { readLocalStorage, removeLocalStorage, writeLocalStorage } from './safeStorage';
 
 interface PerfDebugEntry {
   event: string;
@@ -50,16 +51,16 @@ function isPerfDebugEnabled() {
   const url = new URL(window.location.href);
   const param = url.searchParams.get('debug_perf');
   if (param === '1') {
-    window.localStorage.setItem(STORAGE_KEY, '1');
+    writeLocalStorage(STORAGE_KEY, '1');
     return true;
   }
 
   if (param === '0') {
-    window.localStorage.removeItem(STORAGE_KEY);
+    removeLocalStorage(STORAGE_KEY);
     return false;
   }
 
-  return window.localStorage.getItem(STORAGE_KEY) === '1';
+  return readLocalStorage(STORAGE_KEY) === '1';
 }
 
 function scheduleFlush() {

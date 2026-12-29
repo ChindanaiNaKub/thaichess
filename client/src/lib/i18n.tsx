@@ -30,15 +30,23 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((newLang: Language) => {
     const applyLanguage = () => {
       setLangState(newLang);
-      localStorage.setItem('thaichess-lang', newLang);
+      try {
+        localStorage.setItem('thaichess-lang', newLang);
+      } catch {
+        // Storage may be unavailable; language still applies for this session.
+      }
       document.documentElement.lang = newLang;
     };
 
     if (newLang === 'th' && !loadedTranslations.th) {
-      void ensureTranslations(newLang).then(() => {
-        applyLanguage();
-        setCatalogVersion((version) => version + 1);
-      });
+      void ensureTranslations(newLang)
+        .then(() => {
+          applyLanguage();
+          setCatalogVersion((version) => version + 1);
+        })
+        .catch(() => {
+          applyLanguage();
+        });
       return;
     }
 
@@ -70,10 +78,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
 
-    void ensureTranslations(lang).then(() => {
-      if (cancelled) return;
-      setCatalogVersion((version) => version + 1);
-    });
+    void ensureTranslations(lang)
+      .then(() => {
+        if (cancelled) return;
+        setCatalogVersion((version) => version + 1);
+      })
+      .catch(() => {
+        // Keep bootstrap translations when the catalog chunk fails to load.
+      });
 
     return () => {
       cancelled = true;
