@@ -11,11 +11,14 @@ vi.mock('../lib/errorReporting', () => ({
   reportClientError: reportClientErrorMock,
 }));
 
-vi.mock('../lib/i18n', () => ({
+vi.mock('../lib/i18nRuntime', () => ({
   translate: (key: string) => {
     const messages: Record<string, string> = {
-      'error.something_wrong': 'Something went wrong',
-      'error.unexpected': 'The app encountered an unexpected error. This has been noted.',
+      'error_page.chunk_title': 'A fresh update just landed!',
+      'error_page.chunk_desc': 'Your tab is holding an older version of the app. Reload to grab the latest pieces.',
+      'error_page.crash_title': 'Oh no, a piece tipped over!',
+      'error_page.crash_desc': 'Something unexpected happened while loading this screen. It has been noted — give it another try.',
+      'error_page.detail_label': 'Technical details',
       'error.unknown': 'Unknown error',
       'common.back_home': 'Back to Home',
       'error.reload_page': 'Reload Page',
@@ -70,6 +73,7 @@ describe('ErrorBoundary', () => {
   it('shows a helpful message after the automatic reload was already attempted', async () => {
     const error = new Error('Failed to fetch dynamically imported module');
     window.sessionStorage.setItem('thaichess:chunk-reload-attempted', error.message);
+    window.sessionStorage.setItem('thaichess:chunk-reload-attempted-at', String(Date.now()));
     const boundary = new ErrorBoundary({ children: null });
 
     boundary.componentDidCatch(error, errorInfo);
@@ -77,9 +81,20 @@ describe('ErrorBoundary', () => {
     render(<>{boundary.render()}</>);
 
     expect(await screen.findByText(
-      'A required app file failed to load. Reload once; if it keeps happening, disable browser extensions or content blockers for thaichess.dev.',
+      'Your tab is holding an older version of the app. Reload to grab the latest pieces.',
     )).toBeInTheDocument();
     expect(reloadMock).not.toHaveBeenCalled();
     expect(reportClientErrorMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries the automatic reload once the cooldown has passed', () => {
+    const error = new Error('Failed to fetch dynamically imported module');
+    window.sessionStorage.setItem('thaichess:chunk-reload-attempted', error.message);
+    window.sessionStorage.setItem('thaichess:chunk-reload-attempted-at', String(Date.now() - 60_000));
+    const boundary = new ErrorBoundary({ children: null });
+
+    boundary.componentDidCatch(error, errorInfo);
+
+    expect(reloadMock).toHaveBeenCalledTimes(1);
   });
 });

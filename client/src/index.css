@@ -1138,6 +1138,21 @@ html[data-site-tone='light'] .site-backdrop-piece {
   75% { transform: translate3d(-14px, -12px, 0) rotate(calc(var(--piece-tilt, 0deg) + 2deg)); }
 }
 
+@keyframes error-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes error-wobble {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+@keyframes error-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-backdrop-piece,
   .site-backdrop-glow {

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
+import { attemptChunkReload, isChunkLoadError } from './lib/chunkLoadRecovery';
 import { AuthProvider } from './lib/auth';
 import { initializeGlobalErrorReporting } from './lib/errorReporting';
 import { I18nProvider } from './lib/i18n';
@@ -16,6 +17,15 @@ import './index.css';
 
 initializeGlobalErrorReporting();
 initializeClientPerfDebug();
+
+window.addEventListener('vite:preloadError', (event) => {
+  const payload = (event as Event & { payload?: unknown }).payload;
+  const error = payload instanceof Error ? payload : new Error('Failed to preload dynamically imported module');
+  if (!isChunkLoadError(error)) return;
+  if (attemptChunkReload(error)) {
+    event.preventDefault();
+  }
+});
 
 // Dev-only: dynamic import keeps @tanstack/react-query-devtools out of production bundles.
 const ReactQueryDevtools = import.meta.env.DEV
