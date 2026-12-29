@@ -43,6 +43,9 @@ describe('games routes query validation', () => {
     databaseMocks.searchGames.mockResolvedValue({ games: [], total: 0 });
     databaseMocks.getOpeningStats.mockResolvedValue({ positionHash: 'abc', totalGames: 0, moves: [] });
     databaseMocks.getPositionGames.mockResolvedValue({ games: [], total: 0 });
+    databaseMocks.getRecentGames.mockResolvedValue([]);
+    databaseMocks.getGameCount.mockResolvedValue(0);
+    databaseMocks.getBotPerformanceStats.mockResolvedValue({ bots: [] });
 
     const app = express();
     app.use(express.json());
@@ -179,6 +182,16 @@ describe('games routes query validation', () => {
         liveServer.close((error) => (error ? reject(error) : resolve()));
       });
     }
+  });
+
+  it('loads recent games without move payloads unless full data is requested', async () => {
+    const response = await fetch(`${baseUrl}/api/games/recent?page=0&limit=20&filter=all`);
+    expect(response.status).toBe(200);
+    expect(databaseMocks.getRecentGames).toHaveBeenCalledWith(20, 0, 'all', { includeMoves: false });
+
+    const full = await fetch(`${baseUrl}/api/games/recent?page=0&limit=20&filter=all&include=full`);
+    expect(full.status).toBe(200);
+    expect(databaseMocks.getRecentGames).toHaveBeenCalledWith(20, 0, 'all', { includeMoves: true });
   });
 
   it('rejects one-character player searches before querying the database', async () => {

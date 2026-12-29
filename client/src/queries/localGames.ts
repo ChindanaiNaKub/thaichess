@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Board, Move, TimeControl } from '@shared/types';
-import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/socket';
+import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/guestCredentials';
 
 export interface LocalGameResult {
   id: string;

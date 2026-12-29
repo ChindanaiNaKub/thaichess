@@ -121,10 +121,13 @@ describe('shared SEO routes', () => {
     const lesson = getPublicSeoRoute('/lessons/rook-activity', 'https://thaichess.dev');
 
     expect(overview.path).toBe('/lessons');
-    expect(overview.title).toContain('Lessons');
+    expect(overview.lang).toBe('th');
+    expect(overview.title).toContain('บทเรียนหมากรุกไทย');
+    expect(overview.snapshot?.heading?.text).toBe('บทเรียนหมากรุกไทย');
     expect(alias.path).toBe('/lessons');
     expect(lesson.path).toBe('/lessons/rook-activity');
-    expect(lesson.title).toContain('Lesson');
+    expect(lesson.lang).toBe('th');
+    expect(lesson.title).toContain('บทเรียนหมากรุกไทย');
   });
 
   it('uses the published puzzle catalog for puzzle metadata', () => {

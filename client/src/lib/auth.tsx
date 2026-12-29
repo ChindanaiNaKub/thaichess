@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { maybeCaptureSignup } from './analytics';
-import { authClient } from './authClient';
 import { scheduleOnUserIntent } from './defer';
 import { readSessionStorage, removeSessionStorage, writeSessionStorage } from './safeStorage';
 
@@ -92,7 +91,13 @@ function shouldDeferInitialAuthRefresh() {
 }
 
 
+async function loadAuthClient() {
+  const { authClient } = await import('./authClient');
+  return authClient;
+}
+
 async function requestCode(email: string) {
+  const authClient = await loadAuthClient();
   const response = await authClient.emailOtp.sendVerificationOtp({
     email,
     type: 'sign-in',
@@ -110,6 +115,7 @@ async function signInWithProvider(provider: 'google' | 'facebook') {
     ? '/account'
     : `${window.location.origin}/account`;
 
+  const authClient = await loadAuthClient();
   const response = await authClient.signIn.social({
     provider,
     callbackURL,
@@ -170,6 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [deferInitialRefresh, refreshUser]);
 
   const verifyCode = useCallback(async (email: string, code: string) => {
+    const authClient = await loadAuthClient();
     const response = await authClient.signIn.emailOtp({
       email,
       otp: code,
@@ -194,9 +201,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshUser]);
 
   const logout = useCallback(async () => {
+    const authClient = await loadAuthClient();
     await authClient.signOut();
     await fetch('/api/auth/logout', { method: 'POST' });
-    const { resetGuestCredentials } = await import('./socket');
+    const { resetGuestCredentials } = await import('./guestCredentials');
     resetGuestCredentials();
     setUser(null);
     setAuthError(null);

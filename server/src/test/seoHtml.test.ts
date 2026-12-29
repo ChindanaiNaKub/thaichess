@@ -93,6 +93,12 @@ describe('renderSeoHtml', () => {
   });
 
   it('sets html lang and og:locale per route and strips hreflang/alternate', () => {
+    const lessons = renderSeoHtml(template, '/lessons', 'https://thaichess.dev');
+    expect(lessons).toContain('<html lang="th">');
+    expect(lessons).toContain('<meta property="og:locale" content="th_TH" />');
+    expect(lessons).toContain('บทเรียนหมากรุกไทย');
+    expect(lessons).not.toContain('Study Thai chess through a structured course');
+
     const home = renderSeoHtml(template, '/', 'https://thaichess.dev');
     expect(home).toContain('<html lang="th">');
     expect(home).toContain('<meta property="og:locale" content="th_TH" />');

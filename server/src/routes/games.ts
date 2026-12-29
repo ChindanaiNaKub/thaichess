@@ -311,8 +311,9 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
     const filter = _req.query.filter === 'rated' || _req.query.filter === 'casual' || _req.query.filter === 'bot'
       ? _req.query.filter as RecentGamesFilter
       : 'all';
+    const includeMoves = _req.query.include === 'full' || _req.query.includeMoves === '1';
     const [games, total, botStats] = await Promise.all([
-      getRecentGames(limit, page * limit, filter),
+      getRecentGames(limit, page * limit, filter, { includeMoves }),
       getGameCount(filter),
       getCachedBotPerformanceStats(),
     ]);

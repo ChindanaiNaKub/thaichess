@@ -27,6 +27,12 @@ import {
   updateStudyMeta,
   incrementStudyViews,
 } from '../database';
+import {
+  getCachedPublicStudies,
+  invalidatePublicStudiesCache,
+  PUBLIC_STUDIES_CACHE_CONTROL,
+  setCachedPublicStudies,
+} from '../publicStudiesCache';
 import type { AuthUser } from '../database';
 import {
   StudyChapterCreateSchema,
@@ -183,13 +189,23 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       return;
     }
 
-    const result = await listPublicStudies({
+    const listParams = {
       query: q,
       hot: hotFlag,
       authorId: author && author !== 'me' ? author : undefined,
       limit,
       offset,
-    });
+    };
+    const cached = getCachedPublicStudies(listParams);
+    if (cached) {
+      res.setHeader('Cache-Control', PUBLIC_STUDIES_CACHE_CONTROL);
+      res.json(cached);
+      return;
+    }
+
+    const result = await listPublicStudies(listParams);
+    setCachedPublicStudies(listParams, result);
+    res.setHeader('Cache-Control', PUBLIC_STUDIES_CACHE_CONTROL);
     res.json(result);
   }));
 
@@ -248,6 +264,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       topics: payload.topics,
       initialChapter,
     });
+    invalidatePublicStudiesCache();
     const details = await getStudyDetails(created.id, caller.id);
     res.status(201).json(details);
   }));
@@ -295,6 +312,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       res.status(409).json({ error: 'Study was updated by someone else.', revision: result.revision });
       return;
     }
+    invalidatePublicStudiesCache();
     const details = await getStudyDetails(req.params.id, caller.id);
     res.json(details);
   }));
@@ -314,6 +332,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       return;
     }
     await deleteStudy(req.params.id);
+    invalidatePublicStudiesCache();
     res.status(204).end();
   }));
 
@@ -367,6 +386,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       res.status(400).json({ error: 'A study can have at most 100 chapters.' });
       return;
     }
+    invalidatePublicStudiesCache();
     res.status(201).json({ chapter: result.chapter, revision: result.revision });
   }));
 
@@ -398,6 +418,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       res.status(400).json({ error: 'Chapter order must include every chapter exactly once.' });
       return;
     }
+    invalidatePublicStudiesCache();
     res.json({ revision: result.revision });
   }));
 
@@ -463,6 +484,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       res.status(409).json({ error: 'Study was updated by someone else.', revision: result.revision });
       return;
     }
+    invalidatePublicStudiesCache();
     res.json({ chapter: result.chapter, revision: result.revision });
   }));
 
@@ -489,6 +511,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       res.status(400).json({ error: 'A study must keep at least one chapter.' });
       return;
     }
+    invalidatePublicStudiesCache();
     res.json({ revision: result.revision });
   }));
 
@@ -552,6 +575,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       res.status(400).json({ error: 'A study can have at most 100 chapters.' });
       return;
     }
+    invalidatePublicStudiesCache();
     res.status(201).json({
       revision: importResult.revision,
       chapters: await listStudyChapters(req.params.id),
@@ -597,6 +621,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       res.status(404).json({ error: 'Study not found.' });
       return;
     }
+    invalidatePublicStudiesCache();
     res.json(result);
   }));
 
@@ -614,6 +639,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       res.status(404).json({ error: 'Study not found.' });
       return;
     }
+    invalidatePublicStudiesCache();
     res.json(result);
   }));
 
@@ -670,6 +696,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       res.status(400).json({ error: 'A study can have at most 30 members.' });
       return;
     }
+    invalidatePublicStudiesCache();
     res.status(201).json({ members: await listStudyMembers(req.params.id), revision: result.revision });
   }));
 
@@ -702,6 +729,7 @@ export function createStudiesRouter(deps: StudiesRouterDeps): Router {
       res.status(400).json({ error: 'The study owner cannot be removed.' });
       return;
     }
+    invalidatePublicStudiesCache();
     res.json({ members: await listStudyMembers(req.params.id), revision: result.revision });
   }));
 
