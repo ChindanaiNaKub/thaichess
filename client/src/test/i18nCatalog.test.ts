@@ -55,6 +55,19 @@ describe('i18n catalogs', () => {
     });
   });
 
+  it('keeps interpolation placeholders identical across locales', () => {
+    const extractPlaceholders = (value: string) =>
+      Array.from(value.matchAll(/\{(\w+)\}/g), (match) => match[1]).sort();
+    const mismatches = Object.keys(EN_TRANSLATIONS)
+      .filter((key) => key in TH_TRANSLATIONS)
+      .filter((key) => extractPlaceholders(EN_TRANSLATIONS[key] ?? '')
+        .join(',') !== extractPlaceholders(TH_TRANSLATIONS[key] ?? '').join(',')
+      )
+      .sort();
+
+    expect(mismatches).toEqual([]);
+  });
+
   it('uses Makruk-first Thai terms for key puzzle labels', () => {
     expect(TH_TRANSLATIONS['puzzle.streak_title']).toBe('สตรีคโจทย์');
     expect(TH_TRANSLATIONS['puzzle.source_tactical_motif']).toBe('รูปแท็กติก');
