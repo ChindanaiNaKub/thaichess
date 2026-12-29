@@ -9,6 +9,7 @@ import { connectSocket, socket } from '../lib/socket';
 import { useTranslation } from '../lib/i18n';
 import { usePublicLiveGames } from '../hooks/usePublicLiveGames';
 import { usePrefetchQueries } from '../hooks/usePrefetchQueries';
+import { scheduleIdlePrimaryNavPrefetch } from '../lib/routePrefetch';
 import type { PrivateGameColorPreference } from '@shared/types';
 import { HomePageView } from './HomePageView';
 import { REQUEST_PENDING_TIMEOUT_MS } from './quickPlayTimePresets';
@@ -155,6 +156,8 @@ export default function HomePage() {
       return () => clearTimeout(timeoutId);
     }
   }, [prefetchGames, prefetchLeaderboard]);
+
+  useEffect(() => scheduleIdlePrimaryNavPrefetch(), []);
 
   useEffect(() => {
     if (deferredContentReady || typeof window === 'undefined') return;

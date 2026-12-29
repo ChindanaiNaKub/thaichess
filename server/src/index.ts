@@ -228,8 +228,15 @@ app.use(express.static(clientDist, {
       return;
     }
 
+    const normalizedPath = filePath.replace(/\\/g, '/');
+    if (normalizedPath.includes('/fonts/') && normalizedPath.endsWith('.woff2')) {
+      // Font files live under stable public names, not content hashes, so skip
+      // `immutable` and keep a long cache that can still revalidate.
+      res.setHeader('Cache-Control', 'public, max-age=31536000');
+      return;
+    }
+
     if (/\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|js|wasm)$/.test(filePath)) {
-      const normalizedPath = filePath.replace(/\\/g, '/');
       if (normalizedPath.includes('/engines/')) {
         if (normalizedPath.endsWith('.wasm')) {
           // The WASM URL is requested with ?v=<package version>, so the bytes at

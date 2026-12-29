@@ -18,6 +18,10 @@ import './index.css';
 initializeGlobalErrorReporting();
 initializeClientPerfDebug();
 
+void preloadDetectedTranslations().catch(() => {
+  // Keep the app bootable even if a non-default catalog fails to load.
+});
+
 window.addEventListener('vite:preloadError', (event) => {
   const payload = (event as Event & { payload?: unknown }).payload;
   const error = payload instanceof Error ? payload : new Error('Failed to preload dynamically imported module');
@@ -74,9 +78,6 @@ function bootstrap() {
     });
   });
 
-  void preloadDetectedTranslations().catch(() => {
-    // Keep the app bootable even if a non-default catalog fails to load.
-  });
 }
 
 void bootstrap();
