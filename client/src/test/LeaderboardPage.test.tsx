@@ -60,15 +60,17 @@ describe('LeaderboardPage', () => {
             wins: 7,
             losses: 3,
             draws: 2,
+            provisional: false,
           },
           {
             id: 'bob',
             display_name: 'Bob',
             rating: 1480,
-            rated_games: 0,
-            wins: 0,
-            losses: 0,
+            rated_games: 2,
+            wins: 1,
+            losses: 1,
             draws: 0,
+            provisional: true,
           },
         ],
         total: 2,
@@ -97,6 +99,12 @@ describe('LeaderboardPage', () => {
     expect(within(aliceRow).getByText('7-3-2')).toBeInTheDocument();
     expect(within(aliceRow).getByText('58%')).toBeInTheDocument();
     expect(within(aliceRow).getByText('12 games • 7-3-2 • 58%')).toBeInTheDocument();
+    expect(within(aliceRow).queryByTitle('Provisional: fewer than 5 rated games')).not.toBeInTheDocument();
+
+    const bobRow = rows[2];
+    expect(within(bobRow).getByTitle('Provisional: fewer than 5 rated games')).toHaveTextContent('?');
+    expect(within(bobRow).getByRole('img', { name: 'Provisional: fewer than 5 rated games' })).toBeInTheDocument();
+    expect(screen.getByText('? marks provisional ratings with fewer than 5 rated games.')).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith('/api/leaderboard?limit=50&page=0');
     expect(screen.queryByRole('button', { name: 'Next page of leaderboard' })).not.toBeInTheDocument();
   });
@@ -117,6 +125,7 @@ describe('LeaderboardPage', () => {
                 wins: 12,
                 losses: 5,
                 draws: 3,
+                provisional: false,
               },
             ],
             total: 51,
@@ -138,6 +147,7 @@ describe('LeaderboardPage', () => {
               wins: 4,
               losses: 3,
               draws: 2,
+              provisional: false,
             },
           ],
           total: 51,

@@ -1504,6 +1504,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'leaderboard.eyebrow': 'Rated Ladder',
   'leaderboard.title': 'Leaderboard',
   'leaderboard.desc': 'Top rated players from finished rated quick-play games.',
+  'leaderboard.provisional_label': 'Provisional: fewer than {count} rated games',
+  'leaderboard.provisional_note': '? marks provisional ratings with fewer than {count} rated games.',
   'leaderboard.count': '{count} ranked player(s)',
   'leaderboard.empty': 'No rated players yet',
   'leaderboard.empty_desc': 'Finish a rated quick-play game to appear here.',

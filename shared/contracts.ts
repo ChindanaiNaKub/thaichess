@@ -31,6 +31,7 @@ export interface LeaderboardEntry {
   wins: number;
   losses: number;
   draws: number;
+  provisional: boolean;
 }
 
 export interface GuestCredentials {

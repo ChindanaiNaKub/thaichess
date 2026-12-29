@@ -1,5 +1,6 @@
 import type { Row } from '@libsql/client';
 import { USERNAME_CHANGE_COOLDOWN_SECONDS } from '../../../shared/authLimits';
+import { PROVISIONAL_RATED_GAMES } from '../../../shared/rating';
 import { logError, logInfo } from '../logger';
 import { db, executeWithTiming, type SqlExecutor, INITIAL_USER_RATING, withDatabaseWriteLock } from './connection';
 import { normalizeFairPlayStatus } from './fairPlay';
@@ -21,6 +22,7 @@ function getPublicDisplayName(username: string | null, email: string): string {
 
   return `${localPart.slice(0, 2)}***`;
 }
+
 
 function rowToAuthUser(row: Row): AuthUser {
   return {
@@ -56,15 +58,17 @@ function rowToAuthUser(row: Row): AuthUser {
 function rowToLeaderboardEntry(row: Row): LeaderboardEntry {
   const username = row.username === null || row.username === undefined ? null : String(row.username);
   const email = String(row.email ?? '');
+  const ratedGames = Number(row.rated_games ?? 0);
 
   return {
     id: String(row.id),
     display_name: getPublicDisplayName(username, email),
     rating: Number(row.rating ?? INITIAL_USER_RATING),
-    rated_games: Number(row.rated_games ?? 0),
+    rated_games: ratedGames,
     wins: Number(row.wins ?? 0),
     losses: Number(row.losses ?? 0),
     draws: Number(row.draws ?? 0),
+    provisional: ratedGames < PROVISIONAL_RATED_GAMES,
   };
 }
 
@@ -85,10 +89,12 @@ export async function getLeaderboard(limit: number = 50, offset: number = 0): Pr
         SELECT id, username, email, rating, rated_games, wins, losses, draws
         FROM users
         WHERE rated_games > 0 AND fair_play_status != 'restricted'
-        ORDER BY rating DESC, rated_games DESC, wins DESC, draws DESC, updated_at ASC
+        ORDER BY
+          CASE WHEN rated_games >= ? THEN 0 ELSE 1 END ASC,
+          rating DESC, rated_games DESC, wins DESC, draws DESC, updated_at ASC
         LIMIT ? OFFSET ?
       `,
-      args: [limit, offset],
+      args: [PROVISIONAL_RATED_GAMES, limit, offset],
     });
 
     return result.rows.map(rowToLeaderboardEntry);
