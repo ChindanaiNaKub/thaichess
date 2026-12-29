@@ -90,6 +90,7 @@ function MobileMenuSection({
                 <div className="grid gap-1 border-t border-border bg-surface-alt p-2">
                   {mobileNavItem('puzzles', routes.puzzleRandom, t('nav.puzzles_random'))}
                   {mobileNavItem('puzzles', routes.puzzleStreak, t('nav.puzzles_streak'))}
+                  {mobileNavItem('puzzles', routes.coordinateTraining, t('nav.coordinate'))}
                   {mobileNavItem('watch', routes.watch, t('nav.watch'))}
                   {mobileNavItem('tools', editorPath, t('nav.tools_editor'))}
                   {mobileNavItem('tools', routes.analysisRoot, t('nav.tools_analysis'))}
@@ -263,6 +264,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                       {dropdownMenuItem('practice', routes.puzzles, t('nav.puzzles_practice'))}
                       {dropdownMenuItem('random', routes.puzzleRandom, t('nav.puzzles_random'))}
                       {dropdownMenuItem('streak', routes.puzzleStreak, t('nav.puzzles_streak'))}
+                      {dropdownMenuItem('coordinate', routes.coordinateTraining, t('nav.coordinate'))}
                     </div>
                   </div>
                 )}
