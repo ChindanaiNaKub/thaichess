@@ -522,11 +522,14 @@ function usePuzzlePlayerScreen() {
         <div className="mx-auto flex h-full min-h-0 w-full max-w-[1280px] flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-stretch">
           <div className="flex min-h-0 flex-col items-center justify-center gap-3 lg:overflow-hidden">
             {activeGameState && (
-              <div className="relative flex min-h-0 min-w-0 max-w-full items-center justify-center">
+              <div
+                data-testid="puzzle-board-frame"
+                className="relative w-full lg:w-[min(100%,calc(100dvh-9.5rem))]"
+              >
                 <BoardErrorBoundary onRetry={handleRetry}>
                   <Board
                     board={activeGameState.board}
-                    className="max-w-full lg:h-full lg:w-auto lg:max-h-[calc(100dvh-9.5rem)]"
+                    className="mx-auto w-full"
                     playerColor={puzzle.sideToMove}
                     isMyTurn={status === 'playing' && !isReviewingPosition && activeGameState.turn === puzzle.sideToMove}
                     legalMoves={legalMoves}

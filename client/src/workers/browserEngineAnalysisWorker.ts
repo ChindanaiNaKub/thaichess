@@ -1,4 +1,5 @@
 import {
+  normalizeBrowserAnalysisPerspective,
   parseBrowserEngineAnalysisLines,
   type BrowserPositionAnalysisErrorMessage,
   type WorkerIncomingMessage,
@@ -37,7 +38,7 @@ function runEngineSearch(position: string, movetimeMs: number): Promise<Position
 
       clearTimeout(timeout);
       engineWorker!.onmessage = previousHandler;
-      resolve(parseBrowserEngineAnalysisLines(lines));
+      resolve(normalizeBrowserAnalysisPerspective(parseBrowserEngineAnalysisLines(lines), position));
     };
 
     postEngine('ucinewgame');

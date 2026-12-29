@@ -982,6 +982,15 @@ describe('Puzzle surfaces', () => {
     expect(screen.getByText('More in this theme')).toBeInTheDocument();
   });
 
+  it('sizes the lesson player board inside a width-constrained frame', () => {
+    renderLessonPlayer();
+
+    const boardFrame = screen.getByTestId('puzzle-board-frame');
+    expect(boardFrame.className).toContain('w-full');
+    expect(boardFrame.className).toContain('relative');
+    expect(screen.getByTestId('board')).toBeInTheDocument();
+  });
+
   it('hides lesson details until the puzzle is solved, then shows the editorial coach', async () => {
     renderLessonPlayer();
 

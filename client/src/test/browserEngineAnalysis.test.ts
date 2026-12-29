@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseBrowserEngineAnalysisLines } from '../lib/browserEngineAnalysis';
+import { normalizeBrowserAnalysisPerspective, parseBrowserEngineAnalysisLines } from '../lib/browserEngineAnalysis';
 
 describe('browser engine analysis', () => {
   it('parses score, pv, stats, and best move from Fairy-Stockfish output', () => {
@@ -41,5 +41,18 @@ describe('browser engine analysis', () => {
       depth: 4,
       nodes: 300,
     });
+  });
+
+  it('normalizes side-to-move scores to White perspective', () => {
+    const parsed = parseBrowserEngineAnalysisLines([
+      'info depth 6 score cp 120 nodes 900 pv a1a2',
+      'bestmove a1a2',
+    ]);
+
+    expect(normalizeBrowserAnalysisPerspective(parsed, '4k3/8/8/8/8/8/8/4K3 w - - 0 1').evaluation).toBe(120);
+    expect(normalizeBrowserAnalysisPerspective(parsed, '4k3/8/8/8/8/8/8/4K3 b - - 0 1').evaluation).toBe(-120);
+
+    const mateResult = normalizeBrowserAnalysisPerspective({ ...parsed, evaluation: 0, mate: 3 }, '4k3/8/8/8/8/8/8/4K3 b - - 0 1');
+    expect(mateResult.mate).toBe(-3);
   });
 });
