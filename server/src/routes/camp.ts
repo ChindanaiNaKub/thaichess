@@ -70,6 +70,7 @@ import {
 } from '../../../shared/campTraining';
 import { logError } from '../logger';
 import type { PieceColor } from '../../../shared/types';
+import { asyncRoute } from './asyncRoute';
 
 export interface CampRouterDeps {
   requireTrustedWriteOriginMiddleware?: RequestHandler;
@@ -324,7 +325,7 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
   const writeMiddleware = deps.requireTrustedWriteOriginMiddleware ?? ((_req, _res, next) => next());
   const boutsInFlight = new Set<string>();
 
-  router.get('/api/camp', async (req, res) => {
+  router.get('/api/camp', asyncRoute(async (req, res) => {
     const player = await getAuthenticatedPlayer(req);
     const ownerKey = player ? ownerKeyFor(player) : null;
     if (!ownerKey) {
@@ -358,9 +359,9 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
       logError('camp_load_failed', error, { ownerKey });
       res.status(500).json({ error: 'Failed to load camp' });
     }
-  });
+  }));
 
-  router.post('/api/camp', writeMiddleware, async (req, res) => {
+  router.post('/api/camp', writeMiddleware, asyncRoute(async (req, res) => {
     const player = await getAuthenticatedPlayer(req);
     const ownerKey = player ? ownerKeyFor(player) : null;
     if (!ownerKey) {
@@ -409,9 +410,9 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
       logError('camp_save_failed', error, { ownerKey });
       res.status(500).json({ error: 'Failed to save camp' });
     }
-  });
+  }));
 
-  router.get('/api/camp/profile/:campId', async (req, res) => {
+  router.get('/api/camp/profile/:campId', asyncRoute(async (req, res) => {
     try {
       const camp = await getCampById(req.params.campId);
       if (!camp) {
@@ -424,9 +425,9 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
       logError('camp_profile_failed', error, { campId: req.params.campId });
       res.status(500).json({ error: 'Failed to load camp profile' });
     }
-  });
+  }));
 
-  router.post('/api/camp/bout', writeMiddleware, async (req, res) => {
+  router.post('/api/camp/bout', writeMiddleware, asyncRoute(async (req, res) => {
     const player = await getAuthenticatedPlayer(req);
     const ownerKey = player ? ownerKeyFor(player) : null;
     if (!ownerKey) {
@@ -552,9 +553,9 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
     } finally {
       boutsInFlight.delete(camp.id);
     }
-  });
+  }));
 
-  router.post('/api/camp/league/:fixtureId/play', writeMiddleware, async (req, res) => {
+  router.post('/api/camp/league/:fixtureId/play', writeMiddleware, asyncRoute(async (req, res) => {
     const player = await getAuthenticatedPlayer(req);
     const ownerKey = player ? ownerKeyFor(player) : null;
     if (!ownerKey) {
@@ -714,9 +715,9 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
     } finally {
       boutsInFlight.delete(camp.id);
     }
-  });
+  }));
 
-  router.post('/api/camp/league/:fixtureId/back', writeMiddleware, async (req, res) => {
+  router.post('/api/camp/league/:fixtureId/back', writeMiddleware, asyncRoute(async (req, res) => {
     const player = await getAuthenticatedPlayer(req);
     const ownerKey = player ? ownerKeyFor(player) : null;
     if (!ownerKey) {
@@ -795,9 +796,9 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
       logError('camp_fixture_back_failed', error, { ownerKey, campId: camp.id, fixtureId });
       res.status(500).json({ error: 'The fixture backing could not be saved' });
     }
-  });
+  }));
 
-  router.post('/api/camp/specialization', writeMiddleware, async (req, res) => {
+  router.post('/api/camp/specialization', writeMiddleware, asyncRoute(async (req, res) => {
     const player = await getAuthenticatedPlayer(req);
     const ownerKey = player ? ownerKeyFor(player) : null;
     if (!ownerKey) {
@@ -832,9 +833,9 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
       logError('camp_specialization_failed', error, { ownerKey });
       res.status(500).json({ error: 'Failed to save specialization' });
     }
-  });
+  }));
 
-  router.post('/api/camp/daily-bout', writeMiddleware, async (req, res) => {
+  router.post('/api/camp/daily-bout', writeMiddleware, asyncRoute(async (req, res) => {
     const player = await getAuthenticatedPlayer(req);
     const ownerKey = player ? ownerKeyFor(player) : null;
     if (!ownerKey) {
@@ -964,9 +965,9 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
       logError('camp_daily_bout_failed', error, { ownerKey });
       res.status(500).json({ error: 'The daily bout could not be simulated' });
     }
-  });
+  }));
 
-  router.get('/api/camp/featured', async (_req, res) => {
+  router.get('/api/camp/featured', asyncRoute(async (_req, res) => {
     try {
       const bouts = await listFeaturedCampBouts(4);
       res.json({
@@ -979,7 +980,7 @@ export function createCampRouter(deps: CampRouterDeps = {}) {
       logError('camp_featured_failed', error);
       res.status(500).json({ error: 'Failed to load featured bouts' });
     }
-  });
+  }));
 
   return router;
 }

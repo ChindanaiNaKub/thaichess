@@ -191,6 +191,10 @@ export function HomeFriendPanel({
               value={joinId}
               onChange={(e) => setJoinId(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleJoinGame()}
+              aria-label={t('home.join_title')}
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="go"
               placeholder={t('home.join_placeholder')}
               className="min-h-10 flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-bright"
               autoFocus

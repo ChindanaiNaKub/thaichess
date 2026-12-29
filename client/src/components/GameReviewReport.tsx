@@ -1080,7 +1080,7 @@ function ReviewLoading({ progress }: { progress: AnalysisProgress | null }) {
       />
       <div className="relative flex items-center gap-3.5">
         <span className="relative flex h-11 w-11 shrink-0 items-center justify-center">
-          <svg viewBox="0 0 44 44" className="absolute inset-0 h-full w-full animate-spin text-gold/65">
+          <svg aria-hidden="true" viewBox="0 0 44 44" className="absolute inset-0 h-full w-full animate-spin text-gold/65">
             <circle
               cx="22"
               cy="22"

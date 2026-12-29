@@ -9,6 +9,7 @@ import {
   listFriendStreaksForUser,
 } from '../database';
 import { requireUser } from './authGuards';
+import { asyncRoute } from './asyncRoute';
 
 export interface FriendStreaksRouterDeps {
   requireTrustedWriteOriginMiddleware: RequestHandler;
@@ -28,7 +29,7 @@ export function createFriendStreaksRouter(deps: FriendStreaksRouterDeps): Router
   const { requireTrustedWriteOriginMiddleware } = deps;
   const router = Router();
 
-  router.get('/api/friend-streaks', async (req, res) => {
+  router.get('/api/friend-streaks', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -51,9 +52,9 @@ export function createFriendStreaksRouter(deps: FriendStreaksRouterDeps): Router
       .map(streak => ({ code: streak.inviteCode, createdAt: streak.createdAt }));
 
     res.json({ day, active, pending });
-  });
+  }));
 
-  router.post('/api/friend-streaks/invite', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/friend-streaks/invite', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -75,9 +76,9 @@ export function createFriendStreaksRouter(deps: FriendStreaksRouterDeps): Router
       return;
     }
     res.json({ code: record.inviteCode });
-  });
+  }));
 
-  router.get('/api/friend-streaks/invite/:code', async (req, res) => {
+  router.get('/api/friend-streaks/invite/:code', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -93,9 +94,9 @@ export function createFriendStreaksRouter(deps: FriendStreaksRouterDeps): Router
       pending: invite.partnerUserId === null,
       isOwnInvite: invite.creatorUserId === user.id,
     });
-  });
+  }));
 
-  router.post('/api/friend-streaks/accept', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/friend-streaks/accept', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -127,7 +128,7 @@ export function createFriendStreaksRouter(deps: FriendStreaksRouterDeps): Router
         ...summarizeFriendStreak(record, day),
       },
     });
-  });
+  }));
 
   return router;
 }

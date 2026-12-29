@@ -70,7 +70,8 @@ export function downloadShareCardBlob(blob: Blob, filename: string) {
     link.download = filename;
     link.click();
   } finally {
-    URL.revokeObjectURL(url);
+    // Revoking synchronously can cancel the download in some browsers.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }
 

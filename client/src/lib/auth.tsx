@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { maybeCaptureSignup } from './analytics';
 import { authClient } from './authClient';
 import { scheduleOnUserIntent } from './defer';
+import { readSessionStorage, removeSessionStorage, writeSessionStorage } from './safeStorage';
 
 import type { AuthUser as SharedAuthUser } from '@shared/contracts';
 
@@ -63,13 +64,13 @@ async function readJsonOrThrow(response: Response) {
 function readCachedUser(): AuthUser | null {
   if (typeof window === 'undefined') return null;
 
-  const raw = window.sessionStorage.getItem(AUTH_CACHE_KEY);
+  const raw = readSessionStorage(AUTH_CACHE_KEY);
   if (!raw) return null;
 
   try {
     return JSON.parse(raw) as AuthUser;
   } catch {
-    window.sessionStorage.removeItem(AUTH_CACHE_KEY);
+    removeSessionStorage(AUTH_CACHE_KEY);
     return null;
   }
 }
@@ -78,11 +79,11 @@ function writeCachedUser(user: AuthUser | null) {
   if (typeof window === 'undefined') return;
 
   if (user) {
-    window.sessionStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(user));
+    writeSessionStorage(AUTH_CACHE_KEY, JSON.stringify(user));
     return;
   }
 
-  window.sessionStorage.removeItem(AUTH_CACHE_KEY);
+  removeSessionStorage(AUTH_CACHE_KEY);
 }
 
 function shouldDeferInitialAuthRefresh() {

@@ -31,6 +31,14 @@ describe('getCanonicalRedirectUrl', () => {
       originalUrl: '/assets/piece.svg',
     })).toBeNull();
   });
+
+  it('ignores malformed host headers instead of throwing', () => {
+    expect(getCanonicalRedirectUrl({
+      host: 'bad host',
+      protocol: 'http',
+      originalUrl: '/quick-play',
+    })).toBeNull();
+  });
 });
 
 describe('getLegacyRedirectPath', () => {

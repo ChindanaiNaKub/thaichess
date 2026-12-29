@@ -11,6 +11,7 @@ import { betterAuthHandler } from '../betterAuth';
 import { logError } from '../logger';
 import { UpdateProfileSchema } from '../../../shared/validation';
 import { requireUser } from './authGuards';
+import { asyncRoute } from './asyncRoute';
 
 const AVATAR_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 type AvatarMimeType = typeof AVATAR_MIME_TYPES[number];
@@ -74,7 +75,7 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
   const { requireTrustedWriteOriginMiddleware } = deps;
   const router = Router();
 
-  router.get('/api/auth/me', async (req, res) => {
+  router.get('/api/auth/me', asyncRoute(async (req, res) => {
     const user = await getAuthenticatedUser(req);
     if (!user) {
       clearSessionCookie(res);
@@ -83,18 +84,18 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
     }
 
     res.json({ user });
-  });
+  }));
 
   router.post('/api/auth/guest', (_req, res) => {
     res.json(createGuestCredentials());
   });
 
-  router.post('/api/auth/logout', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/auth/logout', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     await logoutRequest(req, res);
     res.json({ ok: true });
-  });
+  }));
 
-  router.patch('/api/auth/profile', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.patch('/api/auth/profile', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -146,9 +147,9 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
     }
 
     res.json({ ok: true, user: updated });
-  });
+  }));
 
-  router.put('/api/auth/avatar', requireTrustedWriteOriginMiddleware, handleAvatarBodyErrors, async (req, res) => {
+  router.put('/api/auth/avatar', requireTrustedWriteOriginMiddleware, handleAvatarBodyErrors, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -171,9 +172,9 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
     }
 
     res.json({ ok: true, user: updated });
-  });
+  }));
 
-  router.delete('/api/auth/avatar', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.delete('/api/auth/avatar', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -184,9 +185,9 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
     }
 
     res.json({ ok: true, user: updated });
-  });
+  }));
 
-  router.get('/api/avatars/:userId', async (req, res) => {
+  router.get('/api/avatars/:userId', asyncRoute(async (req, res) => {
     const userId = req.params.userId;
     if (!userId) {
       res.status(404).json({ error: 'Avatar not found.' });
@@ -218,9 +219,9 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
     res.setHeader('Cache-Control', 'public, max-age=300');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.send(buffer);
-  });
+  }));
 
-  router.delete('/api/auth/user', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.delete('/api/auth/user', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -241,7 +242,7 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
       logError('delete_user_failed', error, { userId: user.id });
       res.status(500).json({ error: 'Failed to delete account' });
     }
-  });
+  }));
 
   router.all('/api/auth/*', betterAuthHandler);
 

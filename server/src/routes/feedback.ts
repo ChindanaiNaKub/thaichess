@@ -10,6 +10,8 @@ import { getAuthenticatedUser } from '../auth';
 import { logInfo } from '../logger';
 import { FairPlayCaseActionSchema, SubmitFeedbackSchema } from '../../../shared/validation';
 import { requireAdminWithMfa } from './authGuards';
+import { normalizeLimitParam, normalizePageParam } from '../pagination';
+import { asyncRoute } from './asyncRoute';
 
 export interface FeedbackRouterDeps {
   requireTrustedWriteOriginMiddleware: RequestHandler;
@@ -25,21 +27,22 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
     message: { error: 'Too many feedback submissions. Please try again later.' },
   });
 
-  router.get('/api/feedback', async (req, res) => {
+  router.get('/api/feedback', asyncRoute(async (req, res) => {
     const admin = await requireAdminWithMfa(req, res);
     if (!admin) return;
 
-    const page = parseInt(req.query.page as string) || 0;
-    const limit = Math.min(parseInt(req.query.limit as string) || 20, 50);
-    const type = (req.query.type as string) || undefined;
+    const page = normalizePageParam(req.query.page);
+    const limit = normalizeLimitParam(req.query.limit);
+    const rawType = typeof req.query.type === 'string' ? req.query.type : undefined;
+    const type = rawType === 'bug' || rawType === 'feature' || rawType === 'other' ? rawType : undefined;
     const [feedback, total] = await Promise.all([
       getFeedbackForAdmin(limit, page * limit, type),
       getFeedbackCount(type),
     ]);
     res.json({ feedback, total, page, limit });
-  });
+  }));
 
-  router.post('/api/feedback', feedbackLimiter, async (req, res) => {
+  router.post('/api/feedback', feedbackLimiter, asyncRoute(async (req, res) => {
     const parseResult = SubmitFeedbackSchema.safeParse(req.body);
     if (!parseResult.success) {
       const flattened = parseResult.error.flatten();
@@ -64,9 +67,9 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
     logInfo('feedback_received', { feedback });
     await saveFeedback(feedback);
     res.json({ ok: true });
-  });
+  }));
 
-  router.delete('/api/feedback/:id', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.delete('/api/feedback/:id', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const admin = await requireAdminWithMfa(req, res);
     if (!admin) return;
 
@@ -94,7 +97,7 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
     }
 
     res.json({ ok: true });
-  });
+  }));
 
   return router;
 }

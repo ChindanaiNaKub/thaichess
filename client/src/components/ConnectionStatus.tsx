@@ -46,8 +46,6 @@ export default function ConnectionStatus() {
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
       socket.io.off('reconnect_attempt', onReconnectAttempt);
-      socket.off('disconnect', onDisconnect);
-      socket.io.off('reconnect_attempt', onReconnectAttempt);
     };
   }, []);
 
@@ -58,6 +56,7 @@ export default function ConnectionStatus() {
       <div
         data-testid="connection-status-banner"
         data-status="connected"
+        role="status"
         className={`${bannerBaseClass} border-success/30 bg-success/15 text-success animate-fadeIn`}
       >
         {t('conn.connected')}
@@ -70,6 +69,7 @@ export default function ConnectionStatus() {
       <div
         data-testid="connection-status-banner"
         data-status="connecting"
+        role="status"
         className={`${bannerBaseClass} flex items-center justify-center gap-2 border-primary/25 bg-primary/15 text-primary-light`}
       >
         <div className="h-3 w-3 animate-spin rounded-full border-2 border-primary-light border-t-transparent" />

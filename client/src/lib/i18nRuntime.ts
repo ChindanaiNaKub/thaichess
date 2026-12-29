@@ -1,4 +1,5 @@
 export type Language = 'en' | 'th';
+import { readLocalStorage } from './safeStorage';
 type TranslationCatalog = Record<string, string>;
 
 export const BOOTSTRAP_TRANSLATIONS: TranslationCatalog = {
@@ -335,7 +336,7 @@ export const shouldEagerlyLoadEnglish = import.meta.env.MODE === 'test';
 export function detectLanguage(): Language {
   if (typeof window === 'undefined') return 'th';
 
-  const saved = localStorage.getItem('thaichess-lang');
+  const saved = readLocalStorage('thaichess-lang');
   if (saved === 'th' || saved === 'en') return saved;
 
   // Thai-primary site. First visits stay Thai so Googlebot sees the same

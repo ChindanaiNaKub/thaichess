@@ -9,6 +9,7 @@ import { deserializeAnalysisPosition } from '../../../shared/engineAdapter';
 import type { Move } from '../../../shared/types';
 import { AnalyzeGameSchema, AnalyzePositionSchema, BotMoveSchema } from '../../../shared/validation';
 import { requireUser } from './authGuards';
+import { asyncRoute } from './asyncRoute';
 
 export interface AnalysisRouterDeps {
   gameManager: GameManager;
@@ -67,7 +68,7 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
     ?? ((_req, _res, next) => next());
   const router = Router();
 
-  router.post('/api/analysis/game', analysisLimiter, gameReviewLimiter, async (req, res) => {
+  router.post('/api/analysis/game', analysisLimiter, gameReviewLimiter, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
     if (await enforceAnalysisFairPlayPolicy(gameManager, req, res, user)) return;
@@ -91,9 +92,9 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
       });
       res.status(503).json({ error: 'Analysis failed. Please try again later.' });
     }
-  });
+  }));
 
-  router.post('/api/analysis/game/stream', analysisLimiter, gameReviewLimiter, async (req, res) => {
+  router.post('/api/analysis/game/stream', analysisLimiter, gameReviewLimiter, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
     if (await enforceAnalysisFairPlayPolicy(gameManager, req, res, user)) return;
@@ -141,9 +142,9 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
       });
       res.end();
     }
-  });
+  }));
 
-  router.post('/api/analysis/position', analysisLimiter, positionAnalysisLimiter, async (req, res) => {
+  router.post('/api/analysis/position', analysisLimiter, positionAnalysisLimiter, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
     if (await enforceAnalysisFairPlayPolicy(gameManager, req, res, user)) return;
@@ -173,9 +174,9 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
     }, multipv);
 
     res.json(analysis);
-  });
+  }));
 
-  router.post('/api/bot/move', requireTrustedWriteOriginMiddleware, botMoveLimiter, async (req, res) => {
+  router.post('/api/bot/move', requireTrustedWriteOriginMiddleware, botMoveLimiter, asyncRoute(async (req, res) => {
     const player = await getAuthenticatedPlayer(req);
     if (!player) {
       res.status(401).json({ error: 'Sign in or start a guest session before requesting a bot move.' });
@@ -209,7 +210,7 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
         error: error instanceof Error ? error.message : 'Bot engine is unavailable.',
       });
     }
-  });
+  }));
 
   return router;
 }

@@ -675,6 +675,9 @@ function useAccountPageScreen() {
                       <span className="ui-label">{t('account.username')}</span>
                       <input
                         type="text"
+                        name="username"
+                        autoComplete="username"
+                        spellCheck={false}
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         placeholder={t('account.username_placeholder')}

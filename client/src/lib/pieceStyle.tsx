@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { readLocalStorage, removeLocalStorage, writeLocalStorage } from './safeStorage';
 import {
   BOARD_THEMES,
   DEFAULT_BOARD_THEME_ID,
@@ -128,7 +129,7 @@ const FALLBACK_APPEARANCE: BoardAppearanceContextValue = {
 function readStorage(key: string): string | null {
   if (typeof window === 'undefined') return null;
   try {
-    return window.localStorage.getItem(key);
+    return readLocalStorage(key);
   } catch {
     return null;
   }
@@ -292,33 +293,33 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   const [backdropImageOpacity, setBackdropImageOpacityState] = useState<number>(() => getInitialSiteSettings().backdropImageOpacity);
 
   useEffect(() => {
-    window.localStorage.setItem(PIECE_STORAGE_KEY, pieceThemeId);
-    window.localStorage.removeItem(LEGACY_PIECE_STORAGE_KEY);
+    writeLocalStorage(PIECE_STORAGE_KEY, pieceThemeId);
+    removeLocalStorage(LEGACY_PIECE_STORAGE_KEY);
   }, [pieceThemeId]);
 
   useEffect(() => {
-    window.localStorage.setItem(BOARD_STORAGE_KEY, boardThemeId);
+    writeLocalStorage(BOARD_STORAGE_KEY, boardThemeId);
   }, [boardThemeId]);
 
   useEffect(() => {
-    window.localStorage.setItem(CUSTOM_BOARD_STORAGE_KEY, JSON.stringify(customBoardColors));
+    writeLocalStorage(CUSTOM_BOARD_STORAGE_KEY, JSON.stringify(customBoardColors));
   }, [customBoardColors]);
 
   useEffect(() => {
-    window.localStorage.setItem(CUSTOM_PIECE_STORAGE_KEY, JSON.stringify(customPieceColors));
+    writeLocalStorage(CUSTOM_PIECE_STORAGE_KEY, JSON.stringify(customPieceColors));
   }, [customPieceColors]);
 
   useEffect(() => {
-    window.localStorage.setItem(COORDINATES_STORAGE_KEY, String(showCoordinates));
+    writeLocalStorage(COORDINATES_STORAGE_KEY, String(showCoordinates));
   }, [showCoordinates]);
 
   useEffect(() => {
-    window.localStorage.setItem(PIECE_SCALE_STORAGE_KEY, String(pieceScale));
+    writeLocalStorage(PIECE_SCALE_STORAGE_KEY, String(pieceScale));
   }, [pieceScale]);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(
+      writeLocalStorage(
         SITE_THEME_STORAGE_KEY,
         JSON.stringify({ id: siteThemeId, customColor: customSiteColor, backdropEffect, backdropImage, backdropImageOpacity }),
       );

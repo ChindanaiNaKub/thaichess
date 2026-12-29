@@ -7,7 +7,10 @@ export function getSiteUrl(req?: express.Request): string {
   }
 
   if (req) {
-    return `${req.protocol}://${req.get('host')}`;
+    const host = req.get('host');
+    if (host) {
+      return `${req.protocol}://${host}`;
+    }
   }
 
   return 'https://thaichess.dev';

@@ -27,11 +27,10 @@ export function writeRandomPuzzleHistory(history: number[]): void {
 }
 
 export function rememberRandomPuzzleVisit(puzzleId: number, maxHistory: number): void {
+  if (!Number.isFinite(maxHistory) || maxHistory <= 0) return;
   const history = readRandomPuzzleHistory();
-  const nextHistory = history.includes(puzzleId)
-    ? history.slice(-maxHistory)
-    : [...history, puzzleId].slice(-maxHistory);
-  writeRandomPuzzleHistory(nextHistory);
+  const withoutCurrent = history.filter((id) => id !== puzzleId);
+  writeRandomPuzzleHistory([...withoutCurrent, puzzleId].slice(-Math.floor(maxHistory)));
 }
 
 export function pickRandomPuzzleId(

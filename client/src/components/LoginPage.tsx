@@ -8,7 +8,7 @@ import { routes } from '../lib/routes';
 // Google Icon Component
 function GoogleIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
       <path
         fill="#4285F4"
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -32,7 +32,7 @@ function GoogleIcon({ className }: { className?: string }) {
 // Loading Spinner Component
 function LoadingSpinner({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle
         cx="12"
         cy="12"
@@ -268,10 +268,13 @@ export default function LoginPage() {
                   <form onSubmit={handleEmailSubmit} className="space-y-4">
                     <input
                       type="email"
+                      name="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       autoComplete="email"
+                      inputMode="email"
+                      spellCheck={false}
                       placeholder={t('auth.email_placeholder')}
                       className="ui-input"
                     />
@@ -295,6 +298,7 @@ export default function LoginPage() {
                       onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       required
                       inputMode="numeric"
+                      autoComplete="one-time-code"
                       pattern="\d{6}"
                       placeholder={t('auth.code_placeholder')}
                       className="ui-input text-center font-mono text-lg tracking-[0.3em] placeholder:font-sans placeholder:text-sm placeholder:tracking-normal"

@@ -2,11 +2,12 @@ import { Router } from 'express';
 import { evaluateAwards } from '../../../shared/awards';
 import { getAwardStats } from '../database';
 import { requireUser } from './authGuards';
+import { asyncRoute } from './asyncRoute';
 
 export function createAwardsRouter(): Router {
   const router = Router();
 
-  router.get('/api/awards', async (req, res) => {
+  router.get('/api/awards', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -17,7 +18,7 @@ export function createAwardsRouter(): Router {
     }
 
     res.json({ stats, awards: evaluateAwards(stats) });
-  });
+  }));
 
   return router;
 }

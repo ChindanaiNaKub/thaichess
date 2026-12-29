@@ -25,19 +25,21 @@ import { MoveSchema, TimeControlSchema } from './types';
 
 export const RequestCodeSchema = z.object({
   email: z.string()
-    .email('Invalid email format')
+    .trim()
+    .toLowerCase()
     .min(1, 'Email is required')
     .max(254, 'Email too long')
-    .transform((email) => email.trim().toLowerCase()),
+    .email('Invalid email format'),
 });
 export type RequestCodePayload = z.infer<typeof RequestCodeSchema>;
 
 export const VerifyCodeSchema = z.object({
   email: z.string()
-    .email('Invalid email format')
+    .trim()
+    .toLowerCase()
     .min(1, 'Email is required')
     .max(254, 'Email too long')
-    .transform((email) => email.trim().toLowerCase()),
+    .email('Invalid email format'),
   code: z.string()
     .length(6, 'Code must be 6 digits')
     .regex(/^\d{6}$/, 'Code must be 6 digits'),
@@ -46,10 +48,10 @@ export type VerifyCodePayload = z.infer<typeof VerifyCodeSchema>;
 
 export const UpdateProfileSchema = z.object({
   username: z.string()
+    .trim()
     .min(3, 'Username must be at least 3 characters')
     .max(20, 'Username must be at most 20 characters')
-    .regex(/^[A-Za-z0-9_]+$/, 'Username can only contain letters, numbers, and underscores')
-    .transform((username) => username.trim()),
+    .regex(/^[A-Za-z0-9_]+$/, 'Username can only contain letters, numbers, and underscores'),
 });
 export type UpdateProfilePayload = z.infer<typeof UpdateProfileSchema>;
 
@@ -60,9 +62,9 @@ export type UpdateProfilePayload = z.infer<typeof UpdateProfileSchema>;
 export const SubmitFeedbackSchema = z.object({
   type: z.enum(['bug', 'feature', 'other']).default('bug'),
   message: z.string()
+    .trim()
     .min(1, 'Message is required')
-    .max(2000, 'Message too long (max 2000 characters)')
-    .transform((msg) => msg.trim()),
+    .max(2000, 'Message too long (max 2000 characters)'),
   page: z.string().max(500).optional().default('unknown'),
   userAgent: z.string().max(500).optional(),
 });

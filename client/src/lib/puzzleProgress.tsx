@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { captureProductEvent } from './analytics';
 import { useAuth } from './auth';
 import { qualifyDailyActivity } from './dailyStreak';
+import { readLocalStorage, removeLocalStorage, writeLocalStorage } from './safeStorage';
 import {
   getPuzzleProgressSummary,
   normalizePuzzleProgressRecords,
@@ -60,7 +61,7 @@ function getCompletedPuzzleIds(records: PuzzleProgressRecord[]): number[] {
 }
 
 function readStoredPuzzleIds(key: string): number[] {
-  const raw = localStorage.getItem(key);
+  const raw = readLocalStorage(key);
   if (!raw) return [];
 
   try {
@@ -71,7 +72,7 @@ function readStoredPuzzleIds(key: string): number[] {
 }
 
 function readStoredPuzzleProgressRecords(key: string): PuzzleProgressRecord[] {
-  const raw = localStorage.getItem(key);
+  const raw = readLocalStorage(key);
   if (!raw) return [];
 
   try {
@@ -82,17 +83,17 @@ function readStoredPuzzleProgressRecords(key: string): PuzzleProgressRecord[] {
 }
 
 function writeGuestPuzzleProgressRecords(records: PuzzleProgressRecord[]): void {
-  localStorage.setItem(
+  writeLocalStorage(
     GUEST_PUZZLE_PROGRESS_KEY,
     JSON.stringify(normalizePuzzleProgressRecords(records)),
   );
 }
 
 function clearGuestPuzzleProgressRecords(): void {
-  localStorage.removeItem(GUEST_PUZZLE_PROGRESS_KEY);
-  localStorage.removeItem(LEGACY_GUEST_PUZZLE_PROGRESS_KEY);
-  localStorage.removeItem(GUEST_COMPLETED_PUZZLES_KEY);
-  localStorage.removeItem(LEGACY_COMPLETED_PUZZLES_KEY);
+  removeLocalStorage(GUEST_PUZZLE_PROGRESS_KEY);
+  removeLocalStorage(LEGACY_GUEST_PUZZLE_PROGRESS_KEY);
+  removeLocalStorage(GUEST_COMPLETED_PUZZLES_KEY);
+  removeLocalStorage(LEGACY_COMPLETED_PUZZLES_KEY);
 }
 
 function readGuestPuzzleProgressRecords(): PuzzleProgressRecord[] {
@@ -101,7 +102,7 @@ function readGuestPuzzleProgressRecords(): PuzzleProgressRecord[] {
     const legacyRecords = readStoredPuzzleProgressRecords(LEGACY_GUEST_PUZZLE_PROGRESS_KEY);
     if (legacyRecords.length) {
       writeGuestPuzzleProgressRecords(legacyRecords);
-      localStorage.removeItem(LEGACY_GUEST_PUZZLE_PROGRESS_KEY);
+      removeLocalStorage(LEGACY_GUEST_PUZZLE_PROGRESS_KEY);
       guestRecords = legacyRecords;
     }
   }
@@ -128,8 +129,8 @@ function readGuestPuzzleProgressRecords(): PuzzleProgressRecord[] {
   );
 
   writeGuestPuzzleProgressRecords(mergedRecords);
-  localStorage.removeItem(GUEST_COMPLETED_PUZZLES_KEY);
-  localStorage.removeItem(LEGACY_COMPLETED_PUZZLES_KEY);
+  removeLocalStorage(GUEST_COMPLETED_PUZZLES_KEY);
+  removeLocalStorage(LEGACY_COMPLETED_PUZZLES_KEY);
   return mergedRecords;
 }
 

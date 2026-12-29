@@ -10,6 +10,7 @@ import {
 function CookieIcon({ className }: { className?: string }) {
   return (
     <svg
+      aria-hidden="true"
       className={className}
       viewBox="0 0 24 24"
       fill="none"
@@ -88,6 +89,8 @@ export default function CookieConsent() {
 
   return (
     <div
+      role="region"
+      aria-label={analyticsConfigured ? t('cookies.title_analytics') : t('cookies.title')}
       className={`
         fixed bottom-4 left-4 right-4 z-50
         transform transition-[opacity,transform] duration-300 ease-out

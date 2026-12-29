@@ -35,6 +35,7 @@ function MobileMenuSection({
     <button type="button"
       key={key}
       onClick={() => onNavigate(path)}
+      aria-current={active === key ? 'page' : undefined}
       className={`
         ui-btn-secondary min-h-11 px-3 py-2 text-left text-sm
         ${active === key
@@ -193,6 +194,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
       key={key}
       onClick={() => handleNavigate(path)}
       onMouseEnter={onHover}
+      aria-current={isActive ? 'page' : undefined}
       className={`
         relative inline-flex min-h-11 items-center px-1 text-sm transition-colors duration-150
         ${isActive
