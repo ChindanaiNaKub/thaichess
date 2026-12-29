@@ -1355,6 +1355,14 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'analysis.editor.validation.adjacent_kings': 'ขุนทั้งสองฝ่ายอยู่ติดกันไม่ได้ในตำแหน่งที่ถูกกติกา',
   'analysis.editor.validation.both_kings_check': 'ขุนทั้งสองฝ่ายถูกรุกพร้อมกันไม่ได้',
   'analysis.editor.validation.no_legal_turn': 'ตำแหน่งนี้ไม่สามารถกำหนดฝ่ายเดินที่ถูกกติกาได้',
+  'analysis.editor.url': 'ลิงก์แชร์ตำแหน่ง',
+  'analysis.editor.copied': 'คัดลอกแล้ว',
+  'analysis.editor.copy_failed': 'คัดลอกไม่สำเร็จ',
+  'analysis.editor.invalid_fen': 'รูปแบบตำแหน่งไม่ถูกต้อง',
+  'analysis.editor.fen_hint': 'แก้ไข FEN แล้วกด Enter เพื่อโหลด',
+  'analysis.editor.undo': 'ย้อนกลับ',
+  'analysis.editor.right_click_hint': 'คลิกขวาที่ช่องเพื่อลบตัวหมาก',
+  'analysis.editor.piece_label': '{piece}ฝั่ง{color}',
 
   // Auth / Account
   'auth.sign_in': 'เข้าสู่ระบบ',
