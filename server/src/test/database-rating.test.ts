@@ -280,6 +280,7 @@ describe('database rated game persistence', () => {
       wins: 1,
       losses: 0,
       draws: 0,
+      provisional: true,
     });
     expect(leaderboard[1]).toMatchObject({
       id: 'second-user',
@@ -289,6 +290,7 @@ describe('database rated game persistence', () => {
       wins: 0,
       losses: 1,
       draws: 0,
+      provisional: true,
     });
   });
 
@@ -713,5 +715,196 @@ describe('database rated game persistence', () => {
     const reviewedCases = await database.getFairPlayCases(10, 0, 'reviewed');
     expect(reviewedCases).toHaveLength(1);
     expect(reviewedCases[0]?.user_id).toBe('suspect-user');
+  });
+
+  it('ranks established players before provisional players and exposes the provisional flag', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    const { db } = await import('../database/connection');
+
+    await database.upsertUserByEmail({
+      id: 'established-player',
+      email: 'established@example.com',
+      role: 'user',
+    });
+    await database.upsertUserByEmail({
+      id: 'provisional-player',
+      email: 'provisional@example.com',
+      role: 'user',
+    });
+    await database.upsertUserByEmail({
+      id: 'threshold-player',
+      email: 'threshold@example.com',
+      role: 'user',
+    });
+
+    await db.execute({
+      sql: 'UPDATE users SET rating = ?, rated_games = ?, wins = ? WHERE id = ?',
+      args: [1505, 10, 10, 'established-player'],
+    });
+    await db.execute({
+      sql: 'UPDATE users SET rating = ?, rated_games = ?, wins = ? WHERE id = ?',
+      args: [1513, 1, 1, 'provisional-player'],
+    });
+    await db.execute({
+      sql: 'UPDATE users SET rating = ?, rated_games = ?, wins = ? WHERE id = ?',
+      args: [1400, 5, 5, 'threshold-player'],
+    });
+
+    const leaderboard = await database.getLeaderboard(10, 0);
+
+    expect(leaderboard.map((entry) => entry.id)).toEqual([
+      'established-player',
+      'threshold-player',
+      'provisional-player',
+    ]);
+    expect(leaderboard[0]).toMatchObject({ rating: 1505, rated_games: 10, provisional: false });
+    expect(leaderboard[1]).toMatchObject({ rating: 1400, rated_games: 5, provisional: false });
+    expect(leaderboard[2]).toMatchObject({ rating: 1513, rated_games: 1, provisional: true });
+  });
+
+  it('tracks last played and 30-day recent games for both colors and active players', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    const { db } = await import('../database/connection');
+    const now = Math.floor(Date.now() / 1000);
+    const day = 24 * 60 * 60;
+
+    for (const [id, email] of [
+      ['white-player', 'white@example.com'],
+      ['black-player', 'black@example.com'],
+      ['old-player', 'old@example.com'],
+      ['filler-player', 'filler@example.com'],
+    ] as const) {
+      await database.upsertUserByEmail({ id, email, role: 'user' });
+    }
+
+    const games = [
+      { id: 'recent-white', whiteUserId: 'white-player', blackUserId: 'filler-player', rated: true, gameMode: 'quick_play', finishedAt: now - day },
+      { id: 'recent-black', whiteUserId: 'filler-player', blackUserId: 'black-player', rated: true, gameMode: 'quick_play', finishedAt: now - 2 * day },
+      { id: 'old-game', whiteUserId: 'old-player', blackUserId: 'filler-player', rated: true, gameMode: 'quick_play', finishedAt: now - 40 * day },
+      { id: 'private-game', whiteUserId: 'white-player', blackUserId: 'filler-player', rated: true, gameMode: 'private', finishedAt: now - 3600 },
+      { id: 'casual-game', whiteUserId: 'black-player', blackUserId: 'filler-player', rated: false, gameMode: 'quick_play', finishedAt: now - 3600 },
+      { id: 'unfinished-game', whiteUserId: 'white-player', blackUserId: 'filler-player', rated: true, gameMode: 'quick_play', finishedAt: null },
+    ] as const;
+
+    for (const game of games) {
+      await database.saveCompletedGame({
+        id: game.id,
+        result: 'white',
+        resultReason: 'checkmate',
+        whiteUserId: game.whiteUserId,
+        blackUserId: game.blackUserId,
+        rated: game.rated,
+        gameMode: game.gameMode,
+        timeControl: { initial: 300, increment: 0 },
+        moves: [],
+        finalBoard: [],
+        moveCount: 10,
+      });
+      await db.execute({
+        sql: 'UPDATE games SET finished_at = ? WHERE id = ?',
+        args: [game.finishedAt, game.id],
+      });
+    }
+
+    const leaderboard = await database.getLeaderboard(10, 0);
+    const byId = (id: string) => leaderboard.find((entry) => entry.id === id);
+
+    expect(byId('white-player')).toMatchObject({
+      recent_games: 1,
+      last_played_at: now - day,
+    });
+    expect(byId('black-player')).toMatchObject({
+      recent_games: 1,
+      last_played_at: now - 2 * day,
+    });
+    expect(byId('old-player')).toMatchObject({
+      recent_games: 0,
+      last_played_at: now - 40 * day,
+    });
+
+    const activePlayers = await database.getActivePlayers(5);
+    expect(activePlayers.map((entry) => entry.id)).toEqual([
+      'filler-player',
+      'white-player',
+      'black-player',
+    ]);
+    expect(activePlayers[0]).toMatchObject({ recent_games: 2, last_played_at: now - day });
+    expect(activePlayers.find((entry) => entry.id === 'old-player')).toBeUndefined();
+  });
+});
+
+describe('per-pace ratings', () => {
+  let tempDir: string;
+  const originalTursoDatabaseUrl = process.env.TURSO_DATABASE_URL;
+  const originalTursoAuthToken = process.env.TURSO_AUTH_TOKEN;
+
+  beforeEach(() => {
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thaichess-db-test-'));
+    process.env.DATA_DIR = tempDir;
+    process.env.TURSO_DATABASE_URL = '';
+    process.env.TURSO_AUTH_TOKEN = '';
+  });
+
+  afterEach(async () => {
+    vi.resetModules();
+    delete process.env.DATA_DIR;
+    if (originalTursoDatabaseUrl === undefined) delete process.env.TURSO_DATABASE_URL;
+    else process.env.TURSO_DATABASE_URL = originalTursoDatabaseUrl;
+    if (originalTursoAuthToken === undefined) delete process.env.TURSO_AUTH_TOKEN;
+    else process.env.TURSO_AUTH_TOKEN = originalTursoAuthToken;
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  it('keeps ratings isolated per pace while the global rating accumulates both', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+
+    for (const id of ['alice', 'bob', 'carol']) {
+      await database.upsertUserByEmail({ id, email: `${id}@example.com`, role: 'user' });
+    }
+
+    await database.saveCompletedGame({
+      id: 'blitz-game',
+      result: 'white',
+      resultReason: 'checkmate',
+      whiteUserId: 'alice',
+      blackUserId: 'bob',
+      rated: true,
+      gameMode: 'quick_play',
+      timeControl: { initial: 300, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 12,
+    });
+    await database.saveCompletedGame({
+      id: 'bullet-game',
+      result: 'white',
+      resultReason: 'checkmate',
+      whiteUserId: 'alice',
+      blackUserId: 'carol',
+      rated: true,
+      gameMode: 'quick_play',
+      timeControl: { initial: 60, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 12,
+    });
+
+    const blitz = await database.getLeaderboard(10, 0, 'blitz');
+    expect(blitz.map((entry) => entry.id)).toEqual(['alice', 'bob']);
+    expect(blitz[0]).toMatchObject({ rating: 512, rated_games: 1 });
+    expect(blitz[1]).toMatchObject({ rating: 488, rated_games: 1 });
+
+    const bullet = await database.getLeaderboard(10, 0, 'bullet');
+    expect(bullet.map((entry) => entry.id)).toEqual(['alice', 'carol']);
+    expect(bullet[0]).toMatchObject({ rating: 512, rated_games: 1 });
+    expect(await database.getLeaderboardCount('bullet')).toBe(2);
+    expect(await database.getLeaderboardCount('blitz')).toBe(2);
+    expect(await database.getLeaderboardCount('rapid')).toBe(0);
+
+    const allTime = await database.getLeaderboard(10, 0);
+    expect(allTime.find((entry) => entry.id === 'alice')).toMatchObject({ rated_games: 2 });
   });
 });

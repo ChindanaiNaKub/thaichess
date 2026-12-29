@@ -31,6 +31,9 @@ export interface LeaderboardEntry {
   wins: number;
   losses: number;
   draws: number;
+  provisional: boolean;
+  last_played_at: number | null;
+  recent_games: number;
 }
 
 export interface GuestCredentials {

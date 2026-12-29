@@ -18,6 +18,7 @@ export const routes = {
   about: '/about',
   games: '/games',
   leaderboard: '/leaderboard',
+  playerPattern: '/player/:id',
   whatIsMakruk: '/what-is-makruk',
   howToPlayMakruk: '/how-to-play-makruk',
   chessToMakruk: '/chess-to-makruk',
@@ -67,6 +68,10 @@ export function spectatorGameRoute(gameId: string): string {
 
 export function savedGameAnalysisRoute(gameId: string): string {
   return `/analysis/${gameId}`;
+}
+
+export function playerRoute(playerId: string): string {
+  return `/player/${encodeURIComponent(playerId)}`;
 }
 
 export function lessonRoute(id: string): string {

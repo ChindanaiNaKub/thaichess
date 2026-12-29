@@ -37,6 +37,7 @@ import { createFeedbackRouter } from './routes/feedback';
 import { createFriendStreaksRouter } from './routes/friendStreaks';
 import { createGamesRouter } from './routes/games';
 import { createLeaderboardRouter } from './routes/leaderboard';
+import { createPlayersRouter } from './routes/players';
 import { createPuzzlesRouter } from './routes/puzzles';
 import { createSeoRouter } from './routes/seo';
 import { createSpaRouter } from './routes/spa';
@@ -407,6 +408,7 @@ app.use(createLeaderboardRouter({
   gameManager,
   getActiveSocketCount: () => io.engine.clientsCount,
 }));
+app.use(createPlayersRouter());
 app.use(createAuthRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createFairPlayRouter({ gameManager, requireTrustedWriteOriginMiddleware }));
 app.use(createPuzzlesRouter({ requireTrustedWriteOriginMiddleware }));

@@ -55,6 +55,7 @@ const DYNAMIC_APP_PATH_PATTERNS: RegExp[] = [
   /^\/study\/[^/]+\/edit$/,
   /^\/study\/[^/]+\/edit\/[^/]+$/,
   /^\/study\/[^/]+\/[^/]+\/practice$/,
+  /^\/player\/[^/]+$/,
 ];
 
 export function isKnownAppPath(pathname: string): boolean {

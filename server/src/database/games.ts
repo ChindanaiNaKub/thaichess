@@ -1,7 +1,8 @@
 import type { Client, InStatement, Row } from '@libsql/client';
 import type { Move, Board, TimeControl, RatingChangeSummary, PieceColor } from '../../../shared/types';
 import { logError } from '../logger';
-import { db, isSqliteBusyError, withDatabaseWriteLock } from './connection';
+import { getTimeControlPace } from '../../../shared/timePace';
+import { db, isSqliteBusyError, INITIAL_USER_RATING, withDatabaseWriteLock } from './connection';
 import { getUserByIdFromExecutor } from './auth';
 import { BOT_PERSONAS } from '../../../shared/botPersonas';
 import type {
@@ -263,6 +264,65 @@ export async function saveCompletedGame(data: {
             ratedPair.blackUserId,
           ],
         });
+
+        const pace = getTimeControlPace(data.timeControl.initial, data.timeControl.increment);
+        const [whitePaceResult, blackPaceResult] = await Promise.all([
+          transaction.execute({
+            sql: 'SELECT rating FROM user_pace_ratings WHERE user_id = ? AND pace = ? LIMIT 1',
+            args: [ratedPair.whiteUserId, pace],
+          }),
+          transaction.execute({
+            sql: 'SELECT rating FROM user_pace_ratings WHERE user_id = ? AND pace = ? LIMIT 1',
+            args: [ratedPair.blackUserId, pace],
+          }),
+        ]);
+        const whitePaceBefore = Number(whitePaceResult.rows[0]?.rating ?? INITIAL_USER_RATING);
+        const blackPaceBefore = Number(blackPaceResult.rows[0]?.rating ?? INITIAL_USER_RATING);
+        const paceUpdate = calculateEloUpdate(whitePaceBefore, blackPaceBefore, data.result);
+
+        await transaction.execute({
+          sql: `
+            INSERT INTO user_pace_ratings (user_id, pace, rating, rated_games, wins, losses, draws, updated_at)
+            VALUES (?, ?, ?, 1, ?, ?, ?, unixepoch())
+            ON CONFLICT(user_id, pace) DO UPDATE SET
+              rating = excluded.rating,
+              rated_games = rated_games + 1,
+              wins = wins + excluded.wins,
+              losses = losses + excluded.losses,
+              draws = draws + excluded.draws,
+              updated_at = unixepoch()
+          `,
+          args: [
+            ratedPair.whiteUserId,
+            pace,
+            paceUpdate.whiteAfter,
+            data.result === 'white' ? 1 : 0,
+            data.result === 'black' ? 1 : 0,
+            data.result === 'draw' ? 1 : 0,
+          ],
+        });
+
+        await transaction.execute({
+          sql: `
+            INSERT INTO user_pace_ratings (user_id, pace, rating, rated_games, wins, losses, draws, updated_at)
+            VALUES (?, ?, ?, 1, ?, ?, ?, unixepoch())
+            ON CONFLICT(user_id, pace) DO UPDATE SET
+              rating = excluded.rating,
+              rated_games = rated_games + 1,
+              wins = wins + excluded.wins,
+              losses = losses + excluded.losses,
+              draws = draws + excluded.draws,
+              updated_at = unixepoch()
+          `,
+          args: [
+            ratedPair.blackUserId,
+            pace,
+            paceUpdate.blackAfter,
+            data.result === 'black' ? 1 : 0,
+            data.result === 'white' ? 1 : 0,
+            data.result === 'draw' ? 1 : 0,
+          ],
+        });
       }
 
       await saveGamePositions(
@@ -462,6 +522,25 @@ export async function getRecentGames(limit: number = 20, offset: number = 0, fil
     return result.rows.map(rowToSavedGame);
   } catch (err) {
     logError('database_get_recent_games_failed', err, { limit, offset, filter });
+    return [];
+  }
+}
+
+export async function getRecentGamesForPlayer(userId: string, limit: number = 10): Promise<SavedGame[]> {
+  try {
+    const result = await db.execute({
+      sql: `
+        SELECT * FROM games
+        WHERE finished_at IS NOT NULL
+          AND (white_user_id = ? OR black_user_id = ?)
+        ORDER BY finished_at DESC
+        LIMIT ?
+      `,
+      args: [userId, userId, limit],
+    });
+    return result.rows.map(rowToSavedGame);
+  } catch (err) {
+    logError('database_get_player_recent_games_failed', err, { userId, limit });
     return [];
   }
 }

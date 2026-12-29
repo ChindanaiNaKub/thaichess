@@ -88,6 +88,16 @@ describe('shared SEO routes', () => {
     expect(playOnline.robots).toBeUndefined();
   });
 
+  it('returns metadata and a snapshot for public player profiles', () => {
+    const seo = getPublicSeoRoute('/player/player-123', 'https://thaichess.dev');
+
+    expect(seo.path).toBe('/player/player-123');
+    expect(seo.title).toContain('Player Profile');
+    expect(seo.description).toContain('player profile');
+    expect(seo.snapshot?.heading?.text).toContain('Player Profile');
+    expect(seo.snapshot?.links?.some((link) => link.href === '/leaderboard')).toBe(true);
+  });
+
   it('normalizes trailing slash guide URLs to the canonical sitemap path', () => {
     const howTo = getPublicSeoRoute('/how-to-play-makruk/', 'https://thaichess.dev');
 
