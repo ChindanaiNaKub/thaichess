@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import type { StudySummary, StudyVisibility } from '@shared/study';
 import Header from './Header';
 import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
 import { routes, studyEditRoute, studyRoute } from '../lib/routes';
-import { useCreateStudyMutation, studyListQueryOptions } from '../queries/studies';
-import { useQuery } from '@tanstack/react-query';
-import { StudyApiError } from '../queries/studies';
+import { StudyApiError, useCreateStudyMutation, studyListQueryOptions } from '../queries/studies';
 
 const PAGE_SIZE = 12;
 const VIEW_MODE_KEY = 'thaichess-study-view-mode';
@@ -105,110 +104,35 @@ function StudyCard({
   );
 }
 
-export default function StudyListPage() {
+function CreateStudyDialog({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void;
+  onCreated: (studyId: string) => void;
+}) {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const qParam = searchParams.get('q') ?? '';
-  const hot = searchParams.get('hot') === '1';
-  const authorParam = searchParams.get('author') ?? '';
-  const isMyStudies = authorParam === 'me';
-
-  const [searchInput, setSearchInput] = useState(qParam);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>(() => readStoredViewMode());
-  const [page, setPage] = useState(0);
-  const [items, setItems] = useState<StudySummary[]>([]);
-  const [createOpen, setCreateOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const createStudy = useCreateStudyMutation();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [visibility, setVisibility] = useState<StudyVisibility>('private');
   const [chapterTitle, setChapterTitle] = useState('Chapter 1');
   const [formError, setFormError] = useState('');
-  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setSearchInput(qParam);
-  }, [qParam]);
-
-  useEffect(() => {
-    if (searchInput.trim() === qParam) return;
-    const timeout = setTimeout(() => {
-      const next = new URLSearchParams(searchParams);
-      const value = searchInput.trim();
-      if (value) next.set('q', value);
-      else next.delete('q');
-      setSearchParams(next, { replace: true });
-      setPage(0);
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(timeout);
-  }, [searchInput, qParam, searchParams, setSearchParams]);
-
-  useEffect(() => {
-    setPage(0);
-    setItems([]);
-  }, [qParam, hot, authorParam]);
-
-  const listParams = useMemo(() => ({
-    q: qParam || undefined,
-    hot,
-    author: authorParam || undefined,
-    limit: PAGE_SIZE,
-    offset: page * PAGE_SIZE,
-  }), [qParam, hot, authorParam, page]);
-
-  const query = useQuery(studyListQueryOptions(listParams));
-  const createStudy = useCreateStudyMutation();
-
-  useEffect(() => {
-    if (!query.data) return;
-    const incoming = query.data.items;
-    setItems((previous) => {
-      if (page === 0) return incoming;
-      const seen = new Set(previous.map((study) => study.id));
-      return [...previous, ...incoming.filter((study) => !seen.has(study.id))];
-    });
-  }, [query.data, page]);
-
-  const total = query.data?.total ?? 0;
-  const hasMore = items.length < total;
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(VIEW_MODE_KEY, viewMode);
-    } catch {
-      // Storage can be unavailable in restricted browsing modes.
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (typeof dialog.showModal === 'function') {
+      try {
+        dialog.showModal();
+      } catch {
+        dialog.setAttribute('open', '');
+      }
+    } else {
+      dialog.setAttribute('open', '');
     }
-  }, [viewMode]);
-
-  useEffect(() => {
-    if (!createOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setCreateOpen(false);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [createOpen]);
-
-  const updateParam = (key: string, value: string | null) => {
-    const next = new URLSearchParams(searchParams);
-    if (value) next.set(key, value);
-    else next.delete(key);
-    setSearchParams(next, { replace: true });
-  };
-
-  const handleCreateClick = () => {
-    if (!user) {
-      void navigate(routes.login);
-      return;
-    }
-    setFormError('');
-    setCreateOpen(true);
-  };
-
-  const handleAuthorClick = (ownerId: string) => {
-    updateParam('author', ownerId);
-  };
+  }, []);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -228,12 +152,7 @@ export default function StudyListPage() {
           source: 'init',
         },
       });
-      setCreateOpen(false);
-      setName('');
-      setDescription('');
-      setVisibility('private');
-      setChapterTitle('Chapter 1');
-      void navigate(studyRoute(created.id));
+      onCreated(created.id);
     } catch (error) {
       if (error instanceof StudyApiError) {
         setFormError(error.message);
@@ -243,11 +162,319 @@ export default function StudyListPage() {
     }
   };
 
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="create-study-title"
+      aria-modal="true"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      className="m-auto w-full max-w-lg rounded-xl border border-border bg-surface p-5 shadow-2xl backdrop:bg-black/60"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="create-study-title" className="text-lg font-semibold text-text-bright">
+          {t('studies.create_dialog_title')}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          className="ui-btn-secondary px-2 py-1 text-xs"
+          aria-label={t('common.close')}
+        >
+          ✕
+        </button>
+      </div>
+      <form onSubmit={(event) => void handleSubmit(event)} className="mt-4 flex flex-col gap-3">
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-text-bright">{t('studies.name_label')}</span>
+          <input
+            autoFocus
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={120}
+            required
+            className="ui-input"
+            placeholder={t('studies.name_placeholder')}
+          />
+        </label>
+        <fieldset className="flex flex-col gap-2 text-sm">
+          <legend className="text-text-bright">{t('studies.visibility_label')}</legend>
+          {(['private', 'unlisted', 'public'] as const).map((value) => (
+            <label key={value} className="flex items-start gap-2">
+              <input
+                type="radio"
+                name="study-visibility"
+                value={value}
+                checked={visibility === value}
+                onChange={() => setVisibility(value)}
+                className="mt-1"
+              />
+              <span>
+                <span className="block font-medium text-text-bright">{t(`studies.visibility_${value}`)}</span>
+                <span className="block text-xs text-text-dim">{t(`studies.visibility_${value}_help`)}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-text-bright">{t('studies.description_label')}</span>
+          <textarea
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            maxLength={4000}
+            rows={3}
+            className="ui-input"
+            placeholder={t('studies.description_placeholder')}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-text-bright">{t('studies.chapter_title_label')}</span>
+          <input
+            value={chapterTitle}
+            onChange={(event) => setChapterTitle(event.target.value)}
+            maxLength={200}
+            className="ui-input"
+          />
+        </label>
+        {formError && (
+          <p className="text-sm text-danger" role="alert">{formError}</p>
+        )}
+        <div className="mt-1 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="ui-btn-secondary px-4 py-2 text-sm">
+            {t('common.cancel')}
+          </button>
+          <button
+            type="submit"
+            disabled={createStudy.isPending}
+            className="button-accent-contrast px-4 py-2 text-sm font-semibold"
+          >
+            {createStudy.isPending ? t('studies.creating') : t('studies.create')}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
+function StudyListBody({
+  isPending,
+  isError,
+  isFetching,
+  isMyStudies,
+  items,
+  hasMore,
+  viewMode,
+  onRetry,
+  onLoadMore,
+  onAuthorClick,
+}: {
+  isPending: boolean;
+  isError: boolean;
+  isFetching: boolean;
+  isMyStudies: boolean;
+  items: StudySummary[];
+  hasMore: boolean;
+  viewMode: 'grid' | 'list';
+  onRetry: () => void;
+  onLoadMore: () => void;
+  onAuthorClick: (ownerId: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div aria-live="polite" className="mt-3">
+      {isPending && items.length === 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="study-list-loading">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div key={index} className="ui-card h-32 animate-pulse bg-surface-alt" />
+          ))}
+          <span className="sr-only">{t('studies.loading')}</span>
+        </div>
+      )}
+
+      {isError && items.length === 0 && (
+        <div className="ui-card flex flex-col items-start gap-3" role="alert">
+          <p className="text-sm text-text-bright">{t('studies.error')}</p>
+          <button type="button" onClick={onRetry} className="ui-btn-secondary px-3 py-1.5 text-sm">
+            {t('studies.retry')}
+          </button>
+        </div>
+      )}
+
+      {!isPending && !isError && items.length === 0 && (
+        <div className="ui-card flex flex-col items-start gap-2" data-testid="study-list-empty">
+          <h3 className="text-base font-semibold text-text-bright">
+            {isMyStudies ? t('studies.empty_mine_title') : t('studies.empty_title')}
+          </h3>
+          <p className="text-sm text-text-dim">
+            {isMyStudies ? t('studies.empty_mine_desc') : t('studies.empty_desc')}
+          </p>
+        </div>
+      )}
+
+      {items.length > 0 && (
+        <div
+          className={viewMode === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-3'}
+          data-testid="study-list"
+        >
+          {items.map((study) => (
+            <StudyCard key={study.id} study={study} viewMode={viewMode} onAuthorClick={onAuthorClick} />
+          ))}
+        </div>
+      )}
+
+      {hasMore && (
+        <div className="mt-4 flex justify-center">
+          <button
+            type="button"
+            onClick={onLoadMore}
+            disabled={isFetching}
+            className="ui-btn-secondary px-4 py-2 text-sm"
+          >
+            {isFetching ? t('studies.loading') : t('studies.load_more')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StudyListResults({
+  q,
+  hot,
+  author,
+  viewMode,
+  onAuthorClick,
+  onClearAuthor,
+}: {
+  q: string;
+  hot: boolean;
+  author: string;
+  viewMode: 'grid' | 'list';
+  onAuthorClick: (ownerId: string) => void;
+  onClearAuthor: () => void;
+}) {
+  const { t } = useTranslation();
+  const [page, setPage] = useState(0);
+  const [items, setItems] = useState<StudySummary[]>([]);
+  const isMyStudies = author === 'me';
+
+  const listParams = useMemo(() => ({
+    q: q || undefined,
+    hot,
+    author: author || undefined,
+    limit: PAGE_SIZE,
+    offset: page * PAGE_SIZE,
+  }), [q, hot, author, page]);
+
+  const query = useQuery(studyListQueryOptions(listParams));
+
+  useEffect(() => {
+    if (!query.data) return;
+    const incoming = query.data.items;
+    setItems((previous) => {
+      if (page === 0) return incoming;
+      const seen = new Set(previous.map((study) => study.id));
+      return [...previous, ...incoming.filter((study) => !seen.has(study.id))];
+    });
+  }, [query.data, page]);
+
+  const total = query.data?.total ?? 0;
+  const hasMore = items.length < total;
   const heading = isMyStudies
     ? t('studies.my_studies')
-    : authorParam
-      ? t('studies.author_studies', { username: items[0]?.ownerUsername ?? authorParam })
+    : author
+      ? t('studies.author_studies', { username: items[0]?.ownerUsername ?? author })
       : t('studies.all_studies');
+
+  return (
+    <>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold text-text-bright">{heading}</h2>
+        {author && author !== 'me' && (
+          <button
+            type="button"
+            onClick={onClearAuthor}
+            className="text-xs text-text-dim underline hover:text-text-bright"
+          >
+            {t('studies.all_studies')}
+          </button>
+        )}
+      </div>
+
+      <StudyListBody
+        isPending={query.isPending}
+        isError={query.isError}
+        isFetching={query.isFetching}
+        isMyStudies={isMyStudies}
+        items={items}
+        hasMore={hasMore}
+        viewMode={viewMode}
+        onRetry={() => void query.refetch()}
+        onLoadMore={() => setPage((current) => current + 1)}
+        onAuthorClick={onAuthorClick}
+      />
+    </>
+  );
+}
+
+export default function StudyListPage() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const qParam = searchParams.get('q') ?? '';
+  const hot = searchParams.get('hot') === '1';
+  const authorParam = searchParams.get('author') ?? '';
+  const isMyStudies = authorParam === 'me';
+
+  const [searchInput, setSearchInput] = useState(qParam);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>(() => readStoredViewMode());
+  const [createOpen, setCreateOpen] = useState(false);
+
+  useEffect(() => {
+    setSearchInput(qParam);
+  }, [qParam]);
+
+  useEffect(() => {
+    if (searchInput.trim() === qParam) return;
+    const timeout = setTimeout(() => {
+      const next = new URLSearchParams(searchParams);
+      const value = searchInput.trim();
+      if (value) next.set('q', value);
+      else next.delete('q');
+      setSearchParams(next, { replace: true });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timeout);
+  }, [searchInput, qParam, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VIEW_MODE_KEY, viewMode);
+    } catch {
+      // Storage can be unavailable in restricted browsing modes.
+    }
+  }, [viewMode]);
+
+  const updateParam = (key: string, value: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleCreateClick = () => {
+    if (!user) {
+      void navigate(routes.login);
+      return;
+    }
+    setCreateOpen(true);
+  };
+
+  const handleAuthorClick = (ownerId: string) => {
+    updateParam('author', ownerId);
+  };
 
   return (
     <div className="min-h-screen bg-surface">
@@ -320,167 +547,25 @@ export default function StudyListPage() {
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-text-bright">{heading}</h2>
-          {authorParam && authorParam !== 'me' && (
-            <button
-              type="button"
-              onClick={() => updateParam('author', null)}
-              className="text-xs text-text-dim underline hover:text-text-bright"
-            >
-              {t('studies.all_studies')}
-            </button>
-          )}
-        </div>
-
-        <div aria-live="polite" className="mt-3">
-          {query.isPending && items.length === 0 && (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="study-list-loading">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <div key={index} className="ui-card h-32 animate-pulse bg-surface-alt" />
-              ))}
-              <span className="sr-only">{t('studies.loading')}</span>
-            </div>
-          )}
-
-          {query.isError && items.length === 0 && (
-            <div className="ui-card flex flex-col items-start gap-3" role="alert">
-              <p className="text-sm text-text-bright">{t('studies.error')}</p>
-              <button type="button" onClick={() => void query.refetch()} className="ui-btn-secondary px-3 py-1.5 text-sm">
-                {t('studies.retry')}
-              </button>
-            </div>
-          )}
-
-          {!query.isPending && !query.isError && items.length === 0 && (
-            <div className="ui-card flex flex-col items-start gap-2" data-testid="study-list-empty">
-              <h3 className="text-base font-semibold text-text-bright">
-                {isMyStudies ? t('studies.empty_mine_title') : t('studies.empty_title')}
-              </h3>
-              <p className="text-sm text-text-dim">
-                {isMyStudies ? t('studies.empty_mine_desc') : t('studies.empty_desc')}
-              </p>
-            </div>
-          )}
-
-          {items.length > 0 && (
-            <div
-              className={viewMode === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-3'}
-              data-testid="study-list"
-            >
-              {items.map((study) => (
-                <StudyCard key={study.id} study={study} viewMode={viewMode} onAuthorClick={handleAuthorClick} />
-              ))}
-            </div>
-          )}
-
-          {hasMore && (
-            <div className="mt-4 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setPage((current) => current + 1)}
-                disabled={query.isFetching}
-                className="ui-btn-secondary px-4 py-2 text-sm"
-              >
-                {query.isFetching ? t('studies.loading') : t('studies.load_more')}
-              </button>
-            </div>
-          )}
-        </div>
+        <StudyListResults
+          key={`${qParam}|${hot}|${authorParam}`}
+          q={qParam}
+          hot={hot}
+          author={authorParam}
+          viewMode={viewMode}
+          onAuthorClick={handleAuthorClick}
+          onClearAuthor={() => updateParam('author', null)}
+        />
       </main>
 
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="presentation">
-          <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="create-study-title"
-            className="w-full max-w-lg rounded-xl border border-border bg-surface p-5 shadow-2xl"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="create-study-title" className="text-lg font-semibold text-text-bright">
-                {t('studies.create_dialog_title')}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setCreateOpen(false)}
-                className="ui-btn-secondary px-2 py-1 text-xs"
-                aria-label={t('common.close')}
-              >
-                ✕
-              </button>
-            </div>
-            <form onSubmit={(event) => void handleSubmit(event)} className="mt-4 flex flex-col gap-3">
-              <label className="flex flex-col gap-1 text-sm">
-                <span className="text-text-bright">{t('studies.name_label')}</span>
-                <input
-                  autoFocus
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  maxLength={120}
-                  required
-                  className="ui-input"
-                  placeholder={t('studies.name_placeholder')}
-                />
-              </label>
-              <fieldset className="flex flex-col gap-2 text-sm">
-                <legend className="text-text-bright">{t('studies.visibility_label')}</legend>
-                {(['private', 'unlisted', 'public'] as const).map((value) => (
-                  <label key={value} className="flex items-start gap-2">
-                    <input
-                      type="radio"
-                      name="study-visibility"
-                      value={value}
-                      checked={visibility === value}
-                      onChange={() => setVisibility(value)}
-                      className="mt-1"
-                    />
-                    <span>
-                      <span className="block font-medium text-text-bright">{t(`studies.visibility_${value}`)}</span>
-                      <span className="block text-xs text-text-dim">{t(`studies.visibility_${value}_help`)}</span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-              <label className="flex flex-col gap-1 text-sm">
-                <span className="text-text-bright">{t('studies.description_label')}</span>
-                <textarea
-                  value={description}
-                  onChange={(event) => setDescription(event.target.value)}
-                  maxLength={4000}
-                  rows={3}
-                  className="ui-input"
-                  placeholder={t('studies.description_placeholder')}
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-sm">
-                <span className="text-text-bright">{t('studies.chapter_title_label')}</span>
-                <input
-                  value={chapterTitle}
-                  onChange={(event) => setChapterTitle(event.target.value)}
-                  maxLength={200}
-                  className="ui-input"
-                />
-              </label>
-              {formError && (
-                <p className="text-sm text-danger" role="alert">{formError}</p>
-              )}
-              <div className="mt-1 flex justify-end gap-2">
-                <button type="button" onClick={() => setCreateOpen(false)} className="ui-btn-secondary px-4 py-2 text-sm">
-                  {t('common.cancel')}
-                </button>
-                <button
-                  type="submit"
-                  disabled={createStudy.isPending}
-                  className="button-accent-contrast px-4 py-2 text-sm font-semibold"
-                >
-                  {createStudy.isPending ? t('studies.creating') : t('studies.create')}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <CreateStudyDialog
+          onClose={() => setCreateOpen(false)}
+          onCreated={(studyId) => {
+            setCreateOpen(false);
+            void navigate(studyRoute(studyId));
+          }}
+        />
       )}
     </div>
   );
