@@ -28,7 +28,7 @@
     "better-auth": "^1.7.32",
     "fairy-stockfish-nnue.wasm": "^1.1.11",
     "html-to-image": "^1.11.13",
-    "posthog-js": "^1.409.3",
+    "posthog-js": "^1.467.13",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.18.8",
