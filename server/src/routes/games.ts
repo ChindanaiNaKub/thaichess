@@ -16,6 +16,7 @@ import type { GameManager } from '../gameManager';
 import { replaySavedMoves } from '../replaySavedGame';
 import { isValidGameId } from '../security';
 import { logError } from '../logger';
+import { normalizeLimitParam, normalizePageParam } from '../pagination';
 import { getBotPersonaById } from '../../../shared/botPersonas';
 import type { PieceColor } from '../../../shared/types';
 import {
@@ -305,8 +306,8 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
   }));
 
   router.get('/api/games/recent', asyncRoute(async (_req, res) => {
-    const page = parseInt(_req.query.page as string) || 0;
-    const limit = Math.min(parseInt(_req.query.limit as string) || 20, 50);
+    const page = normalizePageParam(_req.query.page);
+    const limit = normalizeLimitParam(_req.query.limit);
     const filter = _req.query.filter === 'rated' || _req.query.filter === 'casual' || _req.query.filter === 'bot'
       ? _req.query.filter as RecentGamesFilter
       : 'all';

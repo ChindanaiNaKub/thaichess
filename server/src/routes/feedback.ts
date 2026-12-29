@@ -33,7 +33,8 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
 
     const page = normalizePageParam(req.query.page);
     const limit = normalizeLimitParam(req.query.limit);
-    const type = (req.query.type as string) || undefined;
+    const rawType = typeof req.query.type === 'string' ? req.query.type : undefined;
+    const type = rawType === 'bug' || rawType === 'feature' || rawType === 'other' ? rawType : undefined;
     const [feedback, total] = await Promise.all([
       getFeedbackForAdmin(limit, page * limit, type),
       getFeedbackCount(type),
