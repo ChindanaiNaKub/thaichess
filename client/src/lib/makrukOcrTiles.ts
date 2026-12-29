@@ -1,7 +1,24 @@
 import { getOcrCellCorners, OCR_TILE_SIZE, type OcrBoardCorners } from './makrukOcr';
+import { detectOcrBoardGrid } from './makrukOcrDetect';
 
 const OCR_MAX_IMAGE_SIDE = 1200;
+const OCR_DETECT_MAX_SIDE = 320;
 const CHANNELS = 3;
+
+export function detectOcrBoardCorners(source: HTMLCanvasElement): OcrBoardCorners | null {
+  const scale = Math.min(1, OCR_DETECT_MAX_SIDE / Math.max(source.width, source.height));
+  const width = Math.max(1, Math.round(source.width * scale));
+  const height = Math.max(1, Math.round(source.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return null;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(source, 0, 0, width, height);
+  const { data } = context.getImageData(0, 0, width, height);
+  return detectOcrBoardGrid(data, width, height);
+}
 
 export async function loadOcrImageCanvas(file: File): Promise<HTMLCanvasElement> {
   const bitmap = await createImageBitmap(file);

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import type { Piece, PieceColor, Position } from '@shared/types';
 import { useTranslation } from '../lib/i18n';
-import { classifyOcrTiles } from '../lib/makrukOcrModel';
-import { extractOcrTiles, loadOcrImageCanvas } from '../lib/makrukOcrTiles';
+import { classifyOcrTiles, preloadOcrModel } from '../lib/makrukOcrModel';
+import { detectOcrBoardCorners, extractOcrTiles, loadOcrImageCanvas } from '../lib/makrukOcrTiles';
 import {
   boardToOcrFen,
   createDefaultBoardCorners,
@@ -30,6 +30,7 @@ export default function BoardImageImportModal({ onClose, onApply }: BoardImageIm
   const [status, setStatus] = useState<ImportStatus>('idle');
   const [source, setSource] = useState<HTMLCanvasElement | null>(null);
   const [corners, setCorners] = useState<OcrBoardCorners | null>(null);
+  const detectedCornersRef = useRef<OcrBoardCorners | null>(null);
   const [result, setResult] = useState<OcrRecognitionResult | null>(null);
   const [turn, setTurn] = useState<PieceColor>('white');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -44,30 +45,15 @@ export default function BoardImageImportModal({ onClose, onApply }: BoardImageIm
     }
   }, []);
 
-  const handleChooseImage = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    setStatus('loading');
-    setErrorMessage(null);
-    try {
-      const canvas = await loadOcrImageCanvas(file);
-      setSource(canvas);
-      setCorners(createDefaultBoardCorners(canvas.width, canvas.height));
-      setResult(null);
-      setStatus('ready');
-    } catch {
-      setErrorMessage(t('analysis.editor.import_image_failed'));
-      setStatus('error');
-    }
-  };
+  useEffect(() => {
+    preloadOcrModel().catch(() => {});
+  }, []);
 
-  const handleRecognize = async () => {
-    if (!source || !corners) return;
+  const recognizeWith = async (canvas: HTMLCanvasElement, targetCorners: OcrBoardCorners) => {
     setStatus('recognizing');
     setErrorMessage(null);
     try {
-      const tiles = extractOcrTiles(source, corners);
+      const tiles = extractOcrTiles(canvas, targetCorners);
       const logits = await classifyOcrTiles(tiles);
       setResult(recognizeOcrBoard(logits));
       setTurn('white');
@@ -76,6 +62,36 @@ export default function BoardImageImportModal({ onClose, onApply }: BoardImageIm
       setErrorMessage(t('analysis.editor.import_image_failed'));
       setStatus('error');
     }
+  };
+
+  const handleChooseImage = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setStatus('loading');
+    setErrorMessage(null);
+    try {
+      const canvas = await loadOcrImageCanvas(file);
+      const detected = detectOcrBoardCorners(canvas);
+      const initialCorners = detected ?? createDefaultBoardCorners(canvas.width, canvas.height);
+      setSource(canvas);
+      detectedCornersRef.current = detected;
+      setCorners(initialCorners);
+      setResult(null);
+      if (detected) {
+        await recognizeWith(canvas, detected);
+      } else {
+        setStatus('ready');
+      }
+    } catch {
+      setErrorMessage(t('analysis.editor.import_image_failed'));
+      setStatus('error');
+    }
+  };
+
+  const handleRecognize = async () => {
+    if (!source || !corners) return;
+    await recognizeWith(source, corners);
   };
 
   const handleSquareClick = (position: Position) => {
@@ -110,7 +126,7 @@ export default function BoardImageImportModal({ onClose, onApply }: BoardImageIm
 
   const handleResetCorners = () => {
     if (!source) return;
-    setCorners(createDefaultBoardCorners(source.width, source.height));
+    setCorners(detectedCornersRef.current ?? createDefaultBoardCorners(source.width, source.height));
   };
 
   const handleErrorBack = () => {
