@@ -142,4 +142,33 @@ describe('database puzzle progress persistence', () => {
     expect(await database.getCompletedPuzzleIdsForUser('player-a')).toEqual([1, 6, 8]);
     expect(await database.getCompletedPuzzleIdsForUser('player-b')).toEqual([5001]);
   });
+
+  it('aggregates solve statistics per puzzle across users for difficulty calibration', async () => {
+    const database = await import('../database');
+
+    await database.initDatabase();
+    await Promise.all([
+      database.upsertUserByEmail({
+        id: 'player-stats-a',
+        email: 'statsa@example.com',
+        role: 'user',
+      }),
+      database.upsertUserByEmail({
+        id: 'player-stats-b',
+        email: 'statsb@example.com',
+        role: 'user',
+      }),
+    ]);
+
+    await database.markPuzzleCompleted('player-stats-a', 9006);
+    await database.markPuzzleAttempt('player-stats-a', 9006, false);
+    await database.markPuzzleAttempt('player-stats-b', 9006, false);
+    await database.markPuzzleCompleted('player-stats-b', 9006);
+    await database.markPuzzleCompleted('player-stats-b', 9010);
+
+    expect(await database.getPuzzleSolveStatistics()).toEqual([
+      { puzzleId: 9006, attempts: 4, successes: 2, failures: 2 },
+      { puzzleId: 9010, attempts: 1, successes: 1, failures: 0 },
+    ]);
+  });
 });

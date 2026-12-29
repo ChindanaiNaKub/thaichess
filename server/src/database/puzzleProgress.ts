@@ -11,6 +11,13 @@ export interface PuzzleProgressRecord {
   failures: number;
 }
 
+export interface PuzzleSolveStatistics {
+  puzzleId: number;
+  attempts: number;
+  successes: number;
+  failures: number;
+}
+
 function normalizePuzzleIds(puzzleIds: number[]): number[] {
   return Array.from(
     new Set(
@@ -98,6 +105,33 @@ export async function getPuzzleProgressForUser(userId: string): Promise<PuzzlePr
     return result.rows.map(rowToPuzzleProgressRecord);
   } catch (err) {
     logError('database_get_puzzle_progress_failed', err, { userId });
+    return [];
+  }
+}
+
+export async function getPuzzleSolveStatistics(): Promise<PuzzleSolveStatistics[]> {
+  try {
+    const result = await db.execute({
+      sql: `
+        SELECT
+          puzzle_id,
+          COALESCE(SUM(attempts), 0) AS attempts,
+          COALESCE(SUM(successes), 0) AS successes,
+          COALESCE(SUM(failures), 0) AS failures
+        FROM puzzle_progress
+        GROUP BY puzzle_id
+        ORDER BY attempts DESC, puzzle_id ASC
+      `,
+    });
+
+    return result.rows.map(row => ({
+      puzzleId: Number(row.puzzle_id),
+      attempts: Number(row.attempts ?? 0),
+      successes: Number(row.successes ?? 0),
+      failures: Number(row.failures ?? 0),
+    }));
+  } catch (err) {
+    logError('database_get_puzzle_solve_statistics_failed', err);
     return [];
   }
 }
