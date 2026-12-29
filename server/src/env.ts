@@ -8,20 +8,30 @@ function parseEnvFile(contents: string): Record<string, string> {
   const parsed: Record<string, string> = {};
 
   for (const rawLine of contents.split(/\r?\n/)) {
-    const line = rawLine.trim();
+    let line = rawLine.trim();
     if (!line || line.startsWith('#')) continue;
+    if (line.startsWith('export ')) {
+      line = line.slice('export '.length).trimStart();
+    }
 
     const separatorIndex = line.indexOf('=');
     if (separatorIndex <= 0) continue;
 
     const key = line.slice(0, separatorIndex).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
     let value = line.slice(separatorIndex + 1).trim();
 
     if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
+      value.length >= 2 &&
+      ((value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'")))
     ) {
       value = value.slice(1, -1);
+    } else {
+      const commentIndex = value.search(/\s#/);
+      if (commentIndex >= 0) {
+        value = value.slice(0, commentIndex).trimEnd();
+      }
     }
 
     parsed[key] = value;

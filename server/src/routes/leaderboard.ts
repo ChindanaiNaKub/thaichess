@@ -9,6 +9,7 @@ import type { MonitoringStore } from '../monitoring';
 import type { GameManager } from '../gameManager';
 import { logError } from '../logger';
 import { normalizeLeaderboardLimit, normalizeLeaderboardPage } from '../leaderboardPagination';
+import { timingSafeEqual } from 'crypto';
 import { asyncRoute } from './asyncRoute';
 
 export type StartupState = 'starting' | 'ready' | 'error';
@@ -45,7 +46,10 @@ export function createLeaderboardRouter(deps: LeaderboardRouterDeps): Router {
     const providedToken = req.get('x-metrics-token') || req.query.token;
     const remoteAddress = req.ip || req.socket.remoteAddress || '';
     const loopback = remoteAddress === '127.0.0.1' || remoteAddress === '::1' || remoteAddress === '::ffff:127.0.0.1';
-    const tokenOk = Boolean(metricsToken) && providedToken === metricsToken;
+    const tokenOk = Boolean(metricsToken)
+      && typeof providedToken === 'string'
+      && providedToken.length === metricsToken!.length
+      && timingSafeEqual(Buffer.from(providedToken), Buffer.from(metricsToken!));
     if (!loopback && !tokenOk) {
       res.status(404).json({ error: 'Not found' });
       return;

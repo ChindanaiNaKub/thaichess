@@ -14,6 +14,7 @@ import {
 import type { GameManager } from '../gameManager';
 import { FairPlayCaseActionSchema, ReportFairPlaySchema } from '../../../shared/validation';
 import { requireAdminWithMfa, requireUser } from './authGuards';
+import { normalizeLimitParam, normalizePageParam } from '../pagination';
 import { asyncRoute } from './asyncRoute';
 
 export interface FairPlayRouterDeps {
@@ -68,8 +69,8 @@ export function createFairPlayRouter(deps: FairPlayRouterDeps): Router {
     const admin = await requireAdminWithMfa(req, res);
     if (!admin) return;
 
-    const page = parseInt(req.query.page as string) || 0;
-    const limit = Math.min(parseInt(req.query.limit as string) || 20, 50);
+    const page = normalizePageParam(req.query.page);
+    const limit = normalizeLimitParam(req.query.limit);
     const rawStatus = typeof req.query.status === 'string' ? req.query.status : 'all';
     const status = rawStatus === 'all'
       ? 'all'

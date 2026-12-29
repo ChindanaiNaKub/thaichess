@@ -113,7 +113,7 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
 
     const range = countDaysBetweenDayKeys(fromDay, toDay);
     if (range < 0 || range >= MAX_COMPLETION_RANGE_DAYS) {
-      res.status(400).json({ error: 'Requested range must stay between 1 and 60 days.' });
+      res.status(400).json({ error: 'Requested range must be at most 60 days and end on or after the start date.' });
       return;
     }
 

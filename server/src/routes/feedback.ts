@@ -10,6 +10,7 @@ import { getAuthenticatedUser } from '../auth';
 import { logInfo } from '../logger';
 import { FairPlayCaseActionSchema, SubmitFeedbackSchema } from '../../../shared/validation';
 import { requireAdminWithMfa } from './authGuards';
+import { normalizeLimitParam, normalizePageParam } from '../pagination';
 import { asyncRoute } from './asyncRoute';
 
 export interface FeedbackRouterDeps {
@@ -30,8 +31,8 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
     const admin = await requireAdminWithMfa(req, res);
     if (!admin) return;
 
-    const page = parseInt(req.query.page as string) || 0;
-    const limit = Math.min(parseInt(req.query.limit as string) || 20, 50);
+    const page = normalizePageParam(req.query.page);
+    const limit = normalizeLimitParam(req.query.limit);
     const type = (req.query.type as string) || undefined;
     const [feedback, total] = await Promise.all([
       getFeedbackForAdmin(limit, page * limit, type),

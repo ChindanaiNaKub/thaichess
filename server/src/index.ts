@@ -74,11 +74,26 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string,
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '32kb' }));
 
+const CORRELATION_ID_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;
+
 // Correlation ID middleware for request tracing
 app.use((req, res, next) => {
-  const correlationId = (req.headers['x-correlation-id'] as string) || randomUUID();
+  const incoming = req.headers['x-correlation-id'];
+  const correlationId = typeof incoming === 'string' && CORRELATION_ID_PATTERN.test(incoming)
+    ? incoming
+    : randomUUID();
   req.headers['x-correlation-id'] = correlationId;
   res.setHeader('x-correlation-id', correlationId);
+  next();
+});
+
+// Baseline security headers for every response.
+app.use((_, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
   next();
 });
 
