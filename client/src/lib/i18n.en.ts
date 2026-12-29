@@ -1517,6 +1517,11 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'leaderboard.view_recent': 'Recent Games',
   'leaderboard.mobile_stats': '{games} games • {record} • {winrate}',
   'leaderboard.load_failed': 'Failed to load leaderboard ({status})',
+  'leaderboard.prev': 'Previous',
+  'leaderboard.next': 'Next',
+  'leaderboard.prev_page': 'Previous page of leaderboard',
+  'leaderboard.next_page': 'Next page of leaderboard',
+  'leaderboard.page_label': 'Page {page} of {totalPages}',
 
   // Error UI
   'error.board_display': 'Board display error',

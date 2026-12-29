@@ -7,10 +7,12 @@ export type { LeaderboardEntry };
 export interface LeaderboardResponse {
   players: LeaderboardEntry[];
   total: number;
+  page: number;
+  limit: number;
 }
 
-async function fetchLeaderboard(limit: number = 50): Promise<LeaderboardResponse> {
-  const response = await fetch(`/api/leaderboard?limit=${limit}`);
+async function fetchLeaderboard(limit: number, page: number): Promise<LeaderboardResponse> {
+  const response = await fetch(`/api/leaderboard?limit=${limit}&page=${page}`);
 
   if (!response.ok) {
     throw new Error(`Failed to fetch leaderboard: ${response.status}`);
@@ -19,10 +21,10 @@ async function fetchLeaderboard(limit: number = 50): Promise<LeaderboardResponse
   return response.json();
 }
 
-export function leaderboardQueryOptions(limit: number = 50) {
+export function leaderboardQueryOptions(limit: number = 50, page: number = 0) {
   return queryOptions({
-    queryKey: ['leaderboard', { limit }],
-    queryFn: () => fetchLeaderboard(limit),
+    queryKey: ['leaderboard', { limit, page }],
+    queryFn: () => fetchLeaderboard(limit, page),
     // Leaderboard changes less frequently, cache for 2 minutes
     staleTime: 1000 * 60 * 2,
     // Keep data for 10 minutes even when not in use

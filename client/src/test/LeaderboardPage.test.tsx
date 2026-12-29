@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -97,5 +97,76 @@ describe('LeaderboardPage', () => {
     expect(within(aliceRow).getByText('7-3-2')).toBeInTheDocument();
     expect(within(aliceRow).getByText('58%')).toBeInTheDocument();
     expect(within(aliceRow).getByText('12 games • 7-3-2 • 58%')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith('/api/leaderboard?limit=50&page=0');
+    expect(screen.queryByRole('button', { name: 'Next page of leaderboard' })).not.toBeInTheDocument();
+  });
+
+  it('paginates with rank offsets and disabled controls at the ends', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      const page = new URL(url, 'http://localhost').searchParams.get('page');
+      if (page === '0') {
+        return {
+          ok: true,
+          json: async () => ({
+            players: [
+              {
+                id: 'player-1',
+                display_name: 'First Player',
+                rating: 1600,
+                rated_games: 20,
+                wins: 12,
+                losses: 5,
+                draws: 3,
+              },
+            ],
+            total: 51,
+            page: 0,
+            limit: 50,
+          }),
+        };
+      }
+
+      return {
+        ok: true,
+        json: async () => ({
+          players: [
+            {
+              id: 'player-51',
+              display_name: 'Last Player',
+              rating: 1400,
+              rated_games: 9,
+              wins: 4,
+              losses: 3,
+              draws: 2,
+            },
+          ],
+          total: 51,
+          page: 1,
+          limit: 50,
+        }),
+      };
+    });
+
+    const Wrapper = createWrapper();
+    render(<LeaderboardPage />, { wrapper: Wrapper });
+
+    expect(await screen.findByText('First Player')).toBeInTheDocument();
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
+    const prevButton = screen.getByRole('button', { name: 'Previous page of leaderboard' });
+    const nextButton = screen.getByRole('button', { name: 'Next page of leaderboard' });
+    expect(prevButton).toBeDisabled();
+    expect(nextButton).toBeEnabled();
+
+    fireEvent.click(nextButton);
+
+    expect(await screen.findByText('Last Player')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenLastCalledWith('/api/leaderboard?limit=50&page=1');
+    });
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
+    const rows = screen.getAllByRole('row');
+    expect(within(rows[1]).getByRole('rowheader', { name: '51' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous page of leaderboard' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Next page of leaderboard' })).toBeDisabled();
   });
 });
