@@ -20,7 +20,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'nav.tools_import_game': 'นำเข้าเกม',
   'nav.games': 'เกม',
   'nav.about': 'เกี่ยวกับ',
-  'nav.studies': 'บทเรียนศึกษา',
+  'nav.studies': 'ศึกษา',
   'common.back_home': 'กลับหน้าแรก',
   'common.white': 'ขาว',
   'common.black': 'ดำ',
@@ -1843,7 +1843,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'daily.week_guest': 'เข้าสู่ระบบเพื่อบันทึกวันที่คุณแก้ได้',
 
   // Makruk Studies
-  'studies.title': 'บทเรียนศึกษาหมากรุกไทย',
+  'studies.title': 'ศึกษา',
   'studies.subtitle': 'สร้างบทเรียนแบบโต้ตอบ มีบทและแนวการเดินหลายแบบ พร้อมหมายเหตุและลูกศรชี้ตำแหน่ง',
   'studies.create_study': 'สร้างบทเรียน',
   'studies.my_studies': 'บทเรียนของฉัน',
@@ -1854,7 +1854,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'studies.list_view': 'มุมมองรายการ',
   'studies.loading': 'กำลังโหลดบทเรียน…',
   'studies.empty_title': 'ยังไม่มีบทเรียน',
-  'studies.empty_desc': 'เป็นคนแรกที่สร้างบทเรียนศึกษาหมากรุกไทย',
+  'studies.empty_desc': 'เป็นคนแรกที่สร้างบทเรียน',
   'studies.empty_mine_title': 'คุณยังไม่มีบทเรียน',
   'studies.empty_mine_desc': 'สร้างบทเรียนใหม่เพื่อเริ่มเพิ่มบท',
   'studies.error': 'โหลดบทเรียนไม่สำเร็จ',
