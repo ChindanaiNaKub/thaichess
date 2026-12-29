@@ -25,6 +25,7 @@ import {
   setStreakReminderSettings,
 } from '../database';
 import { requireUser } from './authGuards';
+import { asyncRoute } from './asyncRoute';
 
 export interface DailyHabitsRouterDeps {
   requireTrustedWriteOriginMiddleware: RequestHandler;
@@ -43,7 +44,7 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
   const { requireTrustedWriteOriginMiddleware } = deps;
   const router = Router();
 
-  router.get('/api/streak', async (req, res) => {
+  router.get('/api/streak', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -55,9 +56,9 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
 
     const record = await getDailyStreakRecord(user.id);
     res.json(summarizeDailyStreak(record, day));
-  });
+  }));
 
-  router.post('/api/streak/qualify', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/streak/qualify', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -78,9 +79,9 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
     }
 
     res.json(summarizeDailyStreak(record, day));
-  });
+  }));
 
-  router.post('/api/streak/visibility', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/streak/visibility', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -97,9 +98,9 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
     }
 
     res.json({ ok: true, hidden: record.hidden });
-  });
+  }));
 
-  router.get('/api/daily-puzzle/completions', async (req, res) => {
+  router.get('/api/daily-puzzle/completions', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -118,9 +119,9 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
 
     const completedDays = await getDailyPuzzleCompletions(user.id, fromDay, toDay);
     res.json({ from: fromDay, to: toDay, completedDays });
-  });
+  }));
 
-  router.post('/api/daily-puzzle/complete', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/daily-puzzle/complete', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -143,9 +144,9 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
 
     const streak: DailyStreakSummary = summarizeDailyStreak(record, day);
     res.json({ ok: true, alreadyCompleted: completion.alreadyCompleted, streak });
-  });
+  }));
 
-  router.get('/api/streak/reminder', async (req, res) => {
+  router.get('/api/streak/reminder', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -153,9 +154,9 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
     res.json(record
       ? { enabled: record.enabled, hour: record.hour, timezoneOffsetMinutes: record.timezoneOffsetMinutes }
       : getDefaultStreakReminderSettings());
-  });
+  }));
 
-  router.post('/api/streak/reminder', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/streak/reminder', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -171,7 +172,7 @@ export function createDailyHabitsRouter(deps: DailyHabitsRouterDeps): Router {
       return;
     }
     res.json({ enabled: record.enabled, hour: record.hour, timezoneOffsetMinutes: record.timezoneOffsetMinutes });
-  });
+  }));
 
   return router;
 }

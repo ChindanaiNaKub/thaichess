@@ -14,6 +14,7 @@ import {
 import type { GameManager } from '../gameManager';
 import { FairPlayCaseActionSchema, ReportFairPlaySchema } from '../../../shared/validation';
 import { requireAdminWithMfa, requireUser } from './authGuards';
+import { asyncRoute } from './asyncRoute';
 
 export interface FairPlayRouterDeps {
   gameManager: GameManager;
@@ -63,7 +64,7 @@ export function createFairPlayRouter(deps: FairPlayRouterDeps): Router {
     message: { error: 'Too many fair-play reports. Please try again later.' },
   });
 
-  router.get('/api/fair-play/cases', async (req, res) => {
+  router.get('/api/fair-play/cases', asyncRoute(async (req, res) => {
     const admin = await requireAdminWithMfa(req, res);
     if (!admin) return;
 
@@ -81,9 +82,9 @@ export function createFairPlayRouter(deps: FairPlayRouterDeps): Router {
       getFairPlayCaseCount(status),
     ]);
     res.json({ cases, total, page, limit, status });
-  });
+  }));
 
-  router.post('/api/fair-play/report', requireTrustedWriteOriginMiddleware, fairPlayReportLimiter, async (req, res) => {
+  router.post('/api/fair-play/report', requireTrustedWriteOriginMiddleware, fairPlayReportLimiter, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -120,9 +121,9 @@ export function createFairPlayRouter(deps: FairPlayRouterDeps): Router {
     }
 
     res.json({ ok: true });
-  });
+  }));
 
-  router.post('/api/fair-play/cases/:id/restrict', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/fair-play/cases/:id/restrict', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const admin = await requireAdminWithMfa(req, res);
     if (!admin) return;
 
@@ -150,9 +151,9 @@ export function createFairPlayRouter(deps: FairPlayRouterDeps): Router {
     }
 
     res.json({ ok: true });
-  });
+  }));
 
-  router.post('/api/fair-play/cases/:id/dismiss', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/fair-play/cases/:id/dismiss', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const admin = await requireAdminWithMfa(req, res);
     if (!admin) return;
 
@@ -180,9 +181,9 @@ export function createFairPlayRouter(deps: FairPlayRouterDeps): Router {
     }
 
     res.json({ ok: true });
-  });
+  }));
 
-  router.post('/api/fair-play/users/:id/clear', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/fair-play/users/:id/clear', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const admin = await requireAdminWithMfa(req, res);
     if (!admin) return;
 
@@ -216,7 +217,7 @@ export function createFairPlayRouter(deps: FairPlayRouterDeps): Router {
     }
 
     res.json({ ok: true });
-  });
+  }));
 
   return router;
 }

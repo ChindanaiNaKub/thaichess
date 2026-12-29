@@ -10,6 +10,7 @@ import { getAuthenticatedUser } from '../auth';
 import { logInfo } from '../logger';
 import { FairPlayCaseActionSchema, SubmitFeedbackSchema } from '../../../shared/validation';
 import { requireAdminWithMfa } from './authGuards';
+import { asyncRoute } from './asyncRoute';
 
 export interface FeedbackRouterDeps {
   requireTrustedWriteOriginMiddleware: RequestHandler;
@@ -25,7 +26,7 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
     message: { error: 'Too many feedback submissions. Please try again later.' },
   });
 
-  router.get('/api/feedback', async (req, res) => {
+  router.get('/api/feedback', asyncRoute(async (req, res) => {
     const admin = await requireAdminWithMfa(req, res);
     if (!admin) return;
 
@@ -37,9 +38,9 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
       getFeedbackCount(type),
     ]);
     res.json({ feedback, total, page, limit });
-  });
+  }));
 
-  router.post('/api/feedback', feedbackLimiter, async (req, res) => {
+  router.post('/api/feedback', feedbackLimiter, asyncRoute(async (req, res) => {
     const parseResult = SubmitFeedbackSchema.safeParse(req.body);
     if (!parseResult.success) {
       const flattened = parseResult.error.flatten();
@@ -64,9 +65,9 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
     logInfo('feedback_received', { feedback });
     await saveFeedback(feedback);
     res.json({ ok: true });
-  });
+  }));
 
-  router.delete('/api/feedback/:id', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.delete('/api/feedback/:id', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const admin = await requireAdminWithMfa(req, res);
     if (!admin) return;
 
@@ -94,7 +95,7 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
     }
 
     res.json({ ok: true });
-  });
+  }));
 
   return router;
 }

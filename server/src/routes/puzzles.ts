@@ -16,6 +16,7 @@ import {
   PuzzleSyncSchema,
 } from '../../../shared/validation';
 import { requireUser } from './authGuards';
+import { asyncRoute } from './asyncRoute';
 
 export interface PuzzlesRouterDeps {
   requireTrustedWriteOriginMiddleware: RequestHandler;
@@ -25,16 +26,16 @@ export function createPuzzlesRouter(deps: PuzzlesRouterDeps): Router {
   const { requireTrustedWriteOriginMiddleware } = deps;
   const router = Router();
 
-  router.get('/api/puzzle-progress', async (req, res) => {
+  router.get('/api/puzzle-progress', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
     const progressRecords = await getPuzzleProgressForUser(user.id);
     const completedPuzzleIds = await getCompletedPuzzleIdsForUser(user.id);
     res.json({ completedPuzzleIds, progressRecords });
-  });
+  }));
 
-  router.post('/api/puzzle-progress/visit', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/puzzle-progress/visit', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -55,9 +56,9 @@ export function createPuzzlesRouter(deps: PuzzlesRouterDeps): Router {
       .filter(record => record.completedAt !== null)
       .map(record => record.puzzleId);
     res.json({ ok: true, completedPuzzleIds, progressRecords });
-  });
+  }));
 
-  router.post('/api/puzzle-progress/complete', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/puzzle-progress/complete', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -78,9 +79,9 @@ export function createPuzzlesRouter(deps: PuzzlesRouterDeps): Router {
       .filter(record => record.completedAt !== null)
       .map(record => record.puzzleId);
     res.json({ ok: true, completedPuzzleIds, progressRecords });
-  });
+  }));
 
-  router.post('/api/puzzle-progress/attempt', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/puzzle-progress/attempt', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -102,9 +103,9 @@ export function createPuzzlesRouter(deps: PuzzlesRouterDeps): Router {
       .filter(record => record.completedAt !== null)
       .map(record => record.puzzleId);
     res.json({ ok: true, completedPuzzleIds, progressRecords });
-  });
+  }));
 
-  router.post('/api/puzzle-progress/sync', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/puzzle-progress/sync', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) return;
 
@@ -147,7 +148,7 @@ export function createPuzzlesRouter(deps: PuzzlesRouterDeps): Router {
       .filter(record => record.completedAt !== null)
       .map(record => record.puzzleId);
     res.json({ ok: true, completedPuzzleIds, progressRecords });
-  });
+  }));
 
   return router;
 }
