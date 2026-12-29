@@ -379,6 +379,9 @@ describe('database rated game persistence', () => {
     expect(ratedGames[0]?.id).toBe('rated-game-filter');
     expect(casualGames[0]?.id).toBe('casual-game-filter');
     expect(botGames[0]?.id).toBe('bot-game-filter');
+    const summaries = await database.getRecentGames(10, 0, 'all', { includeMoves: false });
+    expect(summaries).toHaveLength(3);
+    expect(summaries.every((game) => game.moves === '[]' && game.final_board === '[]')).toBe(true);
     expect(botGames[0]?.game_type).toBe('bot');
     expect(botGames[0]?.opponent_name).toBe('Makruk Bot Lv.3');
     expect(allCount).toBe(3);

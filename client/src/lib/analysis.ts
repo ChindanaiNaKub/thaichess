@@ -124,7 +124,7 @@ export async function requestBotMove(
     counting: state.counting,
   });
 
-  const { ensureGuestCredentials, getGuestAuthHeaders } = await import('./socket');
+  const { ensureGuestCredentials, getGuestAuthHeaders } = await import('./guestCredentials');
   await ensureGuestCredentials().catch(() => null);
   const response = await fetch('/api/bot/move', {
     method: 'POST',

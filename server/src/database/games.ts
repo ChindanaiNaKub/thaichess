@@ -506,13 +506,26 @@ function getRecentGamesOrderByClause(): string {
   `;
 }
 
-export async function getRecentGames(limit: number = 20, offset: number = 0, filter: RecentGamesFilter = 'all'): Promise<SavedGame[]> {
+const RECENT_GAME_SUMMARY_COLUMNS = `
+  id, white_name, black_name, white_user_id, black_user_id, result, result_reason,
+  rated, game_mode, game_type, opponent_type, opponent_name, bot_level, bot_color,
+  white_rating_before, black_rating_before, white_rating_after, black_rating_after,
+  time_control_initial, time_control_increment, move_count, created_at, finished_at
+`;
+
+export async function getRecentGames(
+  limit: number = 20,
+  offset: number = 0,
+  filter: RecentGamesFilter = 'all',
+  options: { includeMoves?: boolean } = {},
+): Promise<SavedGame[]> {
   try {
     const whereClause = getRecentGamesWhereClause(filter);
     const orderByClause = getRecentGamesOrderByClause();
+    const columns = options.includeMoves === false ? RECENT_GAME_SUMMARY_COLUMNS : '*';
     const result = await db.execute({
       sql: `
-        SELECT * FROM games
+        SELECT ${columns} FROM games
         WHERE ${whereClause}
         ORDER BY ${orderByClause}
         LIMIT ? OFFSET ?

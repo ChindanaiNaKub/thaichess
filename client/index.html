@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ThaiChess" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/chakra-petch-700-core.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-thai-400-core.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-thai-600-core.woff2" as="font" type="font/woff2" crossorigin />
@@ -34,6 +34,40 @@
     <meta name="twitter:title" content="หมากรุกไทย | เล่นหมากรุกไทยออนไลน์ฟรี | ThaiChess" />
     <meta name="twitter:description" content="หมากรุกไทยออนไลน์ฟรี เล่นกับเพื่อน ฝึกกับบอท แก้โจทย์ และเรียนกติกาหมากรุกไทยได้ทันทีในเบราว์เซอร์ ไม่ต้องสมัคร" />
     <meta name="twitter:image" content="https://thaichess.dev/og-felt-table.jpg" />
+    <style>
+      @layer base {
+        body {
+          background: #201913;
+          color: #e6ddd2;
+          margin: 0;
+        }
+      }
+      [data-seo-snapshot="true"] {
+        box-sizing: border-box;
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 3rem;
+        color: #e6ddd2;
+        font-family: "IBM Plex Sans Thai", "Chakra Petch", system-ui, sans-serif;
+        line-height: 1.6;
+      }
+      [data-seo-snapshot="true"] h1 {
+        color: #f4eee6;
+        font-size: 1.75rem;
+        line-height: 1.25;
+        margin: 0 0 1rem;
+      }
+      [data-seo-snapshot="true"] p,
+      [data-seo-snapshot="true"] li {
+        color: #d2c6b8;
+      }
+      [data-seo-snapshot="true"] a {
+        color: #e0b15a;
+      }
+      [data-seo-snapshot="true"] figure {
+        margin: 1.25rem 0;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

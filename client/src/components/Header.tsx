@@ -4,7 +4,8 @@ import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
 import { routes } from '../lib/routes';
 import { usePrefetchQueries } from '../hooks/usePrefetchQueries';
-import PieceSVG from './PieceSVG';
+import { routePrefetchHandlers } from '../lib/routePrefetch';
+import BrandLogo from './BrandLogo';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
 import DailyStreakBadge from './DailyStreakBadge';
 
@@ -35,6 +36,7 @@ function MobileMenuSection({
     <button type="button"
       key={key}
       onClick={() => onNavigate(path)}
+      {...routePrefetchHandlers(path)}
       aria-current={active === key ? 'page' : undefined}
       className={`
         ui-btn-secondary min-h-11 px-3 py-2 text-left text-sm
@@ -56,6 +58,7 @@ function MobileMenuSection({
             <button
               type="button"
               onClick={() => onNavigate(`${routes.quickPlay}?autostart=1`)}
+              {...routePrefetchHandlers(routes.quickPlay)}
               className="button-accent-contrast w-full px-4 py-3 text-sm font-bold"
             >
               {t('home.quick_play')}
@@ -69,6 +72,7 @@ function MobileMenuSection({
 
             <button type="button"
               onClick={() => onNavigate(routes.bot)}
+              {...routePrefetchHandlers(routes.bot)}
               className="ui-btn-secondary px-3 py-2 text-left text-sm"
             >
               {t('nav.bot')}
@@ -100,6 +104,7 @@ function MobileMenuSection({
                   <button
                     type="button"
                     onClick={() => onNavigate(routes.about)}
+                    {...routePrefetchHandlers(routes.about)}
                     className="ui-btn-secondary px-3 py-2 text-left text-sm"
                   >
                     {t('nav.about')}
@@ -126,6 +131,7 @@ function MobileMenuSection({
                 <button
                   type="button"
                   onClick={() => onNavigate(routes.account)}
+                  {...routePrefetchHandlers(routes.account)}
                   className="ui-btn-secondary inline-flex h-9 items-center justify-center px-3 text-sm"
                 >
                   {user.username || user.email.split('@')[0]}
@@ -136,6 +142,7 @@ function MobileMenuSection({
               <button
                 type="button"
                 onClick={() => onNavigate(routes.login)}
+                {...routePrefetchHandlers(routes.login)}
                 className="ui-btn-secondary inline-flex h-9 items-center justify-center px-3 text-sm font-semibold"
               >
                 {t('header.sign_in')}
@@ -188,7 +195,15 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
     <button type="button"
       key={key}
       onClick={() => handleNavigate(path)}
-      onMouseEnter={onHover}
+      onMouseEnter={() => {
+        routePrefetchHandlers(path).onMouseEnter();
+        onHover?.();
+      }}
+      onFocus={() => {
+        routePrefetchHandlers(path).onFocus();
+        onHover?.();
+      }}
+      onTouchStart={() => routePrefetchHandlers(path).onTouchStart()}
       aria-current={isActive ? 'page' : undefined}
       className={`
         relative inline-flex min-h-11 items-center px-1 text-sm transition-colors duration-150
@@ -212,6 +227,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
       onClick={() => {
         if (!disabled) handleNavigate(path);
       }}
+      {...(!disabled ? routePrefetchHandlers(path) : {})}
       disabled={disabled}
       className={`flex min-h-11 w-full items-center px-3 text-left text-sm transition-colors ${
         disabled
@@ -231,9 +247,10 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
         <div className="flex items-center gap-3">
           <button type="button"
             onClick={() => handleNavigate('/')}
+            {...routePrefetchHandlers('/')}
             className="flex items-center gap-2 transition-opacity duration-150 hover:opacity-80 active:opacity-60"
           >
-            <PieceSVG type="K" color="white" size={28} />
+            <BrandLogo size={28} />
             <span className="text-base font-bold text-text-bright tracking-tight leading-none">
               {t('app.name')}
             </span>
@@ -253,7 +270,10 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
               {navItem('studies', routes.studies, t('nav.studies'))}
               <div
                 className="relative"
-                onMouseEnter={() => setPuzzleMenuOpen(true)}
+                onMouseEnter={() => {
+                  setPuzzleMenuOpen(true);
+                  routePrefetchHandlers(routes.puzzles).onMouseEnter();
+                }}
                 onMouseLeave={() => setPuzzleMenuOpen(false)}
               >
                 {navItem('puzzles', routes.puzzles, t('nav.puzzles'))}
@@ -271,7 +291,10 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
               </div>
               <div
                 className="relative"
-                onMouseEnter={() => setToolsMenuOpen(true)}
+                onMouseEnter={() => {
+                  setToolsMenuOpen(true);
+                  routePrefetchHandlers(routes.analysisRoot).onMouseEnter();
+                }}
                 onMouseLeave={() => setToolsMenuOpen(false)}
               >
                 {navItem('tools', editorPath, t('nav.tools'))}
@@ -309,6 +332,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                   )}
                   <button type="button"
                     onClick={() => handleNavigate('/account')}
+                    {...routePrefetchHandlers('/account')}
                     className="ui-btn-secondary inline-flex h-7 items-center justify-center px-2.5 text-xs text-text-dim hover:text-text-bright"
                   >
                     {user.username || user.email.split('@')[0]}
@@ -318,6 +342,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
               ) : (
                 <button type="button"
                   onClick={() => handleNavigate(routes.login)}
+                  {...routePrefetchHandlers(routes.login)}
                   className="ui-btn-secondary inline-flex h-7 items-center justify-center px-2.5 text-xs font-semibold tracking-wide text-text-dim hover:text-text-bright"
                 >
                   {t('header.sign_in')}

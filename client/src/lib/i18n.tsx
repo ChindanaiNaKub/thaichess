@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import {
   applyParams,
   BOOTSTRAP_TRANSLATIONS,
+  THAI_BOOTSTRAP_TRANSLATIONS,
   detectLanguage,
   ensureTranslations,
   fullEnglishLoaded,
@@ -112,8 +113,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const t = useCallback((key: string, params?: Record<string, string | number>): string => {
     // Read catalogVersion so `t` refreshes after async translation catalogs load
     // (getTranslations() itself reads a mutable module-level cache).
-    const translations = catalogVersion >= 0 ? getTranslations(lang) : BOOTSTRAP_TRANSLATIONS;
-    return applyParams(translations[key] || BOOTSTRAP_TRANSLATIONS[key] || key, params);
+    const translations = catalogVersion >= 0 ? getTranslations(lang) : (lang === 'th' ? THAI_BOOTSTRAP_TRANSLATIONS : BOOTSTRAP_TRANSLATIONS);
+    const bootstrap = lang === 'th' ? THAI_BOOTSTRAP_TRANSLATIONS : BOOTSTRAP_TRANSLATIONS;
+    return applyParams(translations[key] || bootstrap[key] || BOOTSTRAP_TRANSLATIONS[key] || key, params);
   }, [lang, catalogVersion]);
 
   const value = useMemo<I18nContextType>(() => ({

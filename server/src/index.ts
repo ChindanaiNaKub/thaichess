@@ -45,6 +45,7 @@ import { createSpaRouter } from './routes/spa';
 import { createStudiesRouter } from './routes/studies';
 import { startStreakReminderJob } from './streakReminderJob';
 import { findWorkspaceRoot } from './workspaceRoot';
+import { SPA_HTML_CACHE_CONTROL } from './spaHtmlCache';
 
 const app = express();
 app.disable('x-powered-by');
@@ -224,12 +225,19 @@ app.use(express.static(clientDist, {
   index: false,
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('index.html')) {
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Cache-Control', SPA_HTML_CACHE_CONTROL);
+      return;
+    }
+
+    const normalizedPath = filePath.replace(/\\/g, '/');
+    if (normalizedPath.includes('/fonts/') && normalizedPath.endsWith('.woff2')) {
+      // Font files live under stable public names, not content hashes, so skip
+      // `immutable` and keep a long cache that can still revalidate.
+      res.setHeader('Cache-Control', 'public, max-age=31536000');
       return;
     }
 
     if (/\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|js|wasm)$/.test(filePath)) {
-      const normalizedPath = filePath.replace(/\\/g, '/');
       if (normalizedPath.includes('/engines/')) {
         if (normalizedPath.endsWith('.wasm')) {
           // The WASM URL is requested with ?v=<package version>, so the bytes at

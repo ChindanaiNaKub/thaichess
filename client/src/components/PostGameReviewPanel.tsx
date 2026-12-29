@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import type { Move, PieceColor } from '@shared/types';
 import type { ReviewMode } from '../lib/reviewControlTypes';
 import { formatPlayedMove as formatMove, posToAlgebraic } from '@shared/engine';
@@ -7,7 +8,7 @@ import { useGameAnalysis } from '../hooks/useGameAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { MakrukChromeIcon } from './MakrukChromeIcon';
-import GameReviewReport from './GameReviewReport';
+const GameReviewReport = lazy(() => import('./GameReviewReport'));
 
 const NO_MOVES: Move[] = [];
 
@@ -138,17 +139,19 @@ export default function PostGameReviewPanel({
 
       {mode === 'mainLine' ? (
         <div className="mt-3">
-          <GameReviewReport
-            analysis={analysis}
-            analyzing={analyzing}
-            progress={progress}
-            error={error}
-            selectedMoveIndex={selectedMainLineMoveIndex}
-            playerColor={playerColor}
-            whitePlayerName={resolvedWhiteName}
-            blackPlayerName={resolvedBlackName}
-            onSelectMove={(moveIndex) => onJumpToMainLine?.(moveIndex)}
-          />
+          <Suspense fallback={null}>
+            <GameReviewReport
+              analysis={analysis}
+              analyzing={analyzing}
+              progress={progress}
+              error={error}
+              selectedMoveIndex={selectedMainLineMoveIndex}
+              playerColor={playerColor}
+              whitePlayerName={resolvedWhiteName}
+              blackPlayerName={resolvedBlackName}
+              onSelectMove={(moveIndex) => onJumpToMainLine?.(moveIndex)}
+            />
+          </Suspense>
         </div>
       ) : null}
 

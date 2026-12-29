@@ -94,28 +94,63 @@ async function getStudyRow(id: string): Promise<StudyRow | null> {
   return row ? rowToStudyRow(row) : null;
 }
 
-async function buildSummary(row: StudyRow): Promise<StudySummary> {
-  const chaptersResult = await db.execute({
-    sql: 'SELECT title FROM study_chapters WHERE study_id = ? ORDER BY order_index ASC LIMIT 3',
-    args: [row.id],
-  });
-  const chapterCountResult = await db.execute({
-    sql: 'SELECT COUNT(*) AS count FROM study_chapters WHERE study_id = ?',
-    args: [row.id],
-  });
-  const membersResult = await db.execute({
-    sql: `
-      SELECT ${OWNER_USERNAME_SQL} AS username
-      FROM study_members m
-      LEFT JOIN users u ON u.id = m.user_id
-      WHERE m.study_id = ?
-      ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'contributor' THEN 1 ELSE 2 END, m.created_at ASC
-      LIMIT 6
-    `,
-    args: [row.id],
-  });
+function sqlPlaceholders(count: number): string {
+  return Array.from({ length: count }, () => '?').join(', ');
+}
 
-  return {
+async function buildSummaries(rows: StudyRow[]): Promise<StudySummary[]> {
+  if (rows.length === 0) return [];
+
+  const ids = rows.map((row) => row.id);
+  const placeholders = sqlPlaceholders(ids.length);
+
+  const [chaptersResult, chapterCountResult, membersResult] = await Promise.all([
+    db.execute({
+      sql: `SELECT study_id, title, order_index FROM study_chapters WHERE study_id IN (${placeholders}) ORDER BY study_id ASC, order_index ASC`,
+      args: ids,
+    }),
+    db.execute({
+      sql: `SELECT study_id, COUNT(*) AS count FROM study_chapters WHERE study_id IN (${placeholders}) GROUP BY study_id`,
+      args: ids,
+    }),
+    db.execute({
+      sql: `
+        SELECT m.study_id, ${OWNER_USERNAME_SQL} AS username, m.role, m.created_at
+        FROM study_members m
+        LEFT JOIN users u ON u.id = m.user_id
+        WHERE m.study_id IN (${placeholders})
+        ORDER BY m.study_id ASC, CASE m.role WHEN 'owner' THEN 0 WHEN 'contributor' THEN 1 ELSE 2 END, m.created_at ASC
+      `,
+      args: ids,
+    }),
+  ]);
+
+  const previewChapters = new Map<string, string[]>();
+  for (const item of chaptersResult.rows) {
+    const studyId = String(item.study_id);
+    const titles = previewChapters.get(studyId) ?? [];
+    if (titles.length < 3) {
+      titles.push(String(item.title));
+      previewChapters.set(studyId, titles);
+    }
+  }
+
+  const chapterCounts = new Map<string, number>();
+  for (const item of chapterCountResult.rows) {
+    chapterCounts.set(String(item.study_id), Number(item.count ?? 0));
+  }
+
+  const memberPreview = new Map<string, string[]>();
+  for (const item of membersResult.rows) {
+    const studyId = String(item.study_id);
+    const names = memberPreview.get(studyId) ?? [];
+    if (names.length < 6) {
+      names.push(String(item.username));
+      memberPreview.set(studyId, names);
+    }
+  }
+
+  return rows.map((row) => ({
     id: row.id,
     name: row.name,
     ownerId: row.ownerUserId,
@@ -123,12 +158,20 @@ async function buildSummary(row: StudyRow): Promise<StudySummary> {
     visibility: row.visibility,
     likesCount: row.likesCount,
     viewsCount: row.viewsCount,
-    chapterCount: Number(chapterCountResult.rows[0]?.count ?? 0),
-    previewChapters: chaptersResult.rows.map((item) => String(item.title)),
-    memberPreview: membersResult.rows.map((item) => String(item.username)),
+    chapterCount: chapterCounts.get(row.id) ?? 0,
+    previewChapters: previewChapters.get(row.id) ?? [],
+    memberPreview: memberPreview.get(row.id) ?? [],
     updatedAt: row.updatedAt,
     createdAt: row.createdAt,
-  };
+  }));
+}
+
+async function buildSummary(row: StudyRow): Promise<StudySummary> {
+  const [summary] = await buildSummaries([row]);
+  if (!summary) {
+    throw new Error(`Failed to build summary for study ${row.id}`);
+  }
+  return summary;
 }
 
 function escapeLikePattern(value: string): string {
@@ -265,11 +308,6 @@ export async function listPublicStudies(params: ListStudiesParams = {}): Promise
   }
 
   const whereSql = where.join(' AND ');
-  const countResult = await db.execute({
-    sql: `SELECT COUNT(*) AS total FROM studies s LEFT JOIN users u ON u.id = s.owner_user_id WHERE ${whereSql}`,
-    args,
-  });
-
   const orderArgs: Array<string | number> = [];
   let orderSql = 's.updated_at DESC';
   if (params.hot) {
@@ -278,12 +316,18 @@ export async function listPublicStudies(params: ListStudiesParams = {}): Promise
     orderArgs.push(cutoff);
   }
 
-  const rowsResult = await db.execute({
-    sql: `${STUDY_SELECT} WHERE ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
-    args: [...args, ...orderArgs, limit, offset],
-  });
+  const [countResult, rowsResult] = await Promise.all([
+    db.execute({
+      sql: `SELECT COUNT(*) AS total FROM studies s LEFT JOIN users u ON u.id = s.owner_user_id WHERE ${whereSql}`,
+      args,
+    }),
+    db.execute({
+      sql: `${STUDY_SELECT} WHERE ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
+      args: [...args, ...orderArgs, limit, offset],
+    }),
+  ]);
 
-  const items = await Promise.all(rowsResult.rows.map((row) => buildSummary(rowToStudyRow(row))));
+  const items = await buildSummaries(rowsResult.rows.map((row) => rowToStudyRow(row)));
   return { items, total: Number(countResult.rows[0]?.total ?? 0) };
 }
 
@@ -302,7 +346,7 @@ export async function listStudiesForMember(userId: string, limit = 50, offset = 
     sql: `${STUDY_SELECT} WHERE ${whereSql} ORDER BY s.updated_at DESC LIMIT ? OFFSET ?`,
     args: [...args, limit, offset],
   });
-  const items = await Promise.all(rowsResult.rows.map((row) => buildSummary(rowToStudyRow(row))));
+  const items = await buildSummaries(rowsResult.rows.map((row) => rowToStudyRow(row)));
   return { items, total: Number(countResult.rows[0]?.total ?? 0) };
 }
 

@@ -5,10 +5,10 @@ import { toLocalDayKey } from '@shared/dailyStreak';
 import { captureProductEvent } from '../lib/analytics';
 import { useDailyStreak } from '../lib/dailyStreak';
 import { isValidGameCode, liveGameRoute, routes } from '../lib/routes';
-import { connectSocket, socket } from '../lib/socket';
 import { useTranslation } from '../lib/i18n';
 import { usePublicLiveGames } from '../hooks/usePublicLiveGames';
 import { usePrefetchQueries } from '../hooks/usePrefetchQueries';
+import { scheduleIdlePrimaryNavPrefetch } from '../lib/routePrefetch';
 import type { PrivateGameColorPreference } from '@shared/types';
 import { HomePageView } from './HomePageView';
 import { REQUEST_PENDING_TIMEOUT_MS } from './quickPlayTimePresets';
@@ -49,6 +49,7 @@ export default function HomePage() {
   const gameCreatedHandlerRef = useRef<((payload: { gameId: string }) => void) | null>(null);
   const connectHandlerRef = useRef<(() => void) | null>(null);
   const errorHandlerRef = useRef<((payload: { message: string }) => void) | null>(null);
+  const socketRef = useRef<typeof import('../lib/socket')['socket'] | null>(null);
   const deferredContentRef = useRef<HTMLDivElement | null>(null);
   const latestTRef = useRef(t);
 
@@ -57,6 +58,14 @@ export default function HomePage() {
   }, [t]);
 
   const cleanupCreateHandlers = () => {
+    const socket = socketRef.current;
+    if (!socket) {
+      gameCreatedHandlerRef.current = null;
+      connectHandlerRef.current = null;
+      errorHandlerRef.current = null;
+      return;
+    }
+
     if (gameCreatedHandlerRef.current) {
       socket.off('game_created', gameCreatedHandlerRef.current);
       gameCreatedHandlerRef.current = null;
@@ -82,54 +91,73 @@ export default function HomePage() {
   useEffect(() => {
     if (createTicket === 0) return;
 
-    connectSocket();
-    cleanupCreateHandlers();
+    let cancelled = false;
+    let timeoutId: number | undefined;
+    let handleCreated: ((payload: { gameId: string }) => void) | undefined;
+    let handleError: ((payload: { message: string }) => void) | undefined;
+    let emitCreateGame: (() => void) | undefined;
 
-    const handleCreated = ({ gameId }: { gameId: string }) => {
-      setIsCreating(false);
+    void import('../lib/socket').then(({ connectSocket, socket }) => {
+      if (cancelled) return;
+
+      socketRef.current = socket;
+      connectSocket();
       cleanupCreateHandlers();
-      void captureProductEvent('game_start', { source: 'create' });
-      void navigate(liveGameRoute(gameId));
-    };
 
-    const handleError = ({ message }: { message: string }) => {
-      setIsCreating(false);
-      setCreateError(message);
-      cleanupCreateHandlers();
-    };
+      handleCreated = ({ gameId }: { gameId: string }) => {
+        setIsCreating(false);
+        cleanupCreateHandlers();
+        void captureProductEvent('game_start', { source: 'create' });
+        void navigate(liveGameRoute(gameId));
+      };
 
-    const emitCreateGame = () => {
-      connectHandlerRef.current = null;
-      socket.emit('create_game', {
-        timeControl: { initial: selectedTime.initial, increment: selectedTime.increment },
-        colorPreference: selectedColor,
-      });
-    };
+      handleError = ({ message }: { message: string }) => {
+        setIsCreating(false);
+        setCreateError(message);
+        cleanupCreateHandlers();
+      };
 
-    gameCreatedHandlerRef.current = handleCreated;
-    errorHandlerRef.current = handleError;
-    connectHandlerRef.current = emitCreateGame;
-    socket.on('game_created', handleCreated);
-    socket.on('error', handleError);
-    socket.once('connect', emitCreateGame);
+      emitCreateGame = () => {
+        connectHandlerRef.current = null;
+        socket.emit('create_game', {
+          timeControl: { initial: selectedTime.initial, increment: selectedTime.increment },
+          colorPreference: selectedColor,
+        });
+      };
 
-    if (socket.connected) {
-      socket.off('connect', emitCreateGame);
-      connectHandlerRef.current = null;
-      emitCreateGame();
-    }
+      gameCreatedHandlerRef.current = handleCreated;
+      errorHandlerRef.current = handleError;
+      connectHandlerRef.current = emitCreateGame;
+      socket.on('game_created', handleCreated);
+      socket.on('error', handleError);
+      socket.once('connect', emitCreateGame);
 
-    const timeoutId = window.setTimeout(() => {
+      if (socket.connected) {
+        socket.off('connect', emitCreateGame);
+        connectHandlerRef.current = null;
+        emitCreateGame();
+      }
+
+      timeoutId = window.setTimeout(() => {
+        setIsCreating(false);
+        setCreateError(latestTRef.current('quick.load_failed'));
+        cleanupCreateHandlers();
+      }, REQUEST_PENDING_TIMEOUT_MS);
+    }).catch(() => {
+      if (cancelled) return;
       setIsCreating(false);
       setCreateError(latestTRef.current('quick.load_failed'));
-      cleanupCreateHandlers();
-    }, REQUEST_PENDING_TIMEOUT_MS);
+    });
 
     return () => {
-      window.clearTimeout(timeoutId);
-      socket.off('game_created', handleCreated);
-      socket.off('error', handleError);
-      socket.off('connect', emitCreateGame);
+      cancelled = true;
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      const socket = socketRef.current;
+      if (socket && handleCreated && handleError && emitCreateGame) {
+        socket.off('game_created', handleCreated);
+        socket.off('error', handleError);
+        socket.off('connect', emitCreateGame);
+      }
       gameCreatedHandlerRef.current = null;
       errorHandlerRef.current = null;
       connectHandlerRef.current = null;
@@ -155,6 +183,8 @@ export default function HomePage() {
       return () => clearTimeout(timeoutId);
     }
   }, [prefetchGames, prefetchLeaderboard]);
+
+  useEffect(() => scheduleIdlePrimaryNavPrefetch(), []);
 
   useEffect(() => {
     if (deferredContentReady || typeof window === 'undefined') return;

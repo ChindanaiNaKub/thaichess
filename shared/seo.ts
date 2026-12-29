@@ -820,33 +820,32 @@ export function getPublicSeoRoute(
 
   if (cleanPath === '/lessons' || cleanPath === '/course' || cleanPath === '/course-path' || cleanPath === '/learn') {
     return {
-      title: 'Makruk Lessons | Structured ThaiChess Course',
-      description: 'Study Makruk through a structured lessons course with guided explanations, interactive boards, and practice linked to real concepts.',
+      title: 'บทเรียนหมากรุกไทย | คอร์ส ThaiChess แบบเป็นลำดับ',
+      description: 'เรียนหมากรุกไทยจากคอร์สบทเรียนที่มีคำอธิบาย กระดานโต้ตอบ และแบบฝึกที่เชื่อมกับแนวคิดจริง',
       path: '/lessons',
-      lang: 'en',
-      keywords: [...defaultKeywords, 'Makruk lessons', 'Thai chess course', 'learn Makruk', 'บทเรียนหมากรุกไทย'],
+      lang: 'th',
+      keywords: [...defaultKeywords, 'บทเรียนหมากรุกไทย', 'คอร์สหมากรุกไทย', 'เรียนหมากรุกไทย', 'Makruk lessons', 'Thai chess course'],
       image: defaultImage,
       structuredData: [
         {
           '@context': 'https://schema.org',
           '@type': 'Course',
-          name: 'ThaiChess Makruk Lessons',
+          name: 'บทเรียนหมากรุกไทย ThaiChess',
           url: `${baseUrl}/lessons`,
-          description: 'A structured Makruk course with beginner, intermediate, and advanced lessons.',
+          description: 'คอร์สหมากรุกไทยแบบเป็นลำดับ สำหรับผู้เริ่มต้น ระดับกลาง และระดับสูง',
           educationalLevel: ['Beginner', 'Intermediate', 'Advanced'],
         },
       ],
       snapshot: {
-        heading: { text: 'Makruk Lessons' },
+        heading: { text: 'บทเรียนหมากรุกไทย', lang: 'th' },
         paragraphs: [
-          { text: 'Study Thai chess through a structured course with guided lessons, interactive boards, and practical training.' },
-          { text: 'เรียนหมากรุกไทยแบบเป็นลำดับจากบทเรียนที่มีคำอธิบายและแบบฝึกหัด', lang: 'th' },
+          { text: 'เรียนหมากรุกไทยแบบเป็นลำดับจากบทเรียนที่มีคำอธิบาย กระดานโต้ตอบ และการฝึกใช้จริง', lang: 'th' },
         ],
         links: [
           { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
           { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
-          { href: '/bot', label: 'Practice vs bot' },
-          { href: '/play-makruk-online', label: 'Play Makruk online' },
+          { href: '/bot', label: 'ฝึกกับบอท', lang: 'th' },
+          { href: '/play-makruk-online', label: 'เล่นหมากรุกไทยออนไลน์', lang: 'th' },
         ],
       },
     };
@@ -856,32 +855,31 @@ export function getPublicSeoRoute(
     const lessonId = cleanPath.split('/')[2] ?? '';
 
     return {
-      title: 'Makruk Lesson | ThaiChess Course',
-      description: 'Work through an interactive Makruk lesson with guided steps, practice tasks, and follow-up puzzles.',
+      title: 'บทเรียนหมากรุกไทย | คอร์ส ThaiChess',
+      description: 'เรียนบทเรียนหมากรุกไทยแบบโต้ตอบ มีขั้นตอนนำทาง แบบฝึก และโจทย์ต่อยอด',
       path: lessonId ? `/lessons/${lessonId}` : '/lessons',
-      lang: 'en',
-      keywords: [...defaultKeywords, 'Makruk lesson', 'Thai chess training'],
+      lang: 'th',
+      keywords: [...defaultKeywords, 'บทเรียนหมากรุกไทย', 'Makruk lesson', 'Thai chess training'],
       image: defaultImage,
       structuredData: [
         {
           '@context': 'https://schema.org',
           '@type': 'LearningResource',
-          name: 'ThaiChess Makruk Lesson',
+          name: 'บทเรียนหมากรุกไทย ThaiChess',
           url: lessonId ? `${baseUrl}/lessons/${lessonId}` : `${baseUrl}/lessons`,
-          description: 'An interactive Makruk lesson from the ThaiChess course.',
+          description: 'บทเรียนหมากรุกไทยแบบโต้ตอบจากคอร์ส ThaiChess',
           learningResourceType: 'Interactive lesson',
         },
       ],
       snapshot: {
-        heading: { text: 'Makruk Lesson' },
+        heading: { text: 'บทเรียนหมากรุกไทย', lang: 'th' },
         paragraphs: [
-          { text: 'This lesson covers a focused Makruk idea with guided explanation and practice.' },
           { text: 'บทเรียนนี้อธิบายแนวคิดหมากรุกไทยแบบทีละขั้นและมีแบบฝึกให้ลอง', lang: 'th' },
         ],
         links: [
-          { href: '/lessons', label: 'All Makruk lessons' },
-          { href: '/puzzles', label: 'More puzzles' },
-          { href: '/how-to-play-makruk', label: 'Makruk rules' },
+          { href: '/lessons', label: 'บทเรียนหมากรุกไทยทั้งหมด', lang: 'th' },
+          { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
+          { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
         ],
       },
     };
