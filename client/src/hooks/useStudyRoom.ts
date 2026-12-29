@@ -33,9 +33,12 @@ export function useStudyRoom({
   const [connected, setConnected] = useState(false);
   const [revision, setRevision] = useState<number | null>(null);
   const updateRef = useRef(onRemoteUpdate);
-  updateRef.current = onRemoteUpdate;
   const resyncRef = useRef(onResync);
-  resyncRef.current = onResync;
+
+  useEffect(() => {
+    updateRef.current = onRemoteUpdate;
+    resyncRef.current = onResync;
+  });
 
   useEffect(() => {
     if (!studyId || !enabled) {

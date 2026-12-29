@@ -4,8 +4,14 @@ import { useTranslation } from '../lib/i18n';
 import { routes, studyEditRoute, studyRoute } from '../lib/routes';
 import { studyListQueryOptions } from '../queries/studies';
 
+const dateFormatters = {
+  th: new Intl.DateTimeFormat('th-TH', { month: 'short', day: 'numeric', year: 'numeric' }),
+  en: new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+};
+
 export default function MyStudiesSection() {
   const { t, lang } = useTranslation();
+  const dateFormatter = lang === 'th' ? dateFormatters.th : dateFormatters.en;
   const query = useQuery(studyListQueryOptions({ author: 'me', limit: 20, offset: 0 }));
 
   return (
@@ -45,7 +51,7 @@ export default function MyStudiesSection() {
                   {study.name}
                 </Link>
                 <p className="text-xs text-text-dim">
-                  {study.visibility} · {t('studies.chapters_count', { count: study.chapterCount })} · {new Intl.DateTimeFormat(lang === 'th' ? 'th-TH' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(study.updatedAt * 1000))}
+                  {study.visibility} · {t('studies.chapters_count', { count: study.chapterCount })} · {dateFormatter.format(new Date(study.updatedAt * 1000))}
                 </p>
               </div>
               <Link to={studyEditRoute(study.id)} className="ui-btn-secondary px-2.5 py-1 text-xs">

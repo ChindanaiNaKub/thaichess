@@ -149,8 +149,14 @@ function ChatPanel({
     if (!text) return;
     setSending(true);
     setError('');
-    const result = await onSend(text);
-    setSending(false);
+    let result: { ok: boolean; error?: string };
+    try {
+      result = await onSend(text);
+    } catch {
+      result = { ok: false };
+    } finally {
+      setSending(false);
+    }
     if (result.ok) {
       setDraft('');
     } else if (result.error === 'rate_limited') {
