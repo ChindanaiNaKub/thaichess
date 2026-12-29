@@ -1,0 +1,358 @@
+namespace makruk
+
+pub struct Engine {
+    pub searcher: makruk.core.Searcher,
+    pub board: makruk.core.Board,
+    pub tables: makruk.core.Tables,
+    pub hash_mb: u64,
+}
+
+pub fn Engine.new(hash_mb: u64) -> Engine {
+    let t = makruk.core.Tables.new()
+    Engine {
+        searcher: makruk.core.Searcher.new(hash_mb),
+        board: makruk.core.Board.startpos(t.zobrist),
+        tables: t,
+        hash_mb,
+    }
+}
+
+pub fn Engine.reset(mut e: Engine) {
+    e.board = makruk.core.Board.startpos(e.tables.zobrist)
+    e.searcher.tt.hits = 0
+    e.searcher.tt.stores = 0
+}
+
+@overflow(wrap)
+pub fn Engine.apply_moves(mut e: Engine, tokens: [str]) {
+    for i in 0..tokens.len() {
+        let parsed = makruk.core.parse_uci(tokens[i])
+        if parsed is .Some(raw) {
+            let mv = makruk.core.with_promo_flag(e.board, raw)
+            if makruk.core.make_move(mut e.board, e.tables.zobrist, mv) {
+                let us = makruk.core.flip_color(e.board.side)
+                if e.board.in_check(e.tables, us) {
+                    makruk.core.unmake_move(mut e.board, e.tables.zobrist)
+                }
+            }
+        }
+    }
+}
+
+@overflow(wrap)
+pub fn set_position(mut e: Engine, line: str) {
+    let tokens = line.split(" ")
+    // tokens[0] == "position"
+    if tokens.len() < 2 {
+        return
+    }
+    if tokens[1] == "startpos" {
+        e.board = makruk.core.Board.startpos(e.tables.zobrist)
+        if tokens.len() > 3 && tokens[2] == "moves" {
+            let moves = slice_from(tokens, 3)
+            Engine.apply_moves(mut e, moves)
+        }
+        return
+    }
+    if tokens[1] == "fen" {
+        let fen = std.bytes.Bytes.with_capacity(96)
+        let idx: u64 = 2
+        let stop: u64 = if tokens.len() > 2 { tokens.len() } else { 2 }
+        while idx < stop && tokens[idx] != "moves" {
+            if idx > 2 {
+                fen.push_byte(' ')
+            }
+            fen.push_str(tokens[idx])
+            idx += 1
+        }
+        let fen_str = std.bytes.Bytes.into_str(move fen) ?? makruk.core.START_FEN
+        let parsed = try { makruk.core.Board.from_fen(fen_str, e.tables.zobrist)? } catch {
+            _ => e.board,
+        }
+        e.board = parsed
+        if idx < tokens.len() && tokens[idx] == "moves" && idx + 1 < tokens.len() {
+            let moves = slice_from(tokens, idx + 1)
+            Engine.apply_moves(mut e, moves)
+        }
+    }
+}
+
+pub fn slice_from(tokens: [str], start: u64) -> Vec<str> {
+    let n = tokens.len()
+    let out: Vec<str> = Vec.with_capacity(n)
+    let i = start
+    while i < n {
+        out.push(tokens[i].clone())
+        i += 1
+    }
+    out
+}
+
+@overflow(wrap)
+pub fn parse_go(line: str) -> makruk.core.SearchLimits {
+    let limits = makruk.core.LIMITS_DEFAULT
+    limits.max_depth = 64
+    let tokens = line.split(" ")
+    let i: u64 = 1
+    while i < tokens.len() {
+        let tok = tokens[i]
+        if tok == "depth" && i + 1 < tokens.len() {
+            limits.max_depth = try { std.num.parse_u64(tokens[i + 1])?.to_u32() } catch { _ => 64 }
+            i += 2
+        } else if tok == "movetime" && i + 1 < tokens.len() {
+            limits.movetime_ms = try { std.num.parse_u64(tokens[i + 1])? } catch { _ => 0 }
+            i += 2
+        } else if tok == "wtime" && i + 1 < tokens.len() {
+            limits.wtime_ms = try { std.num.parse_u64(tokens[i + 1])? } catch { _ => 0 }
+            i += 2
+        } else if tok == "btime" && i + 1 < tokens.len() {
+            limits.btime_ms = try { std.num.parse_u64(tokens[i + 1])? } catch { _ => 0 }
+            i += 2
+        } else if tok == "winc" && i + 1 < tokens.len() {
+            limits.winc_ms = try { std.num.parse_u64(tokens[i + 1])? } catch { _ => 0 }
+            i += 2
+        } else if tok == "binc" && i + 1 < tokens.len() {
+            limits.binc_ms = try { std.num.parse_u64(tokens[i + 1])? } catch { _ => 0 }
+            i += 2
+        } else if tok == "nodes" && i + 1 < tokens.len() {
+            limits.max_nodes = try { std.num.parse_u64(tokens[i + 1])? } catch { _ => 0 }
+            i += 2
+        } else if tok == "movestogo" && i + 1 < tokens.len() {
+            limits.movestogo = try { std.num.parse_u64(tokens[i + 1])? } catch { _ => 0 }
+            i += 2
+        } else if tok == "infinite" {
+            limits.infinite = true
+            i += 1
+        } else {
+            i += 1
+        }
+    }
+    limits
+}
+
+@overflow(wrap)
+pub fn format_info(res: makruk.core.SearchResult, nps: u64) -> str {
+    let out = std.bytes.Bytes.with_capacity(128)
+    out.push_str("info depth ")
+    out.push_u64(res.depth.to_u64())
+    out.push_str(" score ")
+    out.push_str(format_score(res.score))
+    out.push_str(" nodes ")
+    out.push_u64(res.nodes)
+    out.push_str(" nps ")
+    out.push_u64(nps)
+    out.push_str(" time ")
+    out.push_u64(res.elapsed_ms)
+    if res.best_move != makruk.core.MOVE_NONE {
+        out.push_str(" pv ")
+        out.push_str(makruk.core.move_to_uci(res.best_move))
+    }
+    std.bytes.Bytes.into_str(move out) ?? "info"
+}
+
+@overflow(wrap)
+pub fn format_info_pv(res: makruk.core.SearchResult, nps: u64, pv: Vec<u32>) -> str {
+    let out = std.bytes.Bytes.with_capacity(200)
+    out.push_str("info depth ")
+    out.push_u64(res.depth.to_u64())
+    out.push_str(" score ")
+    out.push_str(format_score(res.score))
+    out.push_str(" nodes ")
+    out.push_u64(res.nodes)
+    out.push_str(" nps ")
+    out.push_u64(nps)
+    out.push_str(" time ")
+    out.push_u64(res.elapsed_ms)
+    if pv.len() > 0 {
+        out.push_str(" pv ")
+        for i in 0..pv.len() {
+            if i > 0 {
+                out.push_byte(' ')
+            }
+            out.push_str(makruk.core.move_to_uci(pv[i]))
+        }
+    } else if res.best_move != makruk.core.MOVE_NONE {
+        out.push_str(" pv ")
+        out.push_str(makruk.core.move_to_uci(res.best_move))
+    }
+    std.bytes.Bytes.into_str(move out) ?? "info"
+}
+
+pub fn format_score(score: i32) -> str {
+    let out = std.bytes.Bytes.with_capacity(24)
+    if score > makruk.core.SCORE_MATE_BOUND {
+        let plies = makruk.core.SCORE_MATE - score
+        let moves = (plies + 1) / 2
+        out.push_str("mate ")
+        out.push_i64(if moves < 1 { 1 } else { moves }.to_i64())
+    } else if score < -makruk.core.SCORE_MATE_BOUND {
+        let plies = makruk.core.SCORE_MATE + score
+        let moves = (plies + 1) / 2
+        out.push_str("mate -")
+        out.push_i64(if moves < 1 { 1 } else { moves }.to_i64())
+    } else {
+        out.push_str("cp ")
+        out.push_i64(score.to_i64())
+    }
+    std.bytes.Bytes.into_str(move out) ?? "cp 0"
+}
+
+@overflow(wrap)
+pub fn run_uci_loop() -> u8 needs { std.sys.Stdio } {
+    let e = Engine.new(64)
+    let chunk = std.bytes.Bytes.with_capacity(4096)
+    let acc = std.bytes.Bytes.with_capacity(4096)
+    loop {
+        let line_opt = read_line(mut chunk, mut acc)
+        let line = match line_opt {
+            .Some(l) => l,
+            .None => break,
+        }
+        let trimmed = line.trim()
+        if handle_command(mut e, trimmed) {
+            return 0
+        }
+    }
+    0
+}
+
+@overflow(wrap)
+pub fn read_line(mut chunk: std.bytes.Bytes, mut acc: std.bytes.Bytes) -> Option<str> needs { std.sys.Stdio } {
+    loop {
+        let found = index_of_byte(acc.view_of(), 10)
+        if found is .Some(k) {
+            let out = std.bytes.Bytes.with_capacity(k)
+            let view = acc.view_of()
+            for j in 0..k {
+                out.push_byte(view[j])
+            }
+            drop_prefix(mut acc, k + 1)
+            return .Some(std.bytes.Bytes.into_str(move out) ?? "")
+        }
+        let n = try { std.sys.Stdio.read_in(mut chunk)? } catch { _ => 0 }
+        if n == 0 {
+            if acc.len() > 0 {
+                let view = acc.view_of()
+                let out = std.bytes.Bytes.with_capacity(view.len())
+                for j in 0..view.len() {
+                    out.push_byte(view[j])
+                }
+                acc.clear()
+                return .Some(std.bytes.Bytes.into_str(move out) ?? "")
+            }
+            return .None
+        }
+        acc.push_bytes(chunk.view_of())
+        chunk.clear()
+    }
+    .None
+}
+
+pub fn index_of_byte(bytes: [u8], target: u8) -> Option<u64> {
+    for i in 0..bytes.len() {
+        if bytes[i] == target {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+@overflow(wrap)
+pub fn drop_prefix(mut b: std.bytes.Bytes, count: u64) {
+    let view = b.view_of()
+    let rest = std.bytes.Bytes.with_capacity(if view.len() > count { view.len() - count } else { 0 })
+    let i = count
+    while i < view.len() {
+        rest.push_byte(view[i])
+        i += 1
+    }
+    b.clear()
+    b.push_bytes(rest.view_of())
+}
+
+@overflow(wrap)
+pub fn handle_command(mut e: Engine, line: str) -> bool needs { std.sys.Stdio } {
+    if line.is_empty() {
+        return false
+    }
+    let tokens = line.split(" ")
+    let cmd = tokens[0]
+    if cmd == "uci" {
+        write_out_str("id name Makruk-Blood 0.1\n")
+        write_out_str("id author thaichess.dev\n")
+        write_out_str("option name Hash type spin default 64 min 1 max 4096\n")
+        write_out_str("uciok\n")
+        return false
+    }
+    if cmd == "isready" {
+        write_out_str("readyok\n")
+        return false
+    }
+    if cmd == "ucinewgame" {
+        Engine.reset(mut e)
+        return false
+    }
+    if cmd == "quit" {
+        return true
+    }
+    if cmd == "position" {
+        set_position(mut e, line)
+        return false
+    }
+    if cmd == "go" {
+        let limits = parse_go(line)
+        let res = makruk.core.search(mut e.searcher, mut e.board, e.tables, limits)
+        let pv = makruk.core.pv_from_tt(e.searcher.tt, e.board, e.tables, res.best_move)
+        let nps = if res.elapsed_ms > 0 { res.nodes * 1000 / res.elapsed_ms } else { res.nodes * 1000 }
+        write_out_str(format_info_pv(res, nps, pv))
+        write_out_str("\n")
+        if res.best_move != makruk.core.MOVE_NONE {
+            write_out_str("bestmove ")
+            write_out_str(makruk.core.move_to_uci(res.best_move))
+            write_out_str("\n")
+        } else {
+            write_out_str("bestmove 0000\n")
+        }
+        return false
+    }
+    if cmd == "perft" {
+        if tokens.len() >= 2 {
+            let depth = try { std.num.parse_u64(tokens[1])?.to_u32() } catch { _ => 1 }
+            let nodes = makruk.core.perft(mut e.board, e.tables, depth)
+            let out = std.bytes.Bytes.with_capacity(64)
+            out.push_str("nodes ")
+            out.push_u64(nodes)
+            out.push_byte('\n')
+            let _ = write_out_bytes(out.view_of())
+        }
+        return false
+    }
+    if cmd == "eval" {
+        let sc = makruk.core.evaluate(e.board, e.tables)
+        write_out_str("eval cp ")
+        let out = std.bytes.Bytes.with_capacity(16)
+        out.push_i64(sc.to_i64())
+        out.push_byte('\n')
+        let _ = write_out_bytes(out.view_of())
+        return false
+    }
+    if cmd == "d" {
+        write_out_str(makruk.core.Board.to_fen(e.board))
+        write_out_str("\n")
+        return false
+    }
+    false
+}
+
+pub fn write_out_str(s: str) -> bool needs { std.sys.Stdio } {
+    write_out_bytes(std.bytes.of_str(s).view_of())
+}
+
+pub fn write_out_bytes(b: [u8]) -> bool needs { std.sys.Stdio } {
+    try {
+        std.sys.Stdio.write_out(b)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+}

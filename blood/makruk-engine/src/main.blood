@@ -1,0 +1,338 @@
+namespace makruk
+
+priv fn write_stdout(s: [u8]) -> bool needs { std.sys.Stdio } {
+    try {
+        std.sys.Stdio.write_out(s)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+}
+
+priv fn run_perft_cli(fen_arg: str, depth_arg: str) -> u8 needs { std.sys.Stdio } {
+    let depth = try {
+        std.num.parse_u64(depth_arg)?.to_u32()
+    } catch {
+        std.Malformed { .. } | std.Overflow { .. } => {
+            std.sys.Stdio.eprintln("error: invalid depth")
+            return 2
+        },
+    }
+    let t = makruk.core.Tables.new()
+    let b = if fen_arg == "startpos" {
+        makruk.core.Board.startpos(t.zobrist)
+    } else {
+        try {
+            makruk.core.Board.from_fen(fen_arg, t.zobrist)?
+        } catch {
+            e => {
+                std.sys.Stdio.eprintln("error: invalid FEN ($e)")
+                return 2
+            },
+        }
+    }
+    let t0 = std.perf.now_ns()
+    let total = makruk.core.perft(mut b, t, depth)
+    let elapsed = std.perf.now_ns() - t0
+    let ms = if elapsed / 1_000_000 > 0 { elapsed / 1_000_000 } else { 1 }
+    let nps = if elapsed > 0 { (total * 1_000_000_000) / elapsed } else { 0 }
+    let out = std.bytes.Bytes.with_capacity(128)
+    out.push_str("perft depth=")
+    out.push_u64(depth.to_u64())
+    out.push_str(" nodes=")
+    out.push_u64(total)
+    out.push_str(" time_ms=")
+    out.push_u64(ms)
+    out.push_str(" nps=")
+    out.push_u64(nps)
+    out.push_byte('\n')
+    if write_stdout(out) { 0 } else { 1 }
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Env, std.sys.Clock, std.sys.Fs } {
+    let args = std.os.args()
+    if args.len() >= 3 && args[0] == "--perft" {
+        return run_perft_cli(args[1], args[2])
+    }
+    if args.len() >= 3 && args[0] == "--divide" {
+        let depth = try {
+            std.num.parse_u64(args[2])?.to_u32()
+        } catch {
+            std.Malformed { .. } | std.Overflow { .. } => {
+                return 2
+            },
+        }
+        let t = makruk.core.Tables.new()
+        let b = if args[1] == "startpos" {
+            makruk.core.Board.startpos(t.zobrist)
+        } else {
+            try { makruk.core.Board.from_fen(args[1], t.zobrist)? } catch {
+                _ => { return 2 },
+            }
+        }
+        let rows = makruk.core.divide(mut b, t, depth)
+        let out = std.bytes.Bytes.with_capacity(2048)
+        let total: u64 = 0
+        for i in 0..rows.len() {
+            out.push_str(makruk.core.move_to_uci(rows[i].mv))
+            out.push_str(": ")
+            out.push_u64(rows[i].count)
+            out.push_byte('\n')
+            total += rows[i].count
+        }
+        out.push_str("total: ")
+        out.push_u64(total)
+        out.push_byte('\n')
+        let _ = write_stdout(out)
+        return 0
+    }
+    if args.len() >= 3 && args[0] == "--selftest" {
+        let t = makruk.core.Tables.new()
+        let b = try { makruk.core.Board.from_fen(args[1], t.zobrist)? } catch {
+            _ => { return 2 },
+        }
+        let depth = try { std.num.parse_u64(args[2])?.to_u32() } catch {
+            _ => { return 2 },
+        }
+        let bad = makruk.core.selftest_restore_move(mut b, t, depth)
+        let out = std.bytes.Bytes.with_capacity(64)
+        out.push_str("first bad move=")
+        out.push_u64(bad)
+        out.push_byte('\n')
+        let _ = write_stdout(out)
+        return if bad == 0 { 0 } else { 1 }
+    }
+    if args.len() >= 1 && args[0] == "--moves" {
+        let t = makruk.core.Tables.new()
+        let b = makruk.core.Board.startpos(t.zobrist)
+        let list = makruk.core.MoveList.new()
+        makruk.core.gen_pseudo(b, t, mut list)
+        let out = std.bytes.Bytes.with_capacity(512)
+        for i in 0..list.count {
+            out.push_str(makruk.core.move_to_uci(list.moves[i]))
+            out.push_byte(' ')
+        }
+        out.push_byte('\n')
+        out.push_str(makruk.core.Board.to_fen(b))
+        out.push_byte('\n')
+        let _ = write_stdout(out)
+        return 0
+    }
+    if args.len() >= 4 && args[0] == "--selfplay" {
+        let games = try { std.num.parse_u64(args[1])? } catch { _ => 10 }
+        let movetime = try { std.num.parse_u64(args[2])? } catch { _ => 100 }
+        let out_path = args[3]
+        let t = makruk.core.Tables.new()
+        let s = makruk.core.Searcher.new(64)
+        let cfg = makruk.core.SelfPlayConfig {
+            games,
+            movetime_ms: movetime,
+            depth: 12,
+            skip_plies: 8,
+            max_plies: 320,
+            seed: 0x1234_5678_9ABC_DEF0,
+            random_ply: 6,
+            blunder_pct: 8,
+        }
+        let started = std.perf.now_ns()
+        let ds = makruk.core.selfplay(mut s, t, cfg)
+        let out = std.bytes.Bytes.with_capacity(1 << 20)
+        for i in 0..ds.fens.len() {
+            out.push_str(ds.fens[i])
+            out.push_byte('|')
+            out.push_str(if ds.results[i] > 0.75 {
+                "1.0"
+            } else if ds.results[i] < 0.25 {
+                "0.0"
+            } else {
+                "0.5"
+            })
+            out.push_byte('\n')
+        }
+        let text = std.bytes.Bytes.into_str(move out) ?? ""
+        try {
+            std.sys.write_text(out_path, text)?
+        } catch {
+            _ => {
+                std.sys.Stdio.eprintln("error: cannot write $out_path")
+                return 2
+            },
+        }
+        let elapsed = (std.perf.now_ns() - started) / 1_000_000
+        let stats = std.bytes.Bytes.with_capacity(128)
+        stats.push_str("selfplay games=")
+        stats.push_u64(games)
+        stats.push_str(" positions=")
+        stats.push_u64(ds.fens.len())
+        stats.push_str(" time_ms=")
+        stats.push_u64(elapsed)
+        stats.push_str(" out=")
+        stats.push_str(out_path)
+        stats.push_byte('\n')
+        let _ = write_stdout(stats)
+        return 0
+    }
+    if args.len() >= 2 && args[0] == "--tune" {
+        let path = args[1]
+        let epochs: u64 = if args.len() >= 3 { try { std.num.parse_u64(args[2])? } catch { _ => 3 } } else { 3 }
+        let lr: f32 = if args.len() >= 4 { try { std.num.parse_f64(args[3])? } catch { _ => 20.0 }.to_f32() } else { 20.0 }
+        let text = try { std.sys.Fs.read_text(path)? } catch {
+            _ => {
+                std.sys.Stdio.eprintln("error: cannot read $path")
+                return 2
+            },
+        }
+        let t = makruk.core.Tables.new()
+        let lines = text.split("\n")
+        let fens: Vec<str> = Vec.with_capacity(lines.len())
+        let results: Vec<f32> = Vec.with_capacity(lines.len())
+        for i in 0..lines.len() {
+            let line = lines[i]
+            if line.len() < 10 {
+                continue
+            }
+            let parts = line.split("|")
+            if parts.len() < 2 {
+                continue
+            }
+            fens.push(parts[0].clone())
+            let wdl = try { std.num.parse_f64(parts[1])?.to_f32() } catch { _ => 0.5 }
+            results.push(wdl)
+        }
+        let samples = makruk.core.build_samples(t, fens, results)
+        let k: f32 = 173.72
+        let base_loss = makruk.core.mean_loss(samples, makruk.core.default_weights(), k)
+        let tuned = makruk.core.tune_weights(samples, epochs, lr, k)
+        let tuned_loss = makruk.core.mean_loss(samples, tuned, k)
+        let out = std.bytes.Bytes.with_capacity(512)
+        out.push_str("samples=")
+        out.push_u64(samples.len())
+        out.push_str(" base_loss=")
+        push_f32(mut out, base_loss)
+        out.push_str(" tuned_loss=")
+        push_f32(mut out, tuned_loss)
+        out.push_byte('\n')
+        out.push_str("weights = [")
+        for i in 0..15 {
+            if i > 0 {
+                out.push_str(", ")
+            }
+            out.push_i64(tuned[i].to_i64())
+        }
+        out.push_str("]\n")
+        let _ = write_stdout(out)
+        return 0
+    }
+    if args.len() >= 3 && args[0] == "--root" {
+        let t = makruk.core.Tables.new()
+        let b = if args[1] == "startpos" {
+            makruk.core.Board.startpos(t.zobrist)
+        } else {
+            try { makruk.core.Board.from_fen(args[1], t.zobrist)? } catch {
+                _ => { return 2 },
+            }
+        }
+        let depth = try { std.num.parse_u64(args[2])?.to_i32() } catch { _ => 8 }
+        let s = makruk.core.Searcher.new(16)
+        let res = makruk.core.root_scores(mut s, mut b, t, depth)
+        let out = std.bytes.Bytes.with_capacity(1024)
+        for i in 0..res.len() {
+            out.push_str(makruk.core.move_to_uci(res[i].mv))
+            out.push_byte(' ')
+            out.push_i64(res[i].score.to_i64())
+            out.push_byte('\n')
+        }
+        let _ = write_stdout(out)
+        return 0
+    }
+    if args.len() >= 1 && args[0] == "--bench" {
+        let depth: u32 = if args.len() >= 2 {
+            try { std.num.parse_u64(args[1])?.to_u32() } catch { _ => 10 }
+        } else {
+            10
+        }
+        return run_bench(depth)
+    }
+    if args.len() >= 1 && args[0] == "--version" {
+        let _ = write_stdout(std.bytes.of_str("Makruk-Blood 0.1\n").view_of())
+        return 0
+    }
+    if args.len() == 0 || args[0] == "--uci" {
+        return makruk.run_uci_loop()
+    }
+    std.sys.Stdio.eprintln("usage: makruk [--uci] [--perft <fen|startpos> <depth>] [--bench <depth>]")
+    2
+}
+
+priv fn push_f32(mut out: std.bytes.Bytes, value: f32) {
+    // Print with 4 decimals without pulling in float formatting.
+    let scaled = (value * 10000.0).to_i64()
+    let negative = scaled < 0
+    let abs = if negative { -scaled } else { scaled }
+    if negative {
+        out.push_byte('-')
+    }
+    out.push_i64(abs / 10000)
+    out.push_byte('.')
+    let frac = abs % 10000
+    let digits: u64 = if frac < 10 {
+        4
+    } else if frac < 100 {
+        3
+    } else if frac < 1000 {
+        2
+    } else {
+        1
+    }
+    for _ in 0..digits {
+        out.push_byte('0')
+    }
+    out.push_i64(frac)
+}
+
+priv fn run_bench(depth: u32) -> u8 needs { std.sys.Stdio } {
+    let e = makruk.Engine.new(64)
+    let positions: [str; 4] = [
+        makruk.core.START_FEN,
+        "rnsmksnr/8/2pppp2/8/8/2PPPP2/8/RNSKMSNR w - - 0 1",
+        "4k3/8/8/8/8/8/8/3RK3 w - - 0 1",
+        "r1smksnr/8/pp1ppppp/8/8/PP1PPPPP/8/R1SMKSNR w - - 0 1",
+    ]
+    let total_nodes: u64 = 0
+    let t0 = std.perf.now_ns()
+    for i in 0..4 {
+        let parsed = try { makruk.core.Board.from_fen(positions[i], e.tables.zobrist)? } catch {
+            _ => e.board,
+        }
+        e.board = parsed
+        let limits = makruk.core.LIMITS_DEFAULT
+        limits.max_depth = depth
+        let res = makruk.core.search(mut e.searcher, mut e.board, e.tables, limits)
+        total_nodes += res.nodes
+        let out = std.bytes.Bytes.with_capacity(96)
+        out.push_str("pos ")
+        out.push_u64(i)
+        out.push_str(" depth ")
+        out.push_u64(res.depth.to_u64())
+        out.push_str(" score ")
+        out.push_str(makruk.format_score(res.score))
+        out.push_str(" nodes ")
+        out.push_u64(res.nodes)
+        out.push_str(" best ")
+        out.push_str(makruk.core.move_to_uci(res.best_move))
+        out.push_byte('\n')
+        let _ = write_stdout(out)
+    }
+    let elapsed = std.perf.now_ns() - t0
+    let nps = if elapsed > 0 { total_nodes * 1_000_000_000 / elapsed } else { 0 }
+    let out = std.bytes.Bytes.with_capacity(96)
+    out.push_str("bench nodes=")
+    out.push_u64(total_nodes)
+    out.push_str(" time_ms=")
+    out.push_u64(elapsed / 1_000_000)
+    out.push_str(" nps=")
+    out.push_u64(nps)
+    out.push_byte('\n')
+    let _ = write_stdout(out)
+    0
+}

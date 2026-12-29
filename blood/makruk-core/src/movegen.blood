@@ -1,0 +1,199 @@
+namespace makruk.core
+
+@inline(always)
+pub fn promotion_rank(color: u8) -> u8 {
+    if color == WHITE { 5 } else { 2 }
+}
+
+@inline(always)
+priv fn push_targets(mut list: MoveList, from: u8, targets: u64) {
+    let cur = targets
+    while cur != 0 {
+        let to = cur.trailing_zeros().to_u8()
+        list.push(pack_move(from, to, FLAG_NONE))
+        cur = cur.clear_lowest()
+    }
+}
+
+/// Generate all pseudo-legal Makruk moves. No castling, no en passant, no double pawn push.
+/// A pawn that arrives on its promotion rank becomes a Met.
+@overflow(wrap)
+pub fn gen_pseudo(b: Board, t: Tables, mut list: MoveList) {
+    list.clear()
+    let us = b.side
+    let us_idx = us.to_u64()
+    let them_idx = flip_color(us).to_u64()
+    let us_occ = b.occ[us_idx]
+    let them_occ = b.occ[them_idx]
+    let occ = b.occ[2]
+    let base = us_idx * 6
+    let promo_rank = promotion_rank(us)
+
+    let pawns = b.pieces[base + PT_PAWN.to_u64()]
+    let cur = pawns
+    while cur != 0 {
+        let from = cur.trailing_zeros().to_u8()
+        let rank = sq_rank(from)
+        let can_push = if us == WHITE { rank < 7 } else { rank > 0 }
+        if can_push {
+            let to = if us == WHITE { from + 8 } else { from - 8 }
+            if b.mailbox[to] == EMPTY {
+                if sq_rank(to) == promo_rank {
+                    list.push(pack_move(from, to, FLAG_PROMO))
+                } else {
+                    list.push(pack_move(from, to, FLAG_NONE))
+                }
+            }
+        }
+        let caps = t.attacks.pawn(us, from) & them_occ
+        let ccur = caps
+        while ccur != 0 {
+            let cto = ccur.trailing_zeros().to_u8()
+            if sq_rank(cto) == promo_rank {
+                list.push(pack_move(from, cto, FLAG_PROMO))
+            } else {
+                list.push(pack_move(from, cto, FLAG_NONE))
+            }
+            ccur = ccur.clear_lowest()
+        }
+        cur = cur.clear_lowest()
+    }
+
+    let mets = b.pieces[base + PT_MET.to_u64()]
+    let cur1 = mets
+    while cur1 != 0 {
+        let from = cur1.trailing_zeros().to_u8()
+        push_targets(mut list, from, t.attacks.met[from.to_u64()] & ~us_occ)
+        cur1 = cur1.clear_lowest()
+    }
+
+    let khons = b.pieces[base + PT_KHON.to_u64()]
+    let cur2 = khons
+    while cur2 != 0 {
+        let from = cur2.trailing_zeros().to_u8()
+        push_targets(mut list, from, t.attacks.khon(us, from) & ~us_occ)
+        cur2 = cur2.clear_lowest()
+    }
+
+    let knights = b.pieces[base + PT_KNIGHT.to_u64()]
+    let cur3 = knights
+    while cur3 != 0 {
+        let from = cur3.trailing_zeros().to_u8()
+        push_targets(mut list, from, t.attacks.knight[from.to_u64()] & ~us_occ)
+        cur3 = cur3.clear_lowest()
+    }
+
+    let rooks = b.pieces[base + PT_ROOK.to_u64()]
+    let cur4 = rooks
+    while cur4 != 0 {
+        let from = cur4.trailing_zeros().to_u8()
+        push_targets(mut list, from, t.attacks.rook(from, occ) & ~us_occ)
+        cur4 = cur4.clear_lowest()
+    }
+
+    let ksq = b.king_sq[us_idx]
+    push_targets(mut list, ksq, t.attacks.king[ksq.to_u64()] & ~us_occ)
+}
+
+/// Generate strictly legal moves (pseudo-legal filtered by king safety).
+@overflow(wrap)
+pub fn gen_legal(mut b: Board, t: Tables, mut list: MoveList) {
+    let scratch = MoveList.new()
+    gen_pseudo(b, t, mut scratch)
+    list.clear()
+    let us = b.side
+    for i in 0..scratch.count {
+        let mv = scratch.moves[i]
+        make_move(mut b, t.zobrist, mv)
+        let legal = !b.in_check(t, us)
+        unmake_move(mut b, t.zobrist)
+        if legal {
+            list.push(mv)
+        }
+    }
+}
+
+@overflow(wrap)
+pub fn perft(mut b: Board, t: Tables, depth: u32) -> u64 {
+    if depth == 0 {
+        return 1
+    }
+    let list = MoveList.new()
+    gen_pseudo(b, t, mut list)
+    let us = b.side
+    let nodes: u64 = 0
+    for i in 0..list.count {
+        let mv = list.moves[i]
+        make_move(mut b, t.zobrist, mv)
+        if !b.in_check(t, us) {
+            if depth == 1 {
+                nodes += 1
+            } else {
+                nodes += perft(mut b, t, depth - 1)
+            }
+        }
+        unmake_move(mut b, t.zobrist)
+    }
+    nodes
+}
+
+pub struct DivideRow {
+    pub mv: u32
+    pub count: u64
+}
+
+@overflow(wrap)
+pub fn divide(mut b: Board, t: Tables, depth: u32) -> Vec<DivideRow> {
+    let rows: Vec<DivideRow> = Vec.new()
+    let list = MoveList.new()
+    gen_pseudo(b, t, mut list)
+    let us = b.side
+    for i in 0..list.count {
+        let mv = list.moves[i]
+        make_move(mut b, t.zobrist, mv)
+        if !b.in_check(t, us) {
+            let count = if depth <= 1 { 1 } else { perft(mut b, t, depth - 1) }
+            rows.push(DivideRow { mv, count })
+        }
+        unmake_move(mut b, t.zobrist)
+    }
+    rows
+}
+
+/// Verify make/unmake restores the board exactly, including nested moves.
+@overflow(wrap)
+pub fn selftest_restore(mut b: Board, t: Tables, depth: u32) -> u64 {
+    let worst = selftest_restore_move(mut b, t, depth)
+    if worst == 0 { 0 } else { 1 }
+}
+
+pub fn selftest_restore_move(mut b: Board, t: Tables, depth: u32) -> u64 {
+    let before = Board.to_fen(b)
+    let occ0 = b.occ[0]
+    let occ1 = b.occ[1]
+    let occ2 = b.occ[2]
+    let k0 = b.king_sq[0]
+    let k1 = b.king_sq[1]
+    let before_hash = b.hash
+    let list = MoveList.new()
+    gen_pseudo(b, t, mut list)
+    let us = b.side
+    for i in 0..list.count {
+        let mv = list.moves[i]
+        make_move(mut b, t.zobrist, mv)
+        if !b.in_check(t, us) {
+            if depth > 1 {
+                let inner = selftest_restore_move(mut b, t, depth - 1)
+                if inner != 0 {
+                    return inner
+                }
+            }
+        }
+        unmake_move(mut b, t.zobrist)
+        let after = Board.to_fen(b)
+        if after != before || b.hash != before_hash || b.occ[0] != occ0 || b.occ[1] != occ1 || b.occ[2] != occ2 || b.king_sq[0] != k0 || b.king_sq[1] != k1 {
+            return mv.to_u64() + 1
+        }
+    }
+    0
+}

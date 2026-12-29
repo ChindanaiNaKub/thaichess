@@ -1,0 +1,57 @@
+namespace makruk.core
+
+@derive(Copy, Eq)
+pub struct TtEntry {
+    pub key: u64
+    pub mv: u32
+    pub score: i16
+    pub depth: i8
+    pub flag: u8
+}
+
+pub const TT_EMPTY: u8 = 3
+pub const TT_EXACT: u8 = 0
+pub const TT_LOWER: u8 = 1
+pub const TT_UPPER: u8 = 2
+
+pub struct Tt {
+    pub table: Vec<TtEntry>,
+    pub mask: u64,
+    pub stores: u64,
+    pub hits: u64,
+}
+
+pub fn Tt.new(size_mb: u64) -> Tt {
+    let target = (size_mb * 1024 * 1024) / 24
+    let count: u64 = 1024
+    while count * 2 <= target && count < (1u64 << 25) {
+        count *= 2
+    }
+    let table: Vec<TtEntry> = Vec.filled<TtEntry>(count, TtEntry { key: 0, mv: MOVE_NONE, score: 0, depth: 0, flag: TT_EMPTY })
+    Tt { table, mask: count - 1, stores: 0, hits: 0 }
+}
+
+pub fn Tt.probe(tt: Tt, hash: u64) -> Option<TtEntry> {
+    let e = tt.table[hash & tt.mask]
+    if e.flag == TT_EMPTY || e.key != hash {
+        return .None
+    }
+    .Some(e)
+}
+
+@overflow(wrap)
+pub fn Tt.store(mut tt: Tt, hash: u64, mv: u32, score: i32, depth: i32, flag: u8) {
+    let idx = hash & tt.mask
+    let e = tt.table[idx]
+    if e.flag == TT_EMPTY || e.key == hash || e.depth.to_i32() <= depth || e.flag == TT_EXACT {
+        let keep_mv = if mv == MOVE_NONE && e.key == hash { e.mv } else { mv }
+        tt.table[idx] = TtEntry {
+            key: hash,
+            mv: keep_mv,
+            score: score.to_i16(),
+            depth: depth.to_i8(),
+            flag,
+        }
+    }
+    tt.stores += 1
+}

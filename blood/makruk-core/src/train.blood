@@ -1,0 +1,208 @@
+namespace makruk.core
+
+// Self-play data generation and texel-style logistic tuning of the evaluation
+// weights. Everything runs natively on this machine; no external tooling.
+
+@derive(Copy, Eq)
+pub struct SelfPlayConfig {
+    pub games: u64
+    pub movetime_ms: u64
+    pub depth: u32
+    pub skip_plies: u64
+    pub max_plies: u64
+    pub seed: u64
+    pub random_ply: u64
+    pub blunder_pct: u64
+}
+
+pub struct DataSet {
+    pub fens: Vec<str>,
+    pub results: Vec<f32>,
+}
+
+pub struct Sample {
+    pub features: [i32; 15],
+    pub wdl: f32,
+}
+
+/// Deterministic 64-bit PRNG (SplitMix64).
+@overflow(wrap)
+pub fn rand_next(mut state: u64) -> u64 {
+    state += 0x9E37_79B9_7F4A_7C15
+    let z = state
+    z = (z ^ (z >> 30)) * 0xBF58_476D_1CE4_E5B9
+    z = (z ^ (z >> 27)) * 0x94D0_49BB_1331_11EB
+    z ^ (z >> 31)
+}
+
+@overflow(wrap)
+pub fn selfplay(mut s: Searcher, t: Tables, cfg: SelfPlayConfig) -> DataSet {
+    let ds = DataSet {
+        fens: Vec.with_capacity(4096),
+        results: Vec.with_capacity(4096),
+    }
+    let rng: u64 = cfg.seed
+    for _ in 0..cfg.games {
+        let b = Board.startpos(t.zobrist)
+        let positions: Vec<str> = Vec.with_capacity(256)
+        let hashes: Vec<u64> = Vec.with_capacity(256)
+        let ply: u64 = 0
+        let result: f32 = 0.5
+        let finished: bool = false
+
+        while !finished {
+            let us = b.side
+            let legal = MoveList.new()
+            gen_legal(mut b, t, mut legal)
+            if legal.count == 0 {
+                if b.in_check(t, us) {
+                    result = if us == WHITE { 0.0 } else { 1.0 }
+                } else {
+                    result = 0.5
+                }
+                finished = true
+            } else if b.halfmove >= 100 || ply >= cfg.max_plies {
+                result = 0.5
+                finished = true
+            } else {
+                let seen: u64 = 0
+                for i in 0..hashes.len() {
+                    if hashes[i] == b.hash {
+                        seen += 1
+                    }
+                }
+                if seen >= 2 {
+                    result = 0.5
+                    finished = true
+                }
+            }
+            if finished {
+                break
+            }
+
+            if ply >= cfg.skip_plies {
+                positions.push(Board.to_fen(b))
+                hashes.push(b.hash)
+            } else {
+                hashes.push(b.hash)
+            }
+
+            let mv: u32 = MOVE_NONE
+            let roll = rand_next(mut rng)
+            if ply < cfg.random_ply || ((roll >> 32) % 100) < cfg.blunder_pct || (ply < 30 && ((roll >> 40) % 100) < 25) {
+                // Randomise early plies so games diverge.
+                let idx = (rand_next(mut rng) >> 32) % legal.count
+                mv = legal.moves[idx]
+            } else if cfg.movetime_ms > 0 {
+                let limits = LIMITS_DEFAULT
+                limits.movetime_ms = cfg.movetime_ms
+                limits.max_depth = 64
+                let res = search(mut s, mut b, t, limits)
+                mv = res.best_move
+            } else {
+                let limits = LIMITS_DEFAULT
+                limits.max_depth = cfg.depth
+                let res = search(mut s, mut b, t, limits)
+                mv = res.best_move
+            }
+            if mv == MOVE_NONE {
+                let idx = (rand_next(mut rng) >> 32) % legal.count
+                mv = legal.moves[idx]
+            }
+            if !make_move(mut b, t.zobrist, mv) {
+                result = 0.5
+                break
+            }
+            ply += 1
+        }
+
+        for i in 0..positions.len() {
+            ds.fens.push(positions[i].clone())
+            ds.results.push(result)
+        }
+    }
+    ds
+}
+
+@overflow(wrap)
+pub fn build_samples(t: Tables, fens: Vec<str>, results: Vec<f32>) -> Vec<Sample> {
+    let out: Vec<Sample> = Vec.with_capacity(fens.len())
+    for i in 0..fens.len() {
+        let parsed: Option<Board> = try { .Some(Board.from_fen(fens[i], t.zobrist)?) } catch {
+            _ => .None,
+        }
+        if parsed is .Some(b) {
+            let f: [i32; 15] = [0; 15]
+            features_white(b, t, mut f)
+            let sign: i32 = if b.side == WHITE { 1 } else { -1 }
+            for j in 0..15 {
+                f[j] *= sign
+            }
+            out.push(Sample { features: f, wdl: results[i] })
+        }
+    }
+    out
+}
+
+@inline(always)
+pub fn sigmoid(x: f32) -> f32 {
+    if x > 12.0 {
+        return 1.0
+    }
+    if x < -12.0 {
+        return 0.0
+    }
+    1.0 / (1.0 + (0.0 - x).exp())
+}
+
+/// Logistic-regression (texel) tuning of the linear evaluation weights.
+@overflow(wrap)
+pub fn tune_weights(samples: Vec<Sample>, epochs: u64, lr: f32, k: f32) -> [i32; 15] {
+    let w: [f32; 15] = [0.0; 15]
+    let start = default_weights()
+    for i in 0..15 {
+        w[i] = start[i].to_f32()
+    }
+    for _ in 0..epochs {
+        for i in 0..samples.len() {
+            let sm = samples[i]
+            let e: f32 = 0.0
+            for j in 0..15 {
+                e += w[j] * sm.features[j].to_f32()
+            }
+            let p = sigmoid(e / k)
+            let d = (sm.wdl - p) / k
+            for j in 0..15 {
+                w[j] += lr * d * sm.features[j].to_f32()
+            }
+        }
+    }
+    let out: [i32; 15] = [0; 15]
+    for i in 0..15 {
+        out[i] = w[i].to_i32()
+    }
+    out
+}
+
+@overflow(wrap)
+pub fn mean_loss(samples: Vec<Sample>, weights: [i32; 15], k: f32) -> f32 {
+    let total: f32 = 0.0
+    for i in 0..samples.len() {
+        let sm = samples[i]
+        let e: f32 = 0.0
+        for j in 0..15 {
+            e += weights[j].to_f32() * sm.features[j].to_f32()
+        }
+        let p = sigmoid(e / k)
+        let p_clamped = if p < 0.000001 { 0.000001 } else { p }
+        let t: f32 = if sm.wdl > 0.75 { 1.0 } else if sm.wdl < 0.25 { 0.0 } else { 0.5 }
+        if t > 0.75 {
+            total -= p_clamped.ln()
+        } else if t < 0.25 {
+            total -= (1.0 - p_clamped).ln()
+        } else {
+            total -= 0.5 * p_clamped.ln() + 0.5 * (1.0 - p_clamped).ln()
+        }
+    }
+    total / samples.len().to_f32()
+}

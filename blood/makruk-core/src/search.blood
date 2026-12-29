@@ -1,0 +1,607 @@
+namespace makruk.core
+
+@derive(Copy, Eq)
+pub struct SearchLimits {
+    pub max_depth: u32
+    pub movetime_ms: u64
+    pub wtime_ms: u64
+    pub btime_ms: u64
+    pub winc_ms: u64
+    pub binc_ms: u64
+    pub movestogo: u64
+    pub max_nodes: u64
+    pub infinite: bool
+}
+
+pub const LIMITS_DEFAULT: SearchLimits = SearchLimits {
+    max_depth: 64,
+    movetime_ms: 0,
+    wtime_ms: 0,
+    btime_ms: 0,
+    winc_ms: 0,
+    binc_ms: 0,
+    movestogo: 0,
+    max_nodes: 0,
+    infinite: false,
+}
+
+pub struct SearchResult {
+    pub best_move: u32
+    pub score: i32
+    pub depth: u32
+    pub nodes: u64
+    pub elapsed_ms: u64
+}
+
+pub struct Searcher {
+    pub tt: Tt,
+    pub nodes: u64,
+    pub killers: Vec<u32>,
+    pub history: Vec<i32>,
+    pub deadline_ns: u64,
+    pub has_deadline: bool,
+    pub stopped: bool,
+}
+
+pub fn Searcher.new(size_mb: u64) -> Searcher {
+    Searcher {
+        tt: Tt.new(size_mb),
+        nodes: 0,
+        killers: Vec.filled<u32>(256, MOVE_NONE),
+        history: Vec.filled<i32>(2 * 64 * 64, 0),
+        deadline_ns: 0,
+        has_deadline: false,
+        stopped: false,
+    }
+}
+
+@inline(always)
+pub fn score_to_tt(score: i32, ply: u64) -> i32 {
+    if score > SCORE_MATE_BOUND {
+        score + ply.to_i32()
+    } else if score < -SCORE_MATE_BOUND {
+        score - ply.to_i32()
+    } else {
+        score
+    }
+}
+
+@inline(always)
+pub fn score_from_tt(score: i32, ply: u64) -> i32 {
+    if score > SCORE_MATE_BOUND {
+        score - ply.to_i32()
+    } else if score < -SCORE_MATE_BOUND {
+        score + ply.to_i32()
+    } else {
+        score
+    }
+}
+
+@inline(always)
+pub fn piece_value(p: u8) -> i32 {
+    if p == EMPTY {
+        return 0
+    }
+    let pt = piece_type(p)
+    if pt > 4 {
+        return 0
+    }
+    let w = default_weights()
+    w[pt.to_u64()]
+}
+
+@inline(always)
+pub fn is_repetition(b: Board) -> bool {
+    let h = b.hash
+    let n = b.history.len()
+    let i: u64 = 0
+    while i < n && i < 120 {
+        if b.history[n - 1 - i].hash == h {
+            return true
+        }
+        i += 1
+    }
+    false
+}
+
+@inline(always)
+fn check_stop(mut s: Searcher) {
+    if s.has_deadline && std.perf.now_ns() > s.deadline_ns {
+        s.stopped = true
+    }
+}
+
+/// Order the first `start` no longer needed entries by selection: returns index of the best remaining move.
+@overflow(wrap)
+priv fn pick_next(list: MoveList, used: MoveList, start: u64) -> u64 {
+    let best_i: u64 = start
+    let best_sc: i32 = -2_000_000_000
+    for i in start..list.count {
+        if used.moves[i] == 1 {
+            continue
+        }
+        if list.scores[i] > best_sc {
+            best_sc = list.scores[i]
+            best_i = i
+        }
+    }
+    best_i
+}
+
+@overflow(wrap)
+pub fn quiesce(mut s: Searcher, mut b: Board, t: Tables, mut alpha: i32, beta: i32, ply: u64) -> i32 {
+    s.nodes += 1
+    if (s.nodes & 2047) == 0 {
+        check_stop(mut s)
+    }
+    if s.stopped {
+        return 0
+    }
+    let stand = evaluate(b, t)
+    if stand >= beta {
+        return beta
+    }
+    if stand > alpha {
+        alpha = stand
+    }
+    if ply > 96 {
+        return alpha
+    }
+
+    let list = MoveList.new()
+    gen_pseudo(b, t, mut list)
+    let us = b.side
+    let any: bool = false
+    for i in 0..list.count {
+        let mv = list.moves[i]
+        let to = move_to(mv)
+        let victim = b.mailbox[to]
+        if victim == EMPTY {
+            list.scores[i] = -1_000_000
+        } else {
+            let attacker = b.mailbox[move_from(mv)]
+            list.scores[i] = 100_000 + piece_value(victim) * 16 - piece_value(attacker)
+            any = true
+        }
+    }
+    if !any {
+        return alpha
+    }
+
+    let used = MoveList.new()
+    for _ in 0..list.count {
+        let i = pick_next(list, used, 0)
+        used.moves[i] = 1
+        if list.scores[i] < 0 {
+            break
+        }
+        let mv = list.moves[i]
+        if !make_move(mut b, t.zobrist, mv) {
+            continue
+        }
+        if b.in_check(t, us) {
+            unmake_move(mut b, t.zobrist)
+            continue
+        }
+        let q_alpha: i32 = 0 - beta
+        let q_beta: i32 = 0 - alpha
+        let sc = -quiesce(mut s, mut b, t, mut q_alpha, q_beta, ply + 1)
+        unmake_move(mut b, t.zobrist)
+        if s.stopped {
+            return alpha
+        }
+        if sc >= beta {
+            return beta
+        }
+        if sc > alpha {
+            alpha = sc
+        }
+    }
+    alpha
+}
+
+@overflow(wrap)
+pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth: i32, mut alpha: i32, mut beta: i32, ply: u64) -> i32 {
+    if depth <= 0 {
+        return quiesce(mut s, mut b, t, mut alpha, beta, ply)
+    }
+    s.nodes += 1
+    if (s.nodes & 2047) == 0 {
+        check_stop(mut s)
+    }
+    if s.stopped {
+        return 0
+    }
+    if ply > 0 {
+        if is_repetition(b) || b.halfmove >= 100 {
+            return 0
+        }
+        // Mate distance pruning.
+        let mated = -SCORE_MATE + ply.to_i32()
+        if mated > alpha {
+            alpha = mated
+            if alpha >= beta {
+                return alpha
+            }
+        }
+        let mating = SCORE_MATE - ply.to_i32() - 1
+        if mating < beta {
+            beta = mating
+            if alpha >= beta {
+                return alpha
+            }
+        }
+    }
+
+    let us = b.side
+    let in_check = b.in_check(t, us)
+
+    let tt_mv: u32 = MOVE_NONE
+    let te = s.tt.probe(b.hash)
+    if te is .Some(entry) {
+        if entry.mv != MOVE_NONE {
+            tt_mv = entry.mv
+        }
+        if ply > 0 && entry.depth.to_i32() >= depth && entry.flag != TT_EMPTY {
+            let sc = score_from_tt(entry.score.to_i32(), ply)
+            if entry.flag == TT_EXACT {
+                return sc
+            }
+            if entry.flag == TT_LOWER && sc >= beta {
+                return sc
+            }
+            if entry.flag == TT_UPPER && sc <= alpha {
+                return sc
+            }
+        }
+    }
+
+    let static_eval = evaluate(b, t)
+    let pv_node = (beta - alpha) > 1
+
+    // Reverse futility pruning.
+    if false && !pv_node && !in_check && depth <= 4 && beta < SCORE_MATE_BOUND {
+        let margin = 90 * depth
+        if static_eval - margin >= beta {
+            return static_eval - margin
+        }
+    }
+
+    // Null move pruning.
+    if !pv_node && !in_check && depth >= 3 && ply > 0 && static_eval >= beta {
+        let has_pieces = (b.occ[us.to_u64()] & ~b.pieces[us.to_u64() * 6 + PT_KING.to_u64()] & ~b.pieces[us.to_u64() * 6 + PT_PAWN.to_u64()]) != 0
+        if has_pieces {
+            let saved_side = b.side
+            let saved_hash = b.hash
+            b.side = flip_color(saved_side)
+            b.hash ^= t.zobrist.side
+            let r = 2 + depth / 6
+            let nm_alpha: i32 = 0 - beta
+            let nm_beta: i32 = 0 - beta + 1
+            let sc = -alpha_beta(mut s, mut b, t, depth - r, mut nm_alpha, mut nm_beta, ply + 1)
+            b.side = saved_side
+            b.hash = saved_hash
+            if s.stopped {
+                return 0
+            }
+            if sc >= beta {
+                return beta
+            }
+        }
+    }
+
+    let list = MoveList.new()
+    gen_pseudo(b, t, mut list)
+
+    // Move ordering.
+    for i in 0..list.count {
+        let mv = list.moves[i]
+        let to = move_to(mv)
+        let victim = b.mailbox[to]
+        if mv == tt_mv {
+            list.scores[i] = 1_000_000
+        } else if victim != EMPTY {
+            let attacker = b.mailbox[move_from(mv)]
+            list.scores[i] = 100_000 + piece_value(victim) * 16 - piece_value(attacker)
+        } else if mv == s.killers[ply * 2] {
+            list.scores[i] = 90_000
+        } else if mv == s.killers[ply * 2 + 1] {
+            list.scores[i] = 80_000
+        } else {
+            list.scores[i] = s.history[us.to_u64() * 4096 + move_from(mv).to_u64() * 64 + move_to(mv).to_u64()]
+        }
+    }
+
+    let used = MoveList.new()
+    let best_move: u32 = MOVE_NONE
+    let best_score: i32 = -SCORE_INF
+    let searched: u64 = 0
+
+    for _ in 0..list.count {
+        let i = pick_next(list, used, 0)
+        used.moves[i] = 1
+        let mv = list.moves[i]
+        let is_capture = b.mailbox[move_to(mv)] != EMPTY
+        let is_promo = move_is_promo(mv)
+
+        // Late move / futility pruning for quiet moves.
+        if !in_check && !is_capture && !is_promo && searched > 0 && best_score > -SCORE_MATE_BOUND && depth <= 3 {
+            if static_eval + 100 * depth <= alpha {
+                continue
+            }
+        }
+
+        if !make_move(mut b, t.zobrist, mv) {
+            continue
+        }
+        if b.in_check(t, us) {
+            unmake_move(mut b, t.zobrist)
+            continue
+        }
+
+        let sc: i32 = 0
+        if searched == 0 {
+            let full_alpha: i32 = 0 - beta
+            let full_beta: i32 = 0 - alpha
+            sc = -alpha_beta(mut s, mut b, t, depth - 1, mut full_alpha, mut full_beta, ply + 1)
+        } else {
+            let reduction: i32 = 0
+            if depth >= 3 && searched >= 3 && !is_capture && !is_promo && !in_check {
+                reduction = 1 + (searched / 6).to_i32()
+                if reduction > depth - 2 {
+                    reduction = depth - 2
+                }
+                if reduction < 0 {
+                    reduction = 0
+                }
+            }
+            let pvs_alpha: i32 = 0 - alpha - 1
+            let pvs_beta: i32 = 0 - alpha
+            sc = -alpha_beta(mut s, mut b, t, depth - 1 - reduction, mut pvs_alpha, mut pvs_beta, ply + 1)
+            if sc > alpha && reduction > 0 {
+                let red_alpha: i32 = 0 - alpha - 1
+                let red_beta: i32 = 0 - alpha
+                sc = -alpha_beta(mut s, mut b, t, depth - 1, mut red_alpha, mut red_beta, ply + 1)
+            }
+            if sc > alpha && sc < beta {
+                let ws_alpha: i32 = 0 - beta
+                let ws_beta: i32 = 0 - alpha
+                sc = -alpha_beta(mut s, mut b, t, depth - 1, mut ws_alpha, mut ws_beta, ply + 1)
+            }
+        }
+        unmake_move(mut b, t.zobrist)
+        searched += 1
+        if s.stopped {
+            return 0
+        }
+        if sc > best_score {
+            best_score = sc
+            best_move = mv
+            if sc > alpha {
+                alpha = sc
+                if sc >= beta {
+                    if !is_capture {
+                        if s.killers[ply * 2] != mv {
+                            s.killers[ply * 2 + 1] = s.killers[ply * 2]
+                            s.killers[ply * 2] = mv
+                        }
+                        let idx = us.to_u64() * 4096 + move_from(mv).to_u64() * 64 + move_to(mv).to_u64()
+                        s.history[idx] = s.history[idx] + depth * depth
+                    }
+                    s.tt.store(b.hash, mv, score_to_tt(sc, ply), depth, TT_LOWER)
+                    return sc
+                }
+            }
+        }
+    }
+
+    // Determine the best move again (TT stores it) and detect mate/stalemate.
+    if searched == 0 {
+        if in_check {
+            return -SCORE_MATE + ply.to_i32()
+        }
+        return 0
+    }
+    let flag = if best_score >= beta { TT_LOWER } else if best_score <= alpha { TT_UPPER } else { TT_EXACT }
+    s.tt.store(b.hash, best_move, score_to_tt(best_score, ply), depth, flag)
+    best_score
+}
+
+@overflow(wrap)
+pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) -> SearchResult {
+    s.nodes = 0
+    s.stopped = false
+    let start = std.perf.now_ns()
+    s.has_deadline = false
+    if limits.movetime_ms > 0 {
+        s.deadline_ns = start + limits.movetime_ms * 1_000_000
+        s.has_deadline = true
+    } else if limits.wtime_ms > 0 || limits.btime_ms > 0 {
+        let remaining = if b.side == WHITE { limits.wtime_ms } else { limits.btime_ms }
+        let inc = if b.side == WHITE { limits.winc_ms } else { limits.binc_ms }
+        let budget = if limits.movestogo > 0 {
+            remaining / limits.movestogo + inc / 2
+        } else {
+            remaining / 24 + inc / 2
+        }
+        let budget = if budget > remaining / 2 { remaining / 2 } else { budget }
+        let budget = if budget < 5 { 5 } else { budget }
+        s.deadline_ns = start + (budget - 2) * 1_000_000
+        s.has_deadline = true
+    }
+
+    // Root legal moves.
+    let root_list = MoveList.new()
+    gen_pseudo(b, t, mut root_list)
+    let us = b.side
+    let root_moves: Vec<u32> = Vec.with_capacity(128)
+    for i in 0..root_list.count {
+        let mv = root_list.moves[i]
+        if make_move(mut b, t.zobrist, mv) {
+            let legal = !b.in_check(t, us)
+            unmake_move(mut b, t.zobrist)
+            if legal {
+                root_moves.push(mv)
+            }
+        }
+    }
+    if root_moves.len() == 0 {
+        return SearchResult { best_move: MOVE_NONE, score: 0, depth: 0, nodes: 0, elapsed_ms: 0 }
+    }
+
+    let root_scores: Vec<i32> = Vec.filled<i32>(root_moves.len(), -1_000_000)
+    let best_move = root_moves[0]
+    let best_score: i32 = 0
+    let completed: u32 = 0
+
+    let d: i32 = 1
+    while d <= limits.max_depth.to_i32() {
+        // Aspiration windows around the previous score.
+        let asp_delta: i32 = 30
+        let arm_alpha: i32 = if d <= 3 { -SCORE_INF } else { best_score - asp_delta }
+        let arm_beta: i32 = if d <= 3 { SCORE_INF } else { best_score + asp_delta }
+        let window_alpha: i32 = arm_alpha
+        let window_beta: i32 = arm_beta
+        let failed_low: bool = false
+        let failed_high: bool = false
+
+        let used = MoveList.new()
+        let count = root_moves.len()
+        let iter_best = best_move
+        let iter_score = -SCORE_INF
+
+        for _ in 0..count {
+            let pick: u64 = 0
+            let pick_sc: i32 = -2_000_000_000
+            for j in 0..count {
+                if used.moves[j] == 1 {
+                    continue
+                }
+                if root_scores[j] > pick_sc {
+                    pick_sc = root_scores[j]
+                    pick = j
+                }
+            }
+            used.moves[pick] = 1
+            let mv = root_moves[pick]
+            if !make_move(mut b, t.zobrist, mv) {
+                continue
+            }
+            let sc: i32 = 0
+            if iter_best == mv || pick_sc <= -1_000_000 {
+                let r_alpha: i32 = 0 - window_beta
+                let r_beta: i32 = 0 - window_alpha
+                sc = -alpha_beta(mut s, mut b, t, d - 1, mut r_alpha, mut r_beta, 1)
+            } else {
+                let z_alpha: i32 = 0 - window_alpha - 1
+                let z_beta: i32 = 0 - window_alpha
+                sc = -alpha_beta(mut s, mut b, t, d - 1, mut z_alpha, mut z_beta, 1)
+                if sc > window_alpha {
+                    let r_alpha: i32 = 0 - window_beta
+                    let r_beta: i32 = 0 - window_alpha
+                    sc = -alpha_beta(mut s, mut b, t, d - 1, mut r_alpha, mut r_beta, 1)
+                }
+            }
+            unmake_move(mut b, t.zobrist)
+            if s.stopped {
+                break
+            }
+            root_scores[pick] = sc
+            if sc > iter_score {
+                iter_score = sc
+                iter_best = mv
+            }
+        }
+        if s.stopped {
+            break
+        }
+        if iter_score <= window_alpha && window_alpha > -SCORE_INF {
+            // Fail low: widen and repeat the iteration.
+            continue
+        }
+        if iter_score >= window_beta && window_beta < SCORE_INF {
+            continue
+        }
+        best_move = iter_best
+        best_score = iter_score
+        completed = d.to_u32()
+        d += 1
+    }
+
+    let elapsed = (std.perf.now_ns() - start) / 1_000_000
+    SearchResult {
+        best_move,
+        score: best_score,
+        depth: completed,
+        nodes: s.nodes,
+        elapsed_ms: elapsed,
+    }
+}
+
+pub struct RootScore {
+    pub mv: u32,
+    pub score: i32,
+}
+
+/// Score every legal root move at a fixed depth (for diagnostics and analysis).
+@overflow(wrap)
+pub fn root_scores(mut s: Searcher, mut b: Board, t: Tables, depth: i32) -> Vec<RootScore> {
+    s.has_deadline = false
+    s.stopped = false
+    s.nodes = 0
+    let list = MoveList.new()
+    gen_pseudo(b, t, mut list)
+    let us = b.side
+    let out: Vec<RootScore> = Vec.with_capacity(128)
+    for i in 0..list.count {
+        let mv = list.moves[i]
+        if !make_move(mut b, t.zobrist, mv) {
+            continue
+        }
+        if b.in_check(t, us) {
+            unmake_move(mut b, t.zobrist)
+            continue
+        }
+        let a: i32 = -SCORE_INF
+        let beta: i32 = SCORE_INF
+        let sc = -alpha_beta(mut s, mut b, t, depth - 1, mut a, mut beta, 1)
+        unmake_move(mut b, t.zobrist)
+        out.push(RootScore { mv, score: sc })
+    }
+    out
+}
+
+/// Principal variation by walking transposition table entries.
+@overflow(wrap)
+pub fn pv_from_tt(tt: Tt, start: Board, t: Tables, first: u32) -> Vec<u32> {
+    let out: Vec<u32> = Vec.with_capacity(32)
+    if first == MOVE_NONE {
+        return out
+    }
+    out.push(first)
+    let b = start.clone()
+    if !make_move(mut b, t.zobrist, first) {
+        return out
+    }
+    for _ in 0..24 {
+        let e = tt.probe(b.hash)
+        if e is .Some(entry) {
+            let mv = entry.mv
+            if mv == MOVE_NONE {
+                break
+            }
+            let us = b.side
+            if !make_move(mut b, t.zobrist, mv) {
+                break
+            }
+            if b.in_check(t, us) {
+                unmake_move(mut b, t.zobrist)
+                break
+            }
+            out.push(mv)
+        } else {
+            break
+        }
+    }
+    out
+}

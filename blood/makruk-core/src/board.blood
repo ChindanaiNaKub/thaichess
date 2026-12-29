@@ -1,0 +1,369 @@
+namespace makruk.core
+
+@derive(Copy, Eq, Show)
+pub enum FenError {
+    BadFieldCount
+    BadRankCount
+    BadRankWidth
+    BadPieceChar
+    BadKingCount
+    PawnOnLastRank
+    BadSide
+    BadHalfmove
+    BadFullmove
+}
+
+@derive(Copy, Eq)
+pub struct Undo {
+    pub mv: u32
+    pub captured: u8
+    pub hash: u64
+    pub halfmove: u16
+}
+
+pub struct Board {
+    pub pieces: [u64; 12]
+    pub occ: [u64; 3]
+    pub mailbox: [u8; 64]
+    pub king_sq: [u8; 2]
+    pub side: u8
+    pub halfmove: u16
+    pub fullmove: u16
+    pub hash: u64
+    pub history: Vec<Undo>
+}
+
+pub fn Board.empty() -> Board {
+    Board {
+        pieces: [0; 12],
+        occ: [0; 3],
+        mailbox: [EMPTY; 64],
+        king_sq: [NO_SQ; 2],
+        side: WHITE,
+        halfmove: 0,
+        fullmove: 1,
+        hash: 0,
+        history: Vec.with_capacity(512),
+    }
+}
+
+@overflow(wrap)
+priv fn char_to_piece(ch: u8) -> u8 {
+    let lower = if ch >= 'A' && ch <= 'Z' { ch + 32 } else { ch }
+    let pt: u8 = if lower == 'p' {
+        PT_PAWN
+    } else if lower == 'm' {
+        PT_MET
+    } else if lower == 's' {
+        PT_KHON
+    } else if lower == 'n' {
+        PT_KNIGHT
+    } else if lower == 'r' {
+        PT_ROOK
+    } else if lower == 'k' {
+        PT_KING
+    } else {
+        PT_NONE
+    }
+    if pt == PT_NONE {
+        return EMPTY
+    }
+    let color: u8 = if ch >= 'A' && ch <= 'Z' { WHITE } else { BLACK }
+    make_piece(color, pt)
+}
+
+@overflow(wrap)
+priv fn piece_to_char(p: u8) -> u8 {
+    if p == EMPTY {
+        return '.'
+    }
+    let pt = piece_type(p)
+    let ch: u8 = if pt == PT_PAWN {
+        'p'
+    } else if pt == PT_MET {
+        'm'
+    } else if pt == PT_KHON {
+        's'
+    } else if pt == PT_KNIGHT {
+        'n'
+    } else if pt == PT_ROOK {
+        'r'
+    } else {
+        'k'
+    }
+    if piece_color(p) == WHITE { ch - 32 } else { ch }
+}
+
+@overflow(wrap)
+pub fn Board.from_fen(fen: str, z: Zobrist) -> Board fails { FenError } {
+    let b = Board.empty()
+    let fields = fen.split(" ")
+    if fields.len() < 2 {
+        fail FenError.BadFieldCount
+    }
+    let rows = fields[0].split("/")
+    if rows.len() != 8 {
+        fail FenError.BadRankCount
+    }
+
+    // FEN ranks run 8..1, our square 0 is rank 1, so row index = 7 - i.
+    for i in 0..8 {
+        let row_text = rows[i]
+        let row = 7 - i
+        let file: u64 = 0
+        let chars = row_text.chars()
+        for ch in chars {
+            if ch >= '1' && ch <= '8' {
+                file += (ch - '0').to_u64()
+            } else {
+                if file > 7 {
+                    fail FenError.BadRankWidth
+                }
+                let p = char_to_piece(ch.to_u8())
+                if p == EMPTY {
+                    fail FenError.BadPieceChar
+                }
+                let sq = (row * 8 + file).to_u8()
+                b.mailbox[sq] = p
+                b.pieces[p] |= sq_bb(sq)
+                file += 1
+            }
+        }
+        if file != 8 {
+            fail FenError.BadRankWidth
+        }
+    }
+
+    for p in 0..12 {
+        let bb = b.pieces[p]
+        b.occ[piece_color(p.to_u8()).to_u64()] |= bb
+        b.occ[2] |= bb
+    }
+    for c in 0..2 {
+        let kb = b.pieces[c * 6 + PT_KING.to_u64()]
+        if kb == 0 || kb.popcount() != 1 {
+            fail FenError.BadKingCount
+        }
+        b.king_sq[c] = kb.trailing_zeros().to_u8()
+    }
+    if (b.pieces[PT_PAWN] & 0xFF00_0000_0000_0000) != 0 || (b.pieces[6 + PT_PAWN] & 0xFF) != 0 {
+        fail FenError.PawnOnLastRank
+    }
+
+    let side_field = fields[1]
+    if side_field == "b" {
+        b.side = BLACK
+    } else if side_field == "w" {
+        b.side = WHITE
+    } else {
+        fail FenError.BadSide
+    }
+
+    b.fullmove = 1
+    if fields.len() >= 6 {
+        b.halfmove = try { std.num.parse_u64(fields[4])?.to_u16() } catch {
+            std.Malformed { .. } | std.Overflow { .. } => { fail FenError.BadHalfmove },
+        }
+        b.fullmove = try { std.num.parse_u64(fields[5])?.to_u16() } catch {
+            std.Malformed { .. } | std.Overflow { .. } => { fail FenError.BadFullmove },
+        }
+    }
+
+    b.hash = 0
+    for sq in 0..64 {
+        let p = b.mailbox[sq]
+        if p != EMPTY {
+            b.hash ^= z.piece_sq(p, sq.to_u8())
+        }
+    }
+    if b.side == BLACK {
+        b.hash ^= z.side
+    }
+    b
+}
+
+pub fn Board.startpos(z: Zobrist) -> Board {
+    try { Board.from_fen(START_FEN, z)? } catch {
+        _ => Board.empty(),
+    }
+}
+
+pub fn Board.to_fen(b: Board) -> str {
+    let out = std.bytes.Bytes.with_capacity(96)
+    let row: i32 = 7
+    while row >= 0 {
+        let run: u64 = 0
+        let file: u64 = 0
+        while file < 8 {
+            let p = b.mailbox[(row * 8).to_u64() + file]
+            if p == EMPTY {
+                run += 1
+            } else {
+                if run > 0 {
+                    out.push_u64(run)
+                    run = 0
+                }
+                out.push_byte(piece_to_char(p))
+            }
+            file += 1
+        }
+        if run > 0 {
+            out.push_u64(run)
+        }
+        if row > 0 {
+            out.push_byte('/')
+        }
+        row -= 1
+    }
+    out.push_byte(' ')
+    out.push_byte(if b.side == WHITE { 'w' } else { 'b' })
+    out.push_str(" - - ")
+    out.push_u64(b.halfmove.to_u64())
+    out.push_byte(' ')
+    out.push_u64(b.fullmove.to_u64())
+    std.bytes.Bytes.into_str(move out) ?? ""
+}
+
+/// Is square `sq` attacked by color `by` with occupancy `occ`?
+@inline(always)
+pub fn is_sq_attacked_occ(b: Board, t: Tables, sq: u8, by: u8, occ: u64) -> bool {
+    let base = by.to_u64() * 6
+    let them = flip_color(by)
+    let pawns = b.pieces[base + PT_PAWN.to_u64()]
+    if (t.attacks.pawn(them, sq) & pawns) != 0 {
+        return true
+    }
+    let mets = b.pieces[base + PT_MET.to_u64()]
+    if (t.attacks.met[sq.to_u64()] & mets) != 0 {
+        return true
+    }
+    let khons = b.pieces[base + PT_KHON.to_u64()]
+    if (t.attacks.khon(them, sq) & khons) != 0 {
+        return true
+    }
+    let knights = b.pieces[base + PT_KNIGHT.to_u64()]
+    if (t.attacks.knight[sq.to_u64()] & knights) != 0 {
+        return true
+    }
+    let kings = b.pieces[base + PT_KING.to_u64()]
+    if (t.attacks.king[sq.to_u64()] & kings) != 0 {
+        return true
+    }
+    let rooks = b.pieces[base + PT_ROOK.to_u64()]
+    if (t.attacks.rook(sq, occ) & rooks) != 0 {
+        return true
+    }
+    false
+}
+
+@inline(always)
+pub fn is_sq_attacked(b: Board, t: Tables, sq: u8, by: u8) -> bool {
+    is_sq_attacked_occ(b, t, sq, by, b.occ[2])
+}
+
+@inline(always)
+pub fn Board.in_check(b: Board, t: Tables, color: u8) -> bool {
+    is_sq_attacked(b, t, b.king_sq[color.to_u64()], flip_color(color))
+}
+
+/// Make a pseudo-legal move. Returns false when the move is not well formed.
+@overflow(wrap)
+pub fn make_move(mut b: Board, z: Zobrist, mv: u32) -> bool {
+    let from = move_from(mv)
+    let to = move_to(mv)
+    let piece = b.mailbox[from]
+    if piece == EMPTY {
+        return false
+    }
+    let captured = b.mailbox[to]
+    let color = piece_color(piece)
+    let us = color.to_u64()
+    let them = flip_color(color).to_u64()
+    let promo = move_is_promo(mv)
+
+    b.history.push(Undo { mv, captured, hash: b.hash, halfmove: b.halfmove })
+
+    let from_bb = sq_bb(from)
+    let to_bb = sq_bb(to)
+
+    b.pieces[piece] ^= from_bb
+    b.mailbox[from] = EMPTY
+    b.occ[us] ^= from_bb
+    b.occ[2] ^= from_bb
+    b.hash ^= z.piece_sq(piece, from)
+
+    if captured != EMPTY {
+        b.pieces[captured] ^= to_bb
+        b.occ[them] ^= to_bb
+        b.occ[2] ^= to_bb
+        b.hash ^= z.piece_sq(captured, to)
+    }
+
+    let placed = if promo { make_piece(color, PT_MET) } else { piece }
+    b.pieces[placed] |= to_bb
+    b.mailbox[to] = placed
+    b.occ[us] |= to_bb
+    b.occ[2] |= to_bb
+    b.hash ^= z.piece_sq(placed, to)
+
+    if piece_type(placed) == PT_KING {
+        b.king_sq[us] = to
+    }
+
+    if piece_type(piece) == PT_PAWN || captured != EMPTY {
+        b.halfmove = 0
+    } else {
+        b.halfmove += 1
+    }
+    if b.side == BLACK {
+        b.fullmove += 1
+    }
+    b.side = flip_color(b.side)
+    b.hash ^= z.side
+    true
+}
+
+@overflow(wrap)
+pub fn unmake_move(mut b: Board, z: Zobrist) {
+    let undo = b.history.pop() ?? Undo { mv: MOVE_NONE, captured: EMPTY, hash: 0, halfmove: 0 }
+    let mv = undo.mv
+    let from = move_from(mv)
+    let to = move_to(mv)
+    let placed = b.mailbox[to]
+    let color = piece_color(placed)
+    let us = color.to_u64()
+    let them = flip_color(color).to_u64()
+    let promo = move_is_promo(mv)
+    let piece = if promo { make_piece(color, PT_PAWN) } else { placed }
+
+    let from_bb = sq_bb(from)
+    let to_bb = sq_bb(to)
+
+    b.pieces[placed] ^= to_bb
+    b.mailbox[to] = EMPTY
+    b.occ[us] ^= to_bb
+    b.occ[2] ^= to_bb
+
+    b.pieces[piece] |= from_bb
+    b.mailbox[from] = piece
+    b.occ[us] |= from_bb
+    b.occ[2] |= from_bb
+
+    if piece_type(piece) == PT_KING {
+        b.king_sq[us] = from
+    }
+
+    if undo.captured != EMPTY {
+        b.pieces[undo.captured] |= to_bb
+        b.mailbox[to] = undo.captured
+        b.occ[them] |= to_bb
+        b.occ[2] |= to_bb
+    }
+
+    b.side = flip_color(b.side)
+    b.hash = undo.hash
+    b.halfmove = undo.halfmove
+    if b.side == BLACK && b.fullmove > 1 {
+        b.fullmove -= 1
+    }
+}

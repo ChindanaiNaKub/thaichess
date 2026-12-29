@@ -1,0 +1,4 @@
+Workspace {
+    members: ["makruk-core", "makruk-engine"]
+    toolchain: "0.0.26"
+}

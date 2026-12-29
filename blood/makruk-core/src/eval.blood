@@ -1,0 +1,246 @@
+namespace makruk.core
+
+// Linear evaluation features. `feature_weights` holds the tunable weights; the
+// self-play tuner (`--tune`) refits them on games generated on this machine.
+
+pub const NF: u64 = 15
+
+// Feature order:
+//  0 pawns  1 mets  2 khons  3 knights  4 rooks
+//  5 pawn advancement  6 passed pawns  7 doubled pawns  8 isolated pawns
+//  9 knight centralisation 10 met centralisation
+// 11 rook files (open=2, semi-open=1) 12 rook on 7th 13 pawn shield 14 king centralisation
+
+pub fn default_weights() -> [i32; 15] {
+    let w: [i32; 15] = [
+        100, 168, 272, 316, 572,
+        6, 11, -12, -14,
+        3, 6,
+        7, 12, 9, -4,
+    ]
+    w
+}
+
+pub const W_TEMPO: i32 = 14
+
+@inline(always)
+@overflow(wrap)
+fn file_of(sq: u8) -> u64 {
+    (sq & 7).to_u64()
+}
+
+@overflow(wrap)
+pub fn pawn_mask_file(file: u64) -> u64 {
+    0x0101_0101_0101_0101 << file
+}
+
+@overflow(wrap)
+pub fn neighbour_files(file: u64) -> u64 {
+    let m: u64 = 0
+    if file > 0 {
+        m |= pawn_mask_file(file - 1)
+    }
+    if file < 7 {
+        m |= pawn_mask_file(file + 1)
+    }
+    m
+}
+
+/// Distance of a square from the centre: 6 at the centre, 0 on the edge.
+@inline(always)
+pub fn center_bonus(sq: u8) -> i32 {
+    let r = (sq >> 3).to_i32()
+    let f = (sq & 7).to_i32()
+    let dr = r - 3
+    let df = f - 3
+    let ar = if dr < 0 { -dr } else { dr }
+    let af = if df < 0 { -df } else { df }
+    6 - (ar + af)
+}
+
+/// Squares ahead of `sq` on its own and adjacent files (for passed-pawn tests).
+@overflow(wrap)
+pub fn pass_mask(color: u8, sq: u8) -> u64 {
+    let f = file_of(sq)
+    let files = pawn_mask_file(f) | neighbour_files(f)
+    let r = sq_rank(sq).to_i32()
+    let ahead: u64 = 0
+    if color == WHITE {
+        for rank in (r + 1)..8 {
+            ahead |= 0xFFu64 << (rank.to_u64() * 8)
+        }
+    } else {
+        for rank in 0..r {
+            ahead |= 0xFFu64 << (rank.to_u64() * 8)
+        }
+    }
+    files & ahead
+}
+
+@overflow(wrap)
+pub fn is_passed_pawn(b: Board, color: u8, sq: u8) -> bool {
+    let enemy_pawns = b.pieces[flip_color(color).to_u64() * 6 + PT_PAWN.to_u64()]
+    (pass_mask(color, sq) & enemy_pawns) == 0
+}
+
+/// Fill `f` with the White-minus-Black feature counts of a position.
+@overflow(wrap)
+pub fn features_white(b: Board, t: Tables, mut f: [i32; 15]) -> [i32; 15] {
+    for i in 0..15 {
+        f[i] = 0
+    }
+    for color in 0..2 {
+        let c = color
+        let cu = color.to_u8()
+        let sign: i32 = if cu == WHITE { 1 } else { -1 }
+        let base = c * 6
+        let pawns = b.pieces[base + PT_PAWN.to_u64()]
+        let mets = b.pieces[base + PT_MET.to_u64()]
+        let khons = b.pieces[base + PT_KHON.to_u64()]
+        let knights = b.pieces[base + PT_KNIGHT.to_u64()]
+        let rooks = b.pieces[base + PT_ROOK.to_u64()]
+        let enemy_pawns = b.pieces[(1 - c) * 6 + PT_PAWN.to_u64()]
+        let king = b.king_sq[c]
+
+        f[0] += sign * pawns.popcount().to_i32()
+        f[1] += sign * mets.popcount().to_i32()
+        f[2] += sign * khons.popcount().to_i32()
+        f[3] += sign * knights.popcount().to_i32()
+        f[4] += sign * rooks.popcount().to_i32()
+
+        let cur_p = pawns
+        while cur_p != 0 {
+            let sq = cur_p.trailing_zeros().to_u8()
+            let rank = sq_rank(sq).to_i32()
+            let adv = if cu == WHITE { rank } else { 7 - rank }
+            f[5] += sign * adv
+            if is_passed_pawn(b, cu, sq) {
+                f[6] += sign * adv
+            }
+            if (pawns & pawn_mask_file(file_of(sq))).popcount() > 1 {
+                f[7] += sign
+            }
+            if (neighbour_files(file_of(sq)) & pawns) == 0 {
+                f[8] += sign
+            }
+            cur_p = cur_p.clear_lowest()
+        }
+
+        let cur_n = knights
+        while cur_n != 0 {
+            let sq = cur_n.trailing_zeros().to_u8()
+            f[9] += sign * center_bonus(sq)
+            cur_n = cur_n.clear_lowest()
+        }
+
+        let cur_m = mets
+        while cur_m != 0 {
+            let sq = cur_m.trailing_zeros().to_u8()
+            f[10] += sign * center_bonus(sq)
+            cur_m = cur_m.clear_lowest()
+        }
+
+        let cur_r = rooks
+        while cur_r != 0 {
+            let sq = cur_r.trailing_zeros().to_u8()
+            let file = file_of(sq)
+            let own = (pawns & pawn_mask_file(file)) != 0
+            let theirs = (enemy_pawns & pawn_mask_file(file)) != 0
+            if !own && !theirs {
+                f[11] += sign * 2
+            } else if !own {
+                f[11] += sign
+            }
+            let rank = sq_rank(sq)
+            if (cu == WHITE && rank == 6) || (cu == BLACK && rank == 1) {
+                f[12] += sign
+            }
+            let _ = t
+            cur_r = cur_r.clear_lowest()
+        }
+
+        let krank = sq_rank(king).to_i32()
+        let kfile = file_of(king).to_i32()
+        for df in 0..3 {
+            let kf = kfile + df.to_i32() - 1
+            if kf >= 0 && kf < 8 {
+                let front = if cu == WHITE { krank + 1 } else { krank - 1 }
+                if front >= 0 && front < 8 {
+                    let sq = (front * 8 + kf).to_u8()
+                    if (pawns & sq_bb(sq)) != 0 {
+                        f[13] += sign
+                    }
+                }
+            }
+        }
+        f[14] += sign * center_bonus(king)
+    }
+    f
+}
+
+/// True when neither side can plausibly win (no pawns and no pieces that mate).
+@overflow(wrap)
+pub fn drawn_material(b: Board) -> bool {
+    let wp = b.pieces[PT_PAWN.to_u64()].popcount()
+    let bp = b.pieces[6 + PT_PAWN.to_u64()].popcount()
+    if wp != 0 || bp != 0 {
+        return false
+    }
+    let w: u64 = b.pieces[PT_ROOK.to_u64()].popcount()
+        + b.pieces[PT_KNIGHT.to_u64()].popcount()
+        + b.pieces[PT_KHON.to_u64()].popcount()
+        + b.pieces[PT_MET.to_u64()].popcount()
+    let bl: u64 = b.pieces[6 + PT_ROOK.to_u64()].popcount()
+        + b.pieces[6 + PT_KNIGHT.to_u64()].popcount()
+        + b.pieces[6 + PT_KHON.to_u64()].popcount()
+        + b.pieces[6 + PT_MET.to_u64()].popcount()
+    w == 0 && bl == 0
+}
+
+@inline(always)
+pub fn dot_weights(w: [i32; 15], f: [i32; 15]) -> i32 {
+    let s: i32 = 0
+    for i in 0..15 {
+        s += w[i] * f[i]
+    }
+    s
+}
+
+/// Static evaluation from the side-to-move perspective (centipawns).
+@overflow(wrap)
+pub fn evaluate(b: Board, t: Tables) -> i32 {
+    if drawn_material(b) {
+        return 0
+    }
+    let f: [i32; 15] = [0; 15]
+    features_white(b, t, mut f)
+    let score = counting_rule_scale(b, dot_weights(default_weights(), f))
+    if b.side == WHITE { score + W_TEMPO } else { -score + W_TEMPO }
+}
+
+/// Makruk counting rule: once no pawns remain, the stronger side must mate within a
+/// material-dependent number of moves, so endings without a rook are mostly drawn.
+@overflow(wrap)
+pub fn counting_rule_scale(b: Board, white_score: i32) -> i32 {
+    let pawns = b.pieces[PT_PAWN.to_u64()].popcount() + b.pieces[6 + PT_PAWN.to_u64()].popcount()
+    if pawns > 0 {
+        return white_score
+    }
+    let rooks = b.pieces[PT_ROOK.to_u64()].popcount() + b.pieces[6 + PT_ROOK.to_u64()].popcount()
+    if rooks == 0 {
+        return white_score / 4
+    }
+    white_score
+}
+
+/// Evaluation with explicit weights (used by the tuner to score candidate weights).
+@overflow(wrap)
+pub fn evaluate_with(b: Board, t: Tables, w: [i32; 15]) -> i32 {
+    if drawn_material(b) {
+        return 0
+    }
+    let f: [i32; 15] = [0; 15]
+    features_white(b, t, mut f)
+    let white_score = dot_weights(w, f)
+    if b.side == WHITE { white_score + W_TEMPO } else { -white_score + W_TEMPO }
+}
