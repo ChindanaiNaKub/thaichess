@@ -43,7 +43,6 @@ export interface BotSearchOptions {
   maxNodes?: number;
   maxMs?: number | null;
   botId?: string;
-  campStyle?: BotEnginePersona;
   randomFn?: () => number;
   /** Internal: positions already seen in this game, used to avoid shuffling when ahead. */
   seenPositionKeys?: ReadonlySet<string>;
@@ -246,7 +245,6 @@ function getGamePhase(state: GameState): 'opening' | 'middlegame' | 'endgame' {
 }
 
 function resolveStylePersona(options?: BotSearchOptions): BotEnginePersona | null {
-  if (options?.campStyle) return options.campStyle;
   return options?.botId ? getBotPersonaById(options.botId).engine : null;
 }
 
@@ -314,36 +312,7 @@ function getPersonaMoveBonus(
     bonus += persona.engine.caution * 1.5;
   }
 
-  let specializationBonus = 0;
-  const specialization = styleOverride.specialization;
-  if (specialization === 'opening') {
-    if (state.moveCount < 20) {
-      specializationBonus += centerGain * 7 + development * 6;
-    } else if (endgame) {
-      specializationBonus -= 4 + kingActivity * 4;
-    }
-  } else if (specialization === 'tactics') {
-    specializationBonus += (captured ? (PIECE_VALUES[captured.type] / 100) * 8 : 0)
-      + (newState.isCheck ? 10 : 0)
-      + threatValue * 6;
-    if (isHanging) specializationBonus += 7;
-    else if (isLoose) specializationBonus += 3;
-  } else if (specialization === 'endgame') {
-    const evalForMover = evaluateBoard(state.board, piece.color);
-    if (endgame) {
-      specializationBonus += pawnAdvance * 4 + mobilityGain * 1.2 + (newState.isCheck ? 5 : 0);
-      if (piece.type === 'K') specializationBonus += kingActivity * 6;
-      if (evalForMover > 80) {
-        specializationBonus += (captured ? 4 : 0) + (newState.isCheck ? 4 : 0);
-        if (!captured && centerGain <= 0) specializationBonus -= 5;
-      }
-    } else if (state.moveCount < 20) {
-      specializationBonus -= 5;
-    }
-  }
-
-  const base = clamp(bonus * profile.styleInfluence, -profile.styleCap, profile.styleCap);
-  return clamp(base + specializationBonus, -profile.styleCap - 24, profile.styleCap + 24);
+  return clamp(bonus * profile.styleInfluence, -profile.styleCap, profile.styleCap);
 }
 
 function getStrengthMoveBias(
