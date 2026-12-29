@@ -1,0 +1,379 @@
+namespace makruk.core
+
+// NNUE trainer: fits the king-bucket network on `fen|score|wdl` self-play data
+// with Adam and the same quantisation the engine uses at inference time.
+
+@derive(Copy, Eq)
+pub struct NnueCfg {
+    pub epochs: u64
+    pub lr: f32
+    pub batch: u64
+    pub k: f32
+    pub wd: f32
+}
+
+pub struct NnueSample {
+    pub feats: [i16; 64],
+    pub np: u64,
+    pub us: u8,
+    pub ob: u8,
+    pub target: f32,
+}
+
+@overflow(wrap)
+pub fn parse_nnue_samples(t: Tables, text: str, k: f32) -> Vec<NnueSample> {
+    let out: Vec<NnueSample> = Vec.with_capacity(4096)
+    let lines = text.split("\n")
+    for i in 0..lines.len() {
+        let line = lines[i]
+        if line.len() < 10 {
+            continue
+        }
+        let parts = line.split("|")
+        if parts.len() < 3 {
+            continue
+        }
+        let parsed: Option<Board> = try { .Some(Board.from_fen(parts[0], t.zobrist)?) } catch {
+            _ => .None,
+        }
+        if parsed is .Some(b) {
+            let score_stm = try { std.num.parse_f64(parts[1])?.to_i32() } catch { _ => 0 }
+            let target = sigmoid(score_stm.to_f32() / k)
+            let feats: [i16; 64] = [0; 64]
+            let ksq0 = b.king_sq[0]
+            let ksq1 = b.king_sq[1]
+            let np: u64 = 0
+            for piece in 0..12 {
+                let cur = b.pieces[piece]
+                let c = cur
+                while c != 0 {
+                    let sq = c.trailing_zeros().to_u8()
+                    if np < 32 {
+                        feats[np] = feature_index(WHITE, ksq0, piece.to_u8(), sq).to_i16()
+                        feats[32 + np] = feature_index(BLACK, ksq1, piece.to_u8(), sq).to_i16()
+                    }
+                    np += 1
+                    c = c.clear_lowest()
+                }
+            }
+            let n = if np > 32 { 32 } else { np }
+            out.push(NnueSample { feats, np: n, us: b.side, ob: output_bucket_of(b).to_u8(), target })
+        }
+    }
+    out
+}
+
+@inline(always)
+pub fn clampf01(x: f32) -> f32 {
+    if x < 0.0 {
+        0.0
+    } else if x > 1.0 {
+        1.0
+    } else {
+        x
+    }
+}
+
+/// Mean squared error of the float network on samples `start..len`.
+@overflow(wrap)
+pub fn nnue_loss(samples: Vec<NnueSample>, ft_w: Vec<f32>, ft_b: Vec<f32>, out_w: Vec<f32>, out_b: Vec<f32>, start: u64, k: f32) -> f32 {
+    let total: f32 = 0.0
+    let count: u64 = 0
+    let acc_us: [f32; 64] = [0.0; 64]
+    let acc_them: [f32; 64] = [0.0; 64]
+    for si in start..samples.len() {
+        let sm = samples[si]
+        let us = sm.us.to_u64()
+        let them = 1 - us
+        for i in 0..NNUE_NL {
+            acc_us[i] = ft_b[i]
+            acc_them[i] = ft_b[i]
+        }
+        for j in 0..sm.np {
+            let f1 = sm.feats[us * 32 + j].to_u64()
+            for i in 0..NNUE_NL {
+                acc_us[i] += ft_w[f1 * NNUE_NL + i]
+            }
+            let f2 = sm.feats[them * 32 + j].to_u64()
+            for i in 0..NNUE_NL {
+                acc_them[i] += ft_w[f2 * NNUE_NL + i]
+            }
+        }
+        let ob = sm.ob.to_u64()
+        let out = out_b[ob]
+        for i in 0..NNUE_NL {
+            out += out_w[ob * 2 * NNUE_NL + i] * clampf01(acc_us[i])
+            out += out_w[ob * 2 * NNUE_NL + NNUE_NL + i] * clampf01(acc_them[i])
+        }
+        let p = sigmoid(out)
+        let diff = sm.target - p
+        total += diff * diff
+        count += 1
+    }
+    if count == 0 { 0.0 } else { total / count.to_f32() }
+}
+
+pub struct NnueFloat {
+    pub ft_w: Vec<f32>
+    pub ft_b: Vec<f32>
+    pub out_w: Vec<f32>
+    pub out_b: Vec<f32>
+}
+
+@overflow(wrap)
+pub fn rand_f32(mut state: u64) -> f32 {
+    state = state * 6364136223846793005u64 + 1442695040888963407u64
+    let v = ((state >> 40) & 0xFFFF).to_f32() / 65536.0
+    v * 2.0 - 1.0
+}
+
+@overflow(wrap)
+pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
+    let ft_w: Vec<f32> = Vec.filled<f32>(NNUE_FT_COUNT, 0.0)
+    let ft_b: Vec<f32> = Vec.filled<f32>(NNUE_NL, 0.0)
+    let out_w: Vec<f32> = Vec.filled<f32>(NNUE_OUT_COUNT, 0.0)
+    let out_b: Vec<f32> = Vec.filled<f32>(NNUE_OUT_BUCKETS, 0.0)
+
+    // Deterministic small random initialisation.
+    let seed: u64 = 0x51ED_270B_1234_5678
+    for i in 0..NNUE_FT_COUNT {
+        seed = seed * 6364136223846793005u64 + 1442695040888963407u64
+        ft_w[i] = (((seed >> 40) & 0xFFFF).to_f32() / 65536.0 - 0.5) * 0.02
+    }
+    for i in 0..NNUE_NL {
+        ft_b[i] = 0.08
+    }
+    for i in 0..NNUE_OUT_COUNT {
+        seed = seed * 6364136223846793005u64 + 1442695040888963407u64
+        out_w[i] = (((seed >> 40) & 0xFFFF).to_f32() / 65536.0 - 0.5) * 0.05
+    }
+
+    let g_ftw: Vec<f32> = Vec.filled<f32>(NNUE_FT_COUNT, 0.0)
+    let g_ftb: Vec<f32> = Vec.filled<f32>(NNUE_NL, 0.0)
+    let g_outw: Vec<f32> = Vec.filled<f32>(NNUE_OUT_COUNT, 0.0)
+    let g_outb: Vec<f32> = Vec.filled<f32>(NNUE_OUT_BUCKETS, 0.0)
+
+    let m_ftw: Vec<f32> = Vec.filled<f32>(NNUE_FT_COUNT, 0.0)
+    let v_ftw: Vec<f32> = Vec.filled<f32>(NNUE_FT_COUNT, 0.0)
+    let m_ftb: Vec<f32> = Vec.filled<f32>(NNUE_NL, 0.0)
+    let v_ftb: Vec<f32> = Vec.filled<f32>(NNUE_NL, 0.0)
+    let m_outw: Vec<f32> = Vec.filled<f32>(NNUE_OUT_COUNT, 0.0)
+    let v_outw: Vec<f32> = Vec.filled<f32>(NNUE_OUT_COUNT, 0.0)
+    let m_outb: Vec<f32> = Vec.filled<f32>(NNUE_OUT_BUCKETS, 0.0)
+    let v_outb: Vec<f32> = Vec.filled<f32>(NNUE_OUT_BUCKETS, 0.0)
+
+    let touched: Vec<u8> = Vec.filled<u8>(NNUE_FEATURES, 0)
+    let touched_list: Vec<u64> = Vec.with_capacity(2048)
+
+    let acc_us: [f32; 64] = [0.0; 64]
+    let acc_them: [f32; 64] = [0.0; 64]
+    let h_us: [f32; 64] = [0.0; 64]
+    let h_them: [f32; 64] = [0.0; 64]
+    let g_us: [f32; 64] = [0.0; 64]
+    let g_them: [f32; 64] = [0.0; 64]
+
+    let n = samples.len()
+    let split = n - n / 10
+    let batch = if cfg.batch < 1 { 1 } else { cfg.batch }
+    let b1: f32 = 0.9
+    let b2: f32 = 0.999
+    let eps: f32 = 1e-8
+    let t: f32 = 0.0
+
+    for e in 0..cfg.epochs {
+        let frac = e.to_f32() / cfg.epochs.to_f32()
+        let lr = cfg.lr * (1.0 - frac * 0.9)
+        let start: u64 = 0
+        while start < split {
+            let end = if start + batch < split { start + batch } else { split }
+            for i in 0..NNUE_NL {
+                g_ftb[i] = 0.0
+            }
+            for i in 0..NNUE_OUT_COUNT {
+                g_outw[i] = 0.0
+            }
+            for i in 0..NNUE_OUT_BUCKETS {
+                g_outb[i] = 0.0
+            }
+            for si in start..end {
+                let sm = samples[si]
+                let us = sm.us.to_u64()
+                let them = 1 - us
+                for i in 0..NNUE_NL {
+                    acc_us[i] = ft_b[i]
+                    acc_them[i] = ft_b[i]
+                }
+                for j in 0..sm.np {
+                    let f1 = sm.feats[us * 32 + j].to_u64()
+                    if touched[f1] == 0 {
+                        touched[f1] = 1
+                        touched_list.push(f1)
+                    }
+                    for i in 0..NNUE_NL {
+                        acc_us[i] += ft_w[f1 * NNUE_NL + i]
+                    }
+                    let f2 = sm.feats[them * 32 + j].to_u64()
+                    if touched[f2] == 0 {
+                        touched[f2] = 1
+                        touched_list.push(f2)
+                    }
+                    for i in 0..NNUE_NL {
+                        acc_them[i] += ft_w[f2 * NNUE_NL + i]
+                    }
+                }
+                let ob = sm.ob.to_u64()
+                let owb = ob * 2 * NNUE_NL
+                let out = out_b[ob]
+                for i in 0..NNUE_NL {
+                    h_us[i] = clampf01(acc_us[i])
+                    h_them[i] = clampf01(acc_them[i])
+                    out += out_w[owb + i] * h_us[i]
+                    out += out_w[owb + NNUE_NL + i] * h_them[i]
+                }
+                let p = sigmoid(out)
+                let d = (sm.target - p) * p * (1.0 - p)
+                g_outb[ob] += d
+                for i in 0..NNUE_NL {
+                    g_outw[owb + i] += d * h_us[i]
+                    g_outw[owb + NNUE_NL + i] += d * h_them[i]
+                    // Derivative through the clipped activation.
+                    let mask_us = acc_us[i] > 0.0 && acc_us[i] < 1.0
+                    let mask_them = acc_them[i] > 0.0 && acc_them[i] < 1.0
+                    g_us[i] = if mask_us { d * out_w[owb + i] } else { 0.0 }
+                    g_them[i] = if mask_them { d * out_w[owb + NNUE_NL + i] } else { 0.0 }
+                    g_ftb[i] += g_us[i] + g_them[i]
+                }
+                for j in 0..sm.np {
+                    let f1 = sm.feats[us * 32 + j].to_u64()
+                    for i in 0..NNUE_NL {
+                        g_ftw[f1 * NNUE_NL + i] += g_us[i]
+                    }
+                    let f2 = sm.feats[them * 32 + j].to_u64()
+                    for i in 0..NNUE_NL {
+                        g_ftw[f2 * NNUE_NL + i] += g_them[i]
+                    }
+                }
+            }
+
+            // Adam step.
+            t += 1.0
+            let bc1 = 1.0 - b1.pow(t)
+            let bc2 = 1.0 - b2.pow(t)
+            let inv_bs = 1.0 / (end - start).to_f32()
+
+            for i in 0..NNUE_NL {
+                let g = g_ftb[i] * inv_bs
+                m_ftb[i] = b1 * m_ftb[i] + (1.0 - b1) * g
+                v_ftb[i] = b2 * v_ftb[i] + (1.0 - b2) * g * g
+                ft_b[i] += lr * (m_ftb[i] / bc1) / ((v_ftb[i] / bc2).sqrt() + eps)
+                ft_b[i] *= 1.0 - cfg.wd
+            }
+            for i in 0..NNUE_OUT_COUNT {
+                let g = g_outw[i] * inv_bs
+                m_outw[i] = b1 * m_outw[i] + (1.0 - b1) * g
+                v_outw[i] = b2 * v_outw[i] + (1.0 - b2) * g * g
+                out_w[i] += lr * (m_outw[i] / bc1) / ((v_outw[i] / bc2).sqrt() + eps)
+            }
+            for i in 0..NNUE_OUT_BUCKETS {
+                let g = g_outb[i] * inv_bs
+                m_outb[i] = b1 * m_outb[i] + (1.0 - b1) * g
+                v_outb[i] = b2 * v_outb[i] + (1.0 - b2) * g * g
+                out_b[i] += lr * (m_outb[i] / bc1) / ((v_outb[i] / bc2).sqrt() + eps)
+            }
+            for k2 in 0..touched_list.len() {
+                let f = touched_list[k2]
+                let row = f * NNUE_NL
+                for i in 0..NNUE_NL {
+                    let g = g_ftw[row + i] * inv_bs
+                    if g != 0.0 {
+                        m_ftw[row + i] = b1 * m_ftw[row + i] + (1.0 - b1) * g
+                        v_ftw[row + i] = b2 * v_ftw[row + i] + (1.0 - b2) * g * g
+                        ft_w[row + i] += lr * (m_ftw[row + i] / bc1) / ((v_ftw[row + i] / bc2).sqrt() + eps)
+                        ft_w[row + i] *= 1.0 - cfg.wd
+                    }
+                    g_ftw[row + i] = 0.0
+                }
+                touched[f] = 0
+            }
+            touched_list.clear()
+            start = end
+        }
+    }
+
+    NnueFloat { ft_w, ft_b, out_w, out_b }
+}
+
+/// Quantise the float network into the i16 tables the engine loads.
+@overflow(wrap)
+pub fn quantize_nnue(nf: NnueFloat) -> NnueNet {
+    let net = NnueNet.empty()
+    let qa = NNUE_QA.to_f32()
+    let qb = NNUE_QB.to_f32()
+    for i in 0..NNUE_FT_COUNT {
+        let v = (nf.ft_w[i] * qa).to_i64()
+        let c = if v > 32000 { 32000 } else if v < -32000 { -32000 } else { v }
+        net.ft_w[i] = c.to_i16()
+    }
+    for i in 0..NNUE_NL {
+        net.ft_b[i] = (nf.ft_b[i] * qa).to_i64().to_i16()
+    }
+    for i in 0..NNUE_OUT_COUNT {
+        let v = (nf.out_w[i] * qb).to_i64()
+        let c = if v > 32000 { 32000 } else if v < -32000 { -32000 } else { v }
+        net.out_w[i] = c.to_i16()
+    }
+    for i in 0..NNUE_OUT_BUCKETS {
+        net.out_b[i] = (nf.out_b[i] * qa * qb).to_i64().to_i32()
+    }
+    net.loaded = true
+    net
+}
+
+/// Serialise a network to the `.nnue` layout the engine loads.
+@overflow(wrap)
+pub fn serialize_nnue(net: NnueNet) -> Vec<u8> {
+    let buf: Vec<u8> = Vec.with_capacity(NNUE_FILE_BYTES)
+    let magic: [u8; 8] = ['M', 'K', 'R', 'K', 'N', 'N', '0', '1']
+    for i in 0..8 {
+        buf.push(magic[i])
+    }
+    push_u32_le(mut buf, 1)
+    push_u32_le(mut buf, NNUE_NL.to_u32())
+    push_u32_le(mut buf, NNUE_FEATURES.to_u32())
+    push_u32_le(mut buf, NNUE_OUT_BUCKETS.to_u32())
+    push_u32_le(mut buf, NNUE_QA.to_u32())
+    push_u32_le(mut buf, NNUE_QB.to_u32())
+    push_u32_le(mut buf, NNUE_SCALE.to_u32())
+    push_u32_le(mut buf, 0)
+    for i in 0..6 {
+        push_u32_le(mut buf, 0)
+    }
+    for i in 0..NNUE_FT_COUNT {
+        push_i16_le(mut buf, net.ft_w[i])
+    }
+    for i in 0..NNUE_NL {
+        push_i16_le(mut buf, net.ft_b[i])
+    }
+    for i in 0..NNUE_OUT_COUNT {
+        push_i16_le(mut buf, net.out_w[i])
+    }
+    for i in 0..NNUE_OUT_BUCKETS {
+        push_u32_le(mut buf, net.out_b[i].to_u32())
+    }
+    buf
+}
+
+@overflow(wrap)
+pub fn push_u32_le(mut buf: Vec<u8>, v: u32) {
+    buf.push((v & 255).to_u8())
+    buf.push(((v >> 8) & 255).to_u8())
+    buf.push(((v >> 16) & 255).to_u8())
+    buf.push(((v >> 24) & 255).to_u8())
+}
+
+@overflow(wrap)
+pub fn push_i16_le(mut buf: Vec<u8>, v: i16) {
+    let u = v.to_u32()
+    buf.push((u & 255).to_u8())
+    buf.push(((u >> 8) & 255).to_u8())
+}

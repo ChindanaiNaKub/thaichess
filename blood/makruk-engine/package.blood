@@ -1,8 +1,8 @@
 Package {
     name: "makruk-engine"
     entry: "makruk.main"
-    caps: [.Fs, .Env, .Stdio, .Clock]
+    caps: [.Fs, .Env, .Stdio, .Clock, .Scheduler]
     deps: [
-        Dep { name: "makruk-core", caps: [.Fs, .Clock] }
+        Dep { name: "makruk-core", caps: [.Fs, .Clock, .Scheduler] }
     ]
 }

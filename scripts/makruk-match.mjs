@@ -263,7 +263,9 @@ async function main() {
 
   const stats = { aWins: 0, bWins: 0, draws: 0, details: [] };
   for (let g = 0; g < args.games; g += 1) {
-    const fen = openings[g % openings.length];
+    // Each opening is played twice, once with each colour, to keep the
+    // comparison paired regardless of the number of games.
+    const fen = openings[Math.floor(g / 2) % openings.length];
     const aIsWhite = g % 2 === 0;
     const result = await playGame(a, b, { fen, movetime: args.movetime, aIsWhite });
     let verdict;

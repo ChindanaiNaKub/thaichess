@@ -1,4 +1,4 @@
 Package {
     name: "makruk-core"
-    caps: [.Fs, .Clock]
+    caps: [.Fs, .Clock, .Scheduler]
 }

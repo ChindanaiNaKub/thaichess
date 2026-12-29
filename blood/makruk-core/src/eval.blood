@@ -1,54 +1,24 @@
 namespace makruk.core
 
-// Linear evaluation features. `feature_weights` holds the tunable weights; the
-// self-play tuner (`--tune`) refits them on games generated on this machine.
+// Piece-square evaluation. Every weight is tuned from self-play data by
+// `--tune`; the tables below are only the starting point (material plus a
+// simple centralisation prior).
 
-pub const NF: u64 = 15
+pub const NPST: u64 = 768
 
-// Feature order:
-//  0 pawns  1 mets  2 khons  3 knights  4 rooks
-//  5 pawn advancement  6 passed pawns  7 doubled pawns  8 isolated pawns
-//  9 knight centralisation 10 met centralisation
-// 11 rook files (open=2, semi-open=1) 12 rook on 7th 13 pawn shield 14 king centralisation
-
-pub fn default_weights() -> [i32; 15] {
-    let w: [i32; 15] = [
-        100, 168, 272, 316, 572,
-        6, 11, -12, -14,
-        3, 6,
-        7, 12, 9, -4,
-    ]
-    w
+pub fn default_material() -> [i32; 6] {
+    let m: [i32; 6] = [100, 180, 280, 330, 560, 0]
+    m
 }
-
-pub const W_TEMPO: i32 = 14
 
 @inline(always)
-@overflow(wrap)
-fn file_of(sq: u8) -> u64 {
-    (sq & 7).to_u64()
-}
-
-@overflow(wrap)
-pub fn pawn_mask_file(file: u64) -> u64 {
-    0x0101_0101_0101_0101 << file
-}
-
-@overflow(wrap)
-pub fn neighbour_files(file: u64) -> u64 {
-    let m: u64 = 0
-    if file > 0 {
-        m |= pawn_mask_file(file - 1)
-    }
-    if file < 7 {
-        m |= pawn_mask_file(file + 1)
-    }
-    m
+pub fn pst_index(color: u8, pt: u8, sq: u8) -> u64 {
+    color.to_u64() * 384 + pt.to_u64() * 64 + sq.to_u64()
 }
 
 /// Distance of a square from the centre: 6 at the centre, 0 on the edge.
 @inline(always)
-pub fn center_bonus(sq: u8) -> i32 {
+pub fn center_of(sq: u8) -> i32 {
     let r = (sq >> 3).to_i32()
     let f = (sq & 7).to_i32()
     let dr = r - 3
@@ -58,124 +28,29 @@ pub fn center_bonus(sq: u8) -> i32 {
     6 - (ar + af)
 }
 
-/// Squares ahead of `sq` on its own and adjacent files (for passed-pawn tests).
+/// Hand-built starting point: material plus a coarse positional prior.
 @overflow(wrap)
-pub fn pass_mask(color: u8, sq: u8) -> u64 {
-    let f = file_of(sq)
-    let files = pawn_mask_file(f) | neighbour_files(f)
-    let r = sq_rank(sq).to_i32()
-    let ahead: u64 = 0
-    if color == WHITE {
-        for rank in (r + 1)..8 {
-            ahead |= 0xFFu64 << (rank.to_u64() * 8)
-        }
-    } else {
-        for rank in 0..r {
-            ahead |= 0xFFu64 << (rank.to_u64() * 8)
-        }
-    }
-    files & ahead
-}
-
-@overflow(wrap)
-pub fn is_passed_pawn(b: Board, color: u8, sq: u8) -> bool {
-    let enemy_pawns = b.pieces[flip_color(color).to_u64() * 6 + PT_PAWN.to_u64()]
-    (pass_mask(color, sq) & enemy_pawns) == 0
-}
-
-/// Fill `f` with the White-minus-Black feature counts of a position.
-@overflow(wrap)
-pub fn features_white(b: Board, t: Tables, mut f: [i32; 15]) -> [i32; 15] {
-    for i in 0..15 {
-        f[i] = 0
-    }
+pub fn hand_pst() -> [i32; 768] {
+    let pst: [i32; 768] = [0; 768]
+    let mat = default_material()
     for color in 0..2 {
-        let c = color
         let cu = color.to_u8()
-        let sign: i32 = if cu == WHITE { 1 } else { -1 }
-        let base = c * 6
-        let pawns = b.pieces[base + PT_PAWN.to_u64()]
-        let mets = b.pieces[base + PT_MET.to_u64()]
-        let khons = b.pieces[base + PT_KHON.to_u64()]
-        let knights = b.pieces[base + PT_KNIGHT.to_u64()]
-        let rooks = b.pieces[base + PT_ROOK.to_u64()]
-        let enemy_pawns = b.pieces[(1 - c) * 6 + PT_PAWN.to_u64()]
-        let king = b.king_sq[c]
-
-        f[0] += sign * pawns.popcount().to_i32()
-        f[1] += sign * mets.popcount().to_i32()
-        f[2] += sign * khons.popcount().to_i32()
-        f[3] += sign * knights.popcount().to_i32()
-        f[4] += sign * rooks.popcount().to_i32()
-
-        let cur_p = pawns
-        while cur_p != 0 {
-            let sq = cur_p.trailing_zeros().to_u8()
-            let rank = sq_rank(sq).to_i32()
-            let adv = if cu == WHITE { rank } else { 7 - rank }
-            f[5] += sign * adv
-            if is_passed_pawn(b, cu, sq) {
-                f[6] += sign * adv
-            }
-            if (pawns & pawn_mask_file(file_of(sq))).popcount() > 1 {
-                f[7] += sign
-            }
-            if (neighbour_files(file_of(sq)) & pawns) == 0 {
-                f[8] += sign
-            }
-            cur_p = cur_p.clear_lowest()
+        for sq in 0..64 {
+            let sq8 = sq.to_u8()
+            let r = (sq >> 3).to_i32()
+            let f = (sq & 7).to_i32()
+            let adv = if cu == WHITE { r - 2 } else { 6 - r }
+            let c = center_of(sq8)
+            pst[pst_index(cu, PT_PAWN, sq8)] = mat[0] + 6 * adv
+            pst[pst_index(cu, PT_MET, sq8)] = mat[1] + 4 * c
+            pst[pst_index(cu, PT_KHON, sq8)] = mat[2] + 3 * c
+            pst[pst_index(cu, PT_KNIGHT, sq8)] = mat[3] + 4 * c
+            let rook_rank: i32 = if cu == WHITE { r == 6 } else { r == 1 }
+            pst[pst_index(cu, PT_ROOK, sq8)] = mat[4] + 2 * rook_rank + (if f >= 1 && f <= 6 { 2 } else { 0 })
+            pst[pst_index(cu, PT_KING, sq8)] = mat[5] - 3 * c
         }
-
-        let cur_n = knights
-        while cur_n != 0 {
-            let sq = cur_n.trailing_zeros().to_u8()
-            f[9] += sign * center_bonus(sq)
-            cur_n = cur_n.clear_lowest()
-        }
-
-        let cur_m = mets
-        while cur_m != 0 {
-            let sq = cur_m.trailing_zeros().to_u8()
-            f[10] += sign * center_bonus(sq)
-            cur_m = cur_m.clear_lowest()
-        }
-
-        let cur_r = rooks
-        while cur_r != 0 {
-            let sq = cur_r.trailing_zeros().to_u8()
-            let file = file_of(sq)
-            let own = (pawns & pawn_mask_file(file)) != 0
-            let theirs = (enemy_pawns & pawn_mask_file(file)) != 0
-            if !own && !theirs {
-                f[11] += sign * 2
-            } else if !own {
-                f[11] += sign
-            }
-            let rank = sq_rank(sq)
-            if (cu == WHITE && rank == 6) || (cu == BLACK && rank == 1) {
-                f[12] += sign
-            }
-            let _ = t
-            cur_r = cur_r.clear_lowest()
-        }
-
-        let krank = sq_rank(king).to_i32()
-        let kfile = file_of(king).to_i32()
-        for df in 0..3 {
-            let kf = kfile + df.to_i32() - 1
-            if kf >= 0 && kf < 8 {
-                let front = if cu == WHITE { krank + 1 } else { krank - 1 }
-                if front >= 0 && front < 8 {
-                    let sq = (front * 8 + kf).to_u8()
-                    if (pawns & sq_bb(sq)) != 0 {
-                        f[13] += sign
-                    }
-                }
-            }
-        }
-        f[14] += sign * center_bonus(king)
     }
-    f
+    pst
 }
 
 /// True when neither side can plausibly win (no pawns and no pieces that mate).
@@ -197,27 +72,6 @@ pub fn drawn_material(b: Board) -> bool {
     w == 0 && bl == 0
 }
 
-@inline(always)
-pub fn dot_weights(w: [i32; 15], f: [i32; 15]) -> i32 {
-    let s: i32 = 0
-    for i in 0..15 {
-        s += w[i] * f[i]
-    }
-    s
-}
-
-/// Static evaluation from the side-to-move perspective (centipawns).
-@overflow(wrap)
-pub fn evaluate(b: Board, t: Tables) -> i32 {
-    if drawn_material(b) {
-        return 0
-    }
-    let f: [i32; 15] = [0; 15]
-    features_white(b, t, mut f)
-    let score = counting_rule_scale(b, dot_weights(default_weights(), f))
-    if b.side == WHITE { score + W_TEMPO } else { -score + W_TEMPO }
-}
-
 /// Makruk counting rule: once no pawns remain, the stronger side must mate within a
 /// material-dependent number of moves, so endings without a rook are mostly drawn.
 @overflow(wrap)
@@ -233,14 +87,158 @@ pub fn counting_rule_scale(b: Board, white_score: i32) -> i32 {
     white_score
 }
 
-/// Evaluation with explicit weights (used by the tuner to score candidate weights).
+pub fn default_weights() -> [i32; 768] {
+    PST
+}
+
+/// White-relative contribution of one piece on one square, from the shipped table.
+@inline(always)
 @overflow(wrap)
-pub fn evaluate_with(b: Board, t: Tables, w: [i32; 15]) -> i32 {
+pub fn psq_of(piece: u8, sq: u8) -> i32 {
+    let pt = piece_type(piece)
+    if piece_color(piece) == WHITE {
+        PST[pt.to_u64() * 64 + sq.to_u64()]
+    } else {
+        0 - PST[384 + pt.to_u64() * 64 + sq.to_u64()]
+    }
+}
+
+/// White-relative piece-square sum of the shipped weight table.
+@overflow(wrap)
+pub fn pst_white(b: Board) -> i32 {
+    let s: i32 = 0
+    for pt in 0..6 {
+        let cur = b.pieces[pt]
+        while cur != 0 {
+            let sq = cur.trailing_zeros().to_u8()
+            s += PST[pt * 64 + sq.to_u64()]
+            cur = cur.clear_lowest()
+        }
+        let cur2 = b.pieces[6 + pt]
+        while cur2 != 0 {
+            let sq = cur2.trailing_zeros().to_u8()
+            s -= PST[384 + pt * 64 + sq.to_u64()]
+            cur2 = cur2.clear_lowest()
+        }
+    }
+    s
+}
+
+/// Static evaluation from the side-to-move perspective (centipawns).
+@inline(always)
+@overflow(wrap)
+pub fn evaluate(b: Board, t: Tables) -> i32 {
     if drawn_material(b) {
         return 0
     }
-    let f: [i32; 15] = [0; 15]
-    features_white(b, t, mut f)
-    let white_score = dot_weights(w, f)
-    if b.side == WHITE { white_score + W_TEMPO } else { -white_score + W_TEMPO }
+    let _ = t
+    let score = counting_rule_scale(b, b.psq)
+    if b.side == WHITE { score + W_TEMPO } else { -score + W_TEMPO }
+}
+
+/// White-relative piece-square sum for an explicit weight table (used by the tuner).
+@overflow(wrap)
+pub fn pst_white_with(b: Board, pst: [i32; 768]) -> i32 {
+    let s: i32 = 0
+    for pt in 0..6 {
+        let cur = b.pieces[pt]
+        while cur != 0 {
+            let sq = cur.trailing_zeros().to_u8()
+            s += pst[pt.to_u64() * 64 + sq.to_u64()]
+            cur = cur.clear_lowest()
+        }
+        let cur2 = b.pieces[6 + pt]
+        while cur2 != 0 {
+            let sq = cur2.trailing_zeros().to_u8()
+            s -= pst[384 + pt.to_u64() * 64 + sq.to_u64()]
+            cur2 = cur2.clear_lowest()
+        }
+    }
+    s
+}
+
+pub const W_TEMPO: i32 = 14
+
+/// Bitboard of pieces of `by` attacking `sq` given occupancy `occ`.
+@inline(always)
+@overflow(wrap)
+pub fn attackers_bb(b: Board, t: Tables, sq: u8, occ: u64, by: u8) -> u64 {
+    let base = by.to_u64() * 6
+    let them = flip_color(by)
+    let a: u64 = 0
+    a |= t.attacks.pawn(them, sq) & b.pieces[base + PT_PAWN.to_u64()]
+    a |= t.attacks.met[sq.to_u64()] & b.pieces[base + PT_MET.to_u64()]
+    a |= t.attacks.khon(them, sq) & b.pieces[base + PT_KHON.to_u64()]
+    a |= t.attacks.knight[sq.to_u64()] & b.pieces[base + PT_KNIGHT.to_u64()]
+    a |= t.attacks.king[sq.to_u64()] & b.pieces[base + PT_KING.to_u64()]
+    a |= t.attacks.rook(sq, occ) & b.pieces[base + PT_ROOK.to_u64()]
+    a
+}
+
+/// Piece values for exchange evaluation; the king is worth more than any piece
+/// so a recapture sequence never picks it before a cheaper defender.
+@inline(always)
+pub fn see_value(p: u8) -> i32 {
+    let pt = piece_type(p)
+    if pt == PT_KING {
+        return 100000
+    }
+    let m: [i32; 6] = [100, 180, 280, 330, 560, 0]
+    m[pt.to_u64()]
+}
+
+/// Static exchange evaluation of a capture: material balance after the
+/// capture and every sensible recapture.
+@overflow(wrap)
+pub fn see(b: Board, t: Tables, mv: u32) -> i32 {
+    let from = move_from(mv)
+    let to = move_to(mv)
+    if b.mailbox[to] == EMPTY {
+        return 0
+    }
+    let gain: [i32; 32] = [0; 32]
+    gain[0] = see_value(b.mailbox[to])
+    let mover = b.mailbox[from]
+    let occ = b.occ[2] ^ sq_bb(from)
+    let side = flip_color(piece_color(mover))
+    let used: u64 = 0
+    let d: u64 = 0
+    let frame: u64 = attackers_bb(b, t, to, occ, side)
+    while frame != 0 && d < 30 {
+        // weight of the least valuable attacker available
+        let best_sq: u8 = NO_SQ
+        let best_val: i32 = 100000
+        let pt: u8 = 0
+        while pt < 6 {
+            let cand = frame & b.pieces[side.to_u64() * 6 + pt.to_u64()]
+            if cand != 0 {
+                let val = see_value(make_piece(side, pt))
+                if val < best_val {
+                    best_val = val
+                    best_sq = cand.trailing_zeros().to_u8()
+                }
+            }
+            pt += 1
+        }
+        if best_sq == NO_SQ {
+            break
+        }
+        d += 1
+        gain[d] = best_val - gain[d - 1]
+        if gain[d] < 0 && gain[d - 1] < 0 {
+            break
+        }
+        used |= sq_bb(best_sq)
+        occ ^= sq_bb(best_sq)
+        side = flip_color(side)
+        frame = attackers_bb(b, t, to, occ, side) & ~used
+    }
+    // negamax back-propagation of the exchange sequence
+    while d > 0 {
+        if gain[d] > -gain[d - 1] {
+            gain[d - 1] = 0 - gain[d]
+        }
+        d -= 1
+    }
+    gain[0]
 }

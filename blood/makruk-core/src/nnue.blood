@@ -1,0 +1,357 @@
+namespace makruk.core
+
+// Makruk neural evaluation: HalfKA-style king-bucket input features feeding one
+// clipped-ReLU hidden layer of NL neurons per perspective, with piece-count
+// output buckets. All weights are trained on this machine by `--train-nnue`.
+
+pub const NNUE_NL: u64 = 64
+pub const NNUE_FEATURES: u64 = 6144
+pub const NNUE_OUT_BUCKETS: u64 = 8
+pub const NNUE_QA: i32 = 255
+pub const NNUE_QB: i32 = 64
+pub const NNUE_SCALE: i32 = 400
+pub const NNUE_FT_COUNT: u64 = NNUE_FEATURES * NNUE_NL
+pub const NNUE_OUT_COUNT: u64 = NNUE_OUT_BUCKETS * 2 * NNUE_NL
+pub const NNUE_SLOTS: u64 = 132
+pub const NNUE_HEADER: u64 = 64
+
+pub struct NnueNet {
+    pub ft_w: Vec<i16>
+    pub ft_b: Vec<i16>
+    pub out_w: Vec<i16>
+    pub out_b: Vec<i32>
+    pub loaded: bool
+}
+
+pub fn NnueNet.empty() -> NnueNet {
+    NnueNet {
+        ft_w: Vec.filled<i16>(NNUE_FT_COUNT, 0),
+        ft_b: Vec.filled<i16>(NNUE_NL, 0),
+        out_w: Vec.filled<i16>(NNUE_OUT_COUNT, 0),
+        out_b: Vec.filled<i32>(NNUE_OUT_BUCKETS, 0),
+        loaded: false,
+    }
+}
+
+/// King bucket from a perspective-transformed king square (king already on files a..d).
+@inline(always)
+pub fn king_bucket(ksq: u8) -> u64 {
+    let r = (ksq >> 3).to_u64()
+    let f = (ksq & 7).to_u64()
+    let ff = if f >= 4 { 7 - f } else { f }
+    let wide = if ff >= 2 { 1 } else { 0 }
+    if r <= 1 {
+        r * 2 + wide
+    } else if r <= 3 {
+        4 + wide
+    } else if r <= 5 {
+        6
+    } else {
+        7
+    }
+}
+
+@inline(always)
+@overflow(wrap)
+pub fn feature_index(persp: u8, ksq: u8, piece: u8, sq: u8) -> u64 {
+    let v_ksq = if persp == WHITE { ksq } else { ksq ^ 56 }
+    let hm: u8 = if (v_ksq & 7) >= 4 { 7 } else { 0 }
+    let bucket = king_bucket(v_ksq)
+    let rel: u64 = if persp == WHITE {
+        piece.to_u64()
+    } else if piece < 6 {
+        piece.to_u64() + 6
+    } else {
+        piece.to_u64() - 6
+    }
+    let v_sq = if persp == WHITE { sq } else { sq ^ 56 }
+    let osq = (v_sq ^ hm).to_u64()
+    bucket * 768 + rel * 64 + osq
+}
+
+@inline(always)
+pub fn output_bucket_of(b: Board) -> u64 {
+    let pc = b.occ[2].popcount()
+    if pc <= 2 {
+        0
+    } else {
+        let x = (pc - 2) / 4
+        if x >= NNUE_OUT_BUCKETS { NNUE_OUT_BUCKETS - 1 } else { x }
+    }
+}
+
+@derive(Eq)
+pub struct AccBlock {
+    pub v: [i16; 64]
+}
+
+pub struct NnueStack {
+    pub acc: Vec<AccBlock>,
+    pub valid: Vec<u8>,
+    pub precomputed: u64,
+}
+
+pub fn NnueStack.new() -> NnueStack {
+    let acc: Vec<AccBlock> = Vec.with_capacity(NNUE_SLOTS * 2)
+    for _ in 0..(NNUE_SLOTS * 2) {
+        acc.push(AccBlock { v: [0; 64] })
+    }
+    NnueStack {
+        acc,
+        valid: Vec.filled<u8>(NNUE_SLOTS, 0),
+        precomputed: 9999,
+    }
+}
+
+@inline(always)
+pub fn slot_of(ply: u64) -> u64 {
+    if ply < NNUE_SLOTS { ply } else { NNUE_SLOTS - 1 }
+}
+
+@inline(never)
+@overflow(wrap)
+priv fn add_vec(mut dst: [i16; 64], ws: [i16]) {
+    if ws.len() < NNUE_NL {
+        return
+    }
+    let i: u64 = 0
+    while i < NNUE_NL {
+        let a = std.simd.i16x8.load_slice(dst, i)
+        let b = std.simd.i16x8.load_slice(ws, i)
+        std.simd.i16x8.store_slice(std.simd.i16x8.wrapping_add(a, b), mut dst, i)
+        i += 8
+    }
+}
+
+@inline(never)
+@overflow(wrap)
+priv fn sub_vec(mut dst: [i16; 64], ws: [i16]) {
+    if ws.len() < NNUE_NL {
+        return
+    }
+    let i: u64 = 0
+    while i < NNUE_NL {
+        let a = std.simd.i16x8.load_slice(dst, i)
+        let b = std.simd.i16x8.load_slice(ws, i)
+        std.simd.i16x8.store_slice(std.simd.i16x8.wrapping_sub(a, b), mut dst, i)
+        i += 8
+    }
+}
+
+@inline(never)
+@overflow(wrap)
+priv fn copy_vec(mut dst: [i16; 64], src: [i16; 64]) {
+    let i: u64 = 0
+    while i < NNUE_NL {
+        let a = std.simd.i16x8.load_slice(src, i)
+        std.simd.i16x8.store_slice(a, mut dst, i)
+        i += 8
+    }
+}
+
+@inline(never)
+@overflow(wrap)
+priv fn fill_vec(mut dst: [i16; 64], src: [i16]) {
+    if src.len() < NNUE_NL {
+        return
+    }
+    let i: u64 = 0
+    while i < NNUE_NL {
+        let a = std.simd.i16x8.load_slice(src, i)
+        std.simd.i16x8.store_slice(a, mut dst, i)
+        i += 8
+    }
+}
+
+@overflow(wrap)
+priv fn refresh_slot(mut st: NnueStack, net: NnueNet, b: Board, slot: u64) {
+    for persp in 0..2 {
+        let idx = slot * 2 + persp
+        fill_vec(mut st.acc[idx].v, net.ft_b)
+        let ksq = b.king_sq[persp]
+        for piece in 0..12 {
+            let cur = b.pieces[piece]
+            let c = cur
+            while c != 0 {
+                let sq = c.trailing_zeros().to_u8()
+                let f = feature_index(persp.to_u8(), ksq, piece.to_u8(), sq)
+                let wo = f * NNUE_NL
+                add_vec(mut st.acc[idx].v, net.ft_w[wo..(wo + NNUE_NL)])
+                c = c.clear_lowest()
+            }
+        }
+    }
+    st.valid[slot] = 1
+}
+
+/// Materialise the accumulator for `ply` from its parent slot plus the last move.
+@overflow(wrap)
+pub fn NnueStack.ensure(mut st: NnueStack, net: NnueNet, b: Board, ply: u64) {
+    let slot = slot_of(ply)
+    if st.precomputed == slot {
+        st.precomputed = 9999
+        st.valid[slot] = 1
+        return
+    }
+    if slot == 0 {
+        refresh_slot(mut st, net, b, 0)
+        return
+    }
+    if st.valid[slot - 1] == 0 {
+        refresh_slot(mut st, net, b, slot)
+        return
+    }
+    for persp in 0..2 {
+        copy_vec(mut st.acc[slot * 2 + persp].v, st.acc[(slot - 1) * 2 + persp].v)
+    }
+    st.valid[slot] = 1
+    let n = b.history.len()
+    if n == 0 {
+        refresh_slot(mut st, net, b, slot)
+        return
+    }
+    let undo = b.history[n - 1]
+    let mv = undo.mv
+    let to = move_to(mv)
+    let from = move_from(mv)
+    let placed = b.mailbox[to]
+    if placed == EMPTY || piece_type(placed) == PT_KING {
+        refresh_slot(mut st, net, b, slot)
+        return
+    }
+    let moved = if move_is_promo(mv) { make_piece(piece_color(placed), PT_PAWN) } else { placed }
+    for persp in 0..2 {
+        let idx = slot * 2 + persp
+        let ksq = b.king_sq[persp]
+        if undo.captured != EMPTY {
+            let f = feature_index(persp.to_u8(), ksq, undo.captured, to)
+            sub_vec(mut st.acc[idx].v, net.ft_w[(f * NNUE_NL)..(f * NNUE_NL + NNUE_NL)])
+        }
+        let f2 = feature_index(persp.to_u8(), ksq, moved, from)
+        sub_vec(mut st.acc[idx].v, net.ft_w[(f2 * NNUE_NL)..(f2 * NNUE_NL + NNUE_NL)])
+        let f3 = feature_index(persp.to_u8(), ksq, placed, to)
+        add_vec(mut st.acc[idx].v, net.ft_w[(f3 * NNUE_NL)..(f3 * NNUE_NL + NNUE_NL)])
+    }
+}
+
+/// Copy `ply`'s accumulators into `ply + 1` (used for null moves, where no piece changed).
+@overflow(wrap)
+pub fn NnueStack.copy_to_next(mut st: NnueStack, ply: u64) {
+    let slot = slot_of(ply)
+    let next = slot_of(ply + 1)
+    for persp in 0..2 {
+        copy_vec(mut st.acc[next * 2 + persp].v, st.acc[slot * 2 + persp].v)
+    }
+    st.valid[next] = 1
+    st.precomputed = next
+}
+
+@inline(always)
+pub fn clamp_act(v: i16) -> i32 {
+    let x = v.to_i32()
+    if x < 0 {
+        0
+    } else if x > NNUE_QA {
+        NNUE_QA
+    } else {
+        x
+    }
+}
+
+/// Quantized evaluation from the side-to-move perspective, in centipawns.
+@overflow(wrap)
+pub fn eval_nnue(net: NnueNet, st: NnueStack, b: Board, ply: u64) -> i32 {
+    let slot = slot_of(ply)
+    let us = b.side.to_u64()
+    let ob = output_bucket_of(b)
+    let owb = ob * 2 * NNUE_NL
+    let zero = std.simd.i16x8.splat(0)
+    let qa_v = std.simd.i16x8.splat(NNUE_QA.to_i16())
+    let acc_u = st.acc[slot * 2 + us].v
+    let acc_t = st.acc[slot * 2 + (1 - us)].v
+    let w_u = net.out_w[owb..(owb + NNUE_NL)]
+    let w_t = net.out_w[(owb + NNUE_NL)..(owb + 2 * NNUE_NL)]
+    let sum_u = std.simd.i32x4.splat(0)
+    let sum_t = std.simd.i32x4.splat(0)
+    let i: u64 = 0
+    while i < NNUE_NL {
+        let vu = std.simd.i16x8.min(std.simd.i16x8.max(std.simd.i16x8.load_slice(acc_u, i), zero), qa_v)
+        let wu = std.simd.i16x8.load_slice(w_u, i)
+        sum_u = std.simd.i32x4.wrapping_add(sum_u, std.simd.i16x8.madd(wu, vu))
+        let vt = std.simd.i16x8.min(std.simd.i16x8.max(std.simd.i16x8.load_slice(acc_t, i), zero), qa_v)
+        let wt = std.simd.i16x8.load_slice(w_t, i)
+        sum_t = std.simd.i32x4.wrapping_add(sum_t, std.simd.i16x8.madd(wt, vt))
+        i += 8
+    }
+    let sum: i64 = net.out_b[ob].to_i64() + std.simd.i32x4.reduce_add(sum_u).to_i64() + std.simd.i32x4.reduce_add(sum_t).to_i64()
+    let scaled = (sum * NNUE_SCALE.to_i64()) / ((NNUE_QA * NNUE_QB).to_i64())
+    let cp = scaled.to_i32()
+    if cp > SCORE_MATE_BOUND {
+        SCORE_MATE_BOUND
+    } else if cp < -SCORE_MATE_BOUND {
+        -SCORE_MATE_BOUND
+    } else {
+        cp
+    }
+}
+
+// --- serialization -------------------------------------------------------
+
+priv fn read_u32_le(data: [u8], off: u64) -> u32 {
+    data[off].to_u32() | (data[off + 1].to_u32() << 8) | (data[off + 2].to_u32() << 16) | (data[off + 3].to_u32() << 24)
+}
+
+priv fn read_i16_le(data: [u8], off: u64) -> i16 {
+    (data[off].to_u32() | (data[off + 1].to_u32() << 8)).to_i16()
+}
+
+pub const NNUE_FILE_BYTES: u64 = NNUE_HEADER + NNUE_FT_COUNT * 2 + NNUE_NL * 2 + NNUE_OUT_COUNT * 2 + NNUE_OUT_BUCKETS * 4
+
+@overflow(wrap)
+pub fn load_nnue_file(path: str) -> Option<NnueNet> needs { std.sys.Fs } {
+    let data = try { std.sys.Fs.read(path)? } catch {
+        _ => return .None,
+    }
+    if data.len() != NNUE_FILE_BYTES {
+        return .None
+    }
+    let magic: [u8; 8] = ['M', 'K', 'R', 'K', 'N', 'N', '0', '1']
+    for i in 0..8 {
+        if data[i] != magic[i] {
+            return .None
+        }
+    }
+    if read_u32_le(data, 8) != 1 {
+        return .None
+    }
+    if read_u32_le(data, 12).to_u64() != NNUE_NL {
+        return .None
+    }
+    if read_u32_le(data, 16).to_u64() != NNUE_FEATURES {
+        return .None
+    }
+    if read_u32_le(data, 20).to_u64() != NNUE_OUT_BUCKETS {
+        return .None
+    }
+    let net = NnueNet.empty()
+    let off: u64 = 64
+    let o = off
+    for i in 0..NNUE_FT_COUNT {
+        net.ft_w[i] = read_i16_le(data, o)
+        o += 2
+    }
+    for i in 0..NNUE_NL {
+        net.ft_b[i] = read_i16_le(data, o)
+        o += 2
+    }
+    for i in 0..NNUE_OUT_COUNT {
+        net.out_w[i] = read_i16_le(data, o)
+        o += 2
+    }
+    for i in 0..NNUE_OUT_BUCKETS {
+        net.out_b[i] = read_u32_le(data, o).to_i32()
+        o += 4
+    }
+    net.loaded = true
+    .Some(net)
+}

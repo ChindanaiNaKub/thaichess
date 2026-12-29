@@ -19,6 +19,7 @@ pub struct Undo {
     pub captured: u8
     pub hash: u64
     pub halfmove: u16
+    pub psq: i32
 }
 
 pub struct Board {
@@ -30,6 +31,7 @@ pub struct Board {
     pub halfmove: u16
     pub fullmove: u16
     pub hash: u64
+    pub psq: i32
     pub history: Vec<Undo>
 }
 
@@ -43,6 +45,7 @@ pub fn Board.empty() -> Board {
         halfmove: 0,
         fullmove: 1,
         hash: 0,
+        psq: 0,
         history: Vec.with_capacity(512),
     }
 }
@@ -179,6 +182,7 @@ pub fn Board.from_fen(fen: str, z: Zobrist) -> Board fails { FenError } {
     if b.side == BLACK {
         b.hash ^= z.side
     }
+    b.psq = pst_white(b)
     b
 }
 
@@ -281,7 +285,7 @@ pub fn make_move(mut b: Board, z: Zobrist, mv: u32) -> bool {
     let them = flip_color(color).to_u64()
     let promo = move_is_promo(mv)
 
-    b.history.push(Undo { mv, captured, hash: b.hash, halfmove: b.halfmove })
+    b.history.push(Undo { mv, captured, hash: b.hash, halfmove: b.halfmove, psq: b.psq })
 
     let from_bb = sq_bb(from)
     let to_bb = sq_bb(to)
@@ -291,12 +295,14 @@ pub fn make_move(mut b: Board, z: Zobrist, mv: u32) -> bool {
     b.occ[us] ^= from_bb
     b.occ[2] ^= from_bb
     b.hash ^= z.piece_sq(piece, from)
+    b.psq -= psq_of(piece, from)
 
     if captured != EMPTY {
         b.pieces[captured] ^= to_bb
         b.occ[them] ^= to_bb
         b.occ[2] ^= to_bb
         b.hash ^= z.piece_sq(captured, to)
+        b.psq += psq_of(captured, to)
     }
 
     let placed = if promo { make_piece(color, PT_MET) } else { piece }
@@ -305,6 +311,7 @@ pub fn make_move(mut b: Board, z: Zobrist, mv: u32) -> bool {
     b.occ[us] |= to_bb
     b.occ[2] |= to_bb
     b.hash ^= z.piece_sq(placed, to)
+    b.psq += psq_of(placed, to)
 
     if piece_type(placed) == PT_KING {
         b.king_sq[us] = to
@@ -325,7 +332,7 @@ pub fn make_move(mut b: Board, z: Zobrist, mv: u32) -> bool {
 
 @overflow(wrap)
 pub fn unmake_move(mut b: Board, z: Zobrist) {
-    let undo = b.history.pop() ?? Undo { mv: MOVE_NONE, captured: EMPTY, hash: 0, halfmove: 0 }
+    let undo = b.history.pop() ?? Undo { mv: MOVE_NONE, captured: EMPTY, hash: 0, halfmove: 0, psq: 0 }
     let mv = undo.mv
     let from = move_from(mv)
     let to = move_to(mv)
@@ -362,6 +369,7 @@ pub fn unmake_move(mut b: Board, z: Zobrist) {
 
     b.side = flip_color(b.side)
     b.hash = undo.hash
+    b.psq = undo.psq
     b.halfmove = undo.halfmove
     if b.side == BLACK && b.fullmove > 1 {
         b.fullmove -= 1

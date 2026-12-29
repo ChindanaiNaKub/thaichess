@@ -1,7 +1,8 @@
 namespace makruk.core
 
-// Self-play data generation and texel-style logistic tuning of the evaluation
-// weights. Everything runs natively on this machine; no external tooling.
+// Self-play data generation and piece-square tuning. Data rows are
+// `fen|score|wdl` where `score` is the search score for the side to move and
+// `wdl` is the game result from White's point of view (1.0 white win).
 
 @derive(Copy, Eq)
 pub struct SelfPlayConfig {
@@ -13,135 +14,206 @@ pub struct SelfPlayConfig {
     pub seed: u64
     pub random_ply: u64
     pub blunder_pct: u64
+    pub threads: u64
 }
 
-pub struct DataSet {
-    pub fens: Vec<str>,
-    pub results: Vec<f32>,
+pub struct SelfPlayStats {
+    pub games: u64
+    pub positions: u64
+    pub white_wins: u64
+    pub draws: u64
+    pub black_wins: u64
+    pub elapsed_ms: u64
 }
 
-pub struct Sample {
-    pub features: [i32; 15],
-    pub wdl: f32,
-}
-
-/// Deterministic 64-bit PRNG (SplitMix64).
-@overflow(wrap)
-pub fn rand_next(mut state: u64) -> u64 {
-    state += 0x9E37_79B9_7F4A_7C15
-    let z = state
-    z = (z ^ (z >> 30)) * 0xBF58_476D_1CE4_E5B9
-    z = (z ^ (z >> 27)) * 0x94D0_49BB_1331_11EB
-    z ^ (z >> 31)
+pub struct Rng {
+    pub state: u64,
 }
 
 @overflow(wrap)
-pub fn selfplay(mut s: Searcher, t: Tables, cfg: SelfPlayConfig) -> DataSet {
-    let ds = DataSet {
-        fens: Vec.with_capacity(4096),
-        results: Vec.with_capacity(4096),
+pub fn Rng.new(seed: u64) -> Rng {
+    Rng { state: seed }
+}
+
+@overflow(wrap)
+pub fn Rng.next(mut r: Rng) -> u64 {
+    r.state += 0x9E37_79B9_7F4A_7C15
+    let z = r.state
+    let z2 = (z ^ (z >> 30)) * 0xBF58_476D_1CE4_E5B9
+    let z3 = (z2 ^ (z2 >> 27)) * 0x94D0_49BB_1331_11EB
+    z3 ^ (z3 >> 31)
+}
+
+/// Play one self-play game and return its `fen|score|wdl` rows.
+@overflow(wrap)
+priv fn play_game(t: Tables, cfg: SelfPlayConfig, gid: u64, net: NnueNet) -> str {
+    let s = Searcher.new(8)
+    if net.loaded {
+        Searcher.set_net(mut s, net.clone())
     }
-    let rng: u64 = cfg.seed
-    for _ in 0..cfg.games {
-        let b = Board.startpos(t.zobrist)
-        let positions: Vec<str> = Vec.with_capacity(256)
-        let hashes: Vec<u64> = Vec.with_capacity(256)
-        let ply: u64 = 0
-        let result: f32 = 0.5
-        let finished: bool = false
+    let b = Board.startpos(t.zobrist)
+    let out = std.bytes.Bytes.with_capacity(8192)
+    let fens: Vec<str> = Vec.with_capacity(256)
+    let scores: Vec<i32> = Vec.with_capacity(256)
+    let hashes: Vec<u64> = Vec.with_capacity(256)
+    let rng = Rng.new(cfg.seed * 0x9E37_79B9_7F4A_7C15 + gid * 0xD1B5_4A32_D192_ED03 + 0x1234_5678)
+    let _ = rng.next()
+    let ply: u64 = 0
+    let result: f32 = 0.5
+    let finished: bool = false
+    let random_ply: u64 = 3 + (gid % 5)
 
-        while !finished {
-            let us = b.side
-            let legal = MoveList.new()
-            gen_legal(mut b, t, mut legal)
-            if legal.count == 0 {
-                if b.in_check(t, us) {
-                    result = if us == WHITE { 0.0 } else { 1.0 }
-                } else {
-                    result = 0.5
+    while !finished {
+        let us = b.side
+        let legal = MoveList.new()
+        gen_legal(mut b, t, mut legal)
+        if legal.count == 0 {
+            if b.in_check(t, us) {
+                result = if us == WHITE { 0.0 } else { 1.0 }
+            } else {
+                result = 0.5
+            }
+            finished = true
+        } else if b.halfmove >= 100 || ply >= cfg.max_plies {
+            result = 0.5
+            finished = true
+        } else {
+            let seen: u64 = 0
+            for i in 0..hashes.len() {
+                if hashes[i] == b.hash {
+                    seen += 1
                 }
-                finished = true
-            } else if b.halfmove >= 100 || ply >= cfg.max_plies {
+            }
+            if seen >= 2 {
                 result = 0.5
                 finished = true
-            } else {
-                let seen: u64 = 0
-                for i in 0..hashes.len() {
-                    if hashes[i] == b.hash {
-                        seen += 1
-                    }
-                }
-                if seen >= 2 {
-                    result = 0.5
-                    finished = true
-                }
             }
-            if finished {
-                break
-            }
+        }
+        if finished {
+            break
+        }
+        hashes.push(b.hash)
 
-            if ply >= cfg.skip_plies {
-                positions.push(Board.to_fen(b))
-                hashes.push(b.hash)
-            } else {
-                hashes.push(b.hash)
-            }
-
-            let mv: u32 = MOVE_NONE
-            let roll = rand_next(mut rng)
-            if ply < cfg.random_ply || ((roll >> 32) % 100) < cfg.blunder_pct || (ply < 30 && ((roll >> 40) % 100) < 25) {
-                // Randomise early plies so games diverge.
-                let idx = (rand_next(mut rng) >> 32) % legal.count
-                mv = legal.moves[idx]
-            } else if cfg.movetime_ms > 0 {
-                let limits = LIMITS_DEFAULT
+        let mv: u32 = MOVE_NONE
+        let score: i32 = 0
+        if ply < random_ply || ply < cfg.random_ply {
+            let idx = (rng.next() >> 32) % legal.count
+            mv = legal.moves[idx]
+        } else {
+            let limits = LIMITS_DEFAULT
+            if cfg.movetime_ms > 0 {
                 limits.movetime_ms = cfg.movetime_ms
                 limits.max_depth = 64
-                let res = search(mut s, mut b, t, limits)
-                mv = res.best_move
             } else {
-                let limits = LIMITS_DEFAULT
                 limits.max_depth = cfg.depth
-                let res = search(mut s, mut b, t, limits)
-                mv = res.best_move
             }
-            if mv == MOVE_NONE {
-                let idx = (rand_next(mut rng) >> 32) % legal.count
+            let res = search(mut s, mut b, t, limits)
+            mv = res.best_move
+            score = res.score
+            let roll = (rng.next() >> 32) % 100
+            if roll < cfg.blunder_pct {
+                let idx = (rng.next() >> 32) % legal.count
                 mv = legal.moves[idx]
             }
-            if !make_move(mut b, t.zobrist, mv) {
-                result = 0.5
-                break
-            }
-            ply += 1
         }
-
-        for i in 0..positions.len() {
-            ds.fens.push(positions[i].clone())
-            ds.results.push(result)
+        if ply >= cfg.skip_plies && score != 0 {
+            fens.push(Board.to_fen(b))
+            scores.push(score)
         }
+        if mv == MOVE_NONE {
+            let idx = (rng.next() >> 32) % legal.count
+            mv = legal.moves[idx]
+        }
+        if !make_move(mut b, t.zobrist, mv) {
+            break
+        }
+        ply += 1
     }
-    ds
+
+    for i in 0..fens.len() {
+        out.push_str(fens[i])
+        out.push_byte('|')
+        out.push_i64(scores[i].to_i64())
+        out.push_byte('|')
+        if result > 0.75 {
+            out.push_str("1.0")
+        } else if result < 0.25 {
+            out.push_str("0.0")
+        } else {
+            out.push_str("0.5")
+        }
+        out.push_byte('\n')
+    }
+    std.bytes.Bytes.into_str(move out) ?? ""
 }
 
-@overflow(wrap)
-pub fn build_samples(t: Tables, fens: Vec<str>, results: Vec<f32>) -> Vec<Sample> {
-    let out: Vec<Sample> = Vec.with_capacity(fens.len())
-    for i in 0..fens.len() {
-        let parsed: Option<Board> = try { .Some(Board.from_fen(fens[i], t.zobrist)?) } catch {
-            _ => .None,
-        }
-        if parsed is .Some(b) {
-            let f: [i32; 15] = [0; 15]
-            features_white(b, t, mut f)
-            let sign: i32 = if b.side == WHITE { 1 } else { -1 }
-            for j in 0..15 {
-                f[j] *= sign
+pub struct SelfPlayOutput {
+    pub bodies: Vec<str>,
+    pub stats: SelfPlayStats,
+}
+
+/// Generate self-play games across `cfg.threads` workers.
+pub fn selfplay_parallel(t: Tables, cfg: SelfPlayConfig, net: NnueNet) -> SelfPlayOutput needs { std.tasks.Tasks } {
+    let started = std.perf.now_ns()
+    let n_threads = if cfg.threads < 1 { 1 } else if cfg.threads > 16 { 16 } else { cfg.threads }
+    let next_game = std.sync.Atomic.new(0u64)
+    let collected: Vec<str> = Vec.with_capacity(cfg.games)
+    let mtx = std.sync.Mutex.new(move collected)
+    let _ = std.tasks.for_n_bounded(n_threads, n_threads, |_| {
+        loop {
+            let gid = next_game.fetch_add(1, std.sync.Ordering.Relaxed)
+            if gid >= cfg.games {
+                break
             }
-            out.push(Sample { features: f, wdl: results[i] })
+            let body = play_game(t, cfg, gid, net.clone())
+            mtx.with { mut all => all.push(body.clone()) }
+        }
+        0u64
+    })
+    let bodies = std.sync.Mutex.into_inner(move mtx)
+    let positions: u64 = 0
+    let white_wins: u64 = 0
+    let draws: u64 = 0
+    let black_wins: u64 = 0
+    for i in 0..bodies.len() {
+        let lines = bodies[i].split("\n")
+        for j in 0..lines.len() {
+            let line = lines[j]
+            if line.len() < 5 {
+                continue
+            }
+            positions += 1
+            let last = line.byte(line.len() - 1)
+            let first = line.byte(line.len() - 3)
+            if last == '5' {
+                draws += 1
+            } else if first == '1' {
+                white_wins += 1
+            } else {
+                black_wins += 1
+            }
         }
     }
-    out
+    SelfPlayOutput {
+        bodies,
+        stats: SelfPlayStats {
+            games: cfg.games,
+            positions,
+            white_wins,
+            draws,
+            black_wins,
+            elapsed_ms: (std.perf.now_ns() - started) / 1_000_000,
+        },
+    }
+}
+
+// --- tuner ---------------------------------------------------------------
+
+pub struct PstSample {
+    pub ids: [i32; 32],
+    pub signs: [i32; 32],
+    pub n: u64,
+    pub target: f32,
 }
 
 @inline(always)
@@ -155,54 +227,144 @@ pub fn sigmoid(x: f32) -> f32 {
     1.0 / (1.0 + (0.0 - x).exp())
 }
 
-/// Logistic-regression (texel) tuning of the linear evaluation weights.
+/// Parse a `fen|score|wdl` corpus into piece-square samples (White's point of view).
 @overflow(wrap)
-pub fn tune_weights(samples: Vec<Sample>, epochs: u64, lr: f32, k: f32) -> [i32; 15] {
-    let w: [f32; 15] = [0.0; 15]
-    let start = default_weights()
-    for i in 0..15 {
-        w[i] = start[i].to_f32()
-    }
-    for _ in 0..epochs {
-        for i in 0..samples.len() {
-            let sm = samples[i]
-            let e: f32 = 0.0
-            for j in 0..15 {
-                e += w[j] * sm.features[j].to_f32()
-            }
-            let p = sigmoid(e / k)
-            let d = (sm.wdl - p) / k
-            for j in 0..15 {
-                w[j] += lr * d * sm.features[j].to_f32()
-            }
+pub fn parse_pst_samples(t: Tables, text: str, k: f32) -> Vec<PstSample> {
+    let out: Vec<PstSample> = Vec.with_capacity(4096)
+    let lines = text.split("\n")
+    for i in 0..lines.len() {
+        let line = lines[i]
+        if line.len() < 10 {
+            continue
         }
-    }
-    let out: [i32; 15] = [0; 15]
-    for i in 0..15 {
-        out[i] = w[i].to_i32()
+        let parts = line.split("|")
+        if parts.len() < 3 {
+            continue
+        }
+        let parsed: Option<Board> = try { .Some(Board.from_fen(parts[0], t.zobrist)?) } catch {
+            _ => .None,
+        }
+        if parsed is .Some(b) {
+            let score_stm = try { std.num.parse_f64(parts[1])?.to_i32() } catch { _ => 0 }
+            let score_white = score_stm
+            if b.side == BLACK {
+                score_white = 0 - score_stm
+            }
+            let target = sigmoid(score_white.to_f32() / k)
+            let ids: [i32; 32] = [0; 32]
+            let signs: [i32; 32] = [0; 32]
+            let n: u64 = 0
+            for pt in 0..6 {
+                let cur = b.pieces[pt]
+                while cur != 0 {
+                    let sq = cur.trailing_zeros().to_u8()
+                    if n < 32 {
+                        ids[n] = (pt * 64 + sq.to_u64()).to_i32()
+                        signs[n] = 1
+                    }
+                    n += 1
+                    cur = cur.clear_lowest()
+                }
+                let cur2 = b.pieces[6 + pt]
+                while cur2 != 0 {
+                    let sq = cur2.trailing_zeros().to_u8()
+                    if n < 32 {
+                        ids[n] = (384 + pt * 64 + sq.to_u64()).to_i32()
+                        signs[n] = -1
+                    }
+                    n += 1
+                    cur2 = cur2.clear_lowest()
+                }
+            }
+            let nn = if n > 32 { 32 } else { n }
+            out.push(PstSample { ids, signs, n: nn, target })
+        }
     }
     out
 }
 
+/// Mean squared error between `sigmoid(eval/k)` and the score target on a slice.
 @overflow(wrap)
-pub fn mean_loss(samples: Vec<Sample>, weights: [i32; 15], k: f32) -> f32 {
+pub fn pst_loss(samples: Vec<PstSample>, w: [f32; 768], start: u64, k: f32) -> f32 {
     let total: f32 = 0.0
-    for i in 0..samples.len() {
+    let count: u64 = 0
+    for i in start..samples.len() {
         let sm = samples[i]
         let e: f32 = 0.0
-        for j in 0..15 {
-            e += weights[j].to_f32() * sm.features[j].to_f32()
+        for j in 0..sm.n {
+            e += sm.signs[j].to_f32() * w[sm.ids[j].to_u64()]
         }
         let p = sigmoid(e / k)
-        let p_clamped = if p < 0.000001 { 0.000001 } else { p }
-        let t: f32 = if sm.wdl > 0.75 { 1.0 } else if sm.wdl < 0.25 { 0.0 } else { 0.5 }
-        if t > 0.75 {
-            total -= p_clamped.ln()
-        } else if t < 0.25 {
-            total -= (1.0 - p_clamped).ln()
-        } else {
-            total -= 0.5 * p_clamped.ln() + 0.5 * (1.0 - p_clamped).ln()
+        let diff = sm.target - p
+        total += diff * diff
+        count += 1
+    }
+    if count == 0 {
+        return 0.0
+    }
+    total / count.to_f32()
+}
+
+/// Adam fit of the 768 piece-square weights against search-score targets.
+@overflow(wrap)
+pub fn tune_pst(samples: Vec<PstSample>, epochs: u64, lr0: f32, k: f32, wd: f32) -> [i32; 768] {
+    let w: [f32; 768] = [0.0; 768]
+    let m: [f32; 768] = [0.0; 768]
+    let v: [f32; 768] = [0.0; 768]
+    for i in 0..768 {
+        w[i] = PST[i].to_f32()
+    }
+    let n = samples.len()
+    if n < 64 {
+        let out: [i32; 768] = [0; 768]
+        for i in 0..768 {
+            out[i] = PST[i]
+        }
+        return out
+    }
+    let split = n - n / 10
+    let b1: f32 = 0.9
+    let b2: f32 = 0.999
+    let eps: f32 = 1e-8
+    let t: f32 = 0.0
+    for e in 0..epochs {
+        let frac = e.to_f32() / epochs.to_f32()
+        let lr = lr0 * (1.0 - frac * 0.9)
+        let i: u64 = 0
+        while i < split {
+            let sm = samples[i]
+            let ee: f32 = 0.0
+            for j in 0..sm.n {
+                ee += sm.signs[j].to_f32() * w[sm.ids[j].to_u64()]
+            }
+            let p = sigmoid(ee / k)
+            let d = (sm.target - p) * p * (1.0 - p)
+            if d != 0.0 {
+                t += 1.0
+                let bc1 = 1.0 - b1.pow(t)
+                let bc2 = 1.0 - b2.pow(t)
+                for j in 0..sm.n {
+                    let id = sm.ids[j].to_u64()
+                    let g = d * sm.signs[j].to_f32()
+                    m[id] = b1 * m[id] + (1.0 - b1) * g
+                    v[id] = b2 * v[id] + (1.0 - b2) * g * g
+                    let mh = m[id] / bc1
+                    let vh = v[id] / bc2
+                    w[id] += lr * mh / (vh.sqrt() + eps)
+                }
+            }
+            i += 1
+        }
+        if wd > 0.0 {
+            let shrink = 1.0 - wd
+            for j in 0..768 {
+                w[j] *= shrink
+            }
         }
     }
-    total / samples.len().to_f32()
+    let out: [i32; 768] = [0; 768]
+    for i in 0..768 {
+        out[i] = w[i].round().to_i32()
+    }
+    out
 }

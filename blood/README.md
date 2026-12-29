@@ -2,8 +2,8 @@
 
 A native [Makruk](https://en.wikipedia.org/wiki/Makruk) (Thai chess) engine written in
 [Blood](https://blood-lang.org), built for thaichess.dev. Everything — move generation,
-evaluation, search, self-play data generation and weight tuning — is pure Blood with no
-foreign code.
+evaluation, search, self-play data generation, the neural trainer and the tuner — is pure
+Blood with no foreign code.
 
 ## Layout
 
@@ -12,13 +12,17 @@ blood/
   workspace.blood          Blood workspace (toolchain 0.0.26)
   makruk-core/             library: board, movegen, evaluation, search, training
     src/core.blood         piece/square encoding, Zobrist, attack tables (rank/file lookups)
-    src/board.blood        FEN, make/unmake, attack detection
+    src/board.blood        FEN, make/unmake, attack detection, incremental piece-square score
     src/movegen.blood      pseudo-legal + legal move generation, perft, divide
-    src/eval.blood         linear evaluation with tunable weights, counting-rule scaling
+    src/eval.blood         piece-square evaluation, static exchange evaluation (SEE)
+    src/nnue.blood         king-bucket neural evaluation, incremental accumulators, SIMD inference
+    src/train.blood        multi-threaded self-play data generation, piece-square tuner
+    src/train_nnue.blood   network trainer (Adam, quantisation, serialisation)
     src/tt.blood           transposition table
-    src/search.blood       iterative deepening PVS, quiescence, aspiration windows
-    src/train.blood        self-play data generation, texel (logistic) tuner
+    src/search.blood       iterative deepening PVS, quiescence, aspiration windows, SEE pruning
+    src/weights.blood      tuned piece-square table (used when no network is loaded)
   makruk-engine/           UCI binary `makruk`
+    net/makruk.nnue        trained network shipped with the engine (788 KB)
 ```
 
 ## Rules implemented
@@ -33,6 +37,23 @@ Matching `shared/engine.ts` in this repository:
 - Stalemate is a draw. Bare-king endings draw, and the search scales down endings without
   pawns when no rook is left (Makruk counting rule).
 
+## Evaluation
+
+The engine evaluates with a small NNUE-style network, `makruk-engine/net/makruk.nnue`:
+
+- **Features** — HalfKA-style: 8 king buckets × 12 relative piece slots × 64 squares
+  (6,144 features per perspective), horizontally mirrored around the king.
+- **Hidden layer** — 64 clipped-ReLU neurons per perspective, `i16` accumulators kept
+  incrementally on a lazily materialised ply stack (only the piece delta of the last move is
+  applied) and updated with `std.simd.i16x8` vectors.
+- **Output** — 8 piece-count buckets of `2 × 64` weights, dot product in `i32` with
+  `std.simd.i16x8.madd`, scaled to centipawns (`SCALE = 400`, `QA = 255`, `QB = 64`).
+- **Inference** — 8.9M nodes/s on Apple M4, against 13.3M nodes/s for the piece-square
+  fallback (same search).
+
+When no network is available the engine falls back to the tuned piece-square table in
+`makruk-core/src/weights.blood` (768 weights fitted by the same self-play data).
+
 ## Build
 
 ```sh
@@ -45,18 +66,27 @@ Requires Blood 0.0.26 (pinned in `workspace.blood`).
 
 | Command | What it does |
 | --- | --- |
-| `./makruk` | UCI loop (`uci`, `isready`, `position fen … moves …`, `go movetime\|depth\|wtime …`, `quit`) |
+| `./makruk` | UCI loop; loads `$MAKRUK_NET`, `blood/makruk-engine/net/makruk.nnue` or `makruk.nnue` if present |
+| `./makruk --net <file>` | UCI loop with an explicit network |
 | `./makruk --perft startpos 5` | perft from a FEN or the start position |
 | `./makruk --divide <fen> <depth>` | perft divide |
-| `./makruk --bench 10` | fixed-depth benchmark, prints nodes/s |
+| `./makruk --bench 10 [net]` | fixed-depth benchmark, prints nodes/s |
 | `./makruk --root <fen> <depth>` | score every legal root move |
 | `./makruk --selftest <fen> <depth>` | verifies make/unmake restores the board exactly |
-| `./makruk --selfplay <games> <movetime_ms> <out>` | self-play data: `fen\|wdl` per line |
-| `./makruk --tune <data> <epochs> <lr>` | fit the evaluation weights to self-play data |
+| `./makruk --selfplay <games> <movetime_ms> <out> [threads] [depth] [blunder%] [seed] [net]` | self-play data: `fen\|score\|wdl` per line |
+| `./makruk --train-nnue <data> <epochs> <lr> <out.nnue>` | fit the network to a self-play corpus |
+| `./makruk --tune <data> <epochs> <lr> <out.txt>` | fit the piece-square table |
+| `./makruk --dump-pst <path>` | write the shipped piece-square table |
+| `./makruk --eval-nnue <fen> [net]` | print the piece-square and network evaluations of a FEN |
+
+`node scripts/makruk-engine.mjs` wraps the same commands, and
+`node scripts/makruk-embed-weights.mjs data/pst.txt` turns a fitted piece-square table into
+`makruk-core/src/weights.blood`.
 
 ## Correctness
 
-`perft` matches Fairy-Stockfish's `makruk` variant at every depth:
+`perft` matches Fairy-Stockfish's `makruk` variant at every depth (re-checked after the
+evaluation and search rewrites):
 
 | depth | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
@@ -66,41 +96,73 @@ Requires Blood 0.0.26 (pinned in `workspace.blood`).
 
 | Measurement | Result |
 | --- | --- |
-| perft(5) from start position | ~98M nodes/s |
-| search (bench 10, 4 positions) | ~8.0M nodes/s |
+| perft(5) from start position | ~60M nodes/s |
+| search (bench 8), piece-square eval | ~13.3M nodes/s |
+| search (bench 8), network eval | ~8.9M nodes/s |
 
 ## Strength, measured
 
 Matches are run with `node scripts/makruk-match.mjs`, which referees legality, checkmate,
-stalemate, threefold repetition and the 64-move counting draw in JavaScript.
+stalemate, threefold repetition and the 64-move counting draw in JavaScript. Games are played
+from a shared opening book (`--openings`), each opening twice with colours reversed.
+A 26-game match has roughly ±100 Elo of noise, so the small differences below are trends, not
+precise measurements.
 
-| Opponent (Fairy-Stockfish, makruk NNUE) | Time control | Result |
-| --- | --- | --- |
-| Full strength | 100 ms/move | 0 wins, 0 draws, 4 losses |
-| `Skill Level 3` | 100 ms/move | 2 wins, 4 draws, 0 losses (+120 Elo) |
+| Stage | Opponent | Time control | Result |
+| --- | --- | --- | --- |
+| Hand-written 15-feature eval + old search | Fairy-Stockfish `Skill Level 3` | 100 ms/move | 2 wins, 4 draws, 0 losses (6 games) |
+| Hand-written eval + old search | Fairy-Stockfish full strength | 100 ms/move | 0 wins, 0 draws, 4 losses (4 games) |
+| Tuned piece-square eval + rewritten search | previous stage | 80 ms/move | 7 wins, 17 draws, 2 losses (26 games, +68 Elo) |
+| gen1 network (177k positions) | tuned piece-square eval | 80 ms/move | 9 wins, 16 draws, 1 loss (26 games, +110 Elo) |
+| 1.06M positions | gen1 network | 80 ms/move | 8 wins, 17 draws, 1 loss (26 games, +96 Elo) |
+| 1.59M positions | 1.06M network | 80 ms/move | 7 wins, 18 draws, 1 loss (26 games, +82 Elo) |
+| 2.08M positions | 1.59M network | 80 ms/move | 6 wins, 15 draws, 5 losses (26 games, +13 Elo) |
+| shipped network (2.19M positions) | 2.08M network | 60 ms/move | 16 wins, 21 draws, 15 losses (52 games, +7 Elo) |
+| **shipped engine** | Fairy-Stockfish `Skill Level 3` | 60 ms/move | **30 wins, 12 draws, 10 losses (52 games, +141 Elo)** |
+| **shipped engine** | Fairy-Stockfish full strength | 100 ms/move | **5 wins, 4 draws, 17 losses (26 games, −173 Elo)** |
 
-Fairy-Stockfish's Makruk build is a 3,000+ Elo-class NNUE engine; the Blood engine is a
-classical evaluation + PVS search and does not reach it yet. The training pipeline below is
-the intended path to close the gap.
+Fairy-Stockfish's Makruk build with its own makruk NNUE is a 3,000+ Elo-class engine; the
+Blood engine is a 6,144 → 64 → 8 network trained from scratch on this machine and does not
+reach it yet.
 
-## Training on this machine
+## Training pipeline
+
+Everything below runs on the machine, no Python and no GPU.
 
 ```sh
-# 1. self-play data (about 15 minutes for 160 games on an M4)
-./makruk --selfplay 160 40 data/selfplay.txt
+# 1. self-play corpus. 8 threads, 800 games ≈ 8 minutes at depth 7 (~180k positions)
+./makruk --net net/makruk.nnue --selfplay 800 0 data/gen.txt 8 7 8 12345 net/makruk.nnue
 
-# 2. fit the evaluation weights
-./makruk --tune data/selfplay.txt 6 20
+# 2. fit the network (24 epochs over the corpus, ~40 s per million positions)
+./makruk --train-nnue data/gen.txt 24 0.001 net/makruk.nnue
+
+# 3. the piece-square fallback instead
+./makruk --tune data/gen.txt 16 0.1 data/pst.txt
+node scripts/makruk-embed-weights.mjs data/pst.txt
 ```
 
-`--tune` prints the refitted weights for the 15 features in `makruk-core/src/eval.blood`
-(`default_weights`). Pipe them back into `default_weights` and rebuild to use them.
+Self-play rows are `fen|score|wdl`: `score` is the search score for the side to move in
+centipawns (the network's regression target is `sigmoid(score / 400)`), and `wdl` is the game
+result. Games start with 3–7 random plies and take 8% random moves so that the corpus is not
+all one line; a transposition/64-move/repetition draw ends the game.
 
-Observed so far on an M4: 160 games at 40 ms/move produced 22,780 positions (91% draws) and
-300 games at 15 ms/move with blunder noise produced 71,219 positions (86% draws). With that
-draw rate the logistic fit drives the weights toward zero — the labels are too balanced to
-identify the weights. More decisive games (shorter time control, more opening diversity, or a
-richer opening book) are needed before the tuned weights are worth shipping.
+Generated corpora (all on the Apple M4, 8 threads):
+
+| Corpus | Teacher | Depth | Games | Positions | White / Draw / Black | Net trained on it |
+| --- | --- | --- | --- | --- | --- | --- |
+| gen1 | tuned piece-square | 7 | 800 | 177,225 | 14,016 / 145,322 / 17,887 | `makruk-v1` |
+| gen2 | gen1 network | 8 | 600 | 147,104 | 8,025 / 128,260 / 10,819 | `makruk-v2` |
+| gen3 | gen2 network | 7 | 3,200 | 740,021 | 61,097 / 611,293 / 67,631 | `makruk-v3` |
+| gen4 | 1.06M network | 7 | 2,400 | 521,307 | 74,678 / 367,873 / 78,756 | `makruk-v4` |
+| gen5 | 1.59M network | 7 | 2,400 | 490,485 | 96,459 / 290,201 / 103,825 | `makruk-v5` |
+| gen6 | 2.08M network | 8 | 600 | 116,371 | 26,772 / 59,660 / 29,939 | `makruk.nnue` (shipped) |
+
+The shipped network was trained on all 2,192,513 positions of the corpora above
+(24 epochs, lr 0.001, batch 64, Adam). The trainer prints the mean squared error of
+`sigmoid(eval / 400)` against the search-score target on a held-out 10% of the corpus: it
+falls from 0.00061 (piece-square baseline) to 0.00051 (gen1 net), 0.00034 (gen2) and 0.00020
+on the multi-million-position corpora, where the label noise of the depth-7/8 search starts
+to dominate.
 
 ## Using it with thaichess.dev
 
@@ -114,5 +176,7 @@ Notes before flipping production over:
 
 - `MultiPV` and `Threads` options are accepted but ignored (single-PVAR, single-threaded).
 - `Hash` is fixed at the size the searcher is created with.
+- The network is loaded from `MAKRUK_NET` or from `net/makruk.nnue`; without it the engine
+  runs on the piece-square table.
 - A WebAssembly build for the browser worker is not done yet; `blood build --target wasm32…`
   is the path for that.

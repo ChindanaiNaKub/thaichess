@@ -198,8 +198,30 @@ pub fn format_score(score: i32) -> str {
 }
 
 @overflow(wrap)
-pub fn run_uci_loop() -> u8 needs { std.sys.Stdio } {
+pub fn run_uci_loop() -> u8 needs { std.sys.Stdio, std.sys.Fs, std.sys.Env } {
     let e = Engine.new(64)
+    let env_path = std.sys.Env.var("MAKRUK_NET")
+    if env_path is .Some(path) {
+        let loaded = makruk.core.load_nnue_file(path)
+        if loaded is .Some(net) {
+            makruk.core.Searcher.set_net(mut e.searcher, move net)
+        }
+    } else {
+        let d1 = makruk.core.load_nnue_file("blood/makruk-engine/net/makruk.nnue")
+        if d1 is .Some(net) {
+            makruk.core.Searcher.set_net(mut e.searcher, move net)
+        } else {
+            let d2 = makruk.core.load_nnue_file("makruk.nnue")
+            if d2 is .Some(net) {
+                makruk.core.Searcher.set_net(mut e.searcher, move net)
+            }
+        }
+    }
+    run_uci_loop_with(mut e)
+}
+
+@overflow(wrap)
+pub fn run_uci_loop_with(mut e: Engine) -> u8 needs { std.sys.Stdio } {
     let chunk = std.bytes.Bytes.with_capacity(4096)
     let acc = std.bytes.Bytes.with_capacity(4096)
     loop {

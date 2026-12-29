@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Thin wrapper around the Blood Makruk engine for training workflows.
 //
-//   node scripts/makruk-engine.mjs selfplay <games> <movetimeMs> <out>
-//   node scripts/makruk-engine.mjs tune <dataFile> [epochs] [learningRate]
+//   node scripts/makruk-engine.mjs selfplay <games> <movetimeMs|0> <out> [threads] [depth] [blunder] [seed] [net]
+//   node scripts/makruk-engine.mjs train-nnue <dataFile> [epochs] [lr] [out.nnue]
+//   node scripts/makruk-engine.mjs tune-pst <dataFile> [epochs] [lr] [out.txt]
+//   node scripts/makruk-engine.mjs embed-pst <weights.txt>
 //   node scripts/makruk-engine.mjs perft <depth>
 //
 // The binary is read from MAKRUK_ENGINE_BINARY (default bin/makruk-engine).
@@ -14,13 +16,26 @@ const binary = process.env.MAKRUK_ENGINE_BINARY ?? path.resolve('bin/makruk-engi
 const [command, ...rest] = process.argv.slice(2);
 
 const args = {
-  selfplay: () => ['--selfplay', rest[0] ?? '100', rest[1] ?? '40', rest[2] ?? 'data/selfplay.txt'],
-  tune: () => ['--tune', rest[0] ?? 'data/selfplay.txt', rest[1] ?? '6', rest[2] ?? '20'],
+  selfplay: () => {
+    const out = ['--selfplay', rest[0] ?? '100', rest[1] ?? '0', rest[2] ?? 'data/selfplay.txt'];
+    for (let i = 3; i < 8; i += 1) {
+      if (rest[i] !== undefined) out.push(rest[i]);
+    }
+    return out;
+  },
+  'train-nnue': () => ['--train-nnue', rest[0] ?? 'data/selfplay.txt', rest[1] ?? '24', rest[2] ?? '0.001', rest[3] ?? 'data/makruk.nnue'],
+  'tune-pst': () => ['--tune', rest[0] ?? 'data/selfplay.txt', rest[1] ?? '16', rest[2] ?? '0.1', rest[3] ?? 'data/pst.txt'],
+  'embed-pst': () => null,
   perft: () => ['--perft', 'startpos', rest[0] ?? '5'],
 };
 
+if (command === 'embed-pst') {
+  const result = spawnSync(process.execPath, ['scripts/makruk-embed-weights.mjs', ...rest], { stdio: 'inherit' });
+  process.exit(result.status ?? 0);
+}
+
 if (!args[command]) {
-  console.error('usage: node scripts/makruk-engine.mjs <selfplay|tune|perft> [args...]');
+  console.error('usage: node scripts/makruk-engine.mjs <selfplay|train-nnue|tune-pst|embed-pst|perft> [args...]');
   process.exit(1);
 }
 
