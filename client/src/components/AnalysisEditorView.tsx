@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { Position, PieceColor, Board as BoardType } from '@shared/types';
 import { createInitialBoard } from '@shared/engine';
 import {
@@ -48,6 +48,47 @@ type AnalysisEditorViewProps = {
   onBackHome: () => void;
 };
 
+function EditorFenField({
+  position,
+  t,
+  onFenSubmit,
+}: {
+  position: string;
+  t: TranslateFn;
+  onFenSubmit: (fen: string) => boolean;
+}) {
+  const [draft, setDraft] = useState(position);
+  const [invalid, setInvalid] = useState(false);
+
+  return (
+    <>
+      <textarea
+        aria-label={t('analysis.editor.position')}
+        value={draft}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setInvalid(false);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            setInvalid(!onFenSubmit(draft));
+          }
+        }}
+        spellCheck={false}
+        className="ui-input min-h-24 w-full font-mono text-xs"
+      />
+      <p className="mt-1 text-xs text-text-dim">
+        {invalid ? (
+          <span className="text-danger">{t('analysis.editor.invalid_fen')}</span>
+        ) : (
+          t('analysis.editor.fen_hint')
+        )}
+      </p>
+    </>
+  );
+}
+
 export function AnalysisEditorView({
   t,
   viewAs,
@@ -77,17 +118,6 @@ export function AnalysisEditorView({
   onBackHome,
 }: AnalysisEditorViewProps) {
   const serialized = serializeAnalysisPosition(editorSnapshot);
-  const [fenDraft, setFenDraft] = useState(serialized.position);
-  const [fenInvalid, setFenInvalid] = useState(false);
-
-  useEffect(() => {
-    setFenDraft(serialized.position);
-    setFenInvalid(false);
-  }, [serialized.position]);
-
-  const handleFenSubmit = () => {
-    setFenInvalid(!onEditorFenSubmit(fenDraft));
-  };
 
   return (
     <div className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>
@@ -234,29 +264,12 @@ export function AnalysisEditorView({
 
             <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.position')}</h3>
-              <textarea
-                aria-label={t('analysis.editor.position')}
-                value={fenDraft}
-                onChange={(event) => {
-                  setFenDraft(event.target.value);
-                  setFenInvalid(false);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey) {
-                    event.preventDefault();
-                    handleFenSubmit();
-                  }
-                }}
-                spellCheck={false}
-                className="ui-input min-h-24 w-full font-mono text-xs"
+              <EditorFenField
+                key={serialized.position}
+                position={serialized.position}
+                t={t}
+                onFenSubmit={onEditorFenSubmit}
               />
-              <p className="mt-1 text-xs text-text-dim">
-                {fenInvalid ? (
-                  <span className="text-danger">{t('analysis.editor.invalid_fen')}</span>
-                ) : (
-                  t('analysis.editor.fen_hint')
-                )}
-              </p>
               <label className="mt-3 block text-xs text-text-dim">
                 {t('analysis.editor.url')}
                 <input
