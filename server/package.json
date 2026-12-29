@@ -16,6 +16,7 @@
     "generate:puzzle-loop": "nub src/scripts/runPuzzleLoop.ts",
     "validate:puzzles": "nub src/scripts/validatePuzzles.ts",
     "validate:puzzle-candidates": "nub src/scripts/validatePuzzleCandidates.ts",
+    "calibrate:puzzles": "nub src/scripts/calibratePuzzles.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
