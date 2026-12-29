@@ -1,9 +1,11 @@
 """Train the makruk board-image square classifier and export it to ONNX.
 
-Synthesises all training data from the client's own piece themes
-(``client/src/assets/pieces``), then trains a small CNN that labels a single
-square tile as one of 15 classes (empty + 7 piece types x 2 colours) and
-writes ``client/public/models/makruk-ocr-square.onnx``.
+Synthesises training data from the client's own piece themes
+(``client/src/assets/pieces``) and from a Facebook-puzzle style variant
+(red/cream wooden pieces, ring markers, arrows and real wood textures), then
+trains a small CNN that labels a single square tile as one of 15 classes
+(empty + 7 piece types x 2 colours) and writes
+``client/public/models/makruk-ocr-square.onnx``.
 
 Usage (from the repository root):
 
@@ -54,6 +56,301 @@ BOARD_PALETTE = [
     ((214, 200, 168), (72, 88, 120)),
 ]
 
+WOOD_TONES = [
+    (214, 170, 112),
+    (224, 182, 124),
+    (232, 192, 138),
+    (204, 156, 96),
+    (228, 176, 104),
+    (226, 154, 62),
+]
+
+FACEBOOK_SHARE = 0.4
+FACEBOOK_INK = (28, 22, 18, 255)
+FACEBOOK_FILLS = {
+    "cream": (246, 233, 198, 255),
+    "red": (205, 30, 24, 255),
+    "white": (252, 251, 246, 255),
+    "charcoal": (56, 58, 66, 255),
+}
+FB_CANVAS = 512
+FB_SPRITE = 128
+FACEBOOK_ASSET_ROOT = Path(__file__).resolve().parent / "facebook_pieces"
+_FACEBOOK_WOOD: list[Image.Image] = []
+_FACEBOOK_REAL_TILES: dict[str, list[Image.Image]] = {}
+
+
+def load_facebook_wood() -> list[Image.Image]:
+    global _FACEBOOK_WOOD
+    if not _FACEBOOK_WOOD:
+        wood_dir = FACEBOOK_ASSET_ROOT / "wood"
+        if wood_dir.exists():
+            _FACEBOOK_WOOD = [Image.open(path).convert("RGB") for path in sorted(wood_dir.glob("*.png"))]
+    return _FACEBOOK_WOOD
+
+
+def load_facebook_real_tiles() -> dict[str, list[Image.Image]]:
+    global _FACEBOOK_REAL_TILES
+    if not _FACEBOOK_REAL_TILES:
+        root = FACEBOOK_ASSET_ROOT / "real_tiles"
+        tiles: dict[str, list[Image.Image]] = {}
+        if root.exists():
+            for path in sorted(root.glob("*.png")):
+                cls = path.stem.split("__")[0]
+                tiles.setdefault(cls, []).append(Image.open(path).convert("RGB"))
+        _FACEBOOK_REAL_TILES = tiles
+    return _FACEBOOK_REAL_TILES
+
+
+def _fb_stroke() -> int:
+    return max(3, int(FB_CANVAS * 0.018))
+
+
+def _draw_facebook_piece(piece: str, fill: tuple[int, int, int, int]) -> Image.Image:
+    """Draws a flat outlined piece in the red/cream wooden style of Thai puzzle posts."""
+    canvas = Image.new("RGBA", (FB_CANVAS, FB_CANVAS), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+    unit = FB_CANVAS / 100.0
+    stroke = _fb_stroke()
+
+    def box(x0: float, y0: float, x1: float, y1: float) -> list[float]:
+        return [x0 * unit, y0 * unit, x1 * unit, y1 * unit]
+
+    def ellipse(x0: float, y0: float, x1: float, y1: float) -> None:
+        draw.ellipse(box(x0, y0, x1, y1), fill=fill, outline=FACEBOOK_INK, width=stroke)
+
+    def rect(x0: float, y0: float, x1: float, y1: float, radius: float = 3) -> None:
+        draw.rounded_rectangle(box(x0, y0, x1, y1), radius=radius * unit, fill=fill, outline=FACEBOOK_INK, width=stroke)
+
+    def polygon(points: list[tuple[float, float]]) -> None:
+        draw.polygon([(x * unit, y * unit) for x, y in points], fill=fill, outline=FACEBOOK_INK, width=stroke)
+
+    def line(points: list[tuple[float, float]]) -> None:
+        draw.line([(x * unit, y * unit) for x, y in points], fill=FACEBOOK_INK, width=stroke)
+
+    if piece in ("Khun", "Met"):
+        polygon([(30, 79), (70, 79), (79, 94), (21, 94)])
+        rect(29, 72, 71, 82, radius=4)
+        rect(42, 62, 58, 76, radius=2)
+        if piece == "Khun":
+            ellipse(24, 28, 76, 72)
+            rect(39, 22, 61, 34, radius=4)
+            ellipse(35, 8, 65, 30)
+            polygon([(50, 0), (43, 16), (57, 16)])
+        else:
+            ellipse(27, 34, 73, 72)
+            rect(42, 26, 58, 38, radius=4)
+            ellipse(43, 14, 57, 30)
+            polygon([(50, 3), (45, 16), (55, 16)])
+    elif piece == "Khon":
+        polygon([(28, 84), (72, 84), (78, 94), (22, 94)])
+        polygon([(50, 5), (66, 26), (70, 86), (30, 86), (34, 26)])
+        line([(36, 66), (64, 66)])
+    elif piece == "Ma":
+        polygon([
+            (30, 94), (66, 94), (66, 82), (64, 68), (72, 58), (70, 46), (62, 38),
+            (64, 24), (66, 8), (54, 12), (48, 26), (38, 22), (28, 32), (30, 44),
+            (38, 52), (36, 62), (30, 72), (26, 84),
+        ])
+        draw.ellipse(box(41, 31, 47, 37), fill=FACEBOOK_INK)
+    elif piece == "Ruea":
+        rect(22, 80, 78, 94, radius=4)
+        polygon([(10, 68), (24, 58), (76, 58), (90, 68), (84, 78), (16, 78)])
+        rect(30, 44, 70, 60, radius=4)
+        rect(38, 34, 62, 46, radius=3)
+    elif piece == "Biangai":
+        rect(27, 82, 73, 94, radius=4)
+        ellipse(21, 52, 79, 88)
+        polygon([(50, 17), (32, 58), (68, 58)])
+        line([(37, 52), (63, 52)])
+    else:  # Bia
+        rect(27, 82, 73, 94, radius=4)
+        ellipse(21, 52, 79, 88)
+        polygon([(50, 41), (42, 58), (58, 58)])
+
+    return canvas.resize((FB_SPRITE, FB_SPRITE), Image.LANCZOS)
+
+
+def _recolor_facebook_sprite(image: Image.Image, mode: str) -> Image.Image:
+    arr = np.array(image.convert("RGBA"))
+    rgb = arr[..., :3].astype(np.float32)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    spread = rgb.max(-1) - rgb.min(-1)
+    if mode == "white":
+        fill = (spread > 22) & (rgb.max(-1) > 120)
+        luminance = rgb.mean(-1)
+        level = np.clip(luminance + 45, 0, 255)
+        rgb[fill] = np.stack([level, level, level], -1)[fill]
+    else:
+        fill = (r > g + 30) & (r > b + 30)
+        luminance = rgb.mean(-1)
+        level = np.clip(luminance * 0.28, 18, 78)
+        rgb[fill] = np.stack([level * 0.92, level * 0.95, np.clip(level * 1.08, 0, 255)], -1)[fill]
+    return Image.fromarray(np.dstack([rgb.astype(np.uint8), arr[..., 3]]), "RGBA")
+
+
+def build_facebook_theme(mono: bool = False) -> dict[str, Image.Image]:
+    pieces: dict[str, Image.Image] = {}
+    for piece in PIECE_TYPES:
+        for color in COLORS:
+            path = FACEBOOK_ASSET_ROOT / f"{piece}_{color}.png"
+            if path.exists():
+                image = Image.open(path).convert("RGBA")
+            else:
+                fallback = "cream" if color == "white" else "red"
+                image = _draw_facebook_piece(piece, FACEBOOK_FILLS[fallback])
+            if mono:
+                image = _recolor_facebook_sprite(image, "white" if color == "white" else "charcoal")
+            pieces[f"{piece}_{color}"] = image
+    return pieces
+
+
+def _degrade_tile(img: Image.Image, rng: np.random.Generator) -> np.ndarray:
+    if rng.random() < 0.18:
+        overlay = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
+        ImageDraw.Draw(overlay).rectangle([0, 0, TILE, TILE], fill=(255, 220, 60, int(rng.integers(30, 71))))
+        img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    if rng.random() < 0.25:
+        img = ImageEnhance.Brightness(img).enhance(float(rng.uniform(0.8, 1.2)))
+    if rng.random() < 0.25:
+        img = ImageEnhance.Contrast(img).enhance(float(rng.uniform(0.8, 1.25)))
+    if rng.random() < 0.2:
+        img = img.filter(ImageFilter.GaussianBlur(float(rng.uniform(0.3, 1.0))))
+
+    resample = Image.LANCZOS if rng.random() < 0.5 else Image.BILINEAR
+    arr = np.asarray(img.resize((INPUT, INPUT), resample))
+
+    if rng.random() < 0.3:
+        arr = np.clip(arr.astype(np.int16) + int(rng.integers(-14, 15)), 0, 255).astype(np.uint8)
+    if rng.random() < 0.15:
+        tint = np.float32([rng.uniform(0.9, 1.1), 1.0, rng.uniform(0.9, 1.1)])
+        arr = np.clip(arr.astype(np.float32) * tint, 0, 255).astype(np.uint8)
+    if rng.random() < 0.35:
+        small = int(rng.choice([18, 22, 26, 30]))
+        arr = np.asarray(Image.fromarray(arr).resize((small, small), Image.BILINEAR).resize((INPUT, INPUT), Image.BICUBIC))
+    if rng.random() < 0.3:
+        buffer = io.BytesIO()
+        Image.fromarray(arr).save(buffer, "JPEG", quality=int(rng.integers(35, 81)))
+        arr = np.asarray(Image.open(buffer).convert("RGB"))
+    return arr
+
+
+def _paste_piece(img: Image.Image, piece: Image.Image, rng: np.random.Generator, scale_range: tuple[float, float]) -> None:
+    height = max(8, int(TILE * float(rng.uniform(*scale_range))))
+    width = max(8, int(height * piece.width / piece.height))
+    scaled = piece.resize((width, height), Image.LANCZOS)
+    if rng.random() < 0.5:
+        scaled = scaled.rotate(float(rng.uniform(-5, 5)), resample=Image.BICUBIC, expand=True)
+    offset_x = (TILE - scaled.width) // 2 + int(rng.integers(-4, 5))
+    offset_y = (TILE - scaled.height) // 2 + int(rng.integers(-4, 5))
+    img.paste(scaled, (offset_x, offset_y), scaled)
+
+
+def _make_facebook_square(cls: int, rng: np.random.Generator, theme_name: str, themes: dict) -> np.ndarray:
+    wood_patches = load_facebook_wood()
+    if wood_patches and rng.random() < 0.6:
+        patch = wood_patches[int(rng.integers(len(wood_patches)))]
+        if rng.random() < 0.5:
+            patch = patch.transpose(Image.FLIP_LEFT_RIGHT)
+        if rng.random() < 0.3:
+            patch = patch.transpose(Image.FLIP_TOP_BOTTOM)
+        img = patch.resize((TILE, TILE), Image.LANCZOS)
+        if rng.random() < 0.5:
+            img = ImageEnhance.Brightness(img).enhance(float(rng.uniform(0.9, 1.08)))
+        if rng.random() < 0.4:
+            img = ImageEnhance.Color(img).enhance(float(rng.uniform(0.85, 1.1)))
+    else:
+        tone = WOOD_TONES[int(rng.integers(len(WOOD_TONES)))]
+        base = tuple(int(np.clip(c + int(rng.integers(-12, 13)), 0, 255)) for c in tone)
+        img = Image.new("RGB", (TILE, TILE), base)
+        draw = ImageDraw.Draw(img)
+        horizontal = rng.random() < 0.25
+        for _ in range(int(rng.integers(8, 22))):
+            delta = int(rng.integers(-22, 24))
+            color = tuple(int(np.clip(c + delta, 0, 255)) for c in base)
+            if horizontal:
+                y = int(rng.integers(0, TILE))
+                draw.line([(0, y), (TILE, y)], fill=color, width=int(rng.integers(1, 4)))
+            else:
+                x = int(rng.integers(0, TILE))
+                draw.line([(x, 0), (x, TILE)], fill=color, width=int(rng.integers(1, 4)))
+
+        grid_color = tuple(int(rng.integers(20, 70)) for _ in range(3))
+        thickness = int(rng.integers(1, 4))
+        for edge in range(4):
+            if rng.random() > 0.85:
+                continue
+            if edge == 0:
+                draw.rectangle([0, 0, TILE, thickness - 1], fill=grid_color)
+            elif edge == 1:
+                draw.rectangle([0, TILE - thickness, TILE, TILE], fill=grid_color)
+            elif edge == 2:
+                draw.rectangle([0, 0, thickness - 1, TILE], fill=grid_color)
+            else:
+                draw.rectangle([TILE - thickness, 0, TILE, TILE], fill=grid_color)
+    draw = ImageDraw.Draw(img)
+
+    if cls != 0:
+        real_tiles = load_facebook_real_tiles().get(CLASSES[cls], [])
+        if real_tiles and rng.random() < 0.4:
+            chosen = real_tiles[int(rng.integers(len(real_tiles)))]
+            if rng.random() < 0.5:
+                chosen = chosen.rotate(
+                    float(rng.uniform(-2.5, 2.5)),
+                    resample=Image.BICUBIC,
+                    fillcolor=tuple(int(c) for c in chosen.getpixel((1, 1))),
+                )
+            if rng.random() < 0.5:
+                chosen = ImageEnhance.Brightness(chosen).enhance(float(rng.uniform(0.88, 1.1)))
+            if rng.random() < 0.4:
+                chosen = ImageEnhance.Contrast(chosen).enhance(float(rng.uniform(0.9, 1.15)))
+            return _degrade_tile(chosen, rng)
+        piece = themes[theme_name][CLASSES[cls]]
+        height = max(8, int(TILE * float(rng.uniform(0.54, 0.8))))
+        width = max(8, int(height * piece.width / piece.height))
+        piece = piece.resize((width, height), Image.LANCZOS)
+        if rng.random() < 0.5:
+            piece = piece.rotate(float(rng.uniform(-5, 5)), resample=Image.BICUBIC, expand=True)
+        offset_x = (TILE - piece.width) // 2 + int(rng.integers(-5, 6))
+        offset_y = (TILE - piece.height) // 2 + int(rng.integers(0, 12))
+        shadow = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
+        shadow_alpha = piece.split()[3].point(lambda value: int(value * 0.28))
+        shadow.paste((0, 0, 0, 255), (offset_x + 2, offset_y + 4), shadow_alpha)
+        img = Image.alpha_composite(img.convert("RGBA"), shadow).convert("RGB")
+        img.paste(piece, (offset_x, offset_y), piece)
+    elif rng.random() < 0.35:
+        ring_color = [(205, 30, 24), (240, 232, 214), (40, 38, 36), (245, 245, 240)][int(rng.integers(4))]
+        center_x = TILE / 2 + float(rng.uniform(-7, 7))
+        center_y = TILE / 2 + float(rng.uniform(-7, 7))
+        radius = TILE * float(rng.uniform(0.19, 0.33))
+        rings = int(rng.integers(1, 3))
+        for index in range(rings):
+            factor = 1.0 - index * 0.42
+            half = radius * factor
+            ring_width = max(2, int(rng.integers(3, 8) * (1.0 if index == 0 else 0.6)))
+            draw.ellipse(
+                [center_x - half, center_y - half, center_x + half, center_y + half],
+                outline=ring_color,
+                width=ring_width,
+            )
+
+    if rng.random() < 0.07:
+        arrow = (72, 168, 84)
+        edge = int(rng.integers(4))
+        if edge == 0:
+            start = (float(rng.uniform(0, TILE)), 0.0)
+        elif edge == 1:
+            start = (float(rng.uniform(0, TILE)), float(TILE))
+        elif edge == 2:
+            start = (0.0, float(rng.uniform(0, TILE)))
+        else:
+            start = (float(TILE), float(rng.uniform(0, TILE)))
+        end = (TILE / 2 + float(rng.uniform(-10, 10)), TILE / 2 + float(rng.uniform(-10, 10)))
+        draw.line([start, end], fill=arrow, width=int(rng.integers(5, 9)))
+        draw.ellipse([end[0] - 6, end[1] - 6, end[0] + 6, end[1] + 6], fill=arrow)
+
+    return _degrade_tile(img, rng)
+
 
 def rasterize_svg(svg_path: Path, tmp_dir: Path) -> Image.Image | None:
     png_path = tmp_dir / (svg_path.stem + ".png")
@@ -99,6 +396,8 @@ def load_themes() -> dict[str, dict[str, Image.Image]]:
                 themes[theme_dir.name] = pieces
             else:
                 print(f"skip theme '{theme_dir.name}' (no rasterisable assets)")
+    themes["facebook"] = build_facebook_theme()
+    themes["facebook-mono"] = build_facebook_theme(mono=True)
     return themes
 
 
@@ -107,7 +406,7 @@ def jitter_color(rgb: tuple[int, int, int], rng: np.random.Generator) -> tuple[i
     return tuple(int(np.clip(c + noise[i], 0, 255)) for i, c in enumerate(rgb))
 
 
-def make_square(cls: int, rng: np.random.Generator, theme_names: list[str], themes: dict) -> np.ndarray:
+def _make_site_square(cls: int, rng: np.random.Generator, theme_names: list[str], themes: dict) -> np.ndarray:
     light, dark = BOARD_PALETTE[int(rng.integers(len(BOARD_PALETTE)))]
     bg = jitter_color(light if rng.random() < 0.5 else dark, rng)
     img = Image.new("RGB", (TILE, TILE), bg)
@@ -125,52 +424,39 @@ def make_square(cls: int, rng: np.random.Generator, theme_names: list[str], them
 
     if cls != 0:
         theme = theme_names[int(rng.integers(len(theme_names)))]
-        piece = themes[theme][CLASSES[cls]]
-        height = max(8, int(TILE * float(rng.uniform(0.80, 0.98))))
-        width = max(8, int(height * piece.width / piece.height))
-        piece = piece.resize((width, height), Image.LANCZOS)
-        if rng.random() < 0.5:
-            piece = piece.rotate(float(rng.uniform(-5, 5)), resample=Image.BICUBIC, expand=True)
-        offset_x = (TILE - piece.width) // 2 + int(rng.integers(-4, 5))
-        offset_y = (TILE - piece.height) // 2 + int(rng.integers(-4, 5))
-        img.paste(piece, (offset_x, offset_y), piece)
+        _paste_piece(img, themes[theme][CLASSES[cls]], rng, (0.80, 0.98))
 
-    if rng.random() < 0.18:
-        overlay = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
-        ImageDraw.Draw(overlay).rectangle([0, 0, TILE, TILE], fill=(255, 220, 60, int(rng.integers(30, 71))))
-        img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
-    if rng.random() < 0.25:
-        img = ImageEnhance.Brightness(img).enhance(float(rng.uniform(0.8, 1.2)))
-    if rng.random() < 0.25:
-        img = ImageEnhance.Contrast(img).enhance(float(rng.uniform(0.8, 1.25)))
-    if rng.random() < 0.2:
-        img = img.filter(ImageFilter.GaussianBlur(float(rng.uniform(0.3, 1.0))))
-
-    resample = Image.LANCZOS if rng.random() < 0.5 else Image.BILINEAR
-    arr = np.asarray(img.resize((INPUT, INPUT), resample))
-
-    if rng.random() < 0.3:
-        arr = np.clip(arr.astype(np.int16) + int(rng.integers(-14, 15)), 0, 255).astype(np.uint8)
-    if rng.random() < 0.15:
-        tint = np.float32([rng.uniform(0.9, 1.1), 1.0, rng.uniform(0.9, 1.1)])
-        arr = np.clip(arr.astype(np.float32) * tint, 0, 255).astype(np.uint8)
-    if rng.random() < 0.35:
-        small = int(rng.choice([18, 22, 26, 30]))
-        arr = np.asarray(Image.fromarray(arr).resize((small, small), Image.BILINEAR).resize((INPUT, INPUT), Image.BICUBIC))
-    if rng.random() < 0.3:
-        buffer = io.BytesIO()
-        Image.fromarray(arr).save(buffer, "JPEG", quality=int(rng.integers(35, 81)))
-        arr = np.asarray(Image.open(buffer).convert("RGB"))
-    return arr
+    return _degrade_tile(img, rng)
 
 
-def generate(n_per_class: int, theme_names: list[str], themes: dict, seed: int) -> tuple[np.ndarray, np.ndarray]:
+def make_square(
+    cls: int,
+    rng: np.random.Generator,
+    theme_names: list[str],
+    themes: dict,
+    facebook_share: float = FACEBOOK_SHARE,
+) -> np.ndarray:
+    is_facebook = rng.random() < facebook_share
+    if is_facebook:
+        names = [name for name in theme_names if name.startswith("facebook")]
+        return _make_facebook_square(cls, rng, names[int(rng.integers(len(names)))], themes)
+    site_names = [name for name in theme_names if not name.startswith("facebook")]
+    return _make_site_square(cls, rng, site_names, themes)
+
+
+def generate(
+    n_per_class: int,
+    theme_names: list[str],
+    themes: dict,
+    seed: int,
+    facebook_share: float = FACEBOOK_SHARE,
+) -> tuple[np.ndarray, np.ndarray]:
     rng = np.random.default_rng(seed)
     xs: list[np.ndarray] = []
     ys: list[int] = []
     for cls in range(NUM_CLASSES):
         for _ in range(n_per_class):
-            xs.append(make_square(cls, rng, theme_names, themes))
+            xs.append(make_square(cls, rng, theme_names, themes, facebook_share))
             ys.append(cls)
     return np.stack(xs), np.array(ys, dtype=np.int64)
 
@@ -223,10 +509,18 @@ def main() -> None:
 
     train_x, train_y = generate(args.train_per_class, theme_names, themes, args.seed)
     val_x, val_y = generate(args.val_per_class, theme_names, themes, args.seed + 1)
-    print(f"train {train_x.shape}, val {val_x.shape}")
+    val_fb_x, val_fb_y = generate(
+        max(25, args.val_per_class // 4),
+        theme_names,
+        themes,
+        args.seed + 2,
+        facebook_share=1.0,
+    )
+    print(f"train {train_x.shape}, val {val_x.shape}, val facebook {val_fb_x.shape}")
 
     X_train, Y_train = to_normalised_tensor(train_x), torch.from_numpy(train_y)
     X_val, Y_val = to_normalised_tensor(val_x), torch.from_numpy(val_y)
+    X_val_fb, Y_val_fb = to_normalised_tensor(val_fb_x), torch.from_numpy(val_fb_y)
 
     model = SquareNet()
     optimiser = torch.optim.Adam(model.parameters(), lr=2e-3)
@@ -242,7 +536,8 @@ def main() -> None:
         model.eval()
         with torch.no_grad():
             accuracy = (model(X_val).argmax(1) == Y_val).float().mean().item()
-        print(f"epoch {epoch + 1}/{args.epochs} val square accuracy {accuracy:.4f}")
+            fb_accuracy = (model(X_val_fb).argmax(1) == Y_val_fb).float().mean().item()
+        print(f"epoch {epoch + 1}/{args.epochs} val square accuracy {accuracy:.4f} (facebook {fb_accuracy:.4f})")
 
     if args.checkpoint:
         args.checkpoint.parent.mkdir(parents=True, exist_ok=True)

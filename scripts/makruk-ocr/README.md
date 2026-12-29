@@ -7,8 +7,13 @@ each of the 64 squares into 15 classes (empty, plus 7 piece types × 2 colours).
 This folder contains the script that produces the model:
 
 - `train.py` synthesises training tiles from the client's own piece themes
-  (`client/src/assets/pieces`), trains the CNN, and exports a single-file ONNX
-  to `client/public/models/makruk-ocr-square.onnx`.
+  (`client/src/assets/pieces`) plus a Facebook-puzzle style variant
+  (red/cream wooden pieces, rings, arrows, coordinates and photo frames),
+  trains the CNN, and exports a single-file ONNX to
+  `client/public/models/makruk-ocr-square.onnx`.
+- `facebook_pieces/` holds the style references used by the generator:
+  piece sprites (`*.png`), empty wood tiles (`wood/`) and labelled real
+  tiles cropped from the reference puzzle images (`real_tiles/`).
 - `client/src/lib/makrukOcr.ts` holds the decoding, legality repair and FEN
   logic; `makrukOcrTiles.ts` cuts the 64 tiles out of the uploaded image
   (canvas-based, fully client-side); `makrukOcrModel.ts` runs the ONNX with
