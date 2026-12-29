@@ -126,7 +126,7 @@ export function AnalysisGameSidePanel({
           />
         </div>
       ) : null}
-      <div className="flex shrink-0 flex-col rounded-xl border border-white/10 bg-surface overflow-hidden shadow-raised">
+      <div className="flex shrink-0 flex-col rounded-xl border border-border bg-surface overflow-hidden shadow-raised">
         <div className="shrink-0 px-3 py-2 border-b border-border flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-sm font-semibold text-text-bright">{t('moves.title')}</h3>

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import AppearanceSettingsPage from '../components/AppearanceSettingsPage';
+import { applySiteTheme } from '../themes/siteTheme';
 import { I18nProvider } from '../lib/i18n';
 import { preloadDetectedTranslations } from '../lib/i18nRuntime';
 import { PieceStyleProvider } from '../lib/pieceStyle';
@@ -110,5 +111,36 @@ describe('AppearanceSettingsPage', () => {
       expect(localStorage.getItem('thaichess-board-coordinates')).toBe('true');
       expect(localStorage.getItem('thaichess-piece-scale')).toBe('100');
     });
+  }, 10000);
+
+  it('switches the site background theme, custom color and backdrop, pairing the board tone', async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Background' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mint' }));
+
+    await waitFor(() => {
+      expect(JSON.parse(localStorage.getItem('thaichess-site-theme') ?? '{}').id).toBe('mint');
+    });
+    expect(document.documentElement.dataset.siteTone).toBe('light');
+    expect(document.documentElement.style.getPropertyValue('--color-surface')).toBe('#dff1e6');
+    expect(localStorage.getItem('thaichess-board-theme')).toBe('jade');
+
+    fireEvent.change(screen.getByLabelText('Background color'), { target: { value: '#3366ff' } });
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem('thaichess-site-theme') ?? '{}');
+      expect(stored.id).toBe('custom');
+      expect(stored.customColor).toBe('#3366ff');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /drifting pieces/i }));
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem('thaichess-site-theme') ?? '{}');
+      expect(stored.backdropEffect).toBe('pieces');
+    });
+
+    applySiteTheme({ id: 'cloth', customColor: '#ffffff' });
   }, 10000);
 });

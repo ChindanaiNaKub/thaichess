@@ -7,9 +7,10 @@ import type { CustomPieceColors, PieceThemeId } from '../themes/pieces';
 import AppearanceBoardGallery, { type BoardFilter } from './appearance/AppearanceBoardGallery';
 import AppearancePieceGallery, { type PieceFilter } from './appearance/AppearancePieceGallery';
 import AppearanceCustomizePanel from './appearance/AppearanceCustomizePanel';
+import AppearanceBackgroundPanel from './appearance/AppearanceBackgroundPanel';
 import AppearancePreviewSidebar from './appearance/AppearancePreviewSidebar';
 
-type SettingsTab = 'boards' | 'pieces' | 'customize';
+type SettingsTab = 'boards' | 'pieces' | 'customize' | 'background';
 
 export default function AppearanceSettingsPage() {
   const { t } = useTranslation();
@@ -100,6 +101,7 @@ export default function AppearanceSettingsPage() {
     { id: 'boards', label: t('appearance.boards_tab') },
     { id: 'pieces', label: t('appearance.pieces_tab') },
     { id: 'customize', label: t('appearance.customize_tab') },
+    { id: 'background', label: t('appearance.background_tab') },
   ];
 
   return (
@@ -190,6 +192,8 @@ export default function AppearanceSettingsPage() {
                 onPieceScaleChange={setPieceScale}
               />
             )}
+
+            {activeTab === 'background' && <AppearanceBackgroundPanel />}
           </section>
 
           <AppearancePreviewSidebar
