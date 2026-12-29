@@ -796,6 +796,28 @@ export function getPublicSeoRoute(
     };
   }
 
+  if (cleanPath === '/training/coordinate') {
+    return {
+      title: 'Makruk Coordinate Training | ThaiChess',
+      description: 'Practice Makruk square names with find-square and name-square drills. Train board coordinates in English or Thai.',
+      path: '/training/coordinate',
+      lang: 'en',
+      keywords: [...defaultKeywords, 'Makruk coordinates', 'chess coordinate training', 'ฝึกพิกัดกระดาน'],
+      image: defaultImage,
+      snapshot: {
+        heading: { text: 'Coordinate Training' },
+        paragraphs: [
+          { text: 'Train Makruk square recognition. Find a named square, or name a highlighted square, in English or Thai coordinates.' },
+          { text: 'ฝึกจำพิกัดช่องหมากรุกไทย ทั้งโหมดหาช่องและโหมดบอกชื่อช่อง', lang: 'th' },
+        ],
+        links: [
+          { href: '/puzzles', label: 'Makruk puzzles' },
+          { href: '/lessons', label: 'Makruk lessons' },
+        ],
+      },
+    };
+  }
+
   if (cleanPath === '/lessons' || cleanPath === '/course' || cleanPath === '/course-path' || cleanPath === '/learn') {
     return {
       title: 'Makruk Lessons | Structured ThaiChess Course',
@@ -1244,6 +1266,7 @@ export function getIndexablePaths(puzzles?: SeoPuzzleSource): string[] {
     '/kramnik-plays-makruk',
     '/lessons',
     '/puzzles',
+    '/training/coordinate',
     '/quick-play',
     '/bot',
     '/local',

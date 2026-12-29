@@ -161,6 +161,7 @@ describe('study SEO', () => {
     expect(unknown).toContain('noindex, nofollow');
 
     expect(getIndexablePaths()).toContain('/studies');
+    expect(getIndexablePaths()).toContain('/training/coordinate');
     expect(getStudySitemapPaths([{ id: 'study-1' }, { id: 'study-2' }])).toEqual([
       '/study/study-1',
       '/study/study-2',

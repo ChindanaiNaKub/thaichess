@@ -33,6 +33,7 @@ describe('shared SEO routes', () => {
       routes.kramnikMakruk,
       routes.lessons,
       routes.puzzles,
+      routes.coordinateTraining,
       routes.quickPlay,
       routes.bot,
       routes.local,
@@ -48,6 +49,13 @@ describe('shared SEO routes', () => {
     expect(seo.type).toBe('article');
     expect(seo.robots).toBeUndefined();
     expect(seo.title).toContain('Makruk Strategy');
+  });
+
+  it('returns dedicated coordinate training metadata', () => {
+    const seo = getPublicSeoRoute(routes.coordinateTraining, 'https://thaichess.dev');
+    expect(seo.path).toBe('/training/coordinate');
+    expect(seo.title).toContain('Coordinate Training');
+    expect(seo.robots).toBeUndefined();
   });
 
   it('returns dedicated leaderboard metadata', () => {

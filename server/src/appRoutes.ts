@@ -11,6 +11,7 @@ const STATIC_APP_PATHS = new Set([
   '/puzzles/daily',
   '/puzzles/random',
   '/puzzles/streak',
+  '/training/coordinate',
   '/puzzles/themes',
   '/lessons',
   '/course',

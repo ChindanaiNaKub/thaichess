@@ -107,6 +107,13 @@ function usePuzzleLessonsPageScreen() {
             >
               {t('nav.puzzles_streak')}
             </button>
+            <button
+              type="button"
+              onClick={() => navigate(routes.coordinateTraining)}
+              className="ui-btn-secondary px-3 py-2 text-sm"
+            >
+              {t('nav.coordinate')}
+            </button>
           </div>
           <p className="mt-4 text-sm text-text-dim">
             {t('puzzle.track_completed', {
