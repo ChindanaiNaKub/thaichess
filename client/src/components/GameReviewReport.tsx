@@ -555,7 +555,6 @@ function MomentumGraph({
   const firstPoint = points[0] ?? { x: padding.left, y: graphBottom };
   const lastPoint = points[points.length - 1] ?? firstPoint;
   const whiteAreaPath = `${linePath} L ${lastPoint.x} ${graphBottom} L ${firstPoint.x} ${graphBottom} Z`;
-  const blackAreaPath = `${linePath} L ${lastPoint.x} ${padding.top} L ${firstPoint.x} ${padding.top} Z`;
   const centerY = padding.top + graphHeight / 2;
   const currentPointIndex = Math.min(points.length - 1, Math.max(0, selectedMoveIndex + 1));
   const currentPoint = points[currentPointIndex] ?? points[0];
@@ -643,12 +642,8 @@ function MomentumGraph({
         >
           <defs>
             <linearGradient id={`${gradientId}-white-area`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-gold)" stopOpacity="0.88" />
-              <stop offset="100%" stopColor="var(--color-gold)" stopOpacity="0.32" />
-            </linearGradient>
-            <linearGradient id={`${gradientId}-black-area`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.62" />
-              <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0.28" />
+              <stop offset="0%" stopColor="var(--color-gold)" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="var(--color-gold)" stopOpacity="0.45" />
             </linearGradient>
             <clipPath id={`${gradientId}-clip`}>
               <rect x={padding.left} y={padding.top} width={graphWidth} height={graphHeight} rx="10" />
@@ -675,7 +670,6 @@ function MomentumGraph({
             fill="color-mix(in oklab, var(--color-text) 6%, transparent)"
           />
           <g clipPath={`url(#${gradientId}-clip)`}>
-            <path d={blackAreaPath} fill={`url(#${gradientId}-black-area)`} />
             <path d={whiteAreaPath} fill={`url(#${gradientId}-white-area)`} />
             {[0.25, 0.5, 0.75].map((ratio) => (
               <line
