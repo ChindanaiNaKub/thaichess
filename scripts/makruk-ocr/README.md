@@ -13,11 +13,14 @@ This folder contains the script that produces the model:
   `client/public/models/makruk-ocr-square.onnx`.
 - `facebook_pieces/` holds the style references used by the generator:
   piece sprites (`*.png`), empty wood tiles (`wood/`) and labelled real
-  tiles cropped from the reference puzzle images (`real_tiles/`).
+  tiles cropped from the reference puzzle images (`real_tiles/`, including
+  `empty__*` tiles with move rings and grid borders).
 - `client/src/lib/makrukOcr.ts` holds the decoding, legality repair and FEN
-  logic; `makrukOcrTiles.ts` cuts the 64 tiles out of the uploaded image
+  logic; `makrukOcrDetect.ts` finds the 8x8 board grid from the grid lines so
+  the import dialog can crop automatically (manual corner handles remain as a
+  fallback); `makrukOcrTiles.ts` cuts the 64 tiles out of the uploaded image
   (canvas-based, fully client-side); `makrukOcrModel.ts` runs the ONNX with
-  `onnxruntime-web`.
+  `onnxruntime-web` and preloads and warms the model when the dialog opens.
 
 ## Retrain / regenerate the model
 
@@ -30,7 +33,8 @@ python scripts/makruk-ocr/train.py
 script also falls back to ImageMagick's `convert` binary and skips any theme it
 cannot rasterise.
 
-Useful flags: `--epochs 6`, `--train-per-class 1600`, `--seed 1`,
+Useful flags: `--epochs 6`, `--train-per-class 1600`, `--input-size 48`,
+`--channels 32,64,96,128`, `--fc 192`, `--facebook-share 0.4`, `--seed 1`,
 `--export <path>`, `--checkpoint <path>`.
 
 The classifier input is a 48×48 RGB tile normalised as `(value / 255 - 0.5) / 0.25`.
@@ -41,7 +45,7 @@ Bia_black, Biangai_white, Biangai_black`.
 ## Notes
 
 - Everything runs in the browser; uploaded images never leave the device.
-- Board localisation is manual (four draggable corner handles on the preview).
-  Automatic board detection is a later step.
+- Board localisation is automatic (grid-line detection) and falls back to four
+  draggable corner handles when no regular grid is found.
 - Low-confidence squares are highlighted in the review dialog for the user to
   fix before applying the position to the board.
