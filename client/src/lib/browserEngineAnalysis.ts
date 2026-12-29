@@ -7,7 +7,10 @@ import type {
   WorkerResponse,
 } from './browserEngineAnalysisProtocol';
 
-export { parseBrowserEngineAnalysisLines } from './browserEngineAnalysisProtocol';
+export {
+  normalizeBrowserAnalysisPerspective,
+  parseBrowserEngineAnalysisLines,
+} from './browserEngineAnalysisProtocol';
 
 interface BrowserPositionAnalysisOptions {
   movetimeMs?: number;
