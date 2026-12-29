@@ -4,12 +4,14 @@ declare global {
   }
 }
 
-const AudioContextCtor = window.AudioContext ?? window.webkitAudioContext;
 let audioCtx: AudioContext | null = null;
 
-function getAudioContext(): AudioContext {
+function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    audioCtx = new AudioContextCtor();
+    const Ctor = window.AudioContext ?? window.webkitAudioContext;
+    if (!Ctor) return null;
+    audioCtx = new Ctor();
   }
   return audioCtx;
 }
@@ -17,6 +19,7 @@ function getAudioContext(): AudioContext {
 function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
   try {
     const ctx = getAudioContext();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 

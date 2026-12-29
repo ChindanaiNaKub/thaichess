@@ -25,9 +25,12 @@ npm run dev              # Start both server and client
 npm run dev:server       # Server only (port 3000)
 npm run dev:client       # Client only (port 5173)
 
-# Type checking
-cd client && npx tsc --noEmit
-cd server && npx tsc --noEmit
+# Quality checks (run before opening a PR)
+npm run lint             # Oxlint across client and server
+npm run typecheck        # TypeScript checks for client and server
+npm test                 # Vitest suites for client and server
+npm run verify           # lint + typecheck + test in one command
+npm run test:e2e         # Playwright end-to-end tests
 
 # Build for production
 npm run build

@@ -42,10 +42,10 @@ Rules, piece moves, and strategy tips: [How to Play Guide](docs/how-to-play.md).
 
 | Component | Technology |
 |-----------|-----------|
-| Frontend | React 19, TypeScript 5.7, Vite 6, Tailwind CSS 4 |
+| Frontend | React 19, TypeScript 7, Vite 8, Tailwind CSS 4 |
 | Routing | React Router 7 |
 | Data Fetching | TanStack React Query 5 |
-| Authentication | Better Auth 1.6 |
+| Authentication | Better Auth 1.7 |
 | Backend | Node.js 22, Express 4, Socket.IO 4 |
 | Database | Drizzle ORM, Turso.tech (production), SQLite (development) |
 | Game Engine | Custom TypeScript ThaiChess engine |

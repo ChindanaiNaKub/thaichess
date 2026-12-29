@@ -13,7 +13,7 @@ function countingState(overrides: Partial<CountingState>): CountingState {
     strongerColor: 'white',
     currentCount: 2,
     limit: 4,
-    startCount: null,
+    startCount: undefined,
     finalAttackPending: false,
     ...overrides,
   };

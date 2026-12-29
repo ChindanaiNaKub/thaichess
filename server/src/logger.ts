@@ -9,12 +9,26 @@ interface LogPayload {
   [key: string]: unknown;
 }
 
+const SENSITIVE_KEY_PATTERN = /(password|passwd|secret|token|authorization|cookie|api[-_]?key|session)/i;
+const REDACTED = '[REDACTED]';
+
+function redact(value: unknown, depth = 0): unknown {
+  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((entry) => redact(entry, depth + 1));
+
+  const result: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    result[key] = SENSITIVE_KEY_PATTERN.test(key) ? REDACTED : redact(entry, depth + 1);
+  }
+  return result;
+}
+
 function write(level: LogLevel, payload: LogPayload) {
-  const line = JSON.stringify({
+  const line = JSON.stringify(redact({
     ts: new Date().toISOString(),
     level,
     ...payload,
-  });
+  }));
 
   if (level === 'error') {
     console.error(line);

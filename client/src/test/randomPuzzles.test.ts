@@ -38,8 +38,8 @@ describe('randomPuzzles history', () => {
 
   it('avoids the current puzzle when another exists', () => {
     const puzzles = [
-      { id: 1, origin: 'curated' as const },
-      { id: 2, origin: 'curated' as const },
+      { id: 1, origin: 'curated-manual' as const },
+      { id: 2, origin: 'curated-manual' as const },
     ];
     for (let index = 0; index < 20; index += 1) {
       expect(pickRandomPuzzleId(puzzles, 1)).toBe(2);
@@ -47,6 +47,6 @@ describe('randomPuzzles history', () => {
   });
 
   it('falls back to the only puzzle when nothing else is available', () => {
-    expect(pickRandomPuzzleId([{ id: 7, origin: 'curated' as const }], 7)).toBe(7);
+    expect(pickRandomPuzzleId([{ id: 7, origin: 'curated-manual' as const }], 7)).toBe(7);
   });
 });
