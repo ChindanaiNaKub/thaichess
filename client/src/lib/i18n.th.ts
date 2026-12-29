@@ -1513,6 +1513,11 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'leaderboard.view_recent': 'เกมล่าสุด',
   'leaderboard.mobile_stats': '{games} เกม • {record} • {winrate}',
   'leaderboard.load_failed': 'โหลดตารางคะแนนไม่สำเร็จ ({status})',
+  'leaderboard.prev': 'ก่อนหน้า',
+  'leaderboard.next': 'ถัดไป',
+  'leaderboard.prev_page': 'หน้าก่อนหน้าของตารางคะแนน',
+  'leaderboard.next_page': 'หน้าถัดไปของตารางคะแนน',
+  'leaderboard.page_label': 'หน้า {page} จาก {totalPages}',
 
   // Error UI
   'error.board_display': 'เกิดข้อผิดพลาดในการแสดงกระดาน',

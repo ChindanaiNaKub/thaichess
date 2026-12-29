@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import Header from './Header';
@@ -20,23 +21,32 @@ export default function LeaderboardPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const limit = 50;
+  const [page, setPage] = useState(0);
+  const topRef = useRef<HTMLDivElement>(null);
 
   const {
     data,
     isLoading,
     isError,
     error,
-  } = useQuery(leaderboardQueryOptions(50));
+  } = useQuery(leaderboardQueryOptions(limit, page));
 
   const players = data?.players ?? [];
   const total = data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+    topRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
       <Header active="games" subtitle={t('leaderboard.title')} />
 
       <main id="main-content" className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 w-full">
-        <div className="rounded-card border border-border bg-surface-alt/80 px-4 py-4 sm:px-5 sm:py-5 mb-6">
+        <div ref={topRef} className="rounded-card border border-border bg-surface-alt/80 px-4 py-4 sm:px-5 sm:py-5 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-light">{t('leaderboard.eyebrow')}</p>
@@ -91,6 +101,7 @@ export default function LeaderboardPage() {
             </div>
           </div>
         ) : (
+          <>
           <div className="rounded-card border border-border bg-surface-alt overflow-hidden">
             <table className="w-full table-fixed border-collapse text-sm">
               <caption className="sr-only">{t('leaderboard.title')}</caption>
@@ -106,12 +117,13 @@ export default function LeaderboardPage() {
               </thead>
               <tbody>
                 {players.map((player: LeaderboardEntry, index: number) => {
+                  const rank = page * limit + index + 1;
                   const isCurrentUser = user?.id === player.id;
-                  const podiumClass = index === 0
+                  const podiumClass = rank === 1
                     ? 'bg-[linear-gradient(90deg,rgba(199,162,79,0.18),transparent)]'
-                    : index === 1
+                    : rank === 2
                       ? 'bg-[linear-gradient(90deg,rgba(148,163,184,0.16),transparent)]'
-                      : index === 2
+                      : rank === 3
                         ? 'bg-[linear-gradient(90deg,rgba(180,120,85,0.16),transparent)]'
                         : '';
 
@@ -122,12 +134,12 @@ export default function LeaderboardPage() {
                     >
                       <th scope="row" className="px-4 py-4 text-left align-middle font-normal">
                         <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                          index === 0 ? 'bg-yellow-500/20 text-yellow-300' :
-                            index === 1 ? 'bg-slate-300/15 text-slate-200' :
-                              index === 2 ? 'bg-orange-500/15 text-orange-300' :
+                          rank === 1 ? 'bg-yellow-500/20 text-yellow-300' :
+                            rank === 2 ? 'bg-slate-300/15 text-slate-200' :
+                              rank === 3 ? 'bg-orange-500/15 text-orange-300' :
                                 'bg-surface text-text-dim'
                         }`}>
-                          {index + 1}
+                          {rank}
                         </span>
                       </th>
 
@@ -162,6 +174,34 @@ export default function LeaderboardPage() {
               </tbody>
             </table>
           </div>
+          {total > limit && (
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <span className="text-text-dim text-sm" aria-live="polite">
+                {t('leaderboard.page_label', { page: page + 1, totalPages })}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(page - 1)}
+                  disabled={page === 0}
+                  aria-label={t('leaderboard.prev_page')}
+                  className="ui-btn-secondary px-3 py-1.5 text-sm disabled:opacity-40"
+                >
+                  {t('leaderboard.prev')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(page + 1)}
+                  disabled={page >= totalPages - 1}
+                  aria-label={t('leaderboard.next_page')}
+                  className="ui-btn-secondary px-3 py-1.5 text-sm disabled:opacity-40"
+                >
+                  {t('leaderboard.next')}
+                </button>
+              </div>
+            </div>
+          )}
+          </>
         )}
       </main>
     </div>
