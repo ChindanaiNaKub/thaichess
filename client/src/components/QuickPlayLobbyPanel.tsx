@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { LobbyStatus } from '@shared/types';
 import type { AuthUser } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
-import PieceSVG from './PieceSVG';
+import BrandLogo from './BrandLogo';
 import {
   getTimePaceGroup,
   groupTimePresetsByPace,
@@ -104,7 +104,7 @@ export default function QuickPlayLobbyPanel({
           className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface/70 text-text-bright"
           aria-hidden
         >
-          <PieceSVG type="K" color="white" size={28} />
+          <BrandLogo size={28} />
         </div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-text-bright sm:text-3xl">
           {t('quick.title')}

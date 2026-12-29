@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
 import { routes } from '../lib/routes';
 import { usePrefetchQueries } from '../hooks/usePrefetchQueries';
-import PieceSVG from './PieceSVG';
+import BrandLogo from './BrandLogo';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
 import DailyStreakBadge from './DailyStreakBadge';
 
@@ -233,7 +233,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
             onClick={() => handleNavigate('/')}
             className="flex items-center gap-2 transition-opacity duration-150 hover:opacity-80 active:opacity-60"
           >
-            <PieceSVG type="K" color="white" size={28} />
+            <BrandLogo size={28} />
             <span className="text-base font-bold text-text-bright tracking-tight leading-none">
               {t('app.name')}
             </span>
