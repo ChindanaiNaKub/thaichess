@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { reportClientError } from '../lib/errorReporting';
 import { translate } from '../lib/i18nRuntime';
+import FriendlyErrorScreen from './FriendlyErrorScreen';
 
 interface Props {
   children: ReactNode;
@@ -12,9 +13,9 @@ interface State {
 }
 
 const CHUNK_RELOAD_KEY = 'thaichess:chunk-reload-attempted';
+const CHUNK_RELOAD_AT_KEY = 'thaichess:chunk-reload-attempted-at';
+const CHUNK_RELOAD_COOLDOWN_MS = 10_000;
 const FALLBACK_CHUNK_ERROR_SIGNATURE = 'unknown-chunk-load-error';
-const CHUNK_LOAD_ERROR_MESSAGE =
-  'A required app file failed to load. Reload once; if it keeps happening, disable browser extensions or content blockers for thaichess.dev.';
 
 function isRecoverableChunkLoadError(error: Error): boolean {
   const message = error.message.toLowerCase();
@@ -33,6 +34,23 @@ function getChunkLoadErrorSignature(error: Error): string {
   return signature || FALLBACK_CHUNK_ERROR_SIGNATURE;
 }
 
+export function attemptChunkReload(error: Error): boolean {
+  const errorSignature = getChunkLoadErrorSignature(error);
+  const attemptedAt = Number(window.sessionStorage.getItem(CHUNK_RELOAD_AT_KEY) ?? 0);
+  const recentlyRetried = window.sessionStorage.getItem(CHUNK_RELOAD_KEY) === errorSignature
+    && Date.now() - attemptedAt < CHUNK_RELOAD_COOLDOWN_MS;
+  if (recentlyRetried) return false;
+
+  window.sessionStorage.setItem(CHUNK_RELOAD_KEY, errorSignature);
+  window.sessionStorage.setItem(CHUNK_RELOAD_AT_KEY, String(Date.now()));
+  window.location.reload();
+  return true;
+}
+
+export function isChunkLoadError(error: Error): boolean {
+  return isRecoverableChunkLoadError(error);
+}
+
 export default class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
@@ -45,15 +63,10 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     if (isRecoverableChunkLoadError(error)) {
-      const errorSignature = getChunkLoadErrorSignature(error);
-      const hasRetried = window.sessionStorage.getItem(CHUNK_RELOAD_KEY) === errorSignature;
-      if (!hasRetried) {
-        window.sessionStorage.setItem(CHUNK_RELOAD_KEY, errorSignature);
-        window.location.reload();
-        return;
-      }
+      if (attemptChunkReload(error)) return;
     } else {
       window.sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+      window.sessionStorage.removeItem(CHUNK_RELOAD_AT_KEY);
     }
 
     console.error('[ErrorBoundary] Caught error:', error, errorInfo);
@@ -69,29 +82,31 @@ export default class ErrorBoundary extends Component<Props, State> {
       const isChunkError = this.state.error ? isRecoverableChunkLoadError(this.state.error) : false;
 
       return (
-        <div className="min-h-screen bg-surface flex items-center justify-center px-4">
-          <div className="bg-surface-alt border border-border rounded-xl p-8 max-w-md w-full text-center">
-            <div className="text-5xl mb-4">⚠️</div>
-            <h1 className="text-2xl font-bold text-text-bright mb-2">{translate('error.something_wrong')}</h1>
-            <p className="text-text-dim mb-2">
-              {isChunkError ? CHUNK_LOAD_ERROR_MESSAGE : translate('error.unexpected')}
-            </p>
-            <p className="text-text-dim text-sm mb-6 font-mono bg-surface rounded p-2 break-all">
-              {this.state.error?.message || translate('error.unknown')}
-            </p>
-            <div className="flex flex-col gap-3">
+        <FriendlyErrorScreen
+          title={isChunkError ? translate('error_page.chunk_title') : translate('error_page.crash_title')}
+          description={isChunkError ? translate('error_page.chunk_desc') : translate('error_page.crash_desc')}
+          detail={this.state.error?.message || translate('error.unknown')}
+          detailLabel={translate('error_page.detail_label')}
+          actions={(
+            <>
               <button type="button"
                 onClick={() => {
+                  window.sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+                  window.sessionStorage.removeItem(CHUNK_RELOAD_AT_KEY);
                   this.setState({ hasError: false, error: null });
                   window.location.href = '/';
                 }}
-                className="w-full py-3 px-6 bg-primary hover:bg-primary-light text-white font-semibold rounded-lg transition-colors"
+                className="ui-btn-primary w-full py-3 px-6 font-semibold"
               >
                 {translate('common.back_home')}
               </button>
               <button type="button"
-                onClick={() => window.location.reload()}
-                className="w-full py-2 px-6 bg-surface-hover text-text-bright font-medium rounded-lg transition-colors"
+                onClick={() => {
+                  window.sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+                  window.sessionStorage.removeItem(CHUNK_RELOAD_AT_KEY);
+                  window.location.reload();
+                }}
+                className="ui-btn-secondary w-full py-2.5 px-6 font-medium"
               >
                 {translate('error.reload_page')}
               </button>
@@ -99,13 +114,13 @@ export default class ErrorBoundary extends Component<Props, State> {
                 href="https://github.com/ChindanaiNaKub/markrukthai/issues/new?template=bug_report.md"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary hover:text-primary-light text-sm underline"
+                className="text-sm text-primary hover:text-primary-light underline"
               >
                 {translate('error.report_bug')}
               </a>
-            </div>
-          </div>
-        </div>
+            </>
+          )}
+        />
       );
     }
 
