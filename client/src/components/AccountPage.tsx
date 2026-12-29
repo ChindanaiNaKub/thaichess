@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { USERNAME_CHANGE_COOLDOWN_SECONDS } from '@shared/authLimits';
 import { PUZZLES } from '@shared/puzzlesRuntime';
 import Header from './Header';
@@ -13,7 +13,7 @@ import DailyStreakSetting from './DailyStreakSetting';
 import AwardsSection from './AwardsSection';
 import StreakReminderSetting from './StreakReminderSetting';
 import { usePuzzleProgressSummary } from '../lib/puzzleProgress';
-import { puzzleRoute, routes } from '../lib/routes';
+import { playerRoute, puzzleRoute, routes } from '../lib/routes';
 import { getPublicPuzzleTitle } from './PuzzleShared';
 import PlayerAvatar from './PlayerAvatar';
 import { AvatarImageError, createAvatarBlob } from '../lib/avatarImage';
@@ -544,6 +544,13 @@ function useAccountPageScreen() {
                       {t('account.hero_desc')}
                     </p>
                   )}
+
+                  <Link
+                    to={playerRoute(user.id)}
+                    className="mt-2 inline-flex text-sm font-semibold text-primary hover:text-primary-light"
+                  >
+                    {t('account.view_public_profile')}
+                  </Link>
 
                   {avatarNotice ? <p role="status" className="mt-3 text-sm text-success">{avatarNotice}</p> : null}
                   {avatarError ? <p role="alert" className="mt-3 text-sm text-danger">{avatarError}</p> : null}

@@ -1,8 +1,8 @@
 import { useState, useCallback, useId } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '../lib/i18n';
-import { routes, savedGameAnalysisRoute } from '../lib/routes';
+import { playerRoute, routes, savedGameAnalysisRoute } from '../lib/routes';
 import { gameSearchQueryOptions, type GameEntry, type GameSearchParams } from '../queries/games';
 import { formatTimeAgo, formatWholeMinuteTimeControl as formatTimeControl } from '../lib/gamePresentation';
 import Header from '../components/Header';
@@ -14,9 +14,27 @@ function formatResult(result: string): { text: string; color: string } {
   return { text: '0-1', color: 'text-text-bright' };
 }
 
-function formatPlayerLabel(name: string, rating: number | null | undefined): string {
+function PlayerLabel({
+  name,
+  rating,
+  userId,
+}: {
+  name: string;
+  rating: number | null | undefined;
+  userId?: string | null;
+}) {
   const displayName = name.trim() || 'Anonymous';
-  return typeof rating === 'number' ? `${displayName} (${rating})` : displayName;
+  const label = typeof rating === 'number' ? `${displayName} (${rating})` : displayName;
+  if (!userId) return <>{label}</>;
+  return (
+    <Link
+      to={playerRoute(userId)}
+      onClick={(event) => event.stopPropagation()}
+      className="hover:text-primary-light hover:underline"
+    >
+      {label}
+    </Link>
+  );
 }
 
 function GameRow({
@@ -42,7 +60,17 @@ function GameRow({
         <div className="flex flex-col gap-1">
           <span className="font-mono text-text-bright text-xs truncate block max-w-[100px] sm:max-w-[140px]">{game.id}</span>
           <span className="text-text-bright text-xs sm:text-sm truncate block max-w-[220px] sm:max-w-[340px]">
-            {formatPlayerLabel(game.white_name, game.white_rating_before ?? game.white_rating_after)} vs {formatPlayerLabel(game.black_name, game.black_rating_before ?? game.black_rating_after)}
+            <PlayerLabel
+              name={game.white_name}
+              rating={game.white_rating_before ?? game.white_rating_after}
+              userId={game.white_user_id}
+            />{' '}
+            {t('player.vs')}{' '}
+            <PlayerLabel
+              name={game.black_name}
+              rating={game.black_rating_before ?? game.black_rating_after}
+              userId={game.black_user_id}
+            />
           </span>
           <div className="flex flex-wrap items-center gap-2 text-xs text-text-dim">
             {isBot ? (

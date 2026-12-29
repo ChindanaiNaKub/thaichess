@@ -25,6 +25,16 @@ function getPublicDisplayName(username: string | null, email: string): string {
 }
 
 
+export interface PublicPlayerProfile {
+  id: string;
+  display_name: string;
+  rating: number;
+  rated_games: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  created_at: number;
+}
 
 const RECENT_PLAYER_WINDOW_SECONDS = 30 * 24 * 60 * 60;
 
@@ -277,6 +287,36 @@ export async function upsertUserByEmail(data: {
     return await getUserByEmail(normalizedEmail);
   } catch (err) {
     logError('database_upsert_user_failed', err, { email: normalizedEmail });
+    return null;
+  }
+}
+
+export async function getPublicPlayer(id: string): Promise<PublicPlayerProfile | null> {
+  try {
+    const result = await db.execute({
+      sql: `
+        SELECT id, username, email, rating, rated_games, wins, losses, draws, created_at
+        FROM users
+        WHERE id = ?
+        LIMIT 1
+      `,
+      args: [id],
+    });
+    const row = result.rows[0];
+    if (!row) return null;
+    const username = row.username === null || row.username === undefined ? null : String(row.username);
+    return {
+      id: String(row.id),
+      display_name: getPublicDisplayName(username, String(row.email ?? '')),
+      rating: Number(row.rating ?? INITIAL_USER_RATING),
+      rated_games: Number(row.rated_games ?? 0),
+      wins: Number(row.wins ?? 0),
+      losses: Number(row.losses ?? 0),
+      draws: Number(row.draws ?? 0),
+      created_at: Number(row.created_at ?? 0),
+    };
+  } catch (err) {
+    logError('database_get_public_player_failed', err, { id });
     return null;
   }
 }

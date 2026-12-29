@@ -17,6 +17,8 @@ export interface GameEntry {
   id: string;
   white_name: string;
   black_name: string;
+  white_user_id?: string | null;
+  black_user_id?: string | null;
   result: string;
   result_reason: string;
   rated?: number;

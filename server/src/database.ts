@@ -22,6 +22,7 @@ export {
   getUserByEmail,
   getUserById,
   getUserByUsername,
+  getPublicPlayer,
   updateUsername,
   updateUserAvatar,
   getUsernameChangeCooldown,
@@ -36,11 +37,13 @@ export {
   deleteUser,
   type AuthUser,
   type LeaderboardEntry,
+  type PublicPlayerProfile,
 } from './database/auth';
 
 export {
   saveCompletedGame,
   getRecentGames,
+  getRecentGamesForPlayer,
   getGame,
   searchGames,
   getOpeningStats,

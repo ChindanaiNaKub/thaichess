@@ -1,5 +1,7 @@
+import { Link } from 'react-router-dom';
 import { PROVISIONAL_RATED_GAMES } from '@shared/rating';
 import { useTranslation } from '../lib/i18n';
+import { playerRoute } from '../lib/routes';
 import { formatTimeAgo } from '../lib/gamePresentation';
 import type { LeaderboardEntry } from '../queries/leaderboard';
 
@@ -78,7 +80,7 @@ export default function LeaderboardTable({
 
                   <td className="px-0 pr-3 py-4 align-middle">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-semibold text-text-bright truncate min-w-0">{player.display_name}</span>
+                      <Link to={playerRoute(player.id)} className="font-semibold text-text-bright truncate min-w-0 hover:underline">{player.display_name}</Link>
                       {isCurrentUser && (
                         <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-eyebrow bg-primary/15 text-primary-light">
                           {t('leaderboard.you')}

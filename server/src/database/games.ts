@@ -526,6 +526,25 @@ export async function getRecentGames(limit: number = 20, offset: number = 0, fil
   }
 }
 
+export async function getRecentGamesForPlayer(userId: string, limit: number = 10): Promise<SavedGame[]> {
+  try {
+    const result = await db.execute({
+      sql: `
+        SELECT * FROM games
+        WHERE finished_at IS NOT NULL
+          AND (white_user_id = ? OR black_user_id = ?)
+        ORDER BY finished_at DESC
+        LIMIT ?
+      `,
+      args: [userId, userId, limit],
+    });
+    return result.rows.map(rowToSavedGame);
+  } catch (err) {
+    logError('database_get_player_recent_games_failed', err, { userId, limit });
+    return [];
+  }
+}
+
 export async function getGame(id: string): Promise<SavedGame | null> {
   try {
     const result = await db.execute({
