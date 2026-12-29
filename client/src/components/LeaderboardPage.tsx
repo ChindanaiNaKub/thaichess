@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { PROVISIONAL_RATED_GAMES } from '@shared/rating';
+import { TIME_PACE_ORDER, isTimePace, type TimePace } from '@shared/timePace';
 import Header from './Header';
 import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
@@ -19,20 +20,30 @@ function getWinRate(player: LeaderboardEntry): string {
   return `${Math.round((player.wins / player.rated_games) * 100)}%`;
 }
 
+const PACE_LABEL_KEYS: Record<TimePace, 'time.bullet' | 'time.blitz' | 'time.rapid' | 'time.classical'> = {
+  bullet: 'time.bullet',
+  blitz: 'time.blitz',
+  rapid: 'time.rapid',
+  classical: 'time.classical',
+};
+
 export default function LeaderboardPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { t, lang } = useTranslation();
   const { user } = useAuth();
   const limit = 50;
   const [page, setPage] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
+  const rawPace = searchParams.get('pace');
+  const pace = isTimePace(rawPace) ? rawPace : null;
 
   const {
     data,
     isLoading,
     isError,
     error,
-  } = useQuery(leaderboardQueryOptions(limit, page));
+  } = useQuery(leaderboardQueryOptions(limit, page, pace));
 
   const players = data?.players ?? [];
   const activePlayers = data?.active_players ?? [];
@@ -42,6 +53,17 @@ export default function LeaderboardPage() {
   const handlePageChange = (nextPage: number) => {
     setPage(nextPage);
     topRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handlePaceChange = (nextPace: TimePace | null) => {
+    setPage(0);
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextPace) {
+      nextParams.set('pace', nextPace);
+    } else {
+      nextParams.delete('pace');
+    }
+    setSearchParams(nextParams);
   };
 
   return (
@@ -74,7 +96,7 @@ export default function LeaderboardPage() {
         {!isLoading && !isError && (
           <section
             aria-labelledby="active-players-title"
-            className="rounded-2xl border border-surface-hover bg-surface-alt overflow-hidden mb-6"
+            className="rounded-card border border-border bg-surface-alt overflow-hidden mb-6"
           >
             <div className="px-4 py-4 sm:px-5">
               <h2 id="active-players-title" className="text-lg font-bold text-text-bright">
@@ -83,11 +105,11 @@ export default function LeaderboardPage() {
               <p className="text-xs text-text-dim mt-1">{t('leaderboard.active_desc')}</p>
             </div>
             {activePlayers.length === 0 ? (
-              <p className="border-t border-surface-hover px-4 py-4 text-sm text-text-dim sm:px-5">
+              <p className="border-t border-border px-4 py-4 text-sm text-text-dim sm:px-5">
                 {t('leaderboard.active_empty')}
               </p>
             ) : (
-              <ul className="divide-y divide-surface-hover/70 border-t border-surface-hover">
+              <ul className="divide-y divide-border/70 border-t border-border">
                 {activePlayers.map((player) => (
                   <li key={player.id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
                     <span className="font-semibold text-text-bright truncate min-w-0">{player.display_name}</span>
@@ -108,6 +130,40 @@ export default function LeaderboardPage() {
           </section>
         )}
 
+        <div
+          role="group"
+          aria-label={t('leaderboard.pace_filter')}
+          className="mb-4 flex flex-wrap gap-2"
+        >
+          <button
+            type="button"
+            aria-pressed={pace === null}
+            onClick={() => handlePaceChange(null)}
+            className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
+              pace === null
+                ? 'border-primary bg-primary/15 text-primary-light'
+                : 'border-border bg-surface text-text-dim hover:bg-surface-hover'
+            }`}
+          >
+            {t('leaderboard.pace_all')}
+          </button>
+          {TIME_PACE_ORDER.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={pace === option}
+              onClick={() => handlePaceChange(option)}
+              className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
+                pace === option
+                  ? 'border-primary bg-primary/15 text-primary-light'
+                  : 'border-border bg-surface text-text-dim hover:bg-surface-hover'
+              }`}
+            >
+              {t(PACE_LABEL_KEYS[option])}
+            </button>
+          ))}
+        </div>
+
         {isLoading ? (
           <div className="flex justify-center py-12">
             <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -125,8 +181,12 @@ export default function LeaderboardPage() {
         ) : players.length === 0 ? (
           <div className="text-center py-16 rounded-card border border-border bg-surface-alt px-6">
             <JellyStar size={44} className="mx-auto mb-4 jelly-bounce-hover" />
-            <p className="text-text-bright text-lg font-semibold">{t('leaderboard.empty')}</p>
-            <p className="text-text-dim text-sm mt-2">{t('leaderboard.empty_desc')}</p>
+            <p className="text-text-bright text-lg font-semibold">
+              {pace ? t('leaderboard.empty_pace', { pace: t(PACE_LABEL_KEYS[pace]) }) : t('leaderboard.empty')}
+            </p>
+            <p className="text-text-dim text-sm mt-2">
+              {pace ? t('leaderboard.empty_pace_desc', { pace: t(PACE_LABEL_KEYS[pace]) }) : t('leaderboard.empty_desc')}
+            </p>
             <p className="text-text-dim text-sm mt-3">{user ? t('quick.rated_signed_in') : t('quick.rated_sign_in')}</p>
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button type="button"

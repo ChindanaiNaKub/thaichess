@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import LeaderboardPage from '../components/LeaderboardPage';
 import { I18nProvider } from '../lib/i18n';
@@ -19,7 +19,12 @@ vi.mock('../components/Header', () => ({
   default: () => <div data-testid="header" />,
 }));
 
-function createWrapper() {
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="location">{location.pathname}{location.search}</div>;
+}
+
+function createWrapper(initialEntries: string[] = ['/']) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -31,9 +36,9 @@ function createWrapper() {
 
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <MemoryRouter>
+      <MemoryRouter initialEntries={initialEntries}>
         <QueryClientProvider client={queryClient}>
-          <I18nProvider>{children}</I18nProvider>
+          <I18nProvider>{children}<LocationProbe /></I18nProvider>
         </QueryClientProvider>
       </MemoryRouter>
     );
@@ -242,5 +247,78 @@ describe('LeaderboardPage', () => {
     expect(within(rows[1]).getByRole('rowheader', { name: '51' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Previous page of leaderboard' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Next page of leaderboard' })).toBeDisabled();
+  });
+
+
+  it('applies the pace query parameter from the URL', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ players: [], active_players: [], total: 0 }),
+    });
+
+    const Wrapper = createWrapper(['/?pace=blitz']);
+    render(<LeaderboardPage />, { wrapper: Wrapper });
+
+    expect(await screen.findByRole('button', { name: 'Blitz' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith('/api/leaderboard?limit=50&page=0&pace=blitz');
+    });
+    expect(screen.getByText('No rated Blitz games yet')).toBeInTheDocument();
+  });
+
+  it('updates the pace tab and URL, and resets pagination when switching pace', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      const params = new URL(url, 'http://localhost').searchParams;
+      const page = params.get('page');
+      return {
+        ok: true,
+        json: async () => ({
+          players: [
+            {
+              id: `player-${params.get('pace') ?? 'all'}-${page}`,
+              display_name: `Player ${params.get('pace') ?? 'all'} ${page}`,
+              rating: 1500,
+              rated_games: 10,
+              wins: 6,
+              losses: 2,
+              draws: 2,
+              provisional: false,
+              last_played_at: null,
+              recent_games: 0,
+            },
+          ],
+          active_players: [],
+          total: 51,
+          page: Number(page),
+          limit: 50,
+        }),
+      };
+    });
+
+    const Wrapper = createWrapper(['/?pace=blitz']);
+    render(<LeaderboardPage />, { wrapper: Wrapper });
+
+    expect(await screen.findByText('Player blitz 0')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next page of leaderboard' }));
+    expect(await screen.findByText('Player blitz 1')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rapid' }));
+
+    expect(await screen.findByText('Player rapid 0')).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/?pace=rapid');
+    expect(screen.getByRole('button', { name: 'Rapid' })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenLastCalledWith('/api/leaderboard?limit=50&page=0&pace=rapid');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+
+    expect(await screen.findByText('Player all 0')).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/');
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenLastCalledWith('/api/leaderboard?limit=50&page=0');
+    });
   });
 });

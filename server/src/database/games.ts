@@ -1,7 +1,8 @@
 import type { Client, InStatement, Row } from '@libsql/client';
 import type { Move, Board, TimeControl, RatingChangeSummary, PieceColor } from '../../../shared/types';
 import { logError } from '../logger';
-import { db, isSqliteBusyError, withDatabaseWriteLock } from './connection';
+import { getTimeControlPace } from '../../../shared/timePace';
+import { db, isSqliteBusyError, INITIAL_USER_RATING, withDatabaseWriteLock } from './connection';
 import { getUserByIdFromExecutor } from './auth';
 import { BOT_PERSONAS } from '../../../shared/botPersonas';
 import type {
@@ -261,6 +262,65 @@ export async function saveCompletedGame(data: {
             data.result === 'white' ? 1 : 0,
             data.result === 'draw' ? 1 : 0,
             ratedPair.blackUserId,
+          ],
+        });
+
+        const pace = getTimeControlPace(data.timeControl.initial, data.timeControl.increment);
+        const [whitePaceResult, blackPaceResult] = await Promise.all([
+          transaction.execute({
+            sql: 'SELECT rating FROM user_pace_ratings WHERE user_id = ? AND pace = ? LIMIT 1',
+            args: [ratedPair.whiteUserId, pace],
+          }),
+          transaction.execute({
+            sql: 'SELECT rating FROM user_pace_ratings WHERE user_id = ? AND pace = ? LIMIT 1',
+            args: [ratedPair.blackUserId, pace],
+          }),
+        ]);
+        const whitePaceBefore = Number(whitePaceResult.rows[0]?.rating ?? INITIAL_USER_RATING);
+        const blackPaceBefore = Number(blackPaceResult.rows[0]?.rating ?? INITIAL_USER_RATING);
+        const paceUpdate = calculateEloUpdate(whitePaceBefore, blackPaceBefore, data.result);
+
+        await transaction.execute({
+          sql: `
+            INSERT INTO user_pace_ratings (user_id, pace, rating, rated_games, wins, losses, draws, updated_at)
+            VALUES (?, ?, ?, 1, ?, ?, ?, unixepoch())
+            ON CONFLICT(user_id, pace) DO UPDATE SET
+              rating = excluded.rating,
+              rated_games = rated_games + 1,
+              wins = wins + excluded.wins,
+              losses = losses + excluded.losses,
+              draws = draws + excluded.draws,
+              updated_at = unixepoch()
+          `,
+          args: [
+            ratedPair.whiteUserId,
+            pace,
+            paceUpdate.whiteAfter,
+            data.result === 'white' ? 1 : 0,
+            data.result === 'black' ? 1 : 0,
+            data.result === 'draw' ? 1 : 0,
+          ],
+        });
+
+        await transaction.execute({
+          sql: `
+            INSERT INTO user_pace_ratings (user_id, pace, rating, rated_games, wins, losses, draws, updated_at)
+            VALUES (?, ?, ?, 1, ?, ?, ?, unixepoch())
+            ON CONFLICT(user_id, pace) DO UPDATE SET
+              rating = excluded.rating,
+              rated_games = rated_games + 1,
+              wins = wins + excluded.wins,
+              losses = losses + excluded.losses,
+              draws = draws + excluded.draws,
+              updated_at = unixepoch()
+          `,
+          args: [
+            ratedPair.blackUserId,
+            pace,
+            paceUpdate.blackAfter,
+            data.result === 'black' ? 1 : 0,
+            data.result === 'white' ? 1 : 0,
+            data.result === 'draw' ? 1 : 0,
           ],
         });
       }

@@ -305,6 +305,19 @@ async function runSchemaMigration() {
       )
     `,
     `
+      CREATE TABLE IF NOT EXISTS user_pace_ratings (
+        user_id TEXT NOT NULL,
+        pace TEXT NOT NULL,
+        rating INTEGER NOT NULL DEFAULT ${INITIAL_USER_RATING},
+        rated_games INTEGER NOT NULL DEFAULT 0,
+        wins INTEGER NOT NULL DEFAULT 0,
+        losses INTEGER NOT NULL DEFAULT 0,
+        draws INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER DEFAULT (unixepoch()),
+        PRIMARY KEY (user_id, pace)
+      )
+    `,
+    `
       CREATE TABLE IF NOT EXISTS accounts (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,
@@ -639,6 +652,7 @@ async function runSchemaMigration() {
     'CREATE INDEX IF NOT EXISTS idx_games_user_games ON games(white_user_id, finished_at DESC)',
     'CREATE INDEX IF NOT EXISTS idx_users_rating ON users(rating DESC)',
     'CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)',
+    'CREATE INDEX IF NOT EXISTS idx_user_pace_ratings_pace ON user_pace_ratings(pace, rating DESC)',
     'CREATE INDEX IF NOT EXISTS idx_accounts_user_id ON accounts(user_id)',
     'CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_provider_account ON accounts(provider_id, account_id)',
     'CREATE INDEX IF NOT EXISTS idx_auth_sessions_user_id ON auth_sessions(user_id)',
