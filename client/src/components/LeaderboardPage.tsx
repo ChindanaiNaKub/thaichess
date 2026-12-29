@@ -92,71 +92,75 @@ export default function LeaderboardPage() {
           </div>
         ) : (
           <div className="rounded-card border border-border bg-surface-alt overflow-hidden">
-            <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[80px_1.5fr_120px_120px_140px_100px] gap-3 px-4 py-3 border-b border-border text-micro sm:text-xs uppercase tracking-eyebrow text-text-dim font-semibold">
-              <span>{t('leaderboard.col_rank')}</span>
-              <span>{t('leaderboard.col_player')}</span>
-              <span className="text-right">{t('leaderboard.col_rating')}</span>
-              <span className="hidden sm:block text-right">{t('leaderboard.col_games')}</span>
-              <span className="hidden sm:block text-right">{t('leaderboard.col_record')}</span>
-              <span className="hidden sm:block text-right">{t('leaderboard.col_winrate')}</span>
-            </div>
+            <table className="w-full table-fixed border-collapse text-sm">
+              <caption className="sr-only">{t('leaderboard.title')}</caption>
+              <thead>
+                <tr className="border-b border-border text-micro sm:text-xs uppercase tracking-eyebrow text-text-dim font-semibold">
+                  <th scope="col" className="w-16 sm:w-[80px] px-4 py-3 text-left">{t('leaderboard.col_rank')}</th>
+                  <th scope="col" className="px-0 pr-3 py-3 text-left">{t('leaderboard.col_player')}</th>
+                  <th scope="col" className="w-20 sm:w-[120px] px-4 py-3 text-right">{t('leaderboard.col_rating')}</th>
+                  <th scope="col" className="hidden sm:table-cell sm:w-[100px] px-4 py-3 text-right">{t('leaderboard.col_games')}</th>
+                  <th scope="col" className="hidden sm:table-cell sm:w-[120px] px-4 py-3 text-right">{t('leaderboard.col_record')}</th>
+                  <th scope="col" className="hidden sm:table-cell sm:w-[100px] px-4 py-3 text-right">{t('leaderboard.col_winrate')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {players.map((player: LeaderboardEntry, index: number) => {
+                  const isCurrentUser = user?.id === player.id;
+                  const podiumClass = index === 0
+                    ? 'bg-[linear-gradient(90deg,rgba(199,162,79,0.18),transparent)]'
+                    : index === 1
+                      ? 'bg-[linear-gradient(90deg,rgba(148,163,184,0.16),transparent)]'
+                      : index === 2
+                        ? 'bg-[linear-gradient(90deg,rgba(180,120,85,0.16),transparent)]'
+                        : '';
 
-            <div className="divide-y divide-surface-hover/70">
-              {players.map((player: LeaderboardEntry, index: number) => {
-                const isCurrentUser = user?.id === player.id;
-                const podiumClass = index === 0
-                  ? 'bg-[linear-gradient(90deg,rgba(199,162,79,0.18),transparent)]'
-                  : index === 1
-                    ? 'bg-[linear-gradient(90deg,rgba(148,163,184,0.16),transparent)]'
-                    : index === 2
-                      ? 'bg-[linear-gradient(90deg,rgba(180,120,85,0.16),transparent)]'
-                      : '';
+                  return (
+                    <tr
+                      key={player.id}
+                      className={`border-b border-surface-hover/70 last:border-0 ${podiumClass} ${isCurrentUser ? 'ring-1 ring-primary/50 ring-inset' : ''}`}
+                    >
+                      <th scope="row" className="px-4 py-4 text-left align-middle font-normal">
+                        <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                          index === 0 ? 'bg-yellow-500/20 text-yellow-300' :
+                            index === 1 ? 'bg-slate-300/15 text-slate-200' :
+                              index === 2 ? 'bg-orange-500/15 text-orange-300' :
+                                'bg-surface text-text-dim'
+                        }`}>
+                          {index + 1}
+                        </span>
+                      </th>
 
-                return (
-                  <div
-                    key={player.id}
-                    className={`grid grid-cols-[auto_1fr_auto] sm:grid-cols-[80px_1.5fr_120px_120px_140px_100px] gap-3 px-4 py-4 items-center ${podiumClass} ${isCurrentUser ? 'ring-1 ring-primary/50 ring-inset' : ''}`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                        index === 0 ? 'bg-yellow-500/20 text-yellow-300' :
-                          index === 1 ? 'bg-slate-300/15 text-slate-200' :
-                            index === 2 ? 'bg-orange-500/15 text-orange-300' :
-                              'bg-surface text-text-dim'
-                      }`}>
-                        {index + 1}
-                      </span>
-                    </div>
+                      <td className="px-0 pr-3 py-4 align-middle">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-semibold text-text-bright truncate min-w-0">{player.display_name}</span>
+                          {isCurrentUser && (
+                            <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-eyebrow bg-primary/15 text-primary-light">
+                              {t('leaderboard.you')}
+                            </span>
+                          )}
+                        </div>
+                        <div className="sm:hidden mt-1 text-xs text-text-dim">
+                          {t('leaderboard.mobile_stats', {
+                            games: player.rated_games,
+                            record: formatRecord(player),
+                            winrate: getWinRate(player),
+                          })}
+                        </div>
+                      </td>
 
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-semibold text-text-bright truncate">{player.display_name}</span>
-                        {isCurrentUser && (
-                          <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-eyebrow bg-primary/15 text-primary-light">
-                            {t('leaderboard.you')}
-                          </span>
-                        )}
-                      </div>
-                      <div className="sm:hidden mt-1 text-xs text-text-dim">
-                        {t('leaderboard.mobile_stats', {
-                          games: player.rated_games,
-                          record: formatRecord(player),
-                          winrate: getWinRate(player),
-                        })}
-                      </div>
-                    </div>
+                      <td className="px-4 py-4 text-right align-middle">
+                        <div className="text-lg font-bold text-text-bright">{player.rating}</div>
+                      </td>
 
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-text-bright">{player.rating}</div>
-                    </div>
-
-                    <div className="hidden sm:block text-right text-text-dim">{player.rated_games}</div>
-                    <div className="hidden sm:block text-right text-text-dim">{formatRecord(player)}</div>
-                    <div className="hidden sm:block text-right text-text-dim">{getWinRate(player)}</div>
-                  </div>
-                );
-              })}
-            </div>
+                      <td className="hidden sm:table-cell px-4 py-4 text-right align-middle text-text-dim">{player.rated_games}</td>
+                      <td className="hidden sm:table-cell px-4 py-4 text-right align-middle text-text-dim">{formatRecord(player)}</td>
+                      <td className="hidden sm:table-cell px-4 py-4 text-right align-middle text-text-dim">{getWinRate(player)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </main>
