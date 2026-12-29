@@ -10,7 +10,7 @@ vi.mock('../components/PieceSVG', () => ({
 }));
 
 describe('BoardImageImportModal', () => {
-  it('opens on the image chooser and closes with Escape', async () => {
+  it('opens on the image chooser and closes when the dialog is cancelled', async () => {
     const onClose = vi.fn();
     render(
       <I18nProvider>
@@ -18,10 +18,10 @@ describe('BoardImageImportModal', () => {
       </I18nProvider>,
     );
 
-    expect(await screen.findByRole('dialog', { name: 'Import position from image' })).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', { name: 'Import position from image' });
     expect(screen.getByLabelText('Choose image')).toBeInTheDocument();
 
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

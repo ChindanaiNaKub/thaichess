@@ -203,13 +203,14 @@ export function recognizeOcrBoard(tileLogits: number[][]): OcrRecognitionResult 
   const uncertain = probabilities.map(prob => Math.max(...prob) < OCR_LOW_CONFIDENCE);
 
   const repairOverflow = (color: PieceColor, violation: (counts: Record<PieceType, number>) => boolean, types: PieceType[]) => {
+    const typeSet = new Set(types);
     for (let guard = 0; guard < 64; guard += 1) {
       const counts = countByType(classes, color);
       if (!violation(counts)) return;
       let target = -1;
       let lowestConfidence = Infinity;
       classes.forEach((cls, index) => {
-        if (!cls || cls.color !== color || !types.includes(cls.type)) return;
+        if (!cls || cls.color !== color || !typeSet.has(cls.type)) return;
         const confidence = probabilities[index][getOcrClassIndex(cls)];
         if (confidence < lowestConfidence) {
           lowestConfidence = confidence;

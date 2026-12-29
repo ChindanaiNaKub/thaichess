@@ -41,8 +41,7 @@ async function getSession(): Promise<OrtSession> {
 
 /** Runs the 15-class square classifier on the [64, 3, 48, 48] tile batch and returns raw logits per square. */
 export async function classifyOcrTiles(tiles: Float32Array): Promise<number[][]> {
-  const ort = await loadOrt();
-  const session = await getSession();
+  const [ort, session] = await Promise.all([loadOrt(), getSession()]);
   const input = new ort.Tensor('float32', tiles, [64, 3, OCR_TILE_SIZE, OCR_TILE_SIZE]);
   const output = await session.run({ input });
   const logits = output.logits?.data;
