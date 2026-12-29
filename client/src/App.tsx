@@ -6,7 +6,25 @@ import SiteBackdrop from './components/SiteBackdrop';
 import HomePage from './components/HomePage';
 import { useTranslation } from './lib/i18n';
 import { logClientPerfEvent } from './lib/perfDebug';
-import { loadBotGameRoute, loadLocalGameRoute, loadQuickPlayRoute } from './lib/routePrefetch';
+import {
+  loadAboutRoute,
+  loadAccountRoute,
+  loadAnalysisRoute,
+  loadBotGameRoute,
+  loadCoordinateTrainingRoute,
+  loadDailyPuzzleRoute,
+  loadGameDatabaseRoute,
+  loadGamesRoute,
+  loadLessonCourseRoute,
+  loadLiveGamesRoute,
+  loadLocalGameRoute,
+  loadLoginRoute,
+  loadOpeningExplorerRoute,
+  loadPuzzleListRoute,
+  loadPuzzleStreakRoute,
+  loadQuickPlayRoute,
+  loadStudyListRoute,
+} from './lib/routePrefetch';
 import { puzzleRoute, routes } from './lib/routes';
 import { SeoHeadManager } from './lib/seo';
 import { pickRandomPuzzleId } from './lib/randomPuzzles';
@@ -14,38 +32,38 @@ import { pickRandomPuzzleId } from './lib/randomPuzzles';
 // Lazy load route components for code splitting
 const GamePage = lazy(() => import('./components/GamePage'));
 const SpectatorPage = lazy(() => import('./components/SpectatorPage'));
-const LiveGamesPage = lazy(() => import('./components/LiveGamesPage'));
+const LiveGamesPage = lazy(loadLiveGamesRoute);
 const LocalGame = lazy(loadLocalGameRoute);
 const QuickPlay = lazy(loadQuickPlayRoute);
 const BotGame = lazy(loadBotGameRoute);
-const PuzzleStreakPage = lazy(() => import('./routes/PuzzleStreakRoute'));
-const CoordinateTrainingPage = lazy(() => import('./routes/CoordinateTrainingRoute'));
-const DailyPuzzlePage = lazy(() => import('./routes/DailyPuzzleRoute'));
-const PuzzleListPage = lazy(() => import('./routes/PuzzleLessonsRoute'));
-const LessonCoursePage = lazy(() => import('./routes/LessonCourseRoute'));
+const PuzzleStreakPage = lazy(loadPuzzleStreakRoute);
+const CoordinateTrainingPage = lazy(loadCoordinateTrainingRoute);
+const DailyPuzzlePage = lazy(loadDailyPuzzleRoute);
+const PuzzleListPage = lazy(loadPuzzleListRoute);
+const LessonCoursePage = lazy(loadLessonCourseRoute);
 const LessonPlayerPage = lazy(() => import('./routes/LessonPlayerRoute'));
 const PuzzlePlayer = lazy(() => import('./routes/PuzzlePlayerRoute'));
-const AboutPage = lazy(() => import('./components/AboutPage'));
-const GamesPage = lazy(() => import('./components/GamesPage'));
+const AboutPage = lazy(loadAboutRoute);
+const GamesPage = lazy(loadGamesRoute);
 const LeaderboardPage = lazy(() => import('./components/LeaderboardPage'));
 const PlayerProfilePage = lazy(() => import('./components/PlayerProfilePage'));
 const GuidePage = lazy(() => import('./components/GuidePage'));
 const ChessToMakrukGuidePage = lazy(() => import('./components/ChessToMakrukGuidePage'));
 const MakrukStrategyGuidePage = lazy(() => import('./components/MakrukStrategyGuidePage'));
 const KramnikMakrukPage = lazy(() => import('./components/KramnikMakrukPage'));
-const AnalysisPage = lazy(() => import('./components/AnalysisPage'));
+const AnalysisPage = lazy(loadAnalysisRoute);
 const FeedbackMessagesPage = lazy(() => import('./components/FeedbackMessagesPage'));
 const FairPlayCasesPage = lazy(() => import('./components/FairPlayCasesPage'));
-const LoginPage = lazy(() => import('./components/LoginPage'));
-const AccountPage = lazy(() => import('./routes/AccountRoute'));
+const LoginPage = lazy(loadLoginRoute);
+const AccountPage = lazy(loadAccountRoute);
 const TwoFactorRoute = lazy(() => import('./routes/TwoFactorRoute'));
 const AppearanceSettingsPage = lazy(() => import('./components/AppearanceSettingsPage'));
 const PrivacyPage = lazy(() => import('./routes/PrivacyRoute'));
 const TermsPage = lazy(() => import('./routes/TermsRoute'));
 const DonatePage = lazy(() => import('./routes/DonateRoute'));
-const GameDatabasePage = lazy(() => import('./routes/GameDatabaseRoute'));
-const OpeningExplorerPage = lazy(() => import('./routes/OpeningExplorerRoute'));
-const StudyListPage = lazy(() => import('./components/StudyListPage'));
+const GameDatabasePage = lazy(loadGameDatabaseRoute);
+const OpeningExplorerPage = lazy(loadOpeningExplorerRoute);
+const StudyListPage = lazy(loadStudyListRoute);
 const StudyViewerPage = lazy(() => import('./components/StudyViewerPage'));
 const StudyEditorPage = lazy(() => import('./components/StudyEditorPage'));
 const StudyPracticePage = lazy(() => import('./components/StudyPracticePage'));

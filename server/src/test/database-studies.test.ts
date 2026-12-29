@@ -236,6 +236,54 @@ describe('database studies', () => {
     expect(seoEntries.map((entry) => entry.id)).toEqual([publicStudy.id]);
   });
 
+  it('builds batched public study summaries with chapter and member previews', async () => {
+    const database = await setup();
+    const first = await database.createStudy({
+      ownerUserId: 'user-1',
+      name: 'Batch One',
+      description: '',
+      visibility: 'public',
+      topics: [],
+      initialChapter: initialChapter(),
+    });
+    await database.createStudyChapter(first.id, { ...initialChapter(), title: 'Chapter 2' });
+    await database.createStudyChapter(first.id, { ...initialChapter(), title: 'Chapter 3' });
+    await database.createStudyChapter(first.id, { ...initialChapter(), title: 'Chapter 4' });
+    await database.addStudyMember(first.id, 'user-2', 'contributor');
+    await database.addStudyMember(first.id, 'user-3', 'reader');
+
+    const second = await database.createStudy({
+      ownerUserId: 'user-2',
+      name: 'Batch Two',
+      description: '',
+      visibility: 'public',
+      topics: [],
+      initialChapter: { ...initialChapter(), title: 'Only Chapter' },
+    });
+
+    const listed = await database.listPublicStudies({ limit: 12 });
+    expect(listed.items).toHaveLength(2);
+
+    const firstSummary = listed.items.find((study) => study.id === first.id);
+    expect(firstSummary?.chapterCount).toBe(4);
+    expect(firstSummary?.previewChapters).toEqual(['Chapter 1', 'Chapter 2', 'Chapter 3']);
+    expect(firstSummary?.memberPreview[0]).toBeTruthy();
+    expect(firstSummary?.memberPreview).toHaveLength(3);
+
+    const secondSummary = listed.items.find((study) => study.id === second.id);
+    expect(secondSummary?.chapterCount).toBe(1);
+    expect(secondSummary?.previewChapters).toEqual(['Only Chapter']);
+    expect(secondSummary?.memberPreview).toHaveLength(1);
+
+    const single = await database.getStudyById(first.id);
+    expect(single?.previewChapters).toEqual(['Chapter 1', 'Chapter 2', 'Chapter 3']);
+    expect(single?.chapterCount).toBe(4);
+
+    const empty = await database.listPublicStudies({ query: 'no-such-study-name' });
+    expect(empty.items).toEqual([]);
+    expect(empty.total).toBe(0);
+  });
+
   it('cascades study deletion to chapters, members, and likes', async () => {
     const database = await setup();
     const created = await database.createStudy({
