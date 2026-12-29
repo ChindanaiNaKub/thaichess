@@ -10,7 +10,7 @@ import { AccountSecondaryAction } from './AccountSecondaryAction';
 import { DeleteAccountSection } from './DeleteAccountSection';
 import { usePuzzleProgressSummary } from '../lib/puzzleProgress';
 import { puzzleRoute, routes } from '../lib/routes';
-import { getPublicPuzzleTitle } from './PuzzleShared';
+import { getLocalizedPuzzleTitle, translatePuzzleContent } from './PuzzleShared';
 
 const puzzleActivityDateFormatters = {
   th: new Intl.DateTimeFormat('th-TH', { month: 'short', day: 'numeric' }),
@@ -506,10 +506,10 @@ function useAccountPageScreen() {
               {continuePuzzle ? (
                 <>
                   <div className="mt-2 text-xl font-bold leading-tight text-text-bright">
-                    #{continuePuzzle.id} · {getPublicPuzzleTitle(continuePuzzle.title)}
+                    #{continuePuzzle.id} · {getLocalizedPuzzleTitle(continuePuzzle, t)}
                   </div>
                   <p className="mt-2 text-sm leading-6 text-text">
-                    {continuePuzzle.description}
+                    {translatePuzzleContent(continuePuzzle.description, t)}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <span className="rounded-full border border-surface-hover/70 bg-surface/75 px-3 py-1 text-xs text-text-dim">
@@ -561,7 +561,7 @@ function useAccountPageScreen() {
                   {puzzleProgress.lastPlayed ? (
                     <>
                       <div className="mt-2 font-semibold text-text-bright">
-                        #{puzzleProgress.lastPlayed.puzzle.id} · {getPublicPuzzleTitle(puzzleProgress.lastPlayed.puzzle.title)}
+                        #{puzzleProgress.lastPlayed.puzzle.id} · {getLocalizedPuzzleTitle(puzzleProgress.lastPlayed.puzzle, t)}
                       </div>
                       <p className="mt-1 text-sm text-text-dim">
                         {t('account.puzzle_last_played_meta', {
@@ -589,7 +589,7 @@ function useAccountPageScreen() {
                           className="w-full rounded-xl border border-surface-hover/60 bg-surface/65 px-4 py-3 text-left transition-colors hover:bg-surface-hover/60"
                         >
                           <div className="font-medium text-text-bright">
-                            #{entry.puzzle.id} · {getPublicPuzzleTitle(entry.puzzle.title)}
+                            #{entry.puzzle.id} · {getLocalizedPuzzleTitle(entry.puzzle, t)}
                           </div>
                           <div className="mt-1 flex flex-wrap gap-2 text-xs text-text-dim">
                             <span>{t(`theme.${entry.puzzle.theme}`)}</span>

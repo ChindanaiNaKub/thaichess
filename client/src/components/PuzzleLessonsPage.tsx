@@ -6,8 +6,9 @@ import { puzzleRoute, routes } from '../lib/routes';
 import Header from './Header';
 import {
   PUZZLE_FILTERS,
-  getPublicPuzzleTitle,
+  getLocalizedPuzzleTitle,
   puzzlesForFilter,
+  translatePuzzleContent,
   type PuzzleListFilter,
 } from './PuzzleShared';
 
@@ -119,10 +120,10 @@ function usePuzzleLessonsPageScreen() {
         {recommendedPuzzle && (
           <section className="ui-card mt-8 p-5 sm:p-6">
             <h2 className="text-xl font-bold tracking-tight text-text-bright">
-              #{recommendedPuzzle.id} · {getPublicPuzzleTitle(recommendedPuzzle.title)}
+              #{recommendedPuzzle.id} · {getLocalizedPuzzleTitle(recommendedPuzzle, t)}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-text-dim">
-              {recommendedPuzzle.description}
+              {translatePuzzleContent(recommendedPuzzle.description, t)}
             </p>
             <p className="mt-3 text-sm text-text-dim">
               {t(`puzzle.${recommendedPuzzle.difficulty}`)}
@@ -215,14 +216,14 @@ function usePuzzleLessonsPageScreen() {
                     >
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-text-bright">
-                          #{puzzle.id} · {getPublicPuzzleTitle(puzzle.title)}
+                          #{puzzle.id} · {getLocalizedPuzzleTitle(puzzle, t)}
                           {isRecommended && (
                             <span className="ml-2 text-sm font-medium text-accent">
                               {t('puzzle.start_here')}
                             </span>
                           )}
                         </p>
-                        <p className="mt-1 text-sm text-text-dim">{puzzle.description}</p>
+                        <p className="mt-1 text-sm text-text-dim">{translatePuzzleContent(puzzle.description, t)}</p>
                         <p className="mt-1 text-xs text-text-dim">
                           {t(`puzzle.${puzzle.difficulty}`)}
                           {' · '}

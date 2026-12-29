@@ -95,12 +95,21 @@ function movesMatch(
     left.to.col === right.to.col;
 }
 
-export function getPuzzleFailureDetail(puzzle: Puzzle, attemptedMove: Pick<Move, 'from' | 'to'> | null): string {
+type Translate = (key: string, vars?: Record<string, string | number>) => string;
+
+export function getPuzzleFailureDetail(
+  puzzle: Puzzle,
+  attemptedMove: Pick<Move, 'from' | 'to'> | null,
+  t?: Translate,
+): string {
+  const wrongMoveExplanation = t ? translatePuzzleContent(puzzle.wrongMoveExplanation, t) : puzzle.wrongMoveExplanation;
+
   if (movesMatch(attemptedMove, puzzle.commonWrongMove)) {
-    return puzzle.wrongMoveExplanation;
+    return wrongMoveExplanation;
   }
 
-  return `${puzzle.wrongMoveExplanation} ${puzzle.takeaway}`;
+  const takeaway = t ? translatePuzzleContent(puzzle.takeaway, t) : puzzle.takeaway;
+  return `${wrongMoveExplanation} ${takeaway}`;
 }
 
 export const PUZZLE_FILTERS: PuzzleListFilter[] = ['all', 'beginner', 'intermediate', 'advanced'];
@@ -110,6 +119,13 @@ export function getPublicPuzzleTitle(title: string): string {
     .replace(/\s*\([0-9a-f]{8}\s*@\s*ply\s*\d+\)$/i, '')
     .replace(/^Real-Game\s+/i, '')
     .trim();
+}
+
+export function getLocalizedPuzzleTitle(
+  puzzle: Pick<Puzzle, 'title'>,
+  t: Translate,
+): string {
+  return translatePuzzleContent(getPublicPuzzleTitle(puzzle.title), t);
 }
 
 export function translatePuzzleContent(
