@@ -8,6 +8,7 @@ import { logWarn } from '../logger';
 import { getStudyDetails } from '../database';
 import type { SeoStudyData } from '../../../shared/seo';
 import { getSiteUrl } from './siteUrl';
+import { SPA_HTML_CACHE_CONTROL } from '../spaHtmlCache';
 
 export interface SpaRouterDeps {
   clientDist: string;
@@ -62,14 +63,14 @@ export function createSpaRouter(deps: SpaRouterDeps): Router {
       }
       const html = renderSeoHtml(template, req.path, getSiteUrl(req), study);
       res.status(isKnownRoute ? 200 : 404);
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Cache-Control', SPA_HTML_CACHE_CONTROL);
       res.type('html').send(html);
     } catch (error) {
       logWarn('spa_fallback_template_read_failed', {
         path: indexPath,
         error: error instanceof Error ? error.message : String(error),
       });
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Cache-Control', SPA_HTML_CACHE_CONTROL);
       res.sendFile(indexPath);
     }
   });

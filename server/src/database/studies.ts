@@ -308,11 +308,6 @@ export async function listPublicStudies(params: ListStudiesParams = {}): Promise
   }
 
   const whereSql = where.join(' AND ');
-  const countResult = await db.execute({
-    sql: `SELECT COUNT(*) AS total FROM studies s LEFT JOIN users u ON u.id = s.owner_user_id WHERE ${whereSql}`,
-    args,
-  });
-
   const orderArgs: Array<string | number> = [];
   let orderSql = 's.updated_at DESC';
   if (params.hot) {
@@ -321,10 +316,16 @@ export async function listPublicStudies(params: ListStudiesParams = {}): Promise
     orderArgs.push(cutoff);
   }
 
-  const rowsResult = await db.execute({
-    sql: `${STUDY_SELECT} WHERE ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
-    args: [...args, ...orderArgs, limit, offset],
-  });
+  const [countResult, rowsResult] = await Promise.all([
+    db.execute({
+      sql: `SELECT COUNT(*) AS total FROM studies s LEFT JOIN users u ON u.id = s.owner_user_id WHERE ${whereSql}`,
+      args,
+    }),
+    db.execute({
+      sql: `${STUDY_SELECT} WHERE ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
+      args: [...args, ...orderArgs, limit, offset],
+    }),
+  ]);
 
   const items = await buildSummaries(rowsResult.rows.map((row) => rowToStudyRow(row)));
   return { items, total: Number(countResult.rows[0]?.total ?? 0) };

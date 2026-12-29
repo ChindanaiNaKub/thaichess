@@ -1,4 +1,8 @@
-import { ProfilesAvatar } from '@winkfold/avatars/profiles';
+import { lazy, Suspense } from 'react';
+
+const ProfilesAvatar = lazy(() =>
+  import('@winkfold/avatars/profiles').then((mod) => ({ default: mod.ProfilesAvatar })),
+);
 
 interface PlayerAvatarProps {
   seed: string;
@@ -13,14 +17,16 @@ export default function PlayerAvatar({ seed, size = 44, className = '' }: Player
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
-      <ProfilesAvatar
-        name={seed}
-        size={size}
-        shape="squircle"
-        colors="vivid"
-        motion="hover"
-        className="h-full w-full"
-      />
+      <Suspense fallback={null}>
+        <ProfilesAvatar
+          name={seed}
+          size={size}
+          shape="squircle"
+          colors="vivid"
+          motion="hover"
+          className="h-full w-full"
+        />
+      </Suspense>
     </span>
   );
 }

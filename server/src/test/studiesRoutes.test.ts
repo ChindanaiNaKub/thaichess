@@ -2,6 +2,7 @@ import express from 'express';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createStudiesRouter } from '../routes/studies';
 import { getInitialStudyPosition } from '../../../shared/study';
+import { invalidatePublicStudiesCache } from '../publicStudiesCache';
 
 const databaseMocks = vi.hoisted(() => ({
   getStudyById: vi.fn(),
@@ -90,6 +91,7 @@ describe('studies routes', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    invalidatePublicStudiesCache();
     authMocks.getAuthenticatedUser.mockResolvedValue(null);
     databaseMocks.listPublicStudies.mockResolvedValue({ items: [], total: 0 });
     databaseMocks.listStudiesForMember.mockResolvedValue({ items: [], total: 0 });
@@ -134,6 +136,24 @@ describe('studies routes', () => {
       query: 'opening',
       hot: true,
     }));
+    expect(response.headers.get('cache-control')).toBe('public, max-age=15, stale-while-revalidate=60');
+
+    const cached = await fetch(`${baseUrl}/api/studies?q=opening&hot=1`);
+    expect(cached.status).toBe(200);
+    expect(databaseMocks.listPublicStudies).toHaveBeenCalledTimes(1);
+
+    authMocks.getAuthenticatedUser.mockResolvedValue(AUTH_USER);
+    databaseMocks.getStudyDetails.mockResolvedValue(details({ callerRole: 'owner' }));
+    databaseMocks.getStudyMemberRole.mockResolvedValue('owner');
+    databaseMocks.likeStudy.mockResolvedValue({ liked: true, likesCount: 1 });
+    const likeResponse = await fetch(`${baseUrl}/api/studies/study-1/like`, { method: 'POST' });
+    expect(likeResponse.status).toBe(200);
+
+    const afterLike = await fetch(`${baseUrl}/api/studies?q=opening&hot=1`);
+    expect(afterLike.status).toBe(200);
+    expect(databaseMocks.listPublicStudies).toHaveBeenCalledTimes(2);
+
+    authMocks.getAuthenticatedUser.mockResolvedValue(null);
 
     const invalid = await fetch(`${baseUrl}/api/studies?q=a`);
     expect(invalid.status).toBe(400);

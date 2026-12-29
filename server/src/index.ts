@@ -45,6 +45,7 @@ import { createSpaRouter } from './routes/spa';
 import { createStudiesRouter } from './routes/studies';
 import { startStreakReminderJob } from './streakReminderJob';
 import { findWorkspaceRoot } from './workspaceRoot';
+import { SPA_HTML_CACHE_CONTROL } from './spaHtmlCache';
 
 const app = express();
 app.disable('x-powered-by');
@@ -224,7 +225,7 @@ app.use(express.static(clientDist, {
   index: false,
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('index.html')) {
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Cache-Control', SPA_HTML_CACHE_CONTROL);
       return;
     }
 
