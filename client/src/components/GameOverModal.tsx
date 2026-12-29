@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { PieceColor, RatingChangeSummary } from '@shared/types';
 import { useTranslation } from '../lib/i18n';
 import { GameOverOutcomeMark } from './GameOverOutcomeMark';
@@ -73,6 +73,20 @@ export default function GameOverModal({
 
   const outcome = resolveGameOverOutcome(winner, playerColor);
 
+  useEffect(() => {
+    if (!onClose) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center ui-scrim p-4 animate-fadeIn"
@@ -80,6 +94,9 @@ export default function GameOverModal({
       data-testid="game-over-modal-scrim"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="game-over-modal-title"
         className="relative w-full max-w-sm ui-card rounded-panel p-6 sm:p-8 animate-slideUp shadow-overlay"
         onClick={e => e.stopPropagation()}
         data-testid="game-over-modal"
@@ -98,7 +115,7 @@ export default function GameOverModal({
           <div className="mb-4">
             <GameOverOutcomeMark outcome={outcome} />
           </div>
-          <h2 className={`flex items-center justify-center gap-2 font-display text-2xl font-bold tracking-tight mb-1 ${
+          <h2 id="game-over-modal-title" className={`flex items-center justify-center gap-2 font-display text-2xl font-bold tracking-tight mb-1 ${
             celebratory ? 'text-gold' : 'text-danger'
           }`}>
             {celebratory && <JellySparkles size={22} className="jelly-bounce" />}
