@@ -22,7 +22,7 @@ import {
   getCompactPuzzleIdentityBadges,
   getFeedbackClasses,
   getPuzzleFailureDetail,
-  getPublicPuzzleTitle,
+  getLocalizedPuzzleTitle,
   getPuzzleOriginLabel,
   getPuzzleSourceLabel,
   translatePuzzleContent,
@@ -207,7 +207,7 @@ function usePuzzleStreakPageScreen() {
     setFeedback({
       tone: 'failed',
       title: t('puzzle.wrong'),
-      detail: getPuzzleFailureDetail(currentPuzzle, attemptedMove),
+      detail: getPuzzleFailureDetail(currentPuzzle, attemptedMove, t),
     });
     void recordPuzzleFailed(currentPuzzle.id);
   }, [adaptiveDifficultyScore, clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed, streak, t]);
@@ -227,7 +227,7 @@ function usePuzzleStreakPageScreen() {
     setFeedback({
       tone: 'failed',
       title: t('puzzle.wrong'),
-      detail: getPuzzleFailureDetail(currentPuzzle, attemptedMove),
+      detail: getPuzzleFailureDetail(currentPuzzle, attemptedMove, t),
     });
     void recordPuzzleFailed(currentPuzzle.id);
   }, [clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed, t]);
@@ -477,16 +477,16 @@ function usePuzzleStreakPageScreen() {
       ? t('puzzle.streak_milestone_improving')
       : null;
   const streakPulseIcon = milestoneTone === 'harder' ? '🔥' : milestoneTone === 'improving' ? '⚡' : null;
-  const streakTitle = currentPuzzle ? getPublicPuzzleTitle(currentPuzzle.title) : feedback.title;
+  const streakTitle = currentPuzzle ? getLocalizedPuzzleTitle(currentPuzzle, t) : feedback.title;
   const streakIdentityBadges = currentPuzzle ? getCompactPuzzleIdentityBadges(currentPuzzle, t) : [];
-  const streakTask = currentPuzzle?.objective ?? t('puzzle.find_best', { color: currentTurnLabel });
+  const streakTask = currentPuzzle ? translatePuzzleContent(currentPuzzle.objective, t) : t('puzzle.find_best', { color: currentTurnLabel });
   const activeHint = revealedHints[revealedHints.length - 1]?.text ?? null;
   const streakMessage = feedback.tone === 'failed'
     ? feedback.detail
     : activeHint ?? streakTask;
   const streakSubMessage = feedback.tone === 'failed'
     ? streakTask
-    : currentPuzzle?.whyPositionMatters ?? null;
+    : currentPuzzle ? translatePuzzleContent(currentPuzzle.whyPositionMatters, t) : null;
   return (
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
       <Header

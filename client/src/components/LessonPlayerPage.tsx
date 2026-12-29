@@ -23,7 +23,7 @@ import {
   formatMoveLabel,
   shouldLogLessonDebug,
 } from '../lib/lessonSharedUtils';
-import { getPublicPuzzleTitle } from './PuzzleShared';
+import { getLocalizedPuzzleTitle, translatePuzzleContent } from './PuzzleShared';
 
 function StructuredLessonPlayer() {
   return useStructuredLessonPlayerScreen();
@@ -438,9 +438,9 @@ function useStructuredLessonPlayerScreen() {
                             className="flex w-full flex-col gap-1 py-3 text-left transition-colors hover:bg-surface-hover/40"
                           >
                             <span className="font-medium text-text-bright">
-                              #{puzzle.id} · {getPublicPuzzleTitle(puzzle.title)}
+                              #{puzzle.id} · {getLocalizedPuzzleTitle(puzzle, t)}
                             </span>
-                            <span className="text-sm text-text-dim">{puzzle.description}</span>
+                            <span className="text-sm text-text-dim">{translatePuzzleContent(puzzle.description, t)}</span>
                             <span className="text-xs text-text-dim">{t(`puzzle.${puzzle.difficulty}`)}</span>
                           </button>
                         </li>

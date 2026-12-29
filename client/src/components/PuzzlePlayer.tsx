@@ -23,7 +23,7 @@ import {
   getLastMove,
   getPuzzleFailureDetail,
   getPuzzleIdentityBadges,
-  getPublicPuzzleTitle,
+  getLocalizedPuzzleTitle,
   getPuzzleOriginLabel,
   getPuzzleSourceLabel,
   getVerificationLabel,
@@ -134,9 +134,9 @@ function usePuzzlePlayerScreen() {
 
     resolvedPuzzleIdRef.current = puzzleId;
     void recordPuzzleFailed(puzzleId);
-    setFailureDetail(getPuzzleFailureDetail(puzzle, attemptedMove));
+    setFailureDetail(getPuzzleFailureDetail(puzzle, attemptedMove, t));
     setStatus('failed');
-  }, [puzzle, puzzleId, recordPuzzleFailed]);
+  }, [puzzle, puzzleId, recordPuzzleFailed, t]);
 
   const queueOpponentReply = useCallback((stateAfterPlayerMove: GameState) => {
     if (!puzzle) return;
@@ -582,7 +582,7 @@ function usePuzzlePlayerScreen() {
           >
             <div className="ui-card p-5">
               <h3 className="text-xl font-bold tracking-tight text-text-bright">
-                {translatePuzzleContent(getPublicPuzzleTitle(puzzle.title), t)}
+                {getLocalizedPuzzleTitle(puzzle, t)}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-text-dim">
                 {translatePuzzleContent(puzzle.description, t)}
@@ -735,7 +735,7 @@ function usePuzzlePlayerScreen() {
                   <p className="text-sm font-semibold text-text">{t('puzzle.takeaway_label')}</p>
                   <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.takeaway, t)}</p>
                   <p className="text-sm font-semibold text-text">{t('puzzle.source_evidence_label')}</p>
-                  <p className="text-sm text-text-dim">{puzzle.ruleImpact}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.ruleImpact, t)}</p>
                   <p className="text-sm text-text-dim">
                     {t('puzzle.activity_status_label')}: {activityStatusLabel}
                     {progressRecord && (
@@ -774,7 +774,7 @@ function usePuzzlePlayerScreen() {
                           className="w-full rounded-xl border border-surface-hover bg-surface px-3 py-2 text-left transition-colors hover:bg-surface-hover"
                         >
                           <div className="text-sm font-medium text-text-bright">
-                            #{relatedPuzzle.id} · {getPublicPuzzleTitle(relatedPuzzle.title)}
+                            #{relatedPuzzle.id} · {getLocalizedPuzzleTitle(relatedPuzzle, t)}
                           </div>
                           <div className="mt-1 flex items-center gap-2 text-xs text-text-dim">
                             <span className={getDifficultyTextClasses(relatedPuzzle.difficulty)}>{t(`puzzle.${relatedPuzzle.difficulty}`)}</span>
