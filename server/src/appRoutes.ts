@@ -26,6 +26,7 @@ const STATIC_APP_PATHS = new Set([
   '/how-to-play-makruk',
   '/chess-to-makruk',
   '/makruk-strategy',
+  '/kramnik-plays-makruk',
   '/play-makruk-online',
   '/feedback',
   '/fair-play',

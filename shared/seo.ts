@@ -16,7 +16,7 @@ export const DEFAULT_SEO_IMAGE_PATH = '/og-felt-table.jpg';
  * Static lastmod for sitemap entries. Bump when indexable content changes;
  * a per-request "today" date tells Google nothing about real content changes.
  */
-export const SEO_SITEMAP_LASTMOD = '2026-12-27';
+export const SEO_SITEMAP_LASTMOD = '2026-12-29';
 
 export interface SeoStudyData {
   id: string;
@@ -643,6 +643,63 @@ export function getPublicSeoRoute(
     };
   }
 
+  if (cleanPath === '/kramnik-plays-makruk') {
+    return {
+      title: 'Kramnik Plays Makruk Thai | World Champion’s First Makruk Game | ThaiChess',
+      description:
+        'World Chess Champion Vladimir Kramnik played Makruk for the first time in 2004. Replay his annotated game against René Gralla and the “Great Blockade”, with ThaiChess commentary.',
+      path: '/kramnik-plays-makruk',
+      lang: 'en',
+      keywords: [...defaultKeywords, 'Kramnik Makruk', 'Kramnik plays Makruk', 'Makruk classic games', 'Thai chess annotated games', 'หมากรุกไทย ครามนิก'],
+      type: 'article',
+      image: defaultImage,
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: 'Kramnik plays Makruk: the world champion’s first Makruk game',
+          about: ['Makruk', 'Thai chess', 'Kramnik', 'หมากรุกไทย'],
+          url: `${baseUrl}/kramnik-plays-makruk`,
+          description: 'Annotated Makruk games from Vladimir Kramnik’s first encounter with Thai chess in 2004.',
+          inLanguage: ['en', 'th'],
+          image: defaultImage,
+        },
+        buildFaqSchema([
+          {
+            question: 'Did Kramnik play Makruk?',
+            answer: 'Yes. In May 2004, World Chess Champion Vladimir Kramnik played Makruk for the first time in Bonn against Dr. René Gralla, learned the rules quickly, and won.',
+          },
+          {
+            question: 'What is the Great Blockade in Makruk?',
+            answer: 'It is a Makruk game where one side is left with almost every piece still on the board yet has no useful move, illustrating the strategic, endgame-like character of the game.',
+          },
+        ]),
+      ],
+      snapshot: {
+        heading: { text: 'Kramnik plays Makruk' },
+        paragraphs: [
+          {
+            text: 'In May 2004, World Chess Champion Vladimir Kramnik played Makruk for the first time at the Federal Hall of Arts in Bonn against Dr. René Gralla.',
+          },
+          {
+            text: 'Replay the annotated Kramnik–Gralla game and “The Great Blockade” with move-by-move commentary on ThaiChess.',
+          },
+        ],
+        bullets: [
+          { text: 'Kramnik–Gralla, Bonn 2004' },
+          { text: 'The Great Blockade, Mendel–Gralla, Hamburg 2004' },
+          { text: 'No castling, no two-square pawn move; the met moves one step diagonally.' },
+          { text: 'Pawns promote to met on rank 6.' },
+        ],
+        links: [
+          { href: '/studies', label: 'Public studies', lang: 'en' },
+          { href: '/makruk-strategy', label: 'Makruk strategy guide', lang: 'en' },
+          { href: '/chess-to-makruk', label: 'Chess to Makruk', lang: 'en' },
+        ],
+      },
+    };
+  }
+
   if (cleanPath === '/makruk-strategy') {
     return {
       title: 'กลยุทธ์หมากรุกไทย | เปิดเกม กลางเกม ท้ายเกม | Makruk Strategy Guide',
@@ -1184,6 +1241,7 @@ export function getIndexablePaths(puzzles?: SeoPuzzleSource): string[] {
     '/how-to-play-makruk',
     '/play-makruk-online',
     '/makruk-strategy',
+    '/kramnik-plays-makruk',
     '/lessons',
     '/puzzles',
     '/quick-play',

@@ -30,6 +30,7 @@ describe('shared SEO routes', () => {
       routes.howToPlayMakruk,
       routes.playMakrukOnline,
       routes.makrukStrategy,
+      routes.kramnikMakruk,
       routes.lessons,
       routes.puzzles,
       routes.quickPlay,
