@@ -5,9 +5,17 @@ import { usePuzzleProgress, usePuzzleProgressSummary } from '../lib/puzzleProgre
 import { puzzleRoute, routes } from '../lib/routes';
 import Header from './Header';
 import {
+  filterPuzzlesByStrategy,
+  getPuzzleStrategyId,
+  getPuzzleStrategySummaries,
+  type PuzzleStrategyId,
+} from '../lib/puzzleStrategies';
+import {
   PUZZLE_FILTERS,
   getPublicPuzzleTitle,
+  getPuzzleGoalSummary,
   puzzlesForFilter,
+  translatePuzzleContent,
   type PuzzleListFilter,
 } from './PuzzleShared';
 
@@ -20,10 +28,12 @@ function usePuzzleLessonsPageScreen() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<PuzzleListFilter>('all');
   const [themeFilter, setThemeFilter] = useState<string>('all');
+  const [strategyFilter, setStrategyFilter] = useState<PuzzleStrategyId | 'all'>('all');
   const { completedPuzzleSet } = usePuzzleProgress();
   const puzzleSummary = usePuzzleProgressSummary();
 
-  const difficultyFilteredPuzzles = puzzlesForFilter(filter);
+  const strategySummaries = getPuzzleStrategySummaries(completedPuzzleSet);
+  const difficultyFilteredPuzzles = filterPuzzlesByStrategy(puzzlesForFilter(filter), strategyFilter);
   const availableThemes = Array.from(
     difficultyFilteredPuzzles.reduce((themes, puzzle) => {
       themes.set(puzzle.theme, (themes.get(puzzle.theme) ?? 0) + 1);
@@ -123,15 +133,65 @@ function usePuzzleLessonsPageScreen() {
           </p>
         </header>
 
+        {strategySummaries.length > 0 && (
+          <section className="mt-8" aria-label={t('puzzle.strategy_title')}>
+            <h2 className="text-xl font-bold tracking-tight text-text-bright">
+              {t('puzzle.strategy_title')}
+            </h2>
+            <p className="mt-2 text-sm text-text-dim">{t('puzzle.strategy_desc')}</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {strategySummaries.map((summary) => {
+                const active = strategyFilter === summary.id;
+                const percent = summary.count > 0 ? Math.round((summary.solved / summary.count) * 100) : 0;
+
+                return (
+                  <button
+                    key={summary.id}
+                    type="button"
+                    onClick={() => setStrategyFilter(active ? 'all' : summary.id)}
+                    aria-pressed={active}
+                    className={`rounded-2xl border p-4 text-left transition-colors ${
+                      active
+                        ? 'border-accent/50 bg-accent/12'
+                        : 'border-surface-hover bg-surface-alt/70 hover:border-accent/30 hover:bg-surface-hover/40'
+                    }`}
+                  >
+                    <span className="block text-sm font-bold text-text-bright">
+                      {t(`strategy.${summary.id}`)}
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-text-dim">
+                      {t(`strategy.${summary.id}_desc`)}
+                    </span>
+                    <span className="mt-3 flex items-center justify-between text-xs text-text-dim">
+                      <span>{t('puzzle.strategy_progress', { done: summary.solved, total: summary.count })}</span>
+                      <span>{percent}%</span>
+                    </span>
+                    <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-hover">
+                      <span className="block h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {recommendedPuzzle && (
           <section className="ui-card mt-8 p-5 sm:p-6">
             <h2 className="text-xl font-bold tracking-tight text-text-bright">
               #{recommendedPuzzle.id} · {getPublicPuzzleTitle(recommendedPuzzle.title)}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-text-dim">
-              {recommendedPuzzle.description}
+              {translatePuzzleContent(recommendedPuzzle.description, t)}
             </p>
-            <p className="mt-3 text-sm text-text-dim">
+            <p className="mt-3 text-sm font-medium text-text">
+              {t('puzzle.strategy_goal_label')}
+              {': '}
+              {getPuzzleGoalSummary(recommendedPuzzle, t).label}
+              {' · '}
+              {t('puzzle.goal_moves', { moves: getPuzzleGoalSummary(recommendedPuzzle, t).moves })}
+            </p>
+            <p className="mt-2 text-sm text-text-dim">
               {t(`puzzle.${recommendedPuzzle.difficulty}`)}
               {' · '}
               {t(`theme.${recommendedPuzzle.theme}`)}
@@ -232,9 +292,11 @@ function usePuzzleLessonsPageScreen() {
                             </span>
                           )}
                         </p>
-                        <p className="mt-1 text-sm text-text-dim">{puzzle.description}</p>
+                        <p className="mt-1 text-sm text-text-dim">{translatePuzzleContent(puzzle.description, t)}</p>
                         <p className="mt-1 text-xs text-text-dim">
                           {t(`puzzle.${puzzle.difficulty}`)}
+                          {' · '}
+                          {t(`strategy.${getPuzzleStrategyId(puzzle.theme)}`)}
                           {' · '}
                           {t(`theme.${puzzle.theme}`)}
                           {' · '}

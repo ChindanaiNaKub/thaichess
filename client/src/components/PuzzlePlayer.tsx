@@ -8,6 +8,7 @@ import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } fr
 import { useTranslation } from '../lib/i18n';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
+import { getPuzzleStrategyId } from '../lib/puzzleStrategies';
 import { puzzleRoute, routes } from '../lib/routes';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import BoardActionCaption, { type BoardActionCaptionData } from './BoardActionCaption';
@@ -23,6 +24,7 @@ import {
   getDifficultyTextClasses,
   getLastMove,
   getPuzzleFailureDetail,
+  getPuzzleGoalSummary,
   getPuzzleIdentityBadges,
   getPublicPuzzleTitle,
   getPuzzleOriginLabel,
@@ -509,6 +511,7 @@ function usePuzzlePlayerScreen() {
   ].filter((entry): entry is { label: string; text: string } => Boolean(entry && (entry.text ?? '').trim().length > 0));
   const lessonIdentityBadges = getPuzzleIdentityBadges(puzzle, t);
   const verificationLabel = getVerificationLabel(puzzle, t);
+  const goalSummary = getPuzzleGoalSummary(puzzle, t);
   const showWrongAttempt = status === 'playing' && wrongAttemptDetail !== null;
 
   return (
@@ -597,6 +600,19 @@ function usePuzzlePlayerScreen() {
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-text-dim">
                 {translatePuzzleContent(puzzle.description, t)}
+              </p>
+              <p className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 font-semibold text-accent">
+                  {t(`strategy.${getPuzzleStrategyId(puzzle.theme)}`)}
+                </span>
+                <span className="text-text-dim">{t(`theme.${puzzle.theme}`)}</span>
+              </p>
+              <p className="mt-3 text-sm font-medium text-text-bright">
+                {t('puzzle.strategy_goal_label')}
+                {': '}
+                {goalSummary.label}
+                {' · '}
+                {t('puzzle.goal_moves', { moves: goalSummary.moves })}
               </p>
               <p className="mt-3 text-sm text-text-dim">
                 {t('puzzle.lesson')} #{puzzle.id}

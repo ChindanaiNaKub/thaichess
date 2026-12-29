@@ -82,7 +82,7 @@ describe('renderSeoHtml', () => {
   });
 
   it('renders a board snapshot with puzzle coaching copy for indexable puzzles', () => {
-    const html = renderSeoHtml(template, '/puzzle/9000', 'https://thaichess.dev');
+    const html = renderSeoHtml(template, '/puzzle/9600', 'https://thaichess.dev');
 
     expect(html).toContain('data-seo-board="true"');
     expect(html).toContain('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"');

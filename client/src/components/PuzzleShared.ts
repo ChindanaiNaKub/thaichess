@@ -109,6 +109,24 @@ export function getPuzzleFailureDetail(puzzle: Puzzle, attemptedMove: Pick<Move,
 
 export const PUZZLE_FILTERS: PuzzleListFilter[] = ['all', 'beginner', 'intermediate', 'advanced'];
 
+export function getPuzzleGoalSummary(
+  puzzle: Puzzle,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+): { label: string; moves: number } {
+  const key = puzzle.goal?.kind === 'checkmate'
+    ? 'puzzle.goal_checkmate'
+    : puzzle.goal?.kind === 'promotion'
+      ? 'puzzle.goal_promotion'
+      : puzzle.goal?.kind === 'draw'
+        ? 'puzzle.goal_draw'
+        : 'puzzle.goal_material';
+
+  return {
+    label: t(key),
+    moves: Math.max(1, Math.ceil(puzzle.solution.length / 2)),
+  };
+}
+
 export function getPublicPuzzleTitle(title: string): string {
   return title
     .replace(/\s*\([0-9a-f]{8}\s*@\s*ply\s*\d+\)$/i, '')

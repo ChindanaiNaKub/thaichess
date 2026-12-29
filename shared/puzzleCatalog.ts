@@ -1,5 +1,6 @@
 import { cloneBoard, createPositionState, getLegalMoves, makeMove } from './engine';
 import { PIECE_VALUES } from './makrukEval';
+import { PUZZLE_DIFFICULTY_CALIBRATIONS } from './puzzleCalibration';
 import {
   buildPuzzlePositionKey,
   derivePuzzleOrigin,
@@ -446,6 +447,14 @@ export function finalizePuzzle(puzzle: RawPuzzle): Puzzle {
     commonWrongMove,
   );
   const canonicalSolution = puzzle.solution ?? solutionLines[0]?.moves ?? [];
+  const baseDifficultyScore = puzzle.difficultyScore ?? estimateDifficultyScoreWithVerification(
+    difficultyProfile,
+    solutionLines,
+    verification,
+  );
+  const calibration = PUZZLE_DIFFICULTY_CALIBRATIONS[puzzle.id];
+  const difficultyScore = calibration?.difficultyScore ?? baseDifficultyScore;
+  const difficulty = calibration?.difficulty ?? puzzle.difficulty;
 
   return {
     ...puzzle,
@@ -470,7 +479,8 @@ export function finalizePuzzle(puzzle: RawPuzzle): Puzzle {
     positionKey: puzzle.positionKey ?? buildPuzzlePositionKey(board, sideToMove, counting),
     verification,
     duplicateOf: puzzle.duplicateOf ?? null,
-    difficultyScore: puzzle.difficultyScore ?? estimateDifficultyScoreWithVerification(difficultyProfile, solutionLines, verification),
+    difficulty,
+    difficultyScore,
     difficultyProfile,
     progressionStage,
     streakTier: deriveStreakTier(puzzle),
