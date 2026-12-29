@@ -17,6 +17,7 @@ import {
 } from './AnalysisEditorLogic';
 import { EditorPieceBank } from './AnalysisEditorTools';
 import BoardImageImportModal from './BoardImageImportModal';
+import { preloadOcrModel } from '../lib/makrukOcrModel';
 import Header from './Header';
 import type { TranslateFn } from './analysisPageHelpers';
 
@@ -219,6 +220,8 @@ export function AnalysisEditorView({
               </div>
               <button type="button"
                 onClick={() => setImageImportOpen(true)}
+                onPointerEnter={() => { preloadOcrModel().catch(() => {}); }}
+                onFocus={() => { preloadOcrModel().catch(() => {}); }}
                 className="mt-2 w-full rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text"
               >
                 {t('analysis.editor.import_image')}

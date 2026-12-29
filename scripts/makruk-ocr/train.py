@@ -45,6 +45,7 @@ TILE = 96
 INPUT = 48
 MEAN = 0.5
 STD = 0.25
+RING_COLORS = [(205, 30, 24), (240, 232, 214), (40, 38, 36), (245, 245, 240), (252, 251, 246)]
 
 BOARD_PALETTE = [
     ((232, 216, 184), (120, 88, 56)),
@@ -206,14 +207,15 @@ def build_facebook_theme(mono: bool = False) -> dict[str, Image.Image]:
 
 
 def _degrade_tile(img: Image.Image, rng: np.random.Generator) -> np.ndarray:
+    img = _shift_tile(img, rng)
     if rng.random() < 0.18:
         overlay = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
         ImageDraw.Draw(overlay).rectangle([0, 0, TILE, TILE], fill=(255, 220, 60, int(rng.integers(30, 71))))
         img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
-    if rng.random() < 0.25:
-        img = ImageEnhance.Brightness(img).enhance(float(rng.uniform(0.8, 1.2)))
-    if rng.random() < 0.25:
-        img = ImageEnhance.Contrast(img).enhance(float(rng.uniform(0.8, 1.25)))
+    if rng.random() < 0.3:
+        img = ImageEnhance.Brightness(img).enhance(float(rng.uniform(0.72, 1.32)))
+    if rng.random() < 0.3:
+        img = ImageEnhance.Contrast(img).enhance(float(rng.uniform(0.75, 1.3)))
     if rng.random() < 0.2:
         img = img.filter(ImageFilter.GaussianBlur(float(rng.uniform(0.3, 1.0))))
 
@@ -246,6 +248,66 @@ def _paste_piece(img: Image.Image, piece: Image.Image, rng: np.random.Generator,
     img.paste(scaled, (offset_x, offset_y), scaled)
 
 
+def _draw_grid_borders(img: Image.Image, rng: np.random.Generator) -> None:
+    draw = ImageDraw.Draw(img)
+    grid_color = tuple(int(rng.integers(20, 70)) for _ in range(3))
+    thickness = int(rng.integers(1, 4))
+    for edge in range(4):
+        if rng.random() > 0.85:
+            continue
+        if edge == 0:
+            draw.rectangle([0, 0, TILE, thickness - 1], fill=grid_color)
+        elif edge == 1:
+            draw.rectangle([0, TILE - thickness, TILE, TILE], fill=grid_color)
+        elif edge == 2:
+            draw.rectangle([0, 0, thickness - 1, TILE], fill=grid_color)
+        else:
+            draw.rectangle([TILE - thickness, 0, TILE, TILE], fill=grid_color)
+
+
+def _draw_ring_marker(img: Image.Image, rng: np.random.Generator) -> None:
+    draw = ImageDraw.Draw(img)
+    outer_color = RING_COLORS[int(rng.integers(len(RING_COLORS)))]
+    inner_color = RING_COLORS[int(rng.integers(len(RING_COLORS)))]
+    center_x = TILE / 2 + float(rng.uniform(-8, 8))
+    center_y = TILE / 2 + float(rng.uniform(-8, 8))
+    radius = TILE * float(rng.uniform(0.2, 0.4))
+    outer_width = max(2, int(rng.integers(3, 9)))
+    draw.ellipse(
+        [center_x - radius, center_y - radius, center_x + radius, center_y + radius],
+        outline=outer_color,
+        width=outer_width,
+    )
+    if rng.random() < 0.7:
+        middle = radius * float(rng.uniform(0.55, 0.78))
+        draw.ellipse(
+            [center_x - middle, center_y - middle, center_x + middle, center_y + middle],
+            outline=inner_color,
+            width=max(2, int(rng.integers(2, 6))),
+        )
+    if rng.random() < 0.6:
+        dot = radius * float(rng.uniform(0.22, 0.42))
+        draw.ellipse(
+            [center_x - dot, center_y - dot, center_x + dot, center_y + dot],
+            fill=outer_color,
+        )
+
+
+def _shift_tile(img: Image.Image, rng: np.random.Generator) -> Image.Image:
+    if rng.random() >= 0.5:
+        return img
+    dx = float(rng.uniform(-TILE * 0.08, TILE * 0.08))
+    dy = float(rng.uniform(-TILE * 0.08, TILE * 0.08))
+    edge = tuple(int(c) for c in img.getpixel((1, 1)))
+    return img.transform(
+        (TILE, TILE),
+        Image.AFFINE,
+        (1, 0, -dx, 0, 1, -dy),
+        resample=Image.BICUBIC,
+        fillcolor=edge,
+    )
+
+
 def _make_facebook_square(cls: int, rng: np.random.Generator, theme_name: str, themes: dict) -> np.ndarray:
     wood_patches = load_facebook_wood()
     if wood_patches and rng.random() < 0.6:
@@ -259,6 +321,8 @@ def _make_facebook_square(cls: int, rng: np.random.Generator, theme_name: str, t
             img = ImageEnhance.Brightness(img).enhance(float(rng.uniform(0.9, 1.08)))
         if rng.random() < 0.4:
             img = ImageEnhance.Color(img).enhance(float(rng.uniform(0.85, 1.1)))
+        if rng.random() < 0.7:
+            _draw_grid_borders(img, rng)
     else:
         tone = WOOD_TONES[int(rng.integers(len(WOOD_TONES)))]
         base = tuple(int(np.clip(c + int(rng.integers(-12, 13)), 0, 255)) for c in tone)
@@ -274,65 +338,44 @@ def _make_facebook_square(cls: int, rng: np.random.Generator, theme_name: str, t
             else:
                 x = int(rng.integers(0, TILE))
                 draw.line([(x, 0), (x, TILE)], fill=color, width=int(rng.integers(1, 4)))
-
-        grid_color = tuple(int(rng.integers(20, 70)) for _ in range(3))
-        thickness = int(rng.integers(1, 4))
-        for edge in range(4):
-            if rng.random() > 0.85:
-                continue
-            if edge == 0:
-                draw.rectangle([0, 0, TILE, thickness - 1], fill=grid_color)
-            elif edge == 1:
-                draw.rectangle([0, TILE - thickness, TILE, TILE], fill=grid_color)
-            elif edge == 2:
-                draw.rectangle([0, 0, thickness - 1, TILE], fill=grid_color)
-            else:
-                draw.rectangle([TILE - thickness, 0, TILE, TILE], fill=grid_color)
+        _draw_grid_borders(img, rng)
     draw = ImageDraw.Draw(img)
 
+    real_tiles = load_facebook_real_tiles().get(CLASSES[cls], [])
+    real_probability = 0.4 if cls != 0 else 0.35
+    if real_tiles and rng.random() < real_probability:
+        chosen = real_tiles[int(rng.integers(len(real_tiles)))]
+        if rng.random() < 0.5:
+            chosen = chosen.rotate(
+                float(rng.uniform(-3.5, 3.5)),
+                resample=Image.BICUBIC,
+                fillcolor=tuple(int(c) for c in chosen.getpixel((1, 1))),
+            )
+        if rng.random() < 0.5:
+            chosen = ImageEnhance.Brightness(chosen).enhance(float(rng.uniform(0.88, 1.1)))
+        if rng.random() < 0.4:
+            chosen = ImageEnhance.Contrast(chosen).enhance(float(rng.uniform(0.9, 1.15)))
+        return _degrade_tile(chosen, rng)
+
     if cls != 0:
-        real_tiles = load_facebook_real_tiles().get(CLASSES[cls], [])
-        if real_tiles and rng.random() < 0.4:
-            chosen = real_tiles[int(rng.integers(len(real_tiles)))]
-            if rng.random() < 0.5:
-                chosen = chosen.rotate(
-                    float(rng.uniform(-2.5, 2.5)),
-                    resample=Image.BICUBIC,
-                    fillcolor=tuple(int(c) for c in chosen.getpixel((1, 1))),
-                )
-            if rng.random() < 0.5:
-                chosen = ImageEnhance.Brightness(chosen).enhance(float(rng.uniform(0.88, 1.1)))
-            if rng.random() < 0.4:
-                chosen = ImageEnhance.Contrast(chosen).enhance(float(rng.uniform(0.9, 1.15)))
-            return _degrade_tile(chosen, rng)
         piece = themes[theme_name][CLASSES[cls]]
-        height = max(8, int(TILE * float(rng.uniform(0.54, 0.8))))
+        height = max(8, int(TILE * float(rng.uniform(0.5, 0.85))))
         width = max(8, int(height * piece.width / piece.height))
         piece = piece.resize((width, height), Image.LANCZOS)
         if rng.random() < 0.5:
-            piece = piece.rotate(float(rng.uniform(-5, 5)), resample=Image.BICUBIC, expand=True)
-        offset_x = (TILE - piece.width) // 2 + int(rng.integers(-5, 6))
-        offset_y = (TILE - piece.height) // 2 + int(rng.integers(0, 12))
+            piece = piece.rotate(float(rng.uniform(-6, 6)), resample=Image.BICUBIC, expand=True)
+        offset_x = (TILE - piece.width) // 2 + int(rng.integers(-8, 9))
+        offset_y = (TILE - piece.height) // 2 + int(rng.integers(-6, 14))
         shadow = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
         shadow_alpha = piece.split()[3].point(lambda value: int(value * 0.28))
         shadow.paste((0, 0, 0, 255), (offset_x + 2, offset_y + 4), shadow_alpha)
         img = Image.alpha_composite(img.convert("RGBA"), shadow).convert("RGB")
         img.paste(piece, (offset_x, offset_y), piece)
-    elif rng.random() < 0.35:
-        ring_color = [(205, 30, 24), (240, 232, 214), (40, 38, 36), (245, 245, 240)][int(rng.integers(4))]
-        center_x = TILE / 2 + float(rng.uniform(-7, 7))
-        center_y = TILE / 2 + float(rng.uniform(-7, 7))
-        radius = TILE * float(rng.uniform(0.19, 0.33))
-        rings = int(rng.integers(1, 3))
-        for index in range(rings):
-            factor = 1.0 - index * 0.42
-            half = radius * factor
-            ring_width = max(2, int(rng.integers(3, 8) * (1.0 if index == 0 else 0.6)))
-            draw.ellipse(
-                [center_x - half, center_y - half, center_x + half, center_y + half],
-                outline=ring_color,
-                width=ring_width,
-            )
+    else:
+        if rng.random() < 0.5:
+            _draw_ring_marker(img, rng)
+        if rng.random() < 0.25:
+            _draw_ring_marker(img, rng)
 
     if rng.random() < 0.07:
         arrow = (72, 168, 84)
@@ -462,11 +505,10 @@ def generate(
 
 
 class SquareNet(nn.Module):
-    def __init__(self) -> None:
+    def __init__(self, channels: list[int], input_size: int, fc: int) -> None:
         super().__init__()
-        channels = [3, 32, 64, 96, 128]
         layers: list[nn.Module] = []
-        for index in range(4):
+        for index in range(len(channels) - 1):
             layers += [
                 nn.Conv2d(channels[index], channels[index + 1], 3, padding=1),
                 nn.BatchNorm2d(channels[index + 1]),
@@ -474,12 +516,14 @@ class SquareNet(nn.Module):
                 nn.MaxPool2d(2),
             ]
         self.features = nn.Sequential(*layers)
+        pooled = input_size // (2 ** (len(channels) - 1))
+        flat = channels[-1] * pooled * pooled
         self.head = nn.Sequential(
             nn.Flatten(),
             nn.Dropout(0.2),
-            nn.Linear(128 * 3 * 3, 192),
+            nn.Linear(flat, fc),
             nn.ReLU(),
-            nn.Linear(192, NUM_CLASSES),
+            nn.Linear(fc, NUM_CLASSES),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -492,22 +536,31 @@ def to_normalised_tensor(batch: np.ndarray) -> torch.Tensor:
 
 
 def main() -> None:
+    global INPUT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--epochs", type=int, default=6)
     parser.add_argument("--train-per-class", type=int, default=1600)
     parser.add_argument("--val-per-class", type=int, default=100)
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--input-size", type=int, default=INPUT)
+    parser.add_argument("--channels", type=str, default="32,64,96,128")
+    parser.add_argument("--fc", type=int, default=192)
+    parser.add_argument("--facebook-share", type=float, default=FACEBOOK_SHARE)
     parser.add_argument("--export", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--checkpoint", type=Path, default=None, help="optional PyTorch state_dict output")
     args = parser.parse_args()
 
+    INPUT = args.input_size
+    channels = [3, *(int(part) for part in args.channels.split(","))]
     torch.manual_seed(args.seed)
     themes = load_themes()
     theme_names = sorted(themes)
     print(f"themes: {', '.join(theme_names)}")
 
-    train_x, train_y = generate(args.train_per_class, theme_names, themes, args.seed)
+    train_x, train_y = generate(
+        args.train_per_class, theme_names, themes, args.seed, facebook_share=args.facebook_share
+    )
     val_x, val_y = generate(args.val_per_class, theme_names, themes, args.seed + 1)
     val_fb_x, val_fb_y = generate(
         max(25, args.val_per_class // 4),
@@ -522,8 +575,10 @@ def main() -> None:
     X_val, Y_val = to_normalised_tensor(val_x), torch.from_numpy(val_y)
     X_val_fb, Y_val_fb = to_normalised_tensor(val_fb_x), torch.from_numpy(val_fb_y)
 
-    model = SquareNet()
+    model = SquareNet(channels=channels, input_size=INPUT, fc=args.fc)
     optimiser = torch.optim.Adam(model.parameters(), lr=2e-3)
+    best_score = -1.0
+    best_state = None
     for epoch in range(args.epochs):
         model.train()
         order = torch.randperm(len(X_train))
@@ -538,6 +593,13 @@ def main() -> None:
             accuracy = (model(X_val).argmax(1) == Y_val).float().mean().item()
             fb_accuracy = (model(X_val_fb).argmax(1) == Y_val_fb).float().mean().item()
         print(f"epoch {epoch + 1}/{args.epochs} val square accuracy {accuracy:.4f} (facebook {fb_accuracy:.4f})")
+        score = (accuracy + fb_accuracy) / 2
+        if score > best_score:
+            best_score = score
+            best_state = {name: tensor.detach().clone() for name, tensor in model.state_dict().items()}
+
+    if best_state is not None:
+        model.load_state_dict(best_state)
 
     if args.checkpoint:
         args.checkpoint.parent.mkdir(parents=True, exist_ok=True)
