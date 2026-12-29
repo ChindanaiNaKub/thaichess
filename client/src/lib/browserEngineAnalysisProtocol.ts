@@ -68,6 +68,20 @@ function parsePrincipalVariation(tokens: string[]): string[] {
   return tokens.slice(index + 1).filter((token) => /^[a-h][1-8][a-h][1-8][a-z]?$/.test(token));
 }
 
+export function normalizeBrowserAnalysisPerspective(
+  result: PositionAnalysisResult,
+  position: string,
+): PositionAnalysisResult {
+  const turn = position.trim().split(/\s+/)[1];
+  if (turn !== 'b') return result;
+
+  return {
+    ...result,
+    evaluation: -result.evaluation,
+    mate: result.mate === null || result.mate === undefined ? result.mate : -result.mate,
+  };
+}
+
 export function parseBrowserEngineAnalysisLines(lines: string[]): PositionAnalysisResult {
   let evaluation = 0;
   let mate: number | null = null;
