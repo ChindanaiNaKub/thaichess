@@ -194,6 +194,7 @@ interface BoardProps {
   isCheck: boolean;
   checkSquare: Position | null;
   onSquareClick: (pos: Position) => void;
+  onSquareRightClick?: (pos: Position) => void;
   onPieceDrop: (from: Position, to: Position) => void;
   disabled?: boolean;
   premove?: { from: Position; to: Position } | null;
@@ -215,6 +216,7 @@ export default memo(function Board({
   isCheck,
   checkSquare,
   onSquareClick,
+  onSquareRightClick,
   onPieceDrop,
   disabled,
   premove,
@@ -347,7 +349,11 @@ export default memo(function Board({
       const target = getSquareFromEvent(e.clientX, e.clientY);
       if (target) {
         if (target.row === rightClickStart.row && target.col === rightClickStart.col) {
-          setArrows([]);
+          if (onSquareRightClick) {
+            onSquareRightClick(rightClickStart);
+          } else {
+            setArrows([]);
+          }
         } else {
           const arrowColor = e.shiftKey ? '#e84040' : '#15781B';
           const newArrow: Arrow = { from: rightClickStart, to: target, color: arrowColor };

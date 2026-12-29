@@ -300,7 +300,10 @@ export function usePostGameReview(options: UsePostGameReviewOptions): UsePostGam
     return preferredAnalysisNodes.findIndex((node) => node.id === activeAnalysisNode.id);
   }, [activeAnalysisNode, activeBranch, preferredAnalysisNodes]);
 
-  const reviewIdentity = `${enabled}:${latestMoveIndex}:${mainLine.map((move) => `${move.from.row}${move.from.col}${move.to.row}${move.to.col}${move.promoted ? 'p' : ''}`).join(',')}`;
+  const finalStateIdentity = finalState
+    ? `${finalState.turn}:${finalState.board.map((row) => row.map((piece) => (piece ? `${piece.color[0]}${piece.type}` : '.')).join('')).join('/')}:${finalState.counting ? JSON.stringify(finalState.counting) : ''}`
+    : '';
+  const reviewIdentity = `${enabled}:${latestMoveIndex}:${mainLine.map((move) => `${move.from.row}${move.from.col}${move.to.row}${move.to.col}${move.promoted ? 'p' : ''}`).join(',')}:${finalStateIdentity}`;
   const [prevReviewIdentity, setPrevReviewIdentity] = useState(reviewIdentity);
   if (prevReviewIdentity !== reviewIdentity) {
     setPrevReviewIdentity(reviewIdentity);
