@@ -104,6 +104,11 @@ export {
 } from './database/puzzleProgress';
 
 export {
+  getCoordinateTrainingStats,
+  upsertCoordinateTrainingStats,
+} from './database/coordinateTraining';
+
+export {
   getDailyStreakRecord,
   qualifyDailyStreak,
   setDailyStreakHidden,

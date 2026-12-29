@@ -24,19 +24,20 @@ import type { PieceColor, Position } from '@shared/types';
 import type { SquareHighlight } from '../lib/boardTypes';
 import Board from './Board';
 import Header from './Header';
+import { useAuth } from '../lib/auth';
+import {
+  DEFAULT_COORDINATE_PREFERENCES,
+  applyCoordinateRoundResult,
+  fetchRemoteCoordinateStats,
+  mergeCoordinateStats,
+  putRemoteCoordinateStats,
+  readStoredCoordinatePreferences,
+  readStoredCoordinateStats,
+  writeStoredCoordinatePreferences,
+  writeStoredCoordinateStats,
+} from '../lib/coordinateTrainingProgress';
 import { useTranslation, type TranslateFn } from '../lib/i18n';
 import type { Language } from '../lib/i18nRuntime';
-
-const DEFAULT_PREFERENCES: CoordinateTrainingPreferences = {
-  mode: 'findSquare',
-  timeControl: 'thirtySeconds',
-  side: 'random',
-  files: null,
-  ranks: null,
-  showCoordinates: true,
-  showCoordinatesOnEverySquare: false,
-  showPieces: true,
-};
 
 const CURRENT_HIGHLIGHT = 'rgba(98, 153, 36, 0.55)';
 const NEXT_HIGHLIGHT = 'rgba(120, 120, 120, 0.4)';
@@ -130,6 +131,7 @@ function CoordinateScorePanel({
   orientation,
   remaining,
   timeUrgent,
+  bestScore,
 }: {
   t: TranslateFn;
   score: number;
@@ -139,6 +141,7 @@ function CoordinateScorePanel({
   orientation: PieceColor;
   remaining: number;
   timeUrgent: boolean;
+  bestScore: number;
 }) {
   return (
     <div className="rounded-xl border border-border bg-surface-alt p-4">
@@ -148,6 +151,9 @@ function CoordinateScorePanel({
         data-testid="coordinate-score"
       >
         {score}
+      </div>
+      <div className="mt-1 text-sm text-text-dim" data-testid="coordinate-best">
+        {bestScore}
       </div>
       {playing?.timeControl === 'thirtySeconds' && (
         <div className={`mt-3 text-2xl font-semibold ${timeUrgent ? 'text-orange-500' : 'text-text-bright'}`} data-testid="coordinate-time">
@@ -364,10 +370,14 @@ function CoordinateNamePanel({
 
 function useCoordinateTrainingScreen() {
   const { t, lang } = useTranslation();
+  const { user } = useAuth();
   const [preferences, setPreferences] = useState<CoordinateTrainingPreferences>(() => {
+    const stored = typeof window === 'undefined' ? DEFAULT_COORDINATE_PREFERENCES : readStoredCoordinatePreferences();
     const hashed = typeof window === 'undefined' ? null : modeFromHash(window.location.hash);
-    return hashed ? { ...DEFAULT_PREFERENCES, mode: hashed } : DEFAULT_PREFERENCES;
+    return hashed ? { ...stored, mode: hashed } : stored;
   });
+  const [stats, setStats] = useState(() => readStoredCoordinateStats());
+  const recordedRound = useRef<string | null>(null);
   const [round, setRound] = useState<CoordinateTrainingRoundState>(createIdleCoordinateRound);
   const [now, setNow] = useState(() => Date.now());
   const [missFlash, setMissFlash] = useState(false);
@@ -401,10 +411,25 @@ function useCoordinateTrainingScreen() {
   }, [lang, t]);
 
   useEffect(() => {
-    const hashed = modeFromHash(window.location.hash);
-    if (!hashed) return;
-    setPreferences((current) => ({ ...current, mode: hashed }));
-  }, []);
+    writeStoredCoordinatePreferences(preferences);
+  }, [preferences]);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+    void fetchRemoteCoordinateStats().then((remote) => {
+      if (cancelled || !remote) return;
+      setStats((local) => {
+        const merged = mergeCoordinateStats(local, remote);
+        writeStoredCoordinateStats(merged);
+        void putRemoteCoordinateStats(merged);
+        return merged;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (round.status !== 'delaying' && round.status !== 'playing') return undefined;
@@ -424,6 +449,19 @@ function useCoordinateTrainingScreen() {
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [round.status]);
+
+  useEffect(() => {
+    if (round.status !== 'ended') return;
+    const stamp = `${round.result.mode}:${round.result.correct}:${round.result.wrong}:${round.result.durationMs}`;
+    if (recordedRound.current === stamp) return;
+    recordedRound.current = stamp;
+    setStats((current) => {
+      const next = applyCoordinateRoundResult(current, round.result, Date.now());
+      writeStoredCoordinateStats(next);
+      if (user) void putRemoteCoordinateStats(next);
+      return next;
+    });
+  }, [round, user]);
 
   useEffect(() => {
     if (playing?.mode === 'nameSquare') inputRef.current?.focus();
@@ -535,6 +573,7 @@ function useCoordinateTrainingScreen() {
     score,
     remaining,
     timeUrgent,
+    bestScore: preferences.mode === 'findSquare' ? stats.bestFindSquareTimedScore : stats.bestNameSquareTimedScore,
     nameInput,
     inputRef,
     announcement,
@@ -576,6 +615,7 @@ export default function CoordinateTrainingPage() {
             orientation={screen.orientation}
             remaining={screen.remaining}
             timeUrgent={screen.timeUrgent}
+            bestScore={screen.bestScore}
           />
           {screen.idle && (
             <CoordinatePreferencesPanel

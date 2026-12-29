@@ -13,6 +13,10 @@ vi.mock('../components/Header', () => ({
   default: () => <div data-testid="header" />,
 }));
 
+vi.mock('../lib/auth', () => ({
+  useAuth: () => ({ user: null, loading: false }),
+}));
+
 function renderPage() {
   return render(
     <I18nProvider>
