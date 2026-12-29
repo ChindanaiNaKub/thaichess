@@ -834,3 +834,77 @@ describe('database rated game persistence', () => {
     expect(activePlayers.find((entry) => entry.id === 'old-player')).toBeUndefined();
   });
 });
+
+describe('per-pace ratings', () => {
+  let tempDir: string;
+  const originalTursoDatabaseUrl = process.env.TURSO_DATABASE_URL;
+  const originalTursoAuthToken = process.env.TURSO_AUTH_TOKEN;
+
+  beforeEach(() => {
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thaichess-db-test-'));
+    process.env.DATA_DIR = tempDir;
+    process.env.TURSO_DATABASE_URL = '';
+    process.env.TURSO_AUTH_TOKEN = '';
+  });
+
+  afterEach(async () => {
+    vi.resetModules();
+    delete process.env.DATA_DIR;
+    if (originalTursoDatabaseUrl === undefined) delete process.env.TURSO_DATABASE_URL;
+    else process.env.TURSO_DATABASE_URL = originalTursoDatabaseUrl;
+    if (originalTursoAuthToken === undefined) delete process.env.TURSO_AUTH_TOKEN;
+    else process.env.TURSO_AUTH_TOKEN = originalTursoAuthToken;
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  it('keeps ratings isolated per pace while the global rating accumulates both', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+
+    for (const id of ['alice', 'bob', 'carol']) {
+      await database.upsertUserByEmail({ id, email: `${id}@example.com`, role: 'user' });
+    }
+
+    await database.saveCompletedGame({
+      id: 'blitz-game',
+      result: 'white',
+      resultReason: 'checkmate',
+      whiteUserId: 'alice',
+      blackUserId: 'bob',
+      rated: true,
+      gameMode: 'quick_play',
+      timeControl: { initial: 300, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 12,
+    });
+    await database.saveCompletedGame({
+      id: 'bullet-game',
+      result: 'white',
+      resultReason: 'checkmate',
+      whiteUserId: 'alice',
+      blackUserId: 'carol',
+      rated: true,
+      gameMode: 'quick_play',
+      timeControl: { initial: 60, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 12,
+    });
+
+    const blitz = await database.getLeaderboard(10, 0, 'blitz');
+    expect(blitz.map((entry) => entry.id)).toEqual(['alice', 'bob']);
+    expect(blitz[0]).toMatchObject({ rating: 512, rated_games: 1 });
+    expect(blitz[1]).toMatchObject({ rating: 488, rated_games: 1 });
+
+    const bullet = await database.getLeaderboard(10, 0, 'bullet');
+    expect(bullet.map((entry) => entry.id)).toEqual(['alice', 'carol']);
+    expect(bullet[0]).toMatchObject({ rating: 512, rated_games: 1 });
+    expect(await database.getLeaderboardCount('bullet')).toBe(2);
+    expect(await database.getLeaderboardCount('blitz')).toBe(2);
+    expect(await database.getLeaderboardCount('rapid')).toBe(0);
+
+    const allTime = await database.getLeaderboard(10, 0);
+    expect(allTime.find((entry) => entry.id === 'alice')).toMatchObject({ rated_games: 2 });
+  });
+});

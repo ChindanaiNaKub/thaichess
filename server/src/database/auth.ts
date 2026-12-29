@@ -1,6 +1,7 @@
 import type { Row } from '@libsql/client';
 import { USERNAME_CHANGE_COOLDOWN_SECONDS } from '../../../shared/authLimits';
 import { PROVISIONAL_RATED_GAMES } from '../../../shared/rating';
+import type { TimePace } from '../../../shared/timePace';
 import { logError, logInfo } from '../logger';
 import { db, executeWithTiming, type SqlExecutor, INITIAL_USER_RATING, withDatabaseWriteLock } from './connection';
 import { normalizeFairPlayStatus } from './fairPlay';
@@ -89,43 +90,80 @@ export async function getUserByIdFromExecutor(executor: SqlExecutor, id: string)
   return row ? rowToAuthUser(row) : null;
 }
 
-export async function getLeaderboard(limit: number = 50, offset: number = 0): Promise<LeaderboardEntry[]> {
+export async function getLeaderboard(
+  limit: number = 50,
+  offset: number = 0,
+  pace?: TimePace | null,
+): Promise<LeaderboardEntry[]> {
   try {
     const recentCutoff = Math.floor(Date.now() / 1000) - RECENT_PLAYER_WINDOW_SECONDS;
-    const result = await db.execute({
-      sql: `
-        SELECT
-          u.id, u.username, u.email, u.rating, u.rated_games, u.wins, u.losses, u.draws,
-          (
-            SELECT MAX(g.finished_at)
-            FROM games g
-            WHERE g.rated = 1
-              AND g.game_mode = 'quick_play'
-              AND g.finished_at IS NOT NULL
-              AND (g.white_user_id = u.id OR g.black_user_id = u.id)
-          ) AS last_played_at,
-          (
-            SELECT COUNT(*)
-            FROM games g
-            WHERE g.rated = 1
-              AND g.game_mode = 'quick_play'
-              AND g.finished_at IS NOT NULL
-              AND g.finished_at >= ?
-              AND (g.white_user_id = u.id OR g.black_user_id = u.id)
-          ) AS recent_games
-        FROM users u
-        WHERE u.rated_games > 0 AND u.fair_play_status != 'restricted'
-        ORDER BY
-          CASE WHEN u.rated_games >= ? THEN 0 ELSE 1 END ASC,
-          u.rating DESC, u.rated_games DESC, u.wins DESC, u.draws DESC, u.updated_at ASC
-        LIMIT ? OFFSET ?
-      `,
-      args: [recentCutoff, PROVISIONAL_RATED_GAMES, limit, offset],
-    });
+    const result = pace
+      ? await db.execute({
+        sql: `
+          SELECT
+            u.id, u.username, u.email,
+            pr.rating, pr.rated_games, pr.wins, pr.losses, pr.draws,
+            (
+              SELECT MAX(g.finished_at)
+              FROM games g
+              WHERE g.rated = 1
+                AND g.game_mode = 'quick_play'
+                AND g.finished_at IS NOT NULL
+                AND (g.white_user_id = u.id OR g.black_user_id = u.id)
+            ) AS last_played_at,
+            (
+              SELECT COUNT(*)
+              FROM games g
+              WHERE g.rated = 1
+                AND g.game_mode = 'quick_play'
+                AND g.finished_at IS NOT NULL
+                AND g.finished_at >= ?
+                AND (g.white_user_id = u.id OR g.black_user_id = u.id)
+            ) AS recent_games
+          FROM user_pace_ratings pr
+          INNER JOIN users u ON u.id = pr.user_id
+          WHERE pr.pace = ? AND pr.rated_games > 0 AND u.fair_play_status != 'restricted'
+          ORDER BY
+            CASE WHEN pr.rated_games >= ? THEN 0 ELSE 1 END ASC,
+            pr.rating DESC, pr.rated_games DESC, pr.wins DESC, pr.draws DESC, pr.updated_at ASC
+          LIMIT ? OFFSET ?
+        `,
+        args: [recentCutoff, pace, PROVISIONAL_RATED_GAMES, limit, offset],
+      })
+      : await db.execute({
+        sql: `
+          SELECT
+            u.id, u.username, u.email, u.rating, u.rated_games, u.wins, u.losses, u.draws,
+            (
+              SELECT MAX(g.finished_at)
+              FROM games g
+              WHERE g.rated = 1
+                AND g.game_mode = 'quick_play'
+                AND g.finished_at IS NOT NULL
+                AND (g.white_user_id = u.id OR g.black_user_id = u.id)
+            ) AS last_played_at,
+            (
+              SELECT COUNT(*)
+              FROM games g
+              WHERE g.rated = 1
+                AND g.game_mode = 'quick_play'
+                AND g.finished_at IS NOT NULL
+                AND g.finished_at >= ?
+                AND (g.white_user_id = u.id OR g.black_user_id = u.id)
+            ) AS recent_games
+          FROM users u
+          WHERE u.rated_games > 0 AND u.fair_play_status != 'restricted'
+          ORDER BY
+            CASE WHEN u.rated_games >= ? THEN 0 ELSE 1 END ASC,
+            u.rating DESC, u.rated_games DESC, u.wins DESC, u.draws DESC, u.updated_at ASC
+          LIMIT ? OFFSET ?
+        `,
+        args: [recentCutoff, PROVISIONAL_RATED_GAMES, limit, offset],
+      });
 
     return result.rows.map(rowToLeaderboardEntry);
   } catch (err) {
-    logError('database_get_leaderboard_failed', err, { limit, offset });
+    logError('database_get_leaderboard_failed', err, { limit, offset, pace });
     return [];
   }
 }
@@ -161,12 +199,22 @@ export async function getActivePlayers(limit: number = 5): Promise<LeaderboardEn
   }
 }
 
-export async function getLeaderboardCount(): Promise<number> {
+export async function getLeaderboardCount(pace?: TimePace | null): Promise<number> {
   try {
-    const result = await db.execute('SELECT COUNT(*) as count FROM users WHERE rated_games > 0 AND fair_play_status != \'restricted\'');
+    const result = pace
+      ? await db.execute({
+        sql: `
+          SELECT COUNT(*) as count
+          FROM user_pace_ratings pr
+          INNER JOIN users u ON u.id = pr.user_id
+          WHERE pr.pace = ? AND pr.rated_games > 0 AND u.fair_play_status != 'restricted'
+        `,
+        args: [pace],
+      })
+      : await db.execute('SELECT COUNT(*) as count FROM users WHERE rated_games > 0 AND fair_play_status != \'restricted\'');
     return Number(result.rows[0]?.count ?? 0);
   } catch (err) {
-    logError('database_get_leaderboard_count_failed', err);
+    logError('database_get_leaderboard_count_failed', err, { pace });
     return 0;
   }
 }
@@ -518,6 +566,10 @@ export function deleteUser(userId: string): Promise<boolean> {
     });
     await transaction.execute({
       sql: 'UPDATE games SET black_user_id = NULL WHERE black_user_id = ?',
+      args: [userId],
+    });
+    await transaction.execute({
+      sql: 'DELETE FROM user_pace_ratings WHERE user_id = ?',
       args: [userId],
     });
     const result = await transaction.execute({
