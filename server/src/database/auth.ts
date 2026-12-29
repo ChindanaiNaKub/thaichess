@@ -198,6 +198,20 @@ export async function getUserById(id: string): Promise<AuthUser | null> {
   }
 }
 
+export async function getUserByUsername(username: string): Promise<AuthUser | null> {
+  try {
+    const result = await db.execute({
+      sql: 'SELECT * FROM users WHERE username IS NOT NULL AND LOWER(username) = LOWER(?) LIMIT 1',
+      args: [username.trim()],
+    });
+    const row = result.rows[0];
+    return row ? rowToAuthUser(row) : null;
+  } catch (err) {
+    logError('database_get_user_by_username_failed', err, { username });
+    return null;
+  }
+}
+
 export async function updateUsername(userId: string, username: string): Promise<AuthUser | null> {
   try {
     const result = await db.execute({

@@ -46,6 +46,7 @@ type AnalysisEditorViewProps = {
   onCopyPosition: () => void;
   onCopyLink: () => void;
   onBackHome: () => void;
+  onSaveToStudy?: () => void;
 };
 
 function EditorFenField({
@@ -116,12 +117,20 @@ export function AnalysisEditorView({
   onCopyPosition,
   onCopyLink,
   onBackHome,
+  onSaveToStudy,
 }: AnalysisEditorViewProps) {
   const serialized = serializeAnalysisPosition(editorSnapshot);
 
   return (
     <div className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>
-      <Header subtitle={t('analysis.title')} />
+      <Header
+        subtitle={t('analysis.title')}
+        right={onSaveToStudy ? (
+          <button type="button" onClick={onSaveToStudy} className="ui-btn-secondary px-2.5 py-1.5 text-xs">
+            {t('studies.save_to_study')}
+          </button>
+        ) : undefined}
+      />
 
       <main id="main-content" className="flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
         <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4 sm:gap-6 w-full max-w-[1200px]">

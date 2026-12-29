@@ -49,6 +49,8 @@ import { AnalysisLoadingView, AnalysisErrorView } from '../components/AnalysisSt
 import { AnalysisQuickView } from '../components/AnalysisQuickView';
 import { AnalysisEditorView } from '../components/AnalysisEditorView';
 import { AnalysisGameView } from '../components/AnalysisGameView';
+import SaveToStudyDialog, { type SaveToStudyDraft } from '../components/SaveToStudyDialog';
+import { buildStudyDraftFromGame, buildStudyDraftFromPosition } from '../lib/studyDrafts';
 
 export function useAnalysisPageScreen() {
   const workerRef = useRef<Worker | null>(null);
@@ -87,6 +89,7 @@ export function useAnalysisPageScreen() {
   const [editorSelectedSquare, setEditorSelectedSquare] = useState<Position | null>(null);
   const [editorHistory, setEditorHistory] = useState<EditorHistoryEntry[]>([]);
   const [editorCopyFeedback, setEditorCopyFeedback] = useState<'position' | 'link' | 'failed' | null>(null);
+  const [saveToStudyDraft, setSaveToStudyDraft] = useState<SaveToStudyDraft | null>(null);
   const editorCopyTimerRef = useRef<number | null>(null);
   const syncedEditorRouteRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -476,6 +479,26 @@ export function useAnalysisPageScreen() {
     turn: editorTurn,
     counting: null,
   }), [editorBoard, editorTurn]);
+
+  const handleOpenSaveToStudy = useCallback(() => {
+    if (!user) {
+      void navigate('/login');
+      return;
+    }
+    if (mode === 'editor') {
+      setSaveToStudyDraft(buildStudyDraftFromPosition(editorSnapshot));
+      return;
+    }
+    if (mode === 'game' && gameData) {
+      setSaveToStudyDraft(buildStudyDraftFromGame({
+        moves: gameData.moves,
+        result: gameData.result,
+        title: `Game ${gameData.id.slice(0, 8)}`,
+      }));
+      return;
+    }
+    setSaveToStudyDraft(buildStudyDraftFromPosition(currentReviewSnapshot ?? editorSnapshot));
+  }, [user, navigate, mode, editorSnapshot, gameData, currentReviewSnapshot]);
   const editorPositionStatus = useMemo(
     () => getEditorPositionStatus(editorBoard),
     [editorBoard],
@@ -706,106 +729,130 @@ export function useAnalysisPageScreen() {
 
   if (mode === 'quick') {
     return (
-      <AnalysisQuickView
-        t={t}
-        reviewT={reviewT}
-        review={review}
-        viewAs={viewAs}
-        currentEval={currentEval}
-        currentMate={currentMate}
-        currentWinningChances={currentWinningChances}
-        currentBestMoveText={currentBestMoveText}
-        currentBestMoveArrow={currentBestMoveArrow}
-        arrows={arrows}
-        currentPositionAnalysis={currentPositionAnalysis}
-        currentPositionAnalyzing={currentPositionAnalyzing}
-        currentEngineError={currentEngineError}
-        analysisElapsedSeconds={analysisElapsedSeconds}
-        onViewAsChange={setViewAs}
-        onArrowsChange={setArrows}
-        onNavigateToStart={navigateToStart}
-        onNavigateBackward={navigateBackward}
-        onNavigateForward={navigateForward}
-        onNavigateToEnd={navigateToEnd}
-        onResetQuickAnalysis={handleResetQuickAnalysis}
-        onOpenEditor={() => navigate(buildEditorAnalysisRoute())}
-      />
+      <>
+        <AnalysisQuickView
+          t={t}
+          reviewT={reviewT}
+          review={review}
+          viewAs={viewAs}
+          currentEval={currentEval}
+          currentMate={currentMate}
+          currentWinningChances={currentWinningChances}
+          currentBestMoveText={currentBestMoveText}
+          currentBestMoveArrow={currentBestMoveArrow}
+          arrows={arrows}
+          currentPositionAnalysis={currentPositionAnalysis}
+          currentPositionAnalyzing={currentPositionAnalyzing}
+          currentEngineError={currentEngineError}
+          analysisElapsedSeconds={analysisElapsedSeconds}
+          onViewAsChange={setViewAs}
+          onArrowsChange={setArrows}
+          onNavigateToStart={navigateToStart}
+          onNavigateBackward={navigateBackward}
+          onNavigateForward={navigateForward}
+          onNavigateToEnd={navigateToEnd}
+          onResetQuickAnalysis={handleResetQuickAnalysis}
+          onOpenEditor={() => navigate(buildEditorAnalysisRoute())}
+          onSaveToStudy={handleOpenSaveToStudy}
+        />
+        <SaveToStudyDialog
+          open={Boolean(saveToStudyDraft)}
+          draft={saveToStudyDraft}
+          onClose={() => setSaveToStudyDraft(null)}
+        />
+      </>
     );
   }
 
   if (mode === 'editor') {
     return (
-      <AnalysisEditorView
-        t={t}
-        viewAs={viewAs}
-        editorBoard={editorBoard}
-        editorTurn={editorTurn}
-        editorTool={editorTool}
-        editorSelectedSquare={editorSelectedSquare}
-        editorSnapshot={editorSnapshot}
-        editorPositionStatus={editorPositionStatus}
-        editorUrl={editorUrl}
-        editorCopyFeedback={editorCopyFeedback}
-        canUndo={editorHistory.length > 0}
-        arrows={arrows}
-        onViewAsChange={setViewAs}
-        onEditorTurnChange={handleEditorTurnChange}
-        onEditorToolChange={setEditorTool}
-        onEditorBoardChange={handleEditorBoardChange}
-        onEditorSquareClick={handleEditorSquareClick}
-        onEditorSquareRightClick={handleEditorSquareRightClick}
-        onEditorPieceDrop={handleEditorPieceDrop}
-        onEditorUndo={handleEditorUndo}
-        onEditorFenSubmit={handleEditorFenSubmit}
-        onArrowsChange={setArrows}
-        onAnalyzePosition={handleAnalyzeEditorPosition}
-        onCopyPosition={handleCopyEditorPosition}
-        onCopyLink={handleCopyEditorLink}
-        onBackHome={() => navigate('/')}
-      />
+      <>
+        <AnalysisEditorView
+          t={t}
+          viewAs={viewAs}
+          editorBoard={editorBoard}
+          editorTurn={editorTurn}
+          editorTool={editorTool}
+          editorSelectedSquare={editorSelectedSquare}
+          editorSnapshot={editorSnapshot}
+          editorPositionStatus={editorPositionStatus}
+          editorUrl={editorUrl}
+          editorCopyFeedback={editorCopyFeedback}
+          canUndo={editorHistory.length > 0}
+          arrows={arrows}
+          onViewAsChange={setViewAs}
+          onEditorTurnChange={handleEditorTurnChange}
+          onEditorToolChange={setEditorTool}
+          onEditorBoardChange={handleEditorBoardChange}
+          onEditorSquareClick={handleEditorSquareClick}
+          onEditorSquareRightClick={handleEditorSquareRightClick}
+          onEditorPieceDrop={handleEditorPieceDrop}
+          onEditorUndo={handleEditorUndo}
+          onEditorFenSubmit={handleEditorFenSubmit}
+          onArrowsChange={setArrows}
+          onAnalyzePosition={handleAnalyzeEditorPosition}
+          onCopyPosition={handleCopyEditorPosition}
+          onCopyLink={handleCopyEditorLink}
+          onBackHome={() => navigate('/')}
+          onSaveToStudy={handleOpenSaveToStudy}
+        />
+        <SaveToStudyDialog
+          open={Boolean(saveToStudyDraft)}
+          draft={saveToStudyDraft}
+          onClose={() => setSaveToStudyDraft(null)}
+        />
+      </>
     );
   }
 
   if (!gameData) return null;
 
   return (
-    <AnalysisGameView
-      t={t}
-      reviewT={reviewT}
-      review={review}
-      gameData={gameData}
-      analysis={analysis}
-      analyzing={analyzing}
-      gameAnalysisError={gameAnalysisError}
-      progress={progress}
-      viewAs={viewAs}
-      showBestMove={showBestMove}
-      currentPlyIndex={currentPlyIndex}
-      highlightedMainLineMoveIndex={highlightedMainLineMoveIndex}
-      currentEval={currentEval}
-      currentMate={currentMate}
-      currentWinningChances={currentWinningChances}
-      currentBestMoveText={currentBestMoveText}
-      currentPositionAnalysis={currentPositionAnalysis}
-      currentPositionAnalyzing={currentPositionAnalyzing}
-      currentEngineError={currentEngineError}
-      currentAnalyzedMove={currentAnalyzedMove}
-      reviewIsProvisional={reviewIsProvisional}
-      analysisElapsedSeconds={analysisElapsedSeconds}
-      analysisArrows={analysisArrows}
-      analysisHighlights={analysisHighlights}
-      analysisAnnotations={analysisAnnotations}
-      arrows={arrows}
-      scrollRef={scrollRef}
-      setActiveMoveElement={setActiveMoveElement}
-      onViewAsChange={setViewAs}
-      onShowBestMoveChange={setShowBestMove}
-      onArrowsChange={setArrows}
-      onMoveClick={handleMoveClick}
-      onNavigateToStart={navigateToStart}
-      onNavigateBackward={navigateBackward}
-      onNavigateForward={navigateForward}
-      onNavigateToEnd={navigateToEnd}
-    />
+    <>
+      <AnalysisGameView
+        t={t}
+        reviewT={reviewT}
+        review={review}
+        gameData={gameData}
+        analysis={analysis}
+        analyzing={analyzing}
+        gameAnalysisError={gameAnalysisError}
+        progress={progress}
+        viewAs={viewAs}
+        showBestMove={showBestMove}
+        currentPlyIndex={currentPlyIndex}
+        highlightedMainLineMoveIndex={highlightedMainLineMoveIndex}
+        currentEval={currentEval}
+        currentMate={currentMate}
+        currentWinningChances={currentWinningChances}
+        currentBestMoveText={currentBestMoveText}
+        currentPositionAnalysis={currentPositionAnalysis}
+        currentPositionAnalyzing={currentPositionAnalyzing}
+        currentEngineError={currentEngineError}
+        currentAnalyzedMove={currentAnalyzedMove}
+        reviewIsProvisional={reviewIsProvisional}
+        analysisElapsedSeconds={analysisElapsedSeconds}
+        analysisArrows={analysisArrows}
+        analysisHighlights={analysisHighlights}
+        analysisAnnotations={analysisAnnotations}
+        arrows={arrows}
+        scrollRef={scrollRef}
+        setActiveMoveElement={setActiveMoveElement}
+        onViewAsChange={setViewAs}
+        onShowBestMoveChange={setShowBestMove}
+        onArrowsChange={setArrows}
+        onMoveClick={handleMoveClick}
+        onNavigateToStart={navigateToStart}
+        onNavigateBackward={navigateBackward}
+        onNavigateForward={navigateForward}
+        onNavigateToEnd={navigateToEnd}
+        onSaveToStudy={handleOpenSaveToStudy}
+      />
+      <SaveToStudyDialog
+        open={Boolean(saveToStudyDraft)}
+        draft={saveToStudyDraft}
+        onClose={() => setSaveToStudyDraft(null)}
+      />
+    </>
   );
 }

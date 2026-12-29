@@ -44,6 +44,12 @@ export const routes = {
   analysisPattern: '/analysis/:gameId',
   gameDatabase: '/database',
   openingExplorer: '/openings',
+  studies: '/studies',
+  studyPattern: '/study/:studyId',
+  studyChapterPattern: '/study/:studyId/:chapterId',
+  studyEditPattern: '/study/:studyId/edit',
+  studyChapterEditPattern: '/study/:studyId/edit/:chapterId',
+  studyPracticePattern: '/study/:studyId/:chapterId/practice',
 } as const;
 
 const GAME_CODE_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|[0-9a-f]{8})$/i;
@@ -75,4 +81,24 @@ export function lessonRoute(id: string): string {
 
 export function puzzleRoute(id: string): string {
   return `/puzzle/${id}`;
+}
+
+export function studyRoute(id: string): string {
+  return `/study/${encodeURIComponent(id)}`;
+}
+
+export function studyChapterRoute(studyId: string, chapterId: string): string {
+  return `/study/${encodeURIComponent(studyId)}/${encodeURIComponent(chapterId)}`;
+}
+
+export function studyEditRoute(studyId: string): string {
+  return `/study/${encodeURIComponent(studyId)}/edit`;
+}
+
+export function studyChapterEditRoute(studyId: string, chapterId: string): string {
+  return `/study/${encodeURIComponent(studyId)}/edit/${encodeURIComponent(chapterId)}`;
+}
+
+export function studyPracticeRoute(studyId: string, chapterId: string): string {
+  return `/study/${encodeURIComponent(studyId)}/${encodeURIComponent(chapterId)}/practice`;
 }

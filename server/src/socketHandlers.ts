@@ -21,6 +21,7 @@ import {
   isValidGameId,
   SocketRateLimiter,
 } from './security';
+import { registerStudySocketHandlers } from './studySocket';
 
 /**
  * Formats Zod validation errors into user-friendly messages.
@@ -417,6 +418,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
 
     deps.onlinePresence.connect(socket.data.playerId, socket.id);
     socket.emit('lobby_status', buildLobbyStatus(deps.onlinePresence, deps.matchmaking));
+    registerStudySocketHandlers(socket, deps.io);
 
     socket.on('create_game', (payload) => {
       if (!enforceSocketRateLimit(socket, 'create_game', deps, ['socket', 'ip'])) return;

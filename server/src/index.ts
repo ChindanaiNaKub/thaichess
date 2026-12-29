@@ -41,6 +41,7 @@ import { createLeaderboardRouter } from './routes/leaderboard';
 import { createPuzzlesRouter } from './routes/puzzles';
 import { createSeoRouter } from './routes/seo';
 import { createSpaRouter } from './routes/spa';
+import { createStudiesRouter } from './routes/studies';
 import { startStreakReminderJob } from './streakReminderJob';
 import { findWorkspaceRoot } from './workspaceRoot';
 
@@ -416,6 +417,7 @@ app.use(createFriendStreaksRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createClientTelemetryRouter({ monitoring }));
 app.use(createFeedbackRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createCampRouter({ requireTrustedWriteOriginMiddleware }));
+app.use(createStudiesRouter({ requireTrustedWriteOriginMiddleware }));
 
 // SPA fallback (must be last before error handler)
 app.use(createSpaRouter({ clientDist }));

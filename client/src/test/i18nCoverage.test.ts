@@ -121,6 +121,7 @@ describe('i18n coverage', () => {
       'auth.code_placeholder',
       'account.puzzle_last_played_meta',
       'lang.switch',
+      'studies.editor_position_placeholder',
     ]);
     const thaiPattern = /[\u0E00-\u0E7F]/;
 

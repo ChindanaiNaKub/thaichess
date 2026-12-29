@@ -8,10 +8,10 @@ import PieceSVG from './PieceSVG';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
 import DailyStreakBadge from './DailyStreakBadge';
 
-type NavKey = 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools' | 'camp';
+type NavKey = 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools' | 'camp' | 'studies';
 
 interface HeaderProps {
-  active?: 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools' | 'camp' | null;
+  active?: 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools' | 'camp' | 'studies' | null;
   subtitle?: string;
   right?: ReactNode;
 }
@@ -64,6 +64,7 @@ function MobileMenuSection({
             <div className="grid grid-cols-2 gap-2">
               {mobileNavItem('lessons', routes.lessons, t('nav.lessons'))}
               {mobileNavItem('puzzles', routes.puzzles, t('nav.puzzles'))}
+              {mobileNavItem('studies', routes.studies, t('nav.studies'))}
             </div>
 
             <button
@@ -254,8 +255,9 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
           {active !== undefined && (
             <nav className="hidden sm:flex items-center gap-4 lg:gap-5">
               {navItem('play', routes.home, t('nav.play'), prefetchLeaderboard)}
-              {navItem('camp', routes.camp, t('nav.camp'))}
               {navItem('lessons', routes.lessons, t('nav.lessons'))}
+              {navItem('studies', routes.studies, t('nav.studies'))}
+              {navItem('camp', routes.camp, t('nav.camp'))}
               <div
                 className="relative"
                 onMouseEnter={() => setPuzzleMenuOpen(true)}

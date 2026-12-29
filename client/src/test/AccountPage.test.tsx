@@ -2,8 +2,22 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AccountPage from '../components/AccountPage';
 import type { AuthUser } from '../lib/auth';
+
+const fetchMock = vi.fn();
+
+function renderAccount() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  return render(
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <AccountPage />
+      </QueryClientProvider>
+    </MemoryRouter>
+  );
+}
 
 const {
   navigateMock,
@@ -190,6 +204,17 @@ vi.mock('../components/Header', () => ({
 
 describe('AccountPage', () => {
   beforeEach(() => {
+    fetchMock.mockReset();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.startsWith('/api/studies')) {
+        return { ok: true, status: 200, json: async () => ({ items: [], total: 0 }) };
+      }
+      if (url === '/api/awards') {
+        return { ok: true, status: 200, json: async () => ({ stats: {}, awards: [] }) };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+    vi.stubGlobal('fetch', fetchMock);
     navigateMock.mockReset();
     logoutMock.mockReset();
     refreshUserMock.mockReset();
@@ -267,11 +292,7 @@ describe('AccountPage', () => {
   });
 
   it('renders rating and record stats for the authenticated user', () => {
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     expect(screen.getByText('1612')).toBeInTheDocument();
     expect(screen.getByText('24')).toBeInTheDocument();
@@ -293,11 +314,7 @@ describe('AccountPage', () => {
   });
 
   it('routes to the next recommended puzzle from the account page', () => {
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.click(screen.getByRole('button', { name: 'account.puzzle_continue' }));
     expect(navigateMock).toHaveBeenCalledWith('/puzzle/5001');
@@ -311,11 +328,7 @@ describe('AccountPage', () => {
       rated_restriction_note: 'Restricted pending review',
     };
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     expect(screen.getByText('account.rated_restricted_title')).toBeInTheDocument();
     expect(screen.getByText('Restricted pending review')).toBeInTheDocument();
@@ -330,11 +343,7 @@ describe('AccountPage', () => {
   it('collapses account details when cached auth is stale until the player expands them', () => {
     authState.authError = 'session_check_failed';
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     expect(screen.getByText(/player@example\.com/)).toBeInTheDocument();
     expect(screen.getByText('auth.session_check_failed')).toBeInTheDocument();
@@ -349,11 +358,7 @@ describe('AccountPage', () => {
     authState.user = null;
     authState.authError = 'session_check_failed';
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     expect(screen.getByText('auth.session_check_failed')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.retry' })).toBeInTheDocument();
@@ -368,11 +373,7 @@ describe('AccountPage', () => {
       username_updated_at: Math.floor(Date.now() / 1000),
     };
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.change(screen.getByDisplayValue('player_one'), {
       target: { value: 'player_two' },
@@ -385,11 +386,7 @@ describe('AccountPage', () => {
   it('shows a friendly profile update failure instead of raw exception text', async () => {
     updateProfileMock.mockRejectedValue(new Error('ECONNRESET boom'));
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.change(screen.getByDisplayValue('player_one'), {
       target: { value: 'player_two' },
@@ -408,11 +405,7 @@ describe('AccountPage', () => {
       twoFactorEnabled: false,
     };
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.click(screen.getByRole('button', { name: 'account.show_security' }));
 
@@ -433,11 +426,7 @@ describe('AccountPage', () => {
       twoFactorEnabled: false,
     };
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.click(screen.getByRole('button', { name: 'account.show_security' }));
     fireEvent.click(screen.getByRole('button', { name: 'account.show_admin_security' }));
@@ -464,11 +453,7 @@ describe('AccountPage', () => {
       image: 'data:image/webp;base64,AAAA',
     });
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     const file = new File(['avatar'], 'avatar.png', { type: 'image/png' });
@@ -486,11 +471,7 @@ describe('AccountPage', () => {
     };
     removeAvatarMock.mockResolvedValue({ ...(authState.user as AuthUser), image: null });
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.click(screen.getByRole('button', { name: 'account.avatar_remove' }));
 
@@ -501,11 +482,7 @@ describe('AccountPage', () => {
   it('shows a friendly error when the profile picture upload fails', async () => {
     createAvatarBlobMock.mockRejectedValue(new Error('upload failed'));
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, {
@@ -517,11 +494,7 @@ describe('AccountPage', () => {
   });
 
   it('lists active sessions and can sign out other devices while keeping the current one', async () => {
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.click(screen.getByRole('button', { name: 'account.show_security' }));
 

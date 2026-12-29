@@ -44,6 +44,10 @@ const GameDatabasePage = lazy(() => import('./routes/GameDatabaseRoute'));
 const OpeningExplorerPage = lazy(() => import('./routes/OpeningExplorerRoute'));
 const CampPage = lazy(() => import('./routes/CampRoute'));
 const CampProfilePage = lazy(() => import('./routes/CampProfileRoute'));
+const StudyListPage = lazy(() => import('./components/StudyListPage'));
+const StudyViewerPage = lazy(() => import('./components/StudyViewerPage'));
+const StudyEditorPage = lazy(() => import('./components/StudyEditorPage'));
+const StudyPracticePage = lazy(() => import('./components/StudyPracticePage'));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
 
 function RouteFallback() {
@@ -177,6 +181,12 @@ export default function App() {
           <Route path={routes.donate} element={<DonatePage />} />
           <Route path={routes.gameDatabase} element={<GameDatabasePage />} />
           <Route path={routes.openingExplorer} element={<OpeningExplorerPage />} />
+          <Route path={routes.studies} element={<StudyListPage />} />
+          <Route path={routes.studyEditPattern} element={<StudyEditorPage />} />
+          <Route path={routes.studyChapterEditPattern} element={<StudyEditorPage />} />
+          <Route path={routes.studyPracticePattern} element={<StudyPracticePage />} />
+          <Route path={routes.studyPattern} element={<StudyViewerPage />} />
+          <Route path={routes.studyChapterPattern} element={<StudyViewerPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

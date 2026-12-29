@@ -54,6 +54,7 @@ type AnalysisGameViewProps = {
   onNavigateBackward: () => void;
   onNavigateForward: () => void;
   onNavigateToEnd: () => void;
+  onSaveToStudy?: () => void;
 };
 
 export function AnalysisGameView({
@@ -93,12 +94,20 @@ export function AnalysisGameView({
   onNavigateBackward,
   onNavigateForward,
   onNavigateToEnd,
+  onSaveToStudy,
 }: AnalysisGameViewProps) {
   const movePairs = buildMovePairs(gameData.moves, analysis);
 
   return (
     <div data-testid="analysis-game-view" className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>
-      <Header subtitle={t('game.show_review')} />
+      <Header
+        subtitle={t('game.show_review')}
+        right={onSaveToStudy ? (
+          <button type="button" onClick={onSaveToStudy} className="ui-btn-secondary px-2.5 py-1.5 text-xs">
+            {t('studies.study_this_game')}
+          </button>
+        ) : undefined}
+      />
 
       <main id="main-content" className="flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
         <div className="grid w-full max-w-[1400px] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(30rem,36rem)] xl:grid-cols-[minmax(0,1fr)_38rem] lg:items-start">

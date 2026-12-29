@@ -1,6 +1,8 @@
 import { Router } from 'express';
-import { getIndexablePaths, SEO_SITEMAP_LASTMOD } from '../../../shared/seo';
+import { getIndexablePaths, getStudySitemapPaths, SEO_SITEMAP_LASTMOD } from '../../../shared/seo';
 import { seoPuzzleSource } from '../../../shared/seoPuzzleSource';
+import { listPublicStudySeoEntries } from '../database';
+import { logWarn } from '../logger';
 import { getSiteUrl } from './siteUrl';
 
 export function createSeoRouter(): Router {
@@ -32,10 +34,19 @@ export function createSeoRouter(): Router {
     ].join('\n'));
   });
 
-  router.get('/sitemap.xml', (req, res) => {
+  router.get('/sitemap.xml', async (req, res) => {
     const siteUrl = getSiteUrl(req);
     const lastmod = SEO_SITEMAP_LASTMOD;
-    const urls = getIndexablePaths(seoPuzzleSource)
+    let studyPaths: string[] = [];
+    try {
+      const studies = await listPublicStudySeoEntries();
+      studyPaths = getStudySitemapPaths(studies);
+    } catch (error) {
+      logWarn('study_sitemap_lookup_failed', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+    const urls = [...getIndexablePaths(seoPuzzleSource), ...studyPaths]
       .map((pathname) => [
         '  <url>',
         `    <loc>${siteUrl}${pathname}</loc>`,
