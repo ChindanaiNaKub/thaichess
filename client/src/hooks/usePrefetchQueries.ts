@@ -10,27 +10,27 @@ export function usePrefetchQueries() {
   const queryClient = useQueryClient();
 
   const prefetchGames = useCallback(() => {
-    queryClient.prefetchQuery(gamesQueryOptions(1, 10, 'all'));
+    void queryClient.prefetchQuery(gamesQueryOptions(1, 10, 'all'));
   }, [queryClient]);
 
   const prefetchLeaderboard = useCallback(() => {
-    queryClient.prefetchQuery(leaderboardQueryOptions(50));
+    void queryClient.prefetchQuery(leaderboardQueryOptions(50));
   }, [queryClient]);
 
   const prefetchHomeStats = useCallback(() => {
-    queryClient.prefetchQuery(homeStatsQueryOptions());
+    void queryClient.prefetchQuery(homeStatsQueryOptions());
   }, [queryClient]);
 
   const prefetchAboutStats = useCallback(() => {
-    queryClient.prefetchQuery(aboutStatsQueryOptions());
+    void queryClient.prefetchQuery(aboutStatsQueryOptions());
   }, [queryClient]);
 
   const prefetchFairPlayCases = useCallback(() => {
-    queryClient.prefetchQuery(fairPlayCasesQueryOptions(1, 20, 'all'));
+    void queryClient.prefetchQuery(fairPlayCasesQueryOptions(1, 20, 'all'));
   }, [queryClient]);
 
   const prefetchFeedback = useCallback(() => {
-    queryClient.prefetchQuery(feedbackQueryOptions(1, 20, 'all'));
+    void queryClient.prefetchQuery(feedbackQueryOptions(1, 20, 'all'));
   }, [queryClient]);
 
   return {

@@ -58,6 +58,7 @@ function wrapper({ children }: { children: ReactNode }) {
 describe('Header', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem('thaichess-lang', 'en');
     navigateMock.mockReset();
     authState.user = null;
     authState.loading = false;
@@ -96,6 +97,11 @@ describe('Header', () => {
     fireEvent.click(within(menu).getByRole('button', { name: /^more$/i }));
     fireEvent.click(within(menu).getByRole('button', { name: /puzzle streak/i }));
     expect(navigateMock).toHaveBeenCalledWith('/puzzles/streak');
+    fireEvent.click(screen.getByRole('button', { name: /menu/i }));
+    const menuCoordinate = document.getElementById('mobile-site-menu') as HTMLElement;
+    fireEvent.click(within(menuCoordinate).getByRole('button', { name: /^more$/i }));
+    fireEvent.click(within(menuCoordinate).getByRole('button', { name: /coordinate training/i }));
+    expect(navigateMock).toHaveBeenCalledWith('/training/coordinate');
 
     fireEvent.click(screen.getByRole('button', { name: /menu/i }));
     const menuAgain = document.getElementById('mobile-site-menu') as HTMLElement;

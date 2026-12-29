@@ -2,11 +2,29 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import CookieConsent from './components/CookieConsent';
 import PrivacyAnalytics from './components/PrivacyAnalytics';
+import SiteBackdrop from './components/SiteBackdrop';
 import HomePage from './components/HomePage';
-import { scheduleOnUserIntent } from './lib/defer';
 import { useTranslation } from './lib/i18n';
 import { logClientPerfEvent } from './lib/perfDebug';
-import { loadBotGameRoute, loadLocalGameRoute, loadQuickPlayRoute } from './lib/routePrefetch';
+import {
+  loadAboutRoute,
+  loadAccountRoute,
+  loadAnalysisRoute,
+  loadBotGameRoute,
+  loadCoordinateTrainingRoute,
+  loadDailyPuzzleRoute,
+  loadGameDatabaseRoute,
+  loadGamesRoute,
+  loadLessonCourseRoute,
+  loadLiveGamesRoute,
+  loadLocalGameRoute,
+  loadLoginRoute,
+  loadOpeningExplorerRoute,
+  loadPuzzleListRoute,
+  loadPuzzleStreakRoute,
+  loadQuickPlayRoute,
+  loadStudyListRoute,
+} from './lib/routePrefetch';
 import { puzzleRoute, routes } from './lib/routes';
 import { SeoHeadManager } from './lib/seo';
 import { pickRandomPuzzleId } from './lib/randomPuzzles';
@@ -14,40 +32,51 @@ import { pickRandomPuzzleId } from './lib/randomPuzzles';
 // Lazy load route components for code splitting
 const GamePage = lazy(() => import('./components/GamePage'));
 const SpectatorPage = lazy(() => import('./components/SpectatorPage'));
-const LiveGamesPage = lazy(() => import('./components/LiveGamesPage'));
+const LiveGamesPage = lazy(loadLiveGamesRoute);
 const LocalGame = lazy(loadLocalGameRoute);
 const QuickPlay = lazy(loadQuickPlayRoute);
 const BotGame = lazy(loadBotGameRoute);
-const PuzzleStreakPage = lazy(() => import('./routes/PuzzleStreakRoute'));
-const PuzzleListPage = lazy(() => import('./routes/PuzzleLessonsRoute'));
-const LessonCoursePage = lazy(() => import('./routes/LessonCourseRoute'));
+const PuzzleStreakPage = lazy(loadPuzzleStreakRoute);
+const CoordinateTrainingPage = lazy(loadCoordinateTrainingRoute);
+const DailyPuzzlePage = lazy(loadDailyPuzzleRoute);
+const PuzzleListPage = lazy(loadPuzzleListRoute);
+const LessonCoursePage = lazy(loadLessonCourseRoute);
 const LessonPlayerPage = lazy(() => import('./routes/LessonPlayerRoute'));
 const PuzzlePlayer = lazy(() => import('./routes/PuzzlePlayerRoute'));
-const AboutPage = lazy(() => import('./components/AboutPage'));
-const GamesPage = lazy(() => import('./components/GamesPage'));
+const AboutPage = lazy(loadAboutRoute);
+const GamesPage = lazy(loadGamesRoute);
 const LeaderboardPage = lazy(() => import('./components/LeaderboardPage'));
+const PlayerProfilePage = lazy(() => import('./components/PlayerProfilePage'));
 const GuidePage = lazy(() => import('./components/GuidePage'));
-const AnalysisPage = lazy(() => import('./components/AnalysisPage'));
+const ChessToMakrukGuidePage = lazy(() => import('./components/ChessToMakrukGuidePage'));
+const MakrukStrategyGuidePage = lazy(() => import('./components/MakrukStrategyGuidePage'));
+const KramnikMakrukPage = lazy(() => import('./components/KramnikMakrukPage'));
+const AnalysisPage = lazy(loadAnalysisRoute);
 const FeedbackMessagesPage = lazy(() => import('./components/FeedbackMessagesPage'));
 const FairPlayCasesPage = lazy(() => import('./components/FairPlayCasesPage'));
-const LoginPage = lazy(() => import('./components/LoginPage'));
-const AccountPage = lazy(() => import('./routes/AccountRoute'));
+const LoginPage = lazy(loadLoginRoute);
+const AccountPage = lazy(loadAccountRoute);
 const TwoFactorRoute = lazy(() => import('./routes/TwoFactorRoute'));
 const AppearanceSettingsPage = lazy(() => import('./components/AppearanceSettingsPage'));
 const PrivacyPage = lazy(() => import('./routes/PrivacyRoute'));
 const TermsPage = lazy(() => import('./routes/TermsRoute'));
 const DonatePage = lazy(() => import('./routes/DonateRoute'));
-const GameDatabasePage = lazy(() => import('./routes/GameDatabaseRoute'));
-const OpeningExplorerPage = lazy(() => import('./routes/OpeningExplorerRoute'));
+const GameDatabasePage = lazy(loadGameDatabaseRoute);
+const OpeningExplorerPage = lazy(loadOpeningExplorerRoute);
+const StudyListPage = lazy(loadStudyListRoute);
+const StudyViewerPage = lazy(() => import('./components/StudyViewerPage'));
+const StudyEditorPage = lazy(() => import('./components/StudyEditorPage'));
+const StudyPracticePage = lazy(() => import('./components/StudyPracticePage'));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
-const FeedbackWidget = lazy(() => import('./components/FeedbackWidget'));
 
 function RouteFallback() {
+  const { t } = useTranslation();
+
   return (
     <div className="min-h-screen bg-surface flex items-center justify-center">
       <div className="text-center">
         <div className="inline-block w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-text-dim text-sm">Loading...</p>
+        <p className="text-text-dim text-sm">{t('common.loading')}</p>
       </div>
     </div>
   );
@@ -114,24 +143,11 @@ function RandomPuzzleRedirect() {
 
 export default function App() {
   const { t } = useTranslation();
-  const [showFeedbackWidget, setShowFeedbackWidget] = useState(
-    import.meta.env.MODE === 'test' && !isAutomatedBrowser(),
-  );
-
-  useEffect(() => {
-    if (showFeedbackWidget || typeof window === 'undefined' || isAutomatedBrowser()) {
-      return;
-    }
-
-    return scheduleOnUserIntent(() => setShowFeedbackWidget(true), {
-      allowTimeout: false,
-      label: 'feedback_widget',
-    });
-  }, [showFeedbackWidget]);
 
   return (
     <div className="min-h-screen bg-surface">
       <SeoHeadManager />
+      <SiteBackdrop />
       <a href="#main-content" className="skip-to-content">
         {t('app.skip_to_content')}
       </a>
@@ -148,6 +164,8 @@ export default function App() {
           <Route path={routes.puzzles} element={<PuzzleListPage />} />
           <Route path={routes.puzzleRandom} element={<RandomPuzzleRedirect />} />
           <Route path={routes.puzzleStreak} element={<PuzzleStreakPage />} />
+          <Route path={routes.coordinateTraining} element={<CoordinateTrainingPage />} />
+          <Route path={routes.dailyPuzzle} element={<DailyPuzzlePage />} />
           <Route path={routes.puzzleThemes} element={<Navigate to={routes.puzzles} replace />} />
           <Route path="/puzzles/:id" element={<PuzzleIdRedirect />} />
           <Route path={routes.lessons} element={<LessonCoursePage />} />
@@ -163,8 +181,12 @@ export default function App() {
           <Route path={routes.about} element={<AboutPage />} />
           <Route path={routes.games} element={<GamesPage />} />
           <Route path={routes.leaderboard} element={<LeaderboardPage />} />
+          <Route path={routes.playerPattern} element={<PlayerProfilePage />} />
           <Route path={routes.whatIsMakruk} element={<GuidePage slug="what-is-makruk" />} />
           <Route path={routes.howToPlayMakruk} element={<GuidePage slug="how-to-play-makruk" />} />
+          <Route path={routes.chessToMakruk} element={<ChessToMakrukGuidePage />} />
+          <Route path={routes.makrukStrategy} element={<MakrukStrategyGuidePage />} />
+          <Route path={routes.kramnikMakruk} element={<KramnikMakrukPage />} />
           <Route path={routes.playMakrukOnline} element={<GuidePage slug="play-makruk-online" />} />
           <Route path={routes.analysisPattern} element={<AnalysisPage />} />
           <Route path={routes.analysisRoot} element={<AnalysisPage />} />
@@ -179,14 +201,15 @@ export default function App() {
           <Route path={routes.donate} element={<DonatePage />} />
           <Route path={routes.gameDatabase} element={<GameDatabasePage />} />
           <Route path={routes.openingExplorer} element={<OpeningExplorerPage />} />
+          <Route path={routes.studies} element={<StudyListPage />} />
+          <Route path={routes.studyEditPattern} element={<StudyEditorPage />} />
+          <Route path={routes.studyChapterEditPattern} element={<StudyEditorPage />} />
+          <Route path={routes.studyPracticePattern} element={<StudyPracticePage />} />
+          <Route path={routes.studyPattern} element={<StudyViewerPage />} />
+          <Route path={routes.studyChapterPattern} element={<StudyViewerPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
-      {showFeedbackWidget ? (
-        <Suspense fallback={null}>
-          <FeedbackWidget />
-        </Suspense>
-      ) : null}
       {!isAutomatedBrowser() ? (
         <>
           <PrivacyAnalytics />

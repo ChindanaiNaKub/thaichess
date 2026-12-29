@@ -16,6 +16,7 @@ import type { GameManager } from '../gameManager';
 import { replaySavedMoves } from '../replaySavedGame';
 import { isValidGameId } from '../security';
 import { logError } from '../logger';
+import { normalizeLimitParam, normalizePageParam } from '../pagination';
 import { getBotPersonaById } from '../../../shared/botPersonas';
 import type { PieceColor } from '../../../shared/types';
 import {
@@ -25,6 +26,7 @@ import {
   SaveBotGameSchema,
   SaveLocalGameSchema,
 } from '../../../shared/validation';
+import { asyncRoute } from './asyncRoute';
 
 export interface GamesRouterDeps {
   gameManager: GameManager;
@@ -97,7 +99,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
     message: { error: 'Too many opening explorer requests. Please try again later.' },
   });
 
-  router.get('/api/game/:id', async (req, res) => {
+  router.get('/api/game/:id', asyncRoute(async (req, res) => {
     if (!isValidGameId(req.params.id)) {
       res.status(400).json({ error: 'Invalid game ID' });
       return;
@@ -152,9 +154,9 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       return;
     }
     res.status(404).json({ error: 'Game not found' });
-  });
+  }));
 
-  router.post('/api/games/bot', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/games/bot', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const player = await getAuthenticatedPlayer(req);
     if (!player) {
       res.status(401).json({ error: 'Sign in or start a guest session before saving a game.' });
@@ -197,7 +199,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
     const botColor: PieceColor = playerColor === 'white' ? 'black' : 'white';
     const botName = buildBotName(level, botId);
 
-    await saveCompletedGame({
+    const saved = await saveCompletedGame({
       id,
       result,
       resultReason,
@@ -212,11 +214,17 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       opponentName: botName,
       botLevel: level,
       botColor,
+      botId: botId ?? null,
       timeControl,
       moves,
       finalBoard,
       moveCount: moveCount ?? moves.length,
     });
+
+    if (saved.persistence === 'failed') {
+      res.status(503).json({ error: 'Could not save game. Please try again.', code: 'GAME_SAVE_FAILED' });
+      return;
+    }
 
     res.json({
       ok: true,
@@ -224,9 +232,9 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       opponentName: botName,
       gameType: 'bot',
     });
-  });
+  }));
 
-  router.post('/api/games/local', requireTrustedWriteOriginMiddleware, async (req, res) => {
+  router.post('/api/games/local', requireTrustedWriteOriginMiddleware, asyncRoute(async (req, res) => {
     const player = await getAuthenticatedPlayer(req);
     if (!player) {
       res.status(401).json({ error: 'Sign in or start a guest session before saving a game.' });
@@ -261,7 +269,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       return;
     }
 
-    await saveCompletedGame({
+    const saved = await saveCompletedGame({
       id,
       result,
       resultReason,
@@ -280,28 +288,39 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       moveCount: moveCount ?? moves.length,
     });
 
+    if (saved.persistence === 'failed') {
+      res.status(503).json({ error: 'Could not save game. Please try again.', code: 'GAME_SAVE_FAILED' });
+      return;
+    }
+
     res.json({
       ok: true,
       id,
       gameType: 'local',
     });
-  });
+  }));
 
-  router.get('/api/games/recent', async (_req, res) => {
-    const page = parseInt(_req.query.page as string) || 0;
-    const limit = Math.min(parseInt(_req.query.limit as string) || 20, 50);
+  router.get('/api/bots/stats', asyncRoute(async (_req, res) => {
+    const stats = await getCachedBotPerformanceStats();
+    res.json({ bots: stats.bots });
+  }));
+
+  router.get('/api/games/recent', asyncRoute(async (_req, res) => {
+    const page = normalizePageParam(_req.query.page);
+    const limit = normalizeLimitParam(_req.query.limit);
     const filter = _req.query.filter === 'rated' || _req.query.filter === 'casual' || _req.query.filter === 'bot'
       ? _req.query.filter as RecentGamesFilter
       : 'all';
+    const includeMoves = _req.query.include === 'full' || _req.query.includeMoves === '1';
     const [games, total, botStats] = await Promise.all([
-      getRecentGames(limit, page * limit, filter),
+      getRecentGames(limit, page * limit, filter, { includeMoves }),
       getGameCount(filter),
       getCachedBotPerformanceStats(),
     ]);
     res.json({ games, total, page, limit, filter, botStats });
-  });
+  }));
 
-  router.get('/api/games/search', gameSearchLimiter, async (req, res) => {
+  router.get('/api/games/search', gameSearchLimiter, asyncRoute(async (req, res) => {
     const parseResult = GameSearchSchema.safeParse(req.query);
     if (!parseResult.success) {
       res.status(400).json({
@@ -338,9 +357,9 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
     });
 
     res.json({ games, total, page, limit });
-  });
+  }));
 
-  router.get('/api/openings/stats', openingsLimiter, async (req, res) => {
+  router.get('/api/openings/stats', openingsLimiter, asyncRoute(async (req, res) => {
     const parseResult = OpeningStatsSchema.safeParse(req.query);
     if (!parseResult.success) {
       res.status(400).json({
@@ -353,9 +372,9 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
     const { position } = parseResult.data;
     const stats = await getOpeningStats(position);
     res.json(stats);
-  });
+  }));
 
-  router.get('/api/openings/games', openingsLimiter, async (req, res) => {
+  router.get('/api/openings/games', openingsLimiter, asyncRoute(async (req, res) => {
     const parseResult = OpeningGamesSchema.safeParse(req.query);
     if (!parseResult.success) {
       res.status(400).json({
@@ -368,7 +387,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
     const { position, move: moveUci, page, limit } = parseResult.data;
     const { games, total } = await getPositionGames(position, moveUci, limit, page * limit);
     res.json({ games, total, page, limit, position, move: moveUci ?? null });
-  });
+  }));
 
   router.get('/api/live-games', (req, res) => {
     const rawLimit = parseInt(String(req.query.limit ?? '12'), 10);

@@ -149,10 +149,12 @@ function renderTraditional(type: PieceType, uid: string, palette: TraditionalPie
 }
 
 const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThemeId }: PieceSVGProps) {
-  const { pieceThemeId: activeThemeFromContext } = useBoardAppearance();
+  const { pieceThemeId: activeThemeFromContext, pieceTheme: contextPieceTheme } = useBoardAppearance();
   const traditionalId = useId().replace(/[:]/g, '');
   const activePieceTheme = pieceThemeId ?? activeThemeFromContext;
-  const pieceTheme = getPieceThemeById(activePieceTheme);
+  const pieceTheme = activePieceTheme === activeThemeFromContext && contextPieceTheme
+    ? contextPieceTheme
+    : getPieceThemeById(activePieceTheme);
 
   if (pieceTheme.rendering === 'sprite' && pieceTheme.sprites) {
     const spriteSrc = pieceTheme.sprites[color][type];
@@ -163,6 +165,8 @@ const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThe
         alt=""
         aria-hidden="true"
         draggable={false}
+        data-piece-svg={type}
+        data-piece-color={color}
         {...(className
           ? { className }
           : { width: size ?? 80, height: size ?? 80 }
@@ -177,6 +181,8 @@ const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThe
   return (
     <svg
       viewBox={traditionalAsset?.viewBox ?? '0 0 80 80'}
+      data-piece-svg={type}
+      data-piece-color={color}
       {...(className
         ? { className }
         : { width: size ?? 80, height: size ?? 80 }

@@ -1,9 +1,11 @@
-import { expect, afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import * as matchers from '@testing-library/jest-dom/matchers';
+import '@testing-library/jest-dom/vitest';
 
-// Extend Vitest's expect with jest-dom matchers
-expect.extend(matchers);
+// Existing component tests assert English copy. Production first visits default to Thai.
+beforeEach(() => {
+  globalThis.localStorage?.setItem('thaichess-lang', 'en');
+});
 
 // Cleanup after each test
 afterEach(() => {
@@ -14,6 +16,7 @@ afterEach(() => {
 class MockIntersectionObserver implements IntersectionObserver {
   readonly root = null;
   readonly rootMargin = '';
+  readonly scrollMargin = '';
   readonly thresholds: ReadonlyArray<number> = [];
   observe = vi.fn();
   unobserve = vi.fn();
@@ -24,11 +27,13 @@ class MockIntersectionObserver implements IntersectionObserver {
 global.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver;
 
 // Mock ResizeObserver
-global.ResizeObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-})) as any;
+class MockResizeObserver implements ResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+
+global.ResizeObserver = MockResizeObserver;
 
 // Mock requestAnimationFrame
 global.requestAnimationFrame = (cb: FrameRequestCallback) => {

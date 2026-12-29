@@ -8,7 +8,7 @@ import { useToast } from '../lib/toast';
 import { fairPlayCasesQueryOptions, useCaseActionMutation, type FairPlayCase, type FilterStatus } from '../queries/fairPlay';
 
 const STATUS_STYLES: Record<FilterStatus | FairPlayCase['status'], string> = {
-  all: 'bg-surface text-text-dim border border-surface-hover',
+  all: 'bg-surface text-text-dim border border-border',
   open: 'bg-amber-500/15 text-amber-200 border border-amber-500/30',
   reviewed: 'bg-blue-500/15 text-blue-300 border border-blue-500/30',
   restricted: 'bg-red-500/15 text-red-300 border border-red-500/30',
@@ -48,7 +48,7 @@ export default function FairPlayCasesPage() {
 
   useEffect(() => {
     if (!authLoading && user?.role !== 'admin') {
-      navigate('/login', { replace: true });
+      void navigate('/login', { replace: true });
     }
   }, [authLoading, navigate, user]);
 
@@ -123,7 +123,7 @@ export default function FairPlayCasesPage() {
               className={`rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                 filter === status
                   ? 'bg-primary text-white'
-                  : 'bg-surface-alt border border-surface-hover text-text-dim hover:text-text-bright'
+                  : 'bg-surface-alt border border-border text-text-dim hover:text-text-bright'
               }`}
             >
               {t(`fair_play.filter_${status}`)}
@@ -138,7 +138,7 @@ export default function FairPlayCasesPage() {
         ) : isError ? (
           <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{queryError?.message || t('fair_play.admin_load_failed')}</div>
         ) : cases.length === 0 ? (
-          <div className="rounded-2xl border border-surface-hover bg-surface-alt px-6 py-12 text-center text-text-dim">
+          <div className="rounded-card border border-border bg-surface-alt px-6 py-12 text-center text-text-dim">
             {t('fair_play.admin_empty')}
           </div>
         ) : (
@@ -148,14 +148,14 @@ export default function FairPlayCasesPage() {
                 const isRestrictedUser = item.user_fair_play_status === 'restricted';
 
                 return (
-                  <article key={item.id} className="rounded-2xl border border-surface-hover bg-surface-alt p-4">
+                  <article key={item.id} className="rounded-card border border-border bg-surface-alt p-4">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${STATUS_STYLES[item.status]}`}>
+                          <span className={`rounded-full px-2.5 py-1 text-micro font-semibold uppercase tracking-eyebrow ${STATUS_STYLES[item.status]}`}>
                             {t(`fair_play.status.${item.status}`)}
                           </span>
-                          <span className="rounded-full border border-surface-hover bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
+                          <span className="ui-chip uppercase tracking-eyebrow">
                             {item.latest_event_type ? t(`fair_play.event.${item.latest_event_type}`) : t('fair_play.event.none')}
                           </span>
                           <span className="text-xs text-text-dim">
@@ -202,7 +202,7 @@ export default function FairPlayCasesPage() {
                         {item.status !== 'dismissed' && (
                           <button type="button"
                             onClick={() => void handleDismiss(item)}
-                            className="rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm font-semibold text-text-bright hover:bg-surface-hover transition-colors"
+                            className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-bright hover:bg-surface-hover transition-colors"
                           >
                             {t('fair_play.action_dismiss')}
                           </button>
@@ -219,7 +219,7 @@ export default function FairPlayCasesPage() {
                 <button type="button"
                   onClick={() => setPage((current) => Math.max(0, current - 1))}
                   disabled={page === 0}
-                  className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-1.5 text-sm text-text disabled:opacity-30"
+                  className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-sm text-text disabled:opacity-30"
                 >
                   ← {t('games.prev')}
                 </button>
@@ -227,7 +227,7 @@ export default function FairPlayCasesPage() {
                 <button type="button"
                   onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
                   disabled={page >= totalPages - 1}
-                  className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-1.5 text-sm text-text disabled:opacity-30"
+                  className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-sm text-text disabled:opacity-30"
                 >
                   {t('games.next')} →
                 </button>

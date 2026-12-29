@@ -1,6 +1,6 @@
 import type { Row } from '@libsql/client';
 import { logError } from '../logger';
-import { db } from './connection';
+import { db, withDatabaseWriteLock } from './connection';
 
 export interface PuzzleProgressRecord {
   puzzleId: number;
@@ -216,15 +216,18 @@ export async function markPuzzleAttempt(userId: string, puzzleId: number, succee
   }
 }
 
-export async function mergePuzzleProgress(userId: string, records: PuzzleProgressRecord[]): Promise<PuzzleProgressRecord[]> {
+export function mergePuzzleProgress(userId: string, records: PuzzleProgressRecord[]): Promise<PuzzleProgressRecord[]> {
+  return withDatabaseWriteLock(async () => {
   const normalizedRecords = normalizePuzzleProgressRecords(records);
   if (!normalizedRecords.length) {
     return await getPuzzleProgressForUser(userId);
   }
 
+  let transaction: Awaited<ReturnType<typeof db.transaction>> | null = null;
   try {
+    transaction = await db.transaction('write');
     for (const record of normalizedRecords) {
-      await db.execute({
+      await transaction.execute({
         sql: `
           INSERT INTO puzzle_progress (user_id, puzzle_id, last_played_at, completed_at, attempts, successes, failures)
           VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -255,12 +258,18 @@ export async function mergePuzzleProgress(userId: string, records: PuzzleProgres
         ],
       });
     }
-
+    await transaction.commit();
     return await getPuzzleProgressForUser(userId);
   } catch (err) {
+    if (transaction && !transaction.closed) {
+      await transaction.rollback().catch(() => undefined);
+    }
     logError('database_merge_puzzle_progress_failed', err, { userId, puzzleCount: normalizedRecords.length });
     return await getPuzzleProgressForUser(userId);
+  } finally {
+    transaction?.close();
   }
+  });
 }
 
 export async function mergeCompletedPuzzles(userId: string, puzzleIds: number[]): Promise<number[]> {

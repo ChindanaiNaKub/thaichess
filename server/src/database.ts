@@ -16,14 +16,15 @@ export {
   INITIAL_USER_RATING,
   getLeaderboard,
   getLeaderboardCount,
-  createLoginCode,
+  getActivePlayers,
   getLoginCodeByEmail,
-  markLoginCodeAttempt,
-  consumeLoginCode,
   upsertUserByEmail,
   getUserByEmail,
   getUserById,
+  getUserByUsername,
+  getPublicPlayer,
   updateUsername,
+  updateUserAvatar,
   getUsernameChangeCooldown,
   createSession,
   cleanupExpiredSessions,
@@ -36,11 +37,13 @@ export {
   deleteUser,
   type AuthUser,
   type LeaderboardEntry,
+  type PublicPlayerProfile,
 } from './database/auth';
 
 export {
   saveCompletedGame,
   getRecentGames,
+  getRecentGamesForPlayer,
   getGame,
   searchGames,
   getOpeningStats,
@@ -101,3 +104,73 @@ export {
   type PuzzleProgressRecord,
   type PuzzleSolveStatistics,
 } from './database/puzzleProgress';
+
+export {
+  getCoordinateTrainingStats,
+  upsertCoordinateTrainingStats,
+} from './database/coordinateTraining';
+
+export {
+  getDailyStreakRecord,
+  qualifyDailyStreak,
+  setDailyStreakHidden,
+  markDailyPuzzleSolved,
+  getDailyPuzzleCompletions,
+  type DailyStreakRecord,
+  type DailyPuzzleCompletion,
+} from './database/dailyHabits';
+
+export { getAwardStats } from './database/awards';
+
+export {
+  createFriendStreakInvite,
+  getFriendStreakByInviteCode,
+  acceptFriendStreakInvite,
+  listFriendStreaksForUser,
+  getFriendStreakById,
+  advanceFriendStreaksForUser,
+  type FriendStreakRecord,
+  type AcceptFriendStreakResult,
+} from './database/friendStreaks';
+
+export {
+  getStreakReminderRecord,
+  setStreakReminderSettings,
+  listStreakReminderCandidates,
+  markStreakReminderSent,
+  getDefaultStreakReminderSettings,
+  type StreakReminderRecord,
+  type StreakReminderCandidate,
+} from './database/streakReminders';
+
+export {
+  createStudy,
+  getStudyById,
+  getStudyDetails,
+  getStudyRevision,
+  listPublicStudies,
+  listStudiesForMember,
+  updateStudyMeta,
+  deleteStudy,
+  listStudyChapters,
+  getStudyChapter,
+  createStudyChapter,
+  updateStudyChapter,
+  deleteStudyChapter,
+  reorderStudyChapters,
+  importStudyChapters,
+  getStudyMemberRole,
+  listStudyMembers,
+  addStudyMember,
+  removeStudyMember,
+  hasStudyLike,
+  likeStudy,
+  unlikeStudy,
+  incrementStudyViews,
+  listPublicStudySeoEntries,
+  type CreateStudyInput,
+  type ListStudiesParams,
+  type StudyMutationResult,
+  type StudyMetaPatch,
+  type StudyChapterPatch,
+} from './database/studies';

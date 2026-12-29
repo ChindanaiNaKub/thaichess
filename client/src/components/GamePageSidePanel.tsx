@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ClientGameState, GameState, Move, PieceColor, Position, TimeControl } from '@shared/types';
+import type { ClientGameState, PieceColor, TimeControl } from '@shared/types';
 import { createInitialBoard } from '@shared/engine';
 import CountingHelpDisclosure from './CountingHelpDisclosure';
 import CountingLeaveDisclosure from './CountingLeaveDisclosure';
@@ -16,41 +16,11 @@ import MoveHistory from './MoveHistory';
 import PostGameReviewPanel from './PostGameReviewPanel';
 import PostGameSharePanel from './PostGameSharePanel';
 import ResignConfirmControls from './ResignConfirmControls';
+import type { ReviewControls, ReviewEngineControls } from '../lib/reviewControlTypes';
+
+export type { ReviewControls, ReviewEngineControls } from '../lib/reviewControlTypes';
 import type { GameOverInfo, TranslateFn } from './gamePageHelpers';
 import { shouldShowMoveNavHint, sidePanelHelpActionClass } from './gamePageHelpers';
-
-export type ReviewControls = {
-  mode: 'mainLine' | 'analysis';
-  currentState: GameState;
-  currentMoveHistory: Move[];
-  currentLastMove: Move | import('@shared/types').LastMove | null;
-  currentCheckSquare: Position | null;
-  selectedMainLineMoveIndex: number;
-  analysisRootMoveIndex: number | null;
-  analysisLine: Move[];
-  legalMoves: Position[];
-  selectedSquare: Position | null;
-  canEnterAnalysis: boolean;
-  canResetAnalysis: boolean;
-  canStepBackward: boolean;
-  canStepForward: boolean;
-  enterAnalysis: () => void;
-  returnToMainLine: () => void;
-  resetAnalysis: () => void;
-  stepBackward: () => void;
-  stepForward: () => void;
-  jumpToStart: () => void;
-  jumpToEnd: () => void;
-  jumpToMainLine: (moveIndex: number) => void;
-  handleSquareClick: (pos: Position) => void;
-  handlePieceDrop: (from: Position, to: Position) => void;
-};
-
-export type ReviewEngineControls = {
-  analysis: import('@shared/engineAdapter').PositionAnalysisResult | null;
-  analyzing: boolean;
-  error: string | null;
-};
 
 type GamePageSidePanelProps = {
   t: TranslateFn;
@@ -236,6 +206,12 @@ export function GamePageSidePanel({
                     engineAnalysis={reviewEngine.analysis}
                     engineAnalyzing={reviewEngine.analyzing}
                     engineError={reviewEngine.error}
+                    moves={gameState.moveHistory}
+                    analysisId={gameId}
+                    playerColor={playerColor}
+                    whitePlayerName={whitePlayerName || t('common.white')}
+                    blackPlayerName={blackPlayerName || t('common.black')}
+                    onJumpToMainLine={review.jumpToMainLine}
                   />
                 </div>
               ) : null}
@@ -294,14 +270,14 @@ export function GamePageSidePanel({
                 confirmActionKey="game.offer_draw_confirm_action"
                 tone="neutral"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-xl border border-surface-hover transition-colors"
+                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-xl border border-border transition-colors"
               />
               <ResignConfirmControls
                 onConfirm={onResign}
                 resignLabelKey="game.resign"
                 confirmMessageKey="game.resign_confirm"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
               />
             </CountingLeaveDisclosure>
           ) : (
@@ -313,14 +289,14 @@ export function GamePageSidePanel({
                 confirmActionKey="game.offer_draw_confirm_action"
                 tone="neutral"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-xl border border-surface-hover transition-colors"
+                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-xl border border-border transition-colors"
               />
               <ResignConfirmControls
                 onConfirm={onResign}
                 resignLabelKey="game.resign"
                 confirmMessageKey="game.resign_confirm"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
               />
             </div>
           )}
@@ -349,7 +325,7 @@ export function GamePageSidePanel({
         gameState.gameOver,
         viewMoveIndex != null,
       ) && (
-        <div className="text-center text-[11px] text-text-dim">
+        <div className="text-center text-micro text-text-dim">
           {t('game.nav_hint')}
         </div>
       )}

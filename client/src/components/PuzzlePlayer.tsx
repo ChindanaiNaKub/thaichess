@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import type { Position, GameState } from '@shared/types';
+import type { Position, Move, GameState } from '@shared/types';
 import { getLegalMoves, makeMove } from '@shared/engine';
 import { ALL_PUZZLES, PUZZLES } from '@shared/puzzlesRuntime';
 import { createGameStateFromPuzzle, getForcingMoves, getPliesRemaining, isThemeSatisfied } from '@shared/puzzleSolver';
@@ -8,17 +8,28 @@ import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } fr
 import { useTranslation } from '../lib/i18n';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
+import { getPuzzleStrategyId } from '../lib/puzzleStrategies';
 import { puzzleRoute, routes } from '../lib/routes';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
+import BoardActionCaption, { type BoardActionCaptionData } from './BoardActionCaption';
 import Header from './Header';
 import Board from './Board';
+import MoveHistory from './MoveHistory';
+import { PuzzleCoachSection as CoachSection } from './PuzzleCoachSection';
 import {
   MAX_RANDOM_RESULT_HISTORY,
   buildReplayState,
+  formatActivityDate,
   getCheckSquare,
+  getDifficultyTextClasses,
   getLastMove,
+  getPuzzleFailureDetail,
   getPuzzleGoalSummary,
+  getPuzzleIdentityBadges,
   getPublicPuzzleTitle,
+  getPuzzleOriginLabel,
+  getPuzzleSourceLabel,
+  getVerificationLabel,
   readRandomResultHistory,
   translatePuzzleContent,
   writeRandomResultHistory,
@@ -31,17 +42,16 @@ export function PuzzlePlayer() {
 }
 
 function usePuzzlePlayerScreen() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted } = usePuzzleProgress();
+  const { progressRecords, completedPuzzleSet, recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted } = usePuzzleProgress();
   const { id } = useParams<{ id: string }>();
   const puzzleId = parseInt(id || '1', 10);
   const puzzle = PUZZLES.find(p => p.id === puzzleId) ?? ALL_PUZZLES.find(p => p.id === puzzleId);
   const navigationPool = puzzle?.reviewStatus === 'ship' ? PUZZLES : (puzzle ? [puzzle] : PUZZLES);
   const isRandomMode = new URLSearchParams(location.search).get('mode') === 'random';
   const autoReplyTimeoutRef = useRef<number | null>(null);
-  const autoAdvanceTimeoutRef = useRef<number | null>(null);
   const [randomResultHistory, setRandomResultHistory] = useState<RandomResultEntry[]>([]);
   const recordedOutcomeRef = useRef<string | null>(null);
   const resolvedPuzzleIdRef = useRef<number | null>(null);
@@ -50,9 +60,14 @@ function usePuzzlePlayerScreen() {
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [legalMoves, setLegalMoves] = useState<Position[]>([]);
   const [status, setStatus] = useState<PuzzleStatus>('playing');
+  const [boardCaption, setBoardCaption] = useState<BoardActionCaptionData | null>(null);
+  const captionCounterRef = useRef(0);
+  const previousStatusRef = useRef<PuzzleStatus>('playing');
   const [hintUsed, setHintUsed] = useState(false);
   const [hintStage, setHintStage] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [failureDetail, setFailureDetail] = useState<string | null>(null);
+  const [wrongAttemptDetail, setWrongAttemptDetail] = useState<string | null>(null);
   const [reviewMoveIndex, setReviewMoveIndex] = useState<number | null>(null);
   const [randomNextPuzzleId, setRandomNextPuzzleId] = useState<number | null>(null);
 
@@ -61,11 +76,6 @@ function usePuzzlePlayerScreen() {
       window.clearTimeout(autoReplyTimeoutRef.current);
       autoReplyTimeoutRef.current = null;
     }
-    if (autoAdvanceTimeoutRef.current !== null) {
-      window.clearTimeout(autoAdvanceTimeoutRef.current);
-      autoAdvanceTimeoutRef.current = null;
-    }
-
     if (puzzle) {
       setGameState(createGameStateFromPuzzle(puzzle));
       setSelectedSquare(null);
@@ -74,6 +84,8 @@ function usePuzzlePlayerScreen() {
       setHintUsed(false);
       setHintStage(0);
       setShowHint(false);
+      setFailureDetail(null);
+      setWrongAttemptDetail(null);
       setReviewMoveIndex(null);
     }
     if (isRandomMode) {
@@ -95,10 +107,6 @@ function usePuzzlePlayerScreen() {
         window.clearTimeout(autoReplyTimeoutRef.current);
         autoReplyTimeoutRef.current = null;
       }
-      if (autoAdvanceTimeoutRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimeoutRef.current);
-        autoAdvanceTimeoutRef.current = null;
-      }
     };
   }, [isRandomMode, puzzle, puzzleId]);
 
@@ -114,16 +122,48 @@ function usePuzzlePlayerScreen() {
   const finishPuzzle = useCallback(() => {
     resolvedPuzzleIdRef.current = puzzleId;
     setStatus('success');
+    setFailureDetail(null);
     markCompleted();
     playGameOverSound();
   }, [markCompleted, puzzleId]);
 
-  const failPuzzle = useCallback(() => {
+  useEffect(() => {
+    const previous = previousStatusRef.current;
+    previousStatusRef.current = status;
+    if (status === previous) return;
+    if (status === 'success') {
+      captionCounterRef.current += 1;
+      setBoardCaption({
+        id: captionCounterRef.current,
+        title: t('puzzle.caption_solved'),
+        detail: hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'),
+        tone: 'state',
+      });
+    } else if (status === 'failed') {
+      captionCounterRef.current += 1;
+      setBoardCaption({
+        id: captionCounterRef.current,
+        title: t('puzzle.caption_failed'),
+        detail: failureDetail ? translatePuzzleContent(failureDetail, t) : null,
+        tone: 'neutral',
+      });
+    }
+  }, [status, t, hintUsed, failureDetail]);
+
+  const failPuzzle = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
     if (!puzzle) return;
 
     resolvedPuzzleIdRef.current = puzzleId;
     void recordPuzzleFailed(puzzleId);
+    setFailureDetail(getPuzzleFailureDetail(puzzle, attemptedMove));
     setStatus('failed');
+  }, [puzzle, puzzleId, recordPuzzleFailed]);
+
+  const registerWrongAttempt = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
+    if (!puzzle) return;
+
+    void recordPuzzleFailed(puzzleId);
+    setWrongAttemptDetail(getPuzzleFailureDetail(puzzle, attemptedMove));
   }, [puzzle, puzzleId, recordPuzzleFailed]);
 
   const queueOpponentReply = useCallback((stateAfterPlayerMove: GameState) => {
@@ -203,6 +243,8 @@ function usePuzzlePlayerScreen() {
             setReviewMoveIndex(null);
             setSelectedSquare(null);
             setLegalMoves([]);
+            setWrongAttemptDetail(null);
+            setShowHint(false);
 
             const lastMove = newState.moveHistory[newState.moveHistory.length - 1];
             if (newState.isCheck) playCheckSound();
@@ -212,7 +254,7 @@ function usePuzzlePlayerScreen() {
             queueOpponentReply(newState);
           }
         } else {
-          failPuzzle();
+          registerWrongAttempt({ from: selectedSquare, to: pos });
           setSelectedSquare(null);
           setLegalMoves([]);
         }
@@ -227,7 +269,7 @@ function usePuzzlePlayerScreen() {
       setSelectedSquare(null);
       setLegalMoves([]);
     }
-  }, [failPuzzle, gameState, legalMoves, puzzle, queueOpponentReply, reviewMoveIndex, selectedSquare, status]);
+  }, [gameState, legalMoves, puzzle, queueOpponentReply, registerWrongAttempt, reviewMoveIndex, selectedSquare, status]);
 
   const handlePieceDrop = useCallback((from: Position, to: Position) => {
     if (!gameState || !puzzle || status !== 'playing' || reviewMoveIndex !== null) return;
@@ -253,6 +295,8 @@ function usePuzzlePlayerScreen() {
         setReviewMoveIndex(null);
         setSelectedSquare(null);
         setLegalMoves([]);
+        setWrongAttemptDetail(null);
+        setShowHint(false);
 
         const lastMove = newState.moveHistory[newState.moveHistory.length - 1];
         if (newState.isCheck) playCheckSound();
@@ -262,11 +306,11 @@ function usePuzzlePlayerScreen() {
         queueOpponentReply(newState);
       }
     } else {
-      failPuzzle();
+      registerWrongAttempt({ from, to });
       setSelectedSquare(null);
       setLegalMoves([]);
     }
-  }, [failPuzzle, gameState, puzzle, queueOpponentReply, reviewMoveIndex, status]);
+  }, [gameState, puzzle, queueOpponentReply, registerWrongAttempt, reviewMoveIndex, status]);
 
   const handleRetry = useCallback(() => {
     if (autoReplyTimeoutRef.current !== null) {
@@ -280,17 +324,18 @@ function usePuzzlePlayerScreen() {
       setStatus('playing');
       setHintStage(0);
       setShowHint(false);
+      setFailureDetail(null);
+      setWrongAttemptDetail(null);
       setReviewMoveIndex(null);
     }
   }, [puzzle]);
 
   const handleHint = useCallback(() => {
     if (!puzzle || status !== 'playing') return;
-    const nextHintStage = Math.min(2, hintStage + 1);
+    const nextHintStage = Math.min(3, hintStage + 1);
     setHintUsed(true);
     setHintStage(nextHintStage);
     setShowHint(true);
-    window.setTimeout(() => setShowHint(false), 3000);
   }, [hintStage, puzzle, status]);
 
   const jumpToMove = useCallback((index: number) => {
@@ -324,7 +369,7 @@ function usePuzzlePlayerScreen() {
 
   const openRandomResultPuzzle = useCallback((targetPuzzleId: number) => {
     if (!isRandomMode || targetPuzzleId === puzzleId) return;
-    navigate(getPuzzleUrl(targetPuzzleId));
+    void navigate(getPuzzleUrl(targetPuzzleId));
   }, [getPuzzleUrl, isRandomMode, navigate, puzzleId]);
 
   const getNextPuzzle = (): number | null => {
@@ -368,32 +413,6 @@ function usePuzzlePlayerScreen() {
   }, [isRandomMode, puzzle, status]);
 
   useEffect(() => {
-    if (
-      !isRandomMode ||
-      status !== 'success' ||
-      !nextPuzzle
-    ) {
-      if (autoAdvanceTimeoutRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimeoutRef.current);
-        autoAdvanceTimeoutRef.current = null;
-      }
-      return;
-    }
-
-    autoAdvanceTimeoutRef.current = window.setTimeout(() => {
-      navigate(getPuzzleUrl(nextPuzzle));
-      autoAdvanceTimeoutRef.current = null;
-    }, 900);
-
-    return () => {
-      if (autoAdvanceTimeoutRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimeoutRef.current);
-        autoAdvanceTimeoutRef.current = null;
-      }
-    };
-  }, [getPuzzleUrl, isRandomMode, navigate, nextPuzzle, status]);
-
-  useEffect(() => {
     if (!puzzle) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -429,7 +448,7 @@ function usePuzzlePlayerScreen() {
 
       if ((event.key === 'n' || event.key === 'N') && nextPuzzle) {
         event.preventDefault();
-        navigate(getPuzzleUrl(nextPuzzle));
+        void navigate(getPuzzleUrl(nextPuzzle));
       }
     };
 
@@ -458,13 +477,42 @@ function usePuzzlePlayerScreen() {
     : undefined;
   const hintSquare = showHint && hintMove ? hintMove.from : null;
   const prevPuzzle = getPrevPuzzle();
+  const solverColorLabel = puzzle.sideToMove === 'white' ? t('common.white') : t('common.black');
+  const currentTurnLabel = puzzle.sideToMove === 'white' ? t('common.white') : t('common.black');
+  const isSolverTurn = status === 'playing' && gameState?.turn === puzzle.sideToMove;
+  const currentStep = gameState ? Math.min(gameState.moveHistory.length + 1, puzzle.solution.length) : 1;
   const isReviewingPosition = reviewMoveIndex !== null;
+  const activeMoveIndex = gameState
+    ? (reviewMoveIndex ?? gameState.moveHistory.length - 1)
+    : -1;
+  const progressRecord = progressRecords.find(record => record.puzzleId === puzzleId) ?? null;
+  const completedTimestamp = progressRecord?.completedAt ?? (status === 'success' ? Math.floor(Date.now() / 1000) : null);
+
+  let activityStatusLabel = t('puzzle.activity_status_new');
+  if (completedTimestamp !== null) {
+    activityStatusLabel = t('puzzle.activity_status_solved');
+  } else if (progressRecord) {
+    activityStatusLabel = t('puzzle.activity_status_in_progress');
+  }
+
+  const relatedThemePuzzles = PUZZLES
+    .filter(candidate => candidate.id !== puzzle.id && candidate.theme === puzzle.theme)
+    .sort((a, b) => {
+      const aCompleted = completedPuzzleSet.has(a.id);
+      const bCompleted = completedPuzzleSet.has(b.id);
+      if (aCompleted !== bCompleted) return aCompleted ? 1 : -1;
+      return a.id - b.id;
+    })
+    .slice(0, 3);
   const revealedHints = [
     hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: translatePuzzleContent(puzzle.hint1, t) } : null,
     hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: translatePuzzleContent(puzzle.hint2, t) } : null,
+    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: translatePuzzleContent(puzzle.keyIdea, t) } : null,
   ].filter((entry): entry is { label: string; text: string } => Boolean(entry && (entry.text ?? '').trim().length > 0));
+  const lessonIdentityBadges = getPuzzleIdentityBadges(puzzle, t);
+  const verificationLabel = getVerificationLabel(puzzle, t);
   const goalSummary = getPuzzleGoalSummary(puzzle, t);
-  const sideToMoveLabel = puzzle.sideToMove === 'white' ? t('common.white') : t('common.black');
+  const showWrongAttempt = status === 'playing' && wrongAttemptDetail !== null;
 
   return (
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
@@ -477,22 +525,28 @@ function usePuzzlePlayerScreen() {
         <div className="mx-auto flex h-full min-h-0 w-full max-w-[1280px] flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-stretch">
           <div className="flex min-h-0 flex-col items-center justify-center gap-3 lg:overflow-hidden">
             {activeGameState && (
-              <BoardErrorBoundary onRetry={handleRetry}>
-                <Board
-                  board={activeGameState.board}
-                  className="max-w-full lg:h-full lg:w-auto lg:max-h-[calc(100dvh-9.5rem)]"
-                  playerColor={puzzle.sideToMove}
-                  isMyTurn={status === 'playing' && !isReviewingPosition && activeGameState.turn === puzzle.sideToMove}
-                  legalMoves={legalMoves}
-                  selectedSquare={selectedSquare || hintSquare}
-                  lastMove={getLastMove(activeGameState)}
-                  isCheck={activeGameState.isCheck}
-                  checkSquare={getCheckSquare(activeGameState)}
-                  onSquareClick={handleSquareClick}
-                  onPieceDrop={handlePieceDrop}
-                  disabled={status !== 'playing' || isReviewingPosition || activeGameState.turn !== puzzle.sideToMove}
-                />
-              </BoardErrorBoundary>
+              <div
+                data-testid="puzzle-board-frame"
+                className="relative w-full lg:w-[min(100%,calc(100dvh-9.5rem))]"
+              >
+                <BoardErrorBoundary onRetry={handleRetry}>
+                  <Board
+                    board={activeGameState.board}
+                    className="mx-auto w-full"
+                    playerColor={puzzle.sideToMove}
+                    isMyTurn={status === 'playing' && !isReviewingPosition && activeGameState.turn === puzzle.sideToMove}
+                    legalMoves={legalMoves}
+                    selectedSquare={selectedSquare || hintSquare}
+                    lastMove={getLastMove(activeGameState)}
+                    isCheck={activeGameState.isCheck}
+                    checkSquare={getCheckSquare(activeGameState)}
+                    onSquareClick={handleSquareClick}
+                    onPieceDrop={handlePieceDrop}
+                    disabled={status !== 'playing' || isReviewingPosition || activeGameState.turn !== puzzle.sideToMove}
+                  />
+                </BoardErrorBoundary>
+                <BoardActionCaption caption={boardCaption} />
+              </div>
             )}
             <div className="flex w-full max-w-[520px] flex-wrap gap-2 px-1 lg:hidden">
               <button
@@ -506,7 +560,7 @@ function usePuzzlePlayerScreen() {
               <button
                 type="button"
                 onClick={handleRetry}
-                className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm font-semibold text-text"
+                className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text"
               >
                 ↺ {t('common.retry')}
               </button>
@@ -540,145 +594,256 @@ function usePuzzlePlayerScreen() {
             className="flex min-h-0 flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1"
             style={{ overflowAnchor: 'none' }}
           >
-            <div className="ui-card p-4 sm:p-5">
+            <div className="ui-card p-5">
               <h3 className="text-xl font-bold tracking-tight text-text-bright">
                 {translatePuzzleContent(getPublicPuzzleTitle(puzzle.title), t)}
               </h3>
-              <p className="mt-1.5 text-xs text-text-dim">
-                {t('puzzle.to_move', { color: sideToMoveLabel })}
-                {' · '}
+              <p className="mt-2 text-sm leading-relaxed text-text-dim">
+                {translatePuzzleContent(puzzle.description, t)}
+              </p>
+              <p className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 font-semibold text-accent">
+                  {t(`strategy.${getPuzzleStrategyId(puzzle.theme)}`)}
+                </span>
+                <span className="text-text-dim">{t(`theme.${puzzle.theme}`)}</span>
+              </p>
+              <p className="mt-3 text-sm font-medium text-text-bright">
+                {t('puzzle.strategy_goal_label')}
+                {': '}
                 {goalSummary.label}
                 {' · '}
                 {t('puzzle.goal_moves', { moves: goalSummary.moves })}
               </p>
-
-              <div className="mt-5 space-y-4">
-                <section>
-                  <h4 className="text-xs font-bold text-accent">{t('puzzle.objective_label')}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-text-bright">
-                    {translatePuzzleContent(puzzle.objective, t)}
-                  </p>
-                </section>
-
-                <section className="border-t border-surface-hover/60 pt-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <h4 className="text-xs font-bold text-accent">{t('puzzle.hint_label')}</h4>
-                    {status === 'playing' && (
-                      <button
-                        type="button"
-                        onClick={handleHint}
-                        disabled={isReviewingPosition}
-                        className="rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:border-accent/50 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        {hintStage === 0 ? t('puzzle.hint_show') : t('puzzle.hint_next')}
-                      </button>
-                    )}
-                  </div>
-                  {revealedHints.length > 0 ? (
-                    <ul className="mt-2 space-y-1.5">
-                      {revealedHints.map((entry) => (
-                        <li key={entry.label} className="text-sm leading-relaxed text-text">
-                          <span className="text-text-dim">{entry.label}: </span>
-                          {entry.text}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-1 text-sm leading-relaxed text-text-dim">{t('puzzle.hint_nudge')}</p>
-                  )}
-                </section>
-
-                <section className="border-t border-surface-hover/60 pt-4">
-                  <h4 className="text-xs font-bold text-accent">{t('puzzle.advice_label')}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-text-dim">
-                    {translatePuzzleContent(puzzle.keyIdea, t)}
-                  </p>
-                </section>
-
-                <section className="border-t border-surface-hover/60 pt-4">
-                  <h4 className="text-xs font-bold text-accent">{t('puzzle.teaching_label')}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-text-dim">
-                    {translatePuzzleContent(puzzle.takeaway, t)}
-                  </p>
-                </section>
-
-                <section className="border-t border-surface-hover/60 pt-4">
-                  <h4 className="text-xs font-bold text-accent">{t('puzzle.reason_label')}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-text-dim">
-                    {translatePuzzleContent(puzzle.wrongMoveExplanation, t)}
-                  </p>
-                </section>
-              </div>
+              <p className="mt-3 text-sm text-text-dim">
+                {t('puzzle.lesson')} #{puzzle.id}
+                {' · '}
+                {t(`puzzle.${puzzle.difficulty}`)}
+                {' · '}
+                {t('puzzle.rating_short', { score: puzzle.difficultyScore })}
+                {' · '}
+                {getPuzzleOriginLabel(puzzle, t)}
+                {' · '}
+                {t('puzzle.to_move', { color: currentTurnLabel })}
+                {lessonIdentityBadges.length > 0 && (
+                  <>
+                    {' · '}
+                    {lessonIdentityBadges.join(' · ')}
+                  </>
+                )}
+              </p>
             </div>
 
-            {status !== 'playing' && (
-              <div
-                role="status"
-                className={`flex items-start gap-3 rounded-2xl border px-4 py-3 ${
-                  status === 'success'
-                    ? 'border-gold/40 bg-gold/10'
-                    : 'border-danger/40 bg-danger/10'
-                }`}
-              >
-                <span
-                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-bold ${
+            <CoachSection
+              label={showWrongAttempt
+                ? t('puzzle.try_again_label')
+                : status === 'playing' ? t('puzzle.move_now_label') : status === 'success' ? t('puzzle.solved_label') : t('puzzle.try_again_label')}
+              title={showWrongAttempt
+                ? t('puzzle.wrong')
+                : status === 'success' ? t('puzzle.correct') : status === 'failed' ? t('puzzle.wrong') : null}
+              body={status === 'failed'
+                ? (failureDetail ? translatePuzzleContent(failureDetail, t) : t('puzzle.wrong_desc'))
+                : showWrongAttempt
+                  ? translatePuzzleContent(wrongAttemptDetail ?? '', t)
+                  : status === 'success'
+                    ? (hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'))
+                    : (isSolverTurn
+                      ? t('puzzle.find_best', { color: solverColorLabel })
+                      : t('puzzle.to_move', { color: currentTurnLabel }))}
+              tone={showWrongAttempt || status === 'failed' ? 'danger' : status === 'success' ? 'gold' : 'primary'}
+            >
+              {status !== 'playing' && (
+                <div className="flex items-center gap-3 mt-3">
+                  <span className={`inline-flex items-center justify-center w-10 h-10 rounded-full text-xl font-bold ${
+                    status === 'success'
+                      ? 'bg-gold/15 text-gold border border-gold/40'
+                      : 'bg-red-500/20 text-red-400 border border-red-500/40'
+                  }`}>
+                    {status === 'success' ? '✓' : '✕'}
+                  </span>
+                  <span className={`text-sm font-medium ${
                     status === 'success' ? 'text-gold' : 'text-red-400'
-                  }`}
-                >
-                  {status === 'success' ? '✓' : '✕'}
-                </span>
-                <div className="min-w-0">
-                  <p className={`text-sm font-bold ${status === 'success' ? 'text-gold' : 'text-red-400'}`}>
-                    {status === 'success' ? t('puzzle.correct') : t('puzzle.wrong')}
-                  </p>
-                  <p className="mt-0.5 text-sm leading-relaxed text-text">
-                    {status === 'success'
-                      ? (hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'))
-                      : t('puzzle.failed_badge')}
-                  </p>
+                  }`}>
+                    {status === 'success' ? t('puzzle.solved_badge') : t('puzzle.failed_badge')}
+                  </span>
                 </div>
-              </div>
-            )}
+              )}
+              {status === 'playing' ? (
+                <p className="text-xs text-text-dim">{t('puzzle.step', { current: currentStep, total: puzzle.solution.length })}</p>
+              ) : (
+                <p className="text-sm leading-6 text-text">{translatePuzzleContent(puzzle.takeaway, t)}</p>
+              )}
+            </CoachSection>
 
-            <section className="sticky top-2 z-10 rounded-2xl border border-surface-hover bg-surface/95 p-3 backdrop-blur">
+            <section className="sticky top-2 z-10 rounded-card border border-border bg-surface/95 p-3 backdrop-blur">
               <div className="flex flex-wrap gap-2">
                 <button type="button"
+                  onClick={handleHint}
+                  disabled={status !== 'playing' || isReviewingPosition}
+                  className="rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent transition-colors hover:border-accent/50 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {t('puzzle.hint')}
+                </button>
+                <button type="button"
                   onClick={handleRetry}
-                  className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
+                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
                 >
                   ↺ {t('common.retry')}
                 </button>
                 {nextPuzzle && (
                   <button type="button"
                     onClick={() => navigate(getPuzzleUrl(nextPuzzle))}
-                    className="button-accent-contrast rounded-[0.6rem] px-3 py-2 text-sm font-bold"
+                    className="button-accent-contrast px-3 py-2 text-sm font-bold"
                   >
                     {t('puzzle.next')} →
                   </button>
                 )}
               </div>
+              <p className="mt-2 text-xs text-text-dim">
+                {isReviewingPosition
+                  ? t('puzzle.review_mode_on')
+                  : t('puzzle.review_mode_off')}
+              </p>
             </section>
+
+            <MoveHistory
+              moves={gameState?.moveHistory ?? []}
+              initialBoard={puzzle.board}
+              currentMoveIndex={activeMoveIndex}
+              onMoveClick={jumpToMove}
+            />
+
+            <div className="ui-card-soft p-3">
+              <p className="text-sm text-text-dim">
+                {getPuzzleOriginLabel(puzzle, t)}
+                {' · '}
+                {getPuzzleSourceLabel(puzzle.source, t)}
+                {puzzle.sourceLicense && (
+                  <>
+                    {' · '}
+                    {puzzle.sourceLicense}
+                  </>
+                )}
+                {verificationLabel && (
+                  <>
+                    {' · '}
+                    {verificationLabel}
+                  </>
+                )}
+                {puzzle.sourceGameUrl && (
+                  <>
+                    {' · '}
+                    <a
+                      href={puzzle.sourceGameUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-text underline underline-offset-2 hover:text-text-bright"
+                    >
+                      {t('puzzle.source_game_link')}
+                    </a>
+                  </>
+                )}
+              </p>
+            </div>
+
+            {status !== 'playing' && (
+            <details className="ui-card-soft p-4">
+                <summary className="cursor-pointer text-sm font-semibold text-text-bright">{t('puzzle.more_details')}</summary>
+                <div className="mt-3 space-y-3">
+                  <p className="text-sm font-semibold text-text">{t('puzzle.scene_label')}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.whyPositionMatters, t)}</p>
+                  <p className="text-sm font-semibold text-text">{t('puzzle.task_label')}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.objective, t)}</p>
+                  <p className="text-sm font-semibold text-text">{t('puzzle.coach_eye_label')}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.keyIdea, t)}</p>
+                  {revealedHints.length > 0 && (
+                    <div className="space-y-1">
+                      {revealedHints.map((entry) => (
+                        <p key={entry.label} className="text-sm text-text-dim">
+                          <span className="font-semibold text-text">{entry.label}</span>: {entry.text}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                  <p className="text-sm font-semibold text-text">{t('puzzle.tempting_mistake_label')}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.wrongMoveExplanation, t)}</p>
+                  <p className="text-sm font-semibold text-text">{t('puzzle.takeaway_label')}</p>
+                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.takeaway, t)}</p>
+                  <p className="text-sm font-semibold text-text">{t('puzzle.source_evidence_label')}</p>
+                  <p className="text-sm text-text-dim">{puzzle.ruleImpact}</p>
+                  <p className="text-sm text-text-dim">
+                    {t('puzzle.activity_status_label')}: {activityStatusLabel}
+                    {progressRecord && (
+                      <>
+                        {' · '}
+                        {t('puzzle.attempts_label')}: {progressRecord.attempts}
+                      </>
+                    )}
+                    {progressRecord && progressRecord.attempts > 0 && (
+                      <>
+                        {' · '}
+                        {t('puzzle.success_rate')}: {Math.round((progressRecord.successes / progressRecord.attempts) * 100)}%
+                      </>
+                    )}
+                    {progressRecord?.lastPlayedAt && (
+                      <>
+                        {' · '}
+                        {t('puzzle.activity_last_played', { date: formatActivityDate(progressRecord.lastPlayedAt, lang) })}
+                      </>
+                    )}
+                    {completedTimestamp !== null && (
+                      <>
+                        {' · '}
+                        {t('puzzle.activity_completed_on', { date: formatActivityDate(completedTimestamp, lang) })}
+                      </>
+                    )}
+                  </p>
+                  {relatedThemePuzzles.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-text-bright">{t('puzzle.related_theme_title')}</p>
+                      <p className="text-xs text-text-dim">{t('puzzle.related_theme_desc', { theme: t(`theme.${puzzle.theme}`) })}</p>
+                      {relatedThemePuzzles.map((relatedPuzzle) => (
+                        <button type="button"
+                          key={relatedPuzzle.id}
+                          onClick={() => navigate(puzzleRoute(String(relatedPuzzle.id)))}
+                          className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-left transition-colors hover:bg-surface-hover"
+                        >
+                          <div className="text-sm font-medium text-text-bright">
+                            #{relatedPuzzle.id} · {getPublicPuzzleTitle(relatedPuzzle.title)}
+                          </div>
+                          <div className="mt-1 flex items-center gap-2 text-xs text-text-dim">
+                            <span className={getDifficultyTextClasses(relatedPuzzle.difficulty)}>{t(`puzzle.${relatedPuzzle.difficulty}`)}</span>
+                            <span>
+                              {completedPuzzleSet.has(relatedPuzzle.id) ? t('puzzle.solved_badge') : t('puzzle.new_badge')}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+            </details>
+            )}
 
             {status !== 'playing' && (
               <div className="flex gap-2 flex-wrap sm:flex-nowrap">
               {prevPuzzle && (
                 <button type="button"
                   onClick={() => navigate(puzzleRoute(String(prevPuzzle)))}
-                  className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-surface-hover transition-colors"
+                  className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
                 >
                   ← {t('puzzle.previous')}
                 </button>
               )}
               <button type="button"
                 onClick={() => navigate(routes.lessons)}
-                className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-surface-hover transition-colors"
+                className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
               >
                 {t('puzzle.all_lessons')}
               </button>
               {nextPuzzle && (
                 <button type="button"
                   onClick={() => navigate(getPuzzleUrl(nextPuzzle))}
-                  className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-surface-hover transition-colors"
+                  className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
                 >
                   {t('puzzle.next')} →
                 </button>

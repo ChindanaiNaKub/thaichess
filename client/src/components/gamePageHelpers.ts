@@ -46,7 +46,7 @@ export const CLOCK_CRITICAL_MS = 10_000;
 
 /** Quiet secondary rail action (piece guide) — shared live/bot Operate grammar. */
 export const sidePanelHelpActionClass =
-  'w-full py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright text-sm rounded-xl border border-surface-hover transition-colors';
+  'w-full py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright text-sm rounded-xl border border-border transition-colors';
 
 /** Softer leave/escape under history — not a twin of Piece Guide. */
 export const sidePanelLeaveActionClass =
@@ -57,13 +57,13 @@ export const sidePanelLeaveActionClass =
  * Cloth only — State Gold stays on turn / check / counting.
  */
 export const gameMetaChipClass =
-  'rounded-full border border-surface-hover/80 bg-surface-alt/90 px-2.5 py-1 text-text-dim normal-case tracking-normal';
+  'rounded-full border border-border bg-surface-alt/90 px-2.5 py-1 text-text-dim normal-case tracking-normal';
 
 export const gameMetaChipInteractiveClass =
   `${gameMetaChipClass} transition-colors hover:bg-surface-hover hover:text-text-bright`;
 
 export const gameMetaChipSelectedClass =
-  'rounded-full border border-surface-hover bg-surface px-2.5 py-1 text-xs font-semibold text-text-bright';
+  'rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-text-bright';
 
 export function handleOfferDraw() {
   socket.emit('offer_draw');

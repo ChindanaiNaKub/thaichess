@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { MAKRUK_LESSONS, getLessonById, type MakrukLesson } from './lessons';
+import { qualifyDailyActivity } from './dailyStreak';
+import { readLocalStorage, writeLocalStorage } from './safeStorage';
 
 const LESSON_PROGRESS_STORAGE_KEY = 'makrukLessonProgressGuest';
 
@@ -75,7 +77,7 @@ function normalizeLessonRecords(records: LessonProgressRecord[]): LessonProgress
 }
 
 function readStoredLessonRecords(): LessonProgressRecord[] {
-  const raw = window.localStorage.getItem(LESSON_PROGRESS_STORAGE_KEY);
+  const raw = readLocalStorage(LESSON_PROGRESS_STORAGE_KEY);
   if (!raw) return [];
 
   try {
@@ -86,7 +88,7 @@ function readStoredLessonRecords(): LessonProgressRecord[] {
 }
 
 function writeStoredLessonRecords(records: LessonProgressRecord[]): void {
-  window.localStorage.setItem(LESSON_PROGRESS_STORAGE_KEY, JSON.stringify(normalizeLessonRecords(records)));
+  writeLocalStorage(LESSON_PROGRESS_STORAGE_KEY, JSON.stringify(normalizeLessonRecords(records)));
 }
 
 function upsertRecord(records: LessonProgressRecord[], nextRecord: LessonProgressRecord): LessonProgressRecord[] {
@@ -125,6 +127,7 @@ export function LessonProgressProvider({ children }: { children: ReactNode }) {
         lastVisitedAt: timestamp,
       });
     });
+    void qualifyDailyActivity('lesson');
   }, []);
 
   const completedLessonIds = useMemo(

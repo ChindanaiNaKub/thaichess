@@ -46,7 +46,7 @@ export default function GameHeaderToolsMenu({
         aria-controls={menuId}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className="rounded-md border border-surface-hover/60 bg-surface px-2.5 h-7 text-xs font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright"
+        className="rounded-md border border-border bg-surface px-2.5 h-7 text-xs font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright"
       >
         {t(labelKey)}
       </button>
@@ -54,7 +54,7 @@ export default function GameHeaderToolsMenu({
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 top-full z-40 mt-1 min-w-[13rem] rounded-xl border border-surface-hover/80 bg-surface-alt/95 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+          className="absolute right-0 top-full z-40 mt-1 min-w-[13rem] rounded-xl border border-border bg-surface-alt/95 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
         >
           <div className="flex flex-col gap-1 [&_a]:block [&_button]:w-full [&_button]:justify-start">
             {children}

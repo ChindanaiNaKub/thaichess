@@ -22,6 +22,7 @@ describe('isKnownAppPath', () => {
     expect(isKnownAppPath('/')).toBe(true);
     expect(isKnownAppPath('/quick-play')).toBe(true);
     expect(isKnownAppPath('/puzzles/random')).toBe(true);
+    expect(isKnownAppPath('/training/coordinate')).toBe(true);
     expect(isKnownAppPath('/puzzle/9000')).toBe(true);
     expect(isKnownAppPath('/lessons/rook-activity')).toBe(true);
     expect(isKnownAppPath('/game/abc123')).toBe(true);
@@ -32,6 +33,7 @@ describe('isKnownAppPath', () => {
   it('rejects unknown routes so the SPA fallback can answer with 404', () => {
     expect(isKnownAppPath('/nonexistent-page-xyz')).toBe(false);
     expect(isKnownAppPath('/bot/extra')).toBe(false);
+    expect(isKnownAppPath('/training/unknown')).toBe(false);
     expect(isKnownAppPath('/puzzle/9000/extra')).toBe(false);
   });
 });

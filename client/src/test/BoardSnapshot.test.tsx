@@ -11,7 +11,7 @@ vi.mock('../components/PieceSVG', () => ({
 
 describe('BoardSnapshot', () => {
   beforeEach(() => {
-    window.localStorage.removeItem('thaichess-lang');
+    window.localStorage.setItem('thaichess-lang', 'en');
   });
 
   it('renders English coordinate files by default', () => {

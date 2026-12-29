@@ -3,7 +3,9 @@ import {
   getPuzzleBaseScore,
   getInitialStreakDifficultyScore,
   getNextStreakDifficultyScore,
+  getStreakSolverMoveCount,
   isPuzzleUnlockedForStreak,
+  STREAK_WARMUP_MAX_SOLVER_MOVES,
   getStreakMultiplier,
   getStreakPoints,
   STREAK_RECENT_WINDOW,
@@ -181,19 +183,16 @@ describe('puzzle streak helpers', () => {
   });
 
   it('falls back to an adjacent tier before replaying a recent puzzle from the target tier', () => {
-    const practicalAttackIds = PUZZLES
-      .filter(puzzle => puzzle.streakTier === 'practical_attack')
-      .map(puzzle => puzzle.id);
+    const practicalAttackIds = PUZZLES.filter(puzzle => puzzle.streakTier === 'practical_attack').map(puzzle => puzzle.id);
 
     const adjacentTierFallback = selectNextStreakPuzzle({
-      adaptiveDifficultyScore: 1350,
+      adaptiveDifficultyScore: 2200,
       solvedCount: 3,
       currentPuzzleId: practicalAttackIds[0],
       recentPuzzleIds: practicalAttackIds,
     });
 
-    expect(adjacentTierFallback.streakTier).not.toBe('practical_attack');
-    expect(['foundation', 'forcing_conversion']).toContain(adjacentTierFallback.streakTier);
+    expect(adjacentTierFallback.streakTier).toBe('foundation');
   });
 
   it('opens practical attack before forcing conversion, then reaches mate pressure late', () => {
@@ -240,5 +239,34 @@ describe('puzzle streak helpers', () => {
 
     expect(new Set(selections.map(puzzle => puzzle.id)).size).toBe(selections.length);
     expect(new Set(selections.map(puzzle => puzzle.sideToMove)).size).toBeGreaterThan(1);
+  });
+
+  it('keeps the opening puzzles of a streak away from deep mates', () => {
+    const deepMates = PUZZLES.filter(puzzle => getStreakSolverMoveCount(puzzle) > STREAK_WARMUP_MAX_SOLVER_MOVES);
+
+    expect(deepMates.length).toBeGreaterThan(0);
+
+    for (const attemptCount of [0, 4]) {
+      for (const recommendedDifficultyScore of [780, 900, 1200, 1680, 2200]) {
+        const start = selectStartingStreakPuzzle({ recommendedDifficultyScore, attemptCount });
+
+        expect(start.puzzle.streakTier).not.toBe('mate_pressure');
+        expect(getStreakSolverMoveCount(start.puzzle)).toBeLessThanOrEqual(STREAK_WARMUP_MAX_SOLVER_MOVES);
+        expect(start.puzzle.solution.length).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  it('stays on warmup-friendly puzzles for the second puzzle of a fresh streak', () => {
+    for (const adaptiveDifficultyScore of [900, 1400, 2200]) {
+      const secondPuzzle = selectNextStreakPuzzle({
+        adaptiveDifficultyScore,
+        solvedCount: 1,
+        recentPuzzleIds: [],
+      });
+
+      expect(secondPuzzle.streakTier).not.toBe('mate_pressure');
+      expect(getStreakSolverMoveCount(secondPuzzle)).toBeLessThanOrEqual(STREAK_WARMUP_MAX_SOLVER_MOVES);
+    }
   });
 });

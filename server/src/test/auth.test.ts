@@ -163,7 +163,9 @@ describe('auth hardening', () => {
     expect(auth.verifyGuestCredentials(credentials.playerId, credentials.token, credentials.expiresAt + 1)).toBe(false);
     expect(auth.normalizeGuestPlayerId(credentials.playerId)).toBe(credentials.playerId);
 
-    const tamperedToken = `${credentials.token.slice(0, -2)}00`;
+    const originalLastChar = credentials.token.slice(-1);
+    const tamperedToken = `${credentials.token.slice(0, -1)}${originalLastChar === '0' ? '1' : '0'}`;
+    expect(tamperedToken).not.toBe(credentials.token);
     expect(auth.verifyGuestCredentials(credentials.playerId, tamperedToken)).toBe(false);
 
     const forgedPlayerId = 'guest_forged-player-id-123456';

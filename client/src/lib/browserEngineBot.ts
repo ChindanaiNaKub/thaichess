@@ -1,4 +1,4 @@
-import type { GameState } from '@shared/types';
+import type { AnalysisPositionSnapshot } from '@shared/engineAdapter';
 import type { WorkerResponse } from '../workers/browserEngineBotWorker';
 import { hasBrowserEngineAsset } from './browserEngineAsset';
 
@@ -63,7 +63,7 @@ function dropEngineWorker(): void {
 
 function requestMove(
   worker: Worker,
-  state: Pick<GameState, 'board' | 'turn' | 'counting'>,
+  state: AnalysisPositionSnapshot,
   level: number,
 ): Promise<BotMove | null> {
   const { movetimeMs, skillLevel } = getBrowserEngineTierConfig(level);
@@ -112,7 +112,7 @@ function requestMove(
 }
 
 export async function requestBrowserEngineBotMove(
-  state: Pick<GameState, 'board' | 'turn' | 'counting'>,
+  state: AnalysisPositionSnapshot,
   level: number,
 ): Promise<BotMove | null> {
   if (level < BROWSER_ENGINE_MIN_LEVEL) return null;

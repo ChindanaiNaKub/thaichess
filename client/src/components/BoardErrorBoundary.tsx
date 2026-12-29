@@ -37,7 +37,7 @@ export class BoardErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="relative aspect-square w-full bg-surface-alt rounded-lg shadow-xl flex items-center justify-center border border-surface-hover">
+        <div className="relative aspect-square w-full bg-surface-alt rounded-lg shadow-xl flex items-center justify-center border border-border">
           <div className="text-center p-6">
             <div className="text-4xl mb-3 opacity-50">♞</div>
             <p className="text-text-dim text-sm mb-4">{translate('error.board_display')}</p>

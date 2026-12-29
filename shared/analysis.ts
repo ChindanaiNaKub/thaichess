@@ -1,6 +1,6 @@
 import { Board, Piece, PieceColor, Position, Move, GameState } from './types';
 import {
-  getLegalMoves, makeMove, getAllLegalMoves, getAllPieces, isInCheck,
+  getLegalMoves, makeMove, getAllLegalMoves, getAllPieces, getCheckStatus, isInCheck,
   createInitialBoard, createInitialGameState, getBoardAtMove,
 } from './engine';
 import type { AnalysisPositionSnapshot, EngineStats, PositionAnalysisResult } from './engineAdapter';
@@ -12,7 +12,16 @@ import {
   PIECE_VALUES,
 } from './makrukEval';
 
-export type MoveClassification = 'brilliant' | 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder';
+export type MoveClassification =
+  | 'brilliant'
+  | 'great'
+  | 'best'
+  | 'excellent'
+  | 'good'
+  | 'inaccuracy'
+  | 'miss'
+  | 'mistake'
+  | 'blunder';
 
 export interface AnalyzedMove {
   move: Move;
@@ -55,32 +64,19 @@ const ACCURACY_OFFSET = 3.1669;
 const WIN_PERCENT_CP_CLAMP = 1000;
 
 
-function countMobility(board: Board, color: PieceColor): number {
+function getMobilityAndPressure(board: Board, color: PieceColor): { mobility: number; pressure: number } {
   let mobility = 0;
-  const pieces = getAllPieces(board, color);
-
-  for (const { pos } of pieces) {
-    mobility += getLegalMoves(board, pos).length;
-  }
-
-  return mobility;
-}
-
-function getCapturePressure(board: Board, color: PieceColor): number {
   let pressure = 0;
-  const pieces = getAllPieces(board, color);
 
-  for (const { pos } of pieces) {
-    const legalMoves = getLegalMoves(board, pos);
-    for (const move of legalMoves) {
-      const captured = board[move.row][move.col];
-      if (captured && captured.color !== color) {
-        pressure += PIECE_VALUES[captured.type];
-      }
+  for (const { to } of getAllLegalMoves(board, color)) {
+    mobility += 1;
+    const captured = board[to.row][to.col];
+    if (captured && captured.color !== color) {
+      pressure += PIECE_VALUES[captured.type];
     }
   }
 
-  return pressure;
+  return { mobility, pressure };
 }
 
 export function evaluatePosition(board: Board, perspective: PieceColor): number {
@@ -125,12 +121,14 @@ export function evaluatePosition(board: Board, perspective: PieceColor): number 
   }
 
   const opponent = perspective === 'white' ? 'black' : 'white';
-  const perspectiveMobility = countMobility(board, perspective);
-  const opponentMobility = countMobility(board, opponent);
+  const perspectiveStats = getMobilityAndPressure(board, perspective);
+  const opponentStats = getMobilityAndPressure(board, opponent);
+  const perspectiveMobility = perspectiveStats.mobility;
+  const opponentMobility = opponentStats.mobility;
   score += (perspectiveMobility - opponentMobility) * 4;
 
-  const perspectivePressure = getCapturePressure(board, perspective);
-  const opponentPressure = getCapturePressure(board, opponent);
+  const perspectivePressure = perspectiveStats.pressure;
+  const opponentPressure = opponentStats.pressure;
   score += (perspectivePressure - opponentPressure) * 0.12;
 
   const materialLead = perspective === 'white'
@@ -140,13 +138,21 @@ export function evaluatePosition(board: Board, perspective: PieceColor): number 
     score += perspectiveMobility * 2;
   }
 
-  if (isInCheck(board, opponent)) score += 50;
-  if (isInCheck(board, perspective)) score -= 50;
+  const checkStatus = getCheckStatus(board);
+  if (opponent === 'white' ? checkStatus.white : checkStatus.black) score += 50;
+  if (perspective === 'white' ? checkStatus.white : checkStatus.black) score -= 50;
 
   return Math.round(score);
 }
 
-interface ScoredMove {
+export interface GameAnalysisRequest {
+  analysisId?: string | null;
+  moves: Move[];
+  movetimeMs?: number;
+  depth?: number;
+}
+
+export interface ScoredMove {
   from: Position;
   to: Position;
   score: number;
@@ -392,44 +398,91 @@ export function classifyMove(moveAccuracy: number, isExactBestMove: boolean): Mo
   return 'blunder';
 }
 
+export function isGreatMoment(params: {
+  isExactBestMove: boolean;
+  winPercentBefore: number;
+  winPercentAfter: number;
+}): boolean {
+  if (!params.isExactBestMove) return false;
+  const swing = params.winPercentAfter - params.winPercentBefore;
+  return params.winPercentBefore <= 55
+    && params.winPercentAfter >= 75
+    && swing >= 20;
+}
+
+export function isMissedWin(bestWinPercent: number, playedWinPercent: number): boolean {
+  return bestWinPercent >= 70
+    && playedWinPercent <= 55
+    && bestWinPercent - playedWinPercent >= 15;
+}
+
+export function refineMoveClassification(
+  baseClassification: MoveClassification,
+  params: {
+    isExactBestMove: boolean;
+    winPercentBefore: number;
+    winPercentAfter: number;
+    bestWinPercent: number;
+    playedWinPercent: number;
+  },
+): MoveClassification {
+  if (baseClassification === 'brilliant') return baseClassification;
+
+  if (isGreatMoment(params)) {
+    return 'great';
+  }
+
+  if (!params.isExactBestMove && isMissedWin(params.bestWinPercent, params.playedWinPercent)) {
+    return 'miss';
+  }
+
+  return baseClassification;
+}
+
 export function getClassificationColor(classification: MoveClassification): string {
   switch (classification) {
-    case 'brilliant': return '#2bb7b3';
-    case 'best': return '#96bc4b';
-    case 'excellent': return '#96bc4b';
-    case 'good': return '#96bc4b';
-    case 'inaccuracy': return '#f7c631';
-    case 'mistake': return '#e69d28';
-    case 'blunder': return '#ca3431';
+    case 'brilliant': return '#e4c15a';
+    case 'great': return '#5eb6a2';
+    case 'best': return '#8fae52';
+    case 'excellent': return '#79a85f';
+    case 'good': return '#6d9b88';
+    case 'inaccuracy': return '#d8b14c';
+    case 'miss': return '#d98b4a';
+    case 'mistake': return '#c96f3f';
+    case 'blunder': return '#c34b42';
   }
 }
 
 export function getClassificationSymbol(classification: MoveClassification): string {
   switch (classification) {
-    case 'brilliant': return '!!';
-    case 'best': return '!!';
-    case 'excellent': return '!';
-    case 'good': return '';
-    case 'inaccuracy': return '?!';
-    case 'mistake': return '?';
-    case 'blunder': return '??';
+    case 'brilliant': return '✦';
+    case 'great': return '◆';
+    case 'best': return '★';
+    case 'excellent': return '▲';
+    case 'good': return '●';
+    case 'inaccuracy': return '▽';
+    case 'miss': return '◇';
+    case 'mistake': return '△';
+    case 'blunder': return '✕';
   }
 }
 
 export function getClassificationIcon(classification: MoveClassification): string {
-  switch (classification) {
-    case 'brilliant': return '‼';
-    case 'best': return '⭐';
-    case 'excellent': return '👍';
-    case 'good': return '✓';
-    case 'inaccuracy': return '?!';
-    case 'mistake': return '?';
-    case 'blunder': return '??';
-  }
+  return getClassificationSymbol(classification);
 }
 
 export function createEmptySummary(): Record<MoveClassification, number> {
-  return { brilliant: 0, best: 0, excellent: 0, good: 0, inaccuracy: 0, mistake: 0, blunder: 0 };
+  return {
+    brilliant: 0,
+    great: 0,
+    best: 0,
+    excellent: 0,
+    good: 0,
+    inaccuracy: 0,
+    miss: 0,
+    mistake: 0,
+    blunder: 0,
+  };
 }
 
 function harmonicMean(values: number[]): number {
@@ -580,6 +633,13 @@ export function analyzeGame(
     })) {
       classification = 'brilliant';
     }
+    classification = refineMoveClassification(classification, {
+      isExactBestMove,
+      winPercentBefore,
+      winPercentAfter,
+      bestWinPercent,
+      playedWinPercent,
+    });
 
     analyzedMoves.push({
       move,
@@ -692,7 +752,13 @@ export async function analyzeGameWithPositionEngine(
     const { before: winPercentBefore, after: winPercentAfter } = getMoveWinPercents(before.evaluation, after.evaluation, color);
     const { best: bestWinPercent, played: playedWinPercent } = getMoveQualityWinPercents(bestEval, after.evaluation, color);
     const moveAccuracy = isExactBestMove ? 100 : moveAccuracyFromWinPercent(bestWinPercent, playedWinPercent);
-    const classification = classifyMove(moveAccuracy, isExactBestMove);
+    const classification = refineMoveClassification(classifyMove(moveAccuracy, isExactBestMove), {
+      isExactBestMove,
+      winPercentBefore,
+      winPercentAfter,
+      bestWinPercent,
+      playedWinPercent,
+    });
 
     evaluatedMoves.push({
       move,

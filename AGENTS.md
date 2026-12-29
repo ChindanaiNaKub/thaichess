@@ -8,13 +8,24 @@ Use Node `22.22.0` (`.node-version`) and install dependencies with `npm ci`.
 
 - `npm run dev` starts the client and server workspaces together.
 - `npm run build` builds both workspaces for production.
-- `npm run lint` or `npm run lint:fix` runs ESLint across the monorepo.
+- `npm run lint` or `npm run lint:fix` runs Oxlint across the monorepo.
 - `npm test` runs the client and server Vitest suites.
 - `npm run test:e2e` runs Playwright end-to-end tests from `client/`.
 - `npm run validate:puzzles` validates server-side puzzle data.
+- `npm run drive:room` replays a headless live-game scenario through the real socket handlers with fake timers and prints a JSON transcript (default scenario, or `npm run drive:room -- path/to/scenario.json`; steps: `create`, `join`, `move`, `resign`, `disconnect`, `advance`, `expect`). It exits non-zero when an `expect` step mismatches.
+
+## Required Checks Before Finishing
+
+Run these before you say a change is done; each one exits non-zero on failure.
+
+- `npm run lint` — Oxlint across `client/` and `server/` (use `npx oxlint --format agent client` for short agent-friendly output).
+- `npm run typecheck` — type checks both TypeScript projects (`tsc -b client` and `tsc --noEmit` on the server).
+- `npm test` — full Vitest suite for client and server. In `client/` or `server/` use `npx vitest run --changed origin/main` to narrow to affected tests on a branch with a valid base ref, and run the full suite whenever selection is uncertain or empty.
+- `npm run build` — production client and server build.
+- `npm run test:e2e` when a change touches routing, gameplay, auth, or other user-facing flows.
 
 ## Coding Style & Naming Conventions
-TypeScript is standard across `client`, `server`, and `shared`. Follow the existing 2-space indentation, semicolons, and ES module import style. Use PascalCase for React components and route files such as `AccountRoute.tsx`; use camelCase for utilities, hooks, and server modules such as `leaderboardPagination.ts` and `useGamePageScreen.tsx`. Keep comments sparse and practical. ESLint is the primary enforced style tool; React hook rules are enabled for frontend code.
+TypeScript is standard across `client`, `server`, and `shared`. Follow the existing 2-space indentation, semicolons, and ES module import style. Use PascalCase for React components and route files such as `AccountRoute.tsx`; use camelCase for utilities, hooks, and server modules such as `leaderboardPagination.ts` and `useGamePageScreen.tsx`. Keep comments sparse and practical. Oxlint is the primary enforced style tool; React hook rules are enabled for frontend code.
 
 ## Testing Guidelines
 Vitest is the main test runner in both workspaces. Frontend tests also use Testing Library and `jest-axe`, while Playwright covers browser flows. Keep test files in the established locations: `client/src/test/`, `client/e2e/`, and `server/src/test/`. Name unit and integration tests with `.test.ts` or `.test.tsx`; use `.spec.ts` for Playwright files. Run `npm test` before every PR, and run `npm run test:e2e` when changing routing, gameplay, auth, or other user-facing flows.

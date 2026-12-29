@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useTranslation } from './i18n';
 import { TOAST_CONTAINER_CLASS, TOAST_DURATION_MS, TOAST_LIFT_CLASS, type ToastType } from './toastConstants';
 
@@ -25,6 +25,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     timersRef.current = new Map();
   }
   const timers = timersRef.current;
+
+  useEffect(() => () => {
+    for (const timer of timers.values()) {
+      clearTimeout(timer);
+    }
+    timers.clear();
+  }, [timers]);
 
   const clearToastTimer = useCallback((id: string) => {
     const timer = timers.get(id);
@@ -93,7 +100,7 @@ function ToastContainer({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id
 const toastSurfaceClass: Record<ToastType, string> = {
   success: 'border-success/30 bg-success/10 text-success',
   error: 'border-danger/30 bg-danger/10 text-danger',
-  info: 'border-surface-hover/80 bg-surface-alt text-text-bright',
+  info: 'border-border bg-surface-alt text-text-bright',
 };
 
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string) => void }) {

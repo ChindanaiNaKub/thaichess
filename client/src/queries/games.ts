@@ -1,10 +1,24 @@
 import { queryOptions, keepPreviousData } from '@tanstack/react-query';
+import type {
+  BotPerformanceStats,
+  BotRecordStats,
+  OpeningStatsResult,
+} from '@shared/contracts';
+
+export type {
+  BotPerformanceStats,
+  BotRecordStats,
+  OpeningMoveStat,
+  OpeningStatsResult,
+} from '@shared/contracts';
 
 // Types matching your GamesPage
 export interface GameEntry {
   id: string;
   white_name: string;
   black_name: string;
+  white_user_id?: string | null;
+  black_user_id?: string | null;
   result: string;
   result_reason: string;
   rated?: number;
@@ -21,12 +35,6 @@ export interface GameEntry {
   time_control_increment: number;
   move_count: number;
   finished_at: number;
-}
-
-export interface BotPerformanceStats {
-  gamesCount: number;
-  winRate: number;
-  highestBotLevelDefeated: number | null;
 }
 
 export interface GamesResponse {
@@ -65,6 +73,28 @@ export function gamesQueryOptions(
     queryFn: () => fetchGames(page, limit, filter),
     placeholderData: keepPreviousData, // Keep showing old data while fetching new page
     staleTime: 1000 * 60, // Games list stays fresh for 1 minute
+  });
+}
+
+export interface BotStatsResponse {
+  bots: BotRecordStats[];
+}
+
+async function fetchBotStats(): Promise<BotStatsResponse> {
+  const response = await fetch('/api/bots/stats');
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch bot stats: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export function botStatsQueryOptions() {
+  return queryOptions({
+    queryKey: ['bots', 'stats'],
+    queryFn: fetchBotStats,
+    staleTime: 1000 * 60,
   });
 }
 
@@ -125,27 +155,9 @@ export function gameSearchQueryOptions(params: GameSearchParams) {
 // Opening Explorer
 // ============================================
 
-export interface OpeningMoveStat {
-  moveUci: string;
-  totalGames: number;
-  whiteWins: number;
-  blackWins: number;
-  draws: number;
-  avgWhiteRating: number | null;
-  avgBlackRating: number | null;
-}
+export type OpeningStatsResponse = OpeningStatsResult;
 
-export interface OpeningStatsResponse {
-  positionHash: string;
-  totalGames: number;
-  moves: OpeningMoveStat[];
-}
-
-export interface OpeningGamesResponse {
-  games: GameEntry[];
-  total: number;
-  page: number;
-  limit: number;
+export interface OpeningGamesResponse extends GameSearchResponse {
   position: string;
   move: string | null;
 }

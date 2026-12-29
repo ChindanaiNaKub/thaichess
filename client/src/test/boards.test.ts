@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD_THEMES, DEFAULT_BOARD_THEME_ID, getBoardThemeById } from '../themes/boards';
+import {
+  BOARD_THEMES,
+  BOARD_THEME_CATEGORIES,
+  DEFAULT_BOARD_THEME_ID,
+  DEFAULT_CUSTOM_BOARD_COLORS,
+  buildCustomBoardTheme,
+  getBoardThemeById,
+} from '../themes/boards';
 
 describe('Makruk board themes', () => {
   it('keeps every board theme inside a supported category', () => {
-    const supported = new Set(['classic', 'soft', 'elegant', 'dark']);
+    const supported = new Set<string>(BOARD_THEME_CATEGORIES);
     for (const theme of BOARD_THEMES) {
       expect(supported.has(theme.category)).toBe(true);
     }
@@ -20,5 +27,13 @@ describe('Makruk board themes', () => {
 
   it('falls back to the default theme when an unknown id is requested', () => {
     expect(getBoardThemeById('unknown-theme').id).toBe(DEFAULT_BOARD_THEME_ID);
+  });
+
+  it('builds a validated custom board theme from arbitrary colors', () => {
+    const custom = buildCustomBoardTheme({ ...DEFAULT_CUSTOM_BOARD_COLORS, baseColor: '#c9a0dc' });
+    expect(custom.id).toBe('custom');
+    expect(custom.validation.gridContrast).toBeGreaterThanOrEqual(1.18);
+    expect(custom.validation.coordinateContrast).toBeGreaterThanOrEqual(4.5);
+    expect(custom.validation.weakestPieceContrast).toBeGreaterThanOrEqual(2.35);
   });
 });

@@ -20,7 +20,11 @@ export function getCookieConsent(): CookieConsentChoice | null {
 }
 
 export function setCookieConsent(choice: CookieConsentChoice): void {
-  localStorage.setItem(COOKIE_CONSENT_KEY, choice);
+  try {
+    localStorage.setItem(COOKIE_CONSENT_KEY, choice);
+  } catch {
+    // Storage can be unavailable (private mode, quota); consent still applies for this page view.
+  }
   window.dispatchEvent(
     new CustomEvent(COOKIE_CONSENT_CHANGE_EVENT, { detail: choice }),
   );

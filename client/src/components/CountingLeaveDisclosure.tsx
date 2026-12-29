@@ -20,7 +20,7 @@ export default function CountingLeaveDisclosure({
   t,
   leaveUrgent = false,
   children,
-  className = 'border-t border-surface-hover/60 pt-2',
+  className = 'border-t border-border pt-2',
   exitsClassName = 'mt-2 flex gap-2',
   toggleTestId = 'counting-leave-toggle',
   exitsTestId = 'counting-leave-exits',

@@ -1,4 +1,5 @@
 import {
+  normalizeBrowserAnalysisPerspective,
   parseBrowserEngineAnalysisLines,
   type BrowserPositionAnalysisErrorMessage,
   type WorkerIncomingMessage,
@@ -37,7 +38,7 @@ function runEngineSearch(position: string, movetimeMs: number): Promise<Position
 
       clearTimeout(timeout);
       engineWorker!.onmessage = previousHandler;
-      resolve(parseBrowserEngineAnalysisLines(lines));
+      resolve(normalizeBrowserAnalysisPerspective(parseBrowserEngineAnalysisLines(lines), position));
     };
 
     postEngine('ucinewgame');
@@ -47,6 +48,16 @@ function runEngineSearch(position: string, movetimeMs: number): Promise<Position
 }
 
 self.onmessage = async (event: MessageEvent<WorkerIncomingMessage>) => {
+  if (event.data.type === 'browser-engine-warmup') {
+    await ensureEngineWorker().catch(() => {});
+    return;
+  }
+
+  if (event.data.type === 'browser-position-analysis-cancel') {
+    postEngine('stop');
+    return;
+  }
+
   try {
     if (event.data.type === 'browser-position-analysis') {
       await ensureEngineWorker();

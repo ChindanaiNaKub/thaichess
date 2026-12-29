@@ -32,11 +32,27 @@ vi.mock('../components/HomePage', () => ({
   default: () => <div>home-page</div>,
 }));
 
+const TWO_FACTOR_COPY: Record<string, string> = {
+  'two_factor.eyebrow': 'Account security',
+  'two_factor.title_totp': 'Two-factor verification',
+  'two_factor.title_backup': 'Backup code verification',
+  'two_factor.label_totp': 'Authenticator code',
+  'two_factor.label_backup': 'Backup code',
+  'two_factor.helper_totp': 'Enter the 6-digit code from your authenticator app to finish signing in.',
+  'two_factor.helper_backup': 'Use one of your saved backup codes if your authenticator app is unavailable.',
+  'two_factor.trust_device': 'Trust this device for 30 days',
+  'two_factor.verify': 'Verify and continue',
+  'two_factor.verifying': 'Verifying...',
+  'two_factor.use_backup': 'Use backup code instead',
+  'two_factor.use_totp': 'Use authenticator code instead',
+  'two_factor.failed': 'Verification failed.',
+};
+
 vi.mock('../lib/i18n', () => ({
   useTranslation: () => ({
     lang: 'en',
     setLang: vi.fn(),
-    t: (key: string) => key,
+    t: (key: string) => TWO_FACTOR_COPY[key] ?? key,
   }),
 }));
 
@@ -46,10 +62,6 @@ vi.mock('../lib/seo', () => ({
 
 vi.mock('../lib/perfDebug', () => ({
   logClientPerfEvent: vi.fn(),
-}));
-
-vi.mock('../components/FeedbackWidget', () => ({
-  default: () => null,
 }));
 
 describe('TwoFactorRoute', () => {

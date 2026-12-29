@@ -36,6 +36,7 @@ type AnalysisQuickViewProps = {
   onNavigateToEnd: () => void;
   onResetQuickAnalysis: () => void;
   onOpenEditor: () => void;
+  onSaveToStudy?: () => void;
 };
 
 export function AnalysisQuickView({
@@ -61,6 +62,7 @@ export function AnalysisQuickView({
   onNavigateToEnd,
   onResetQuickAnalysis,
   onOpenEditor,
+  onSaveToStudy,
 }: AnalysisQuickViewProps) {
   const quickSelectedPlyIndex = review.mode === 'analysis' ? review.selectedAnalysisMoveIndex : review.selectedMainLineMoveIndex;
   const quickMoveCount = review.analysisLine.length;
@@ -76,7 +78,14 @@ export function AnalysisQuickView({
 
   return (
     <div data-testid="analysis-quick-view" className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>
-      <Header subtitle={t('analysis.quick.title')} />
+      <Header
+        subtitle={t('analysis.quick.title')}
+        right={onSaveToStudy ? (
+          <button type="button" onClick={onSaveToStudy} className="ui-btn-secondary px-2.5 py-1.5 text-xs">
+            {t('studies.save_to_study')}
+          </button>
+        ) : undefined}
+      />
 
       <main id="main-content" className="flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
         <div className="grid w-full max-w-[1240px] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,28rem)] lg:items-start">
@@ -84,7 +93,7 @@ export function AnalysisQuickView({
             <EvalBar eval={currentEval} mate={currentMate} />
 
             <div className="flex flex-col items-center gap-2 flex-1 min-w-0">
-              <div className="flex items-center gap-2 text-sm w-full justify-between rounded-lg border border-surface-hover bg-surface-alt/80 px-2.5 py-1.5">
+              <div className="flex items-center gap-2 text-sm w-full justify-between rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5">
                 <div className="flex items-center gap-2">
                   <span className="text-text-dim text-xs">{t('local.view_as')}</span>
                   <button type="button"
@@ -124,31 +133,31 @@ export function AnalysisQuickView({
                 />
               </BoardErrorBoundary>
 
-              <div className="flex items-center justify-center gap-1 rounded-lg border border-surface-hover bg-surface-alt/80 px-2 py-1.5">
+              <div className="flex items-center justify-center gap-1 rounded-lg border border-border bg-surface-alt/80 px-2 py-1.5">
                 <button type="button"
                   onClick={onNavigateToStart}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                   aria-label={t('analysis.quick.to_start')}
                 >
                   ⏮
                 </button>
                 <button type="button"
                   onClick={onNavigateBackward}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                   aria-label={t('analysis.quick.back')}
                 >
                   ◀
                 </button>
                 <button type="button"
                   onClick={onNavigateForward}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                   aria-label={t('analysis.quick.forward')}
                 >
                   ▶
                 </button>
                 <button type="button"
                   onClick={onNavigateToEnd}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                   aria-label={t('analysis.quick.to_end')}
                 >
                   ⏭
@@ -179,7 +188,7 @@ export function AnalysisQuickView({
                 </button>
                 <button type="button"
                   onClick={onOpenEditor}
-                  className="button-accent-contrast col-span-2 rounded-[0.6rem] px-3 py-2 text-sm font-bold"
+                  className="button-accent-contrast col-span-2 px-3 py-2 text-sm font-bold"
                 >
                   {t('analysis.quick.open_editor')}
                 </button>
@@ -193,7 +202,7 @@ export function AnalysisQuickView({
                   {t('analysis.quick.moves', { count: quickMoveCount })}
                 </span>
               </div>
-              <div className="mt-3 min-h-20 rounded-[0.6rem] border border-surface-hover bg-surface-alt/70 px-2 py-3">
+              <div className="mt-3 min-h-20 rounded-control border border-border bg-surface-alt/70 px-2 py-3">
                 {quickVariationLine ?? (
                   <p className="px-2 text-sm text-text-dim">{t('analysis.quick.empty_variation')}</p>
                 )}

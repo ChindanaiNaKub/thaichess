@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Move, Board } from '@shared/types';
-import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/socket';
+import type { Board, Move, TimeControl } from '@shared/types';
+import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/guestCredentials';
 
 export interface LocalGameResult {
   id: string;
@@ -8,7 +8,7 @@ export interface LocalGameResult {
   blackName?: string;
   result: 'white' | 'black' | 'draw';
   resultReason: string;
-  timeControl: { initial: number; increment: number };
+  timeControl: TimeControl;
   moves: Move[];
   finalBoard: Board;
   moveCount: number;

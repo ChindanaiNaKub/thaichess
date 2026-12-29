@@ -11,15 +11,19 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ThaiChess" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/chakra-petch-700-core.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-thai-400-core.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-thai-600-core.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-thai-700-core.woff2" as="font" type="font/woff2" crossorigin />
 
-    <title>เล่นหมากรุกไทยออนไลน์ฟรี | Play Makruk Online Free</title>
-    <meta name="description" content="เล่นหมากรุกไทยออนไลน์ฟรี ฝึกกับบอท แก้โจทย์ และเรียนรู้กติกา Play Makruk online free." />
+    <title>หมากรุกไทย | เล่นหมากรุกไทยออนไลน์ฟรี | ThaiChess</title>
+    <meta name="description" content="หมากรุกไทยออนไลน์ฟรี เล่นกับเพื่อน ฝึกกับบอท แก้โจทย์ และเรียนกติกาหมากรุกไทยได้ทันทีในเบราว์เซอร์ ไม่ต้องสมัคร" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="keywords" content="ThaiChess, Makruk, Thai chess, หมากรุกไทย, เล่นหมากรุกไทยออนไลน์, play ThaiChess online, Makruk puzzles, Thai chess strategy" />
     <link rel="canonical" href="https://thaichess.dev/" />
-    <meta property="og:title" content="เล่นหมากรุกไทยออนไลน์ฟรี | Play Makruk Online Free" />
-    <meta property="og:description" content="เล่นหมากรุกไทยออนไลน์ฟรี ฝึกกับบอท แก้โจทย์ และเรียนรู้กติกา Play Makruk online free." />
+    <meta property="og:title" content="หมากรุกไทย | เล่นหมากรุกไทยออนไลน์ฟรี | ThaiChess" />
+    <meta property="og:description" content="หมากรุกไทยออนไลน์ฟรี เล่นกับเพื่อน ฝึกกับบอท แก้โจทย์ และเรียนกติกาหมากรุกไทยได้ทันทีในเบราว์เซอร์ ไม่ต้องสมัคร" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://thaichess.dev/" />
     <meta property="og:image" content="https://thaichess.dev/og-felt-table.jpg" />
@@ -27,12 +31,50 @@
     <meta property="og:site_name" content="ThaiChess" />
     <meta property="og:locale" content="th_TH" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="เล่นหมากรุกไทยออนไลน์ฟรี | Play Makruk Online Free" />
-    <meta name="twitter:description" content="เล่นหมากรุกไทยออนไลน์ฟรี ฝึกกับบอท แก้โจทย์ และเรียนรู้กติกา Play Makruk online free." />
+    <meta name="twitter:title" content="หมากรุกไทย | เล่นหมากรุกไทยออนไลน์ฟรี | ThaiChess" />
+    <meta name="twitter:description" content="หมากรุกไทยออนไลน์ฟรี เล่นกับเพื่อน ฝึกกับบอท แก้โจทย์ และเรียนกติกาหมากรุกไทยได้ทันทีในเบราว์เซอร์ ไม่ต้องสมัคร" />
     <meta name="twitter:image" content="https://thaichess.dev/og-felt-table.jpg" />
+    <style>
+      @layer base {
+        body {
+          background: #201913;
+          color: #e6ddd2;
+          margin: 0;
+        }
+      }
+      [data-seo-snapshot="true"] {
+        box-sizing: border-box;
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 3rem;
+        color: #e6ddd2;
+        font-family: "IBM Plex Sans Thai", "Chakra Petch", system-ui, sans-serif;
+        line-height: 1.6;
+      }
+      [data-seo-snapshot="true"] h1 {
+        color: #f4eee6;
+        font-size: 1.75rem;
+        line-height: 1.25;
+        margin: 0 0 1rem;
+      }
+      [data-seo-snapshot="true"] p,
+      [data-seo-snapshot="true"] li {
+        color: #d2c6b8;
+      }
+      [data-seo-snapshot="true"] a {
+        color: #e0b15a;
+      }
+      [data-seo-snapshot="true"] figure {
+        margin: 1.25rem 0;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p>ThaiChess ต้องใช้ JavaScript ในการเล่น — กรุณาเปิดใช้งาน JavaScript ในเบราว์เซอร์</p>
+      <p>ThaiChess needs JavaScript to run — please enable JavaScript in your browser.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

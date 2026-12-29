@@ -1,4 +1,4 @@
-import type { Move, Position } from '../../shared/types';
+import type { Move } from '../../shared/types';
 import { createInitialGameState, getAllPieces, getLegalMoves, isInCheck, makeMove } from '../../shared/engine';
 import {
   classifyMove,
@@ -9,13 +9,14 @@ import {
   getMoveQualityWinPercents,
   getMoveWinPercents,
   moveAccuracyFromWinPercent,
+  refineMoveClassification,
   type AnalyzedMove,
   type GameAnalysis,
+  type GameAnalysisRequest,
 } from '../../shared/analysis';
 import {
   getBotLevelConfig,
   getBotMoveForLevel,
-  scoreBotMoveCandidate,
   shouldUseExternalEngineForBot,
   type BotSearchOptions,
 } from '../../shared/botEngine';
@@ -50,17 +51,12 @@ const REVIEW_TOTAL_BUDGET_MAX_MS = 40000;
 const REVIEW_ANALYSIS_MIN_TIMEOUT_MS = 1400;
 const REVIEW_ANALYSIS_TIMEOUT_BUFFER_MS = 900;
 const REVIEW_LOCAL_FALLBACK_DEADLINE_BUFFER_MS = 1800;
-const LEVEL10_ENGINE_OVERRIDE_DELTA = 140;
 
 interface EngineAnalysisOptions {
   allowLocalFallback?: boolean;
 }
 
-interface GameAnalysisOptions {
-  analysisId?: string | null;
-  movetimeMs?: number;
-  depth?: number;
-}
+type GameAnalysisOptions = Omit<GameAnalysisRequest, 'moves'>;
 
 interface ExternalPositionAnalysisResult {
   response: EngineServiceAnalyzeResponse;
@@ -303,10 +299,6 @@ export function createHighLevelBotSearchPlan(snapshot: AnalysisPositionSnapshot,
 
 export const createLevel10BotSearchPlan = createHighLevelBotSearchPlan;
 
-export function shouldApplyHighLevelEngineOverride(level: number): boolean {
-  return clampBotLevel(level) === 10;
-}
-
 function createExternalBotSearch(
   snapshot: AnalysisPositionSnapshot,
   level: number,
@@ -378,30 +370,6 @@ async function getLocalBotMove(
     return viaWorker ?? null;
   } catch {
     return getBotMoveForLevel(createStateFromSnapshot(snapshot), normalizedLevel, search);
-  }
-}
-
-async function scoreLocalCandidate(
-  snapshot: AnalysisPositionSnapshot,
-  level: number,
-  candidate: { from: Position; to: Position } | null,
-  search: BotSearchOptions,
-): Promise<number> {
-  const normalizedLevel = clampBotLevel(level);
-
-  if (!candidate) return 0;
-
-  if (!isBotSearchPoolEnabled()) {
-    return scoreBotMoveCandidate(createStateFromSnapshot(snapshot), normalizedLevel, candidate, search);
-  }
-
-  try {
-    return await runLocalBotSearchInWorker<number>(
-      { op: 'score', snapshot, level: normalizedLevel, search, candidate },
-      (search.maxMs ?? 1500) + 1000,
-    );
-  } catch {
-    return scoreBotMoveCandidate(createStateFromSnapshot(snapshot), normalizedLevel, candidate, search);
   }
 }
 
@@ -560,46 +528,6 @@ function resolveValidatedAnalysisMove(
   return {
     move: null,
     source: 'local',
-  };
-}
-
-async function validateHighLevelEngineMove(
-  snapshot: AnalysisPositionSnapshot,
-  level: number,
-  candidate: { from: { row: number; col: number }; to: { row: number; col: number } },
-  botId?: string,
-): Promise<{ move: { from: { row: number; col: number }; to: { row: number; col: number } }; source: 'engine' | 'local'; depth: number }> {
-  const normalizedLevel = clampBotLevel(level);
-  const plan = createHighLevelBotSearchPlan(snapshot, normalizedLevel);
-  const localBest = await getLocalBotMove(snapshot, normalizedLevel, { ...plan.localValidation, botId });
-
-  if (!localBest) {
-    return { move: candidate, source: 'engine', depth: plan.localValidation.maxDepth ?? 0 };
-  }
-
-  const [candidateScore, localScore] = await Promise.all([
-    scoreLocalCandidate(snapshot, normalizedLevel, candidate, plan.localValidation),
-    scoreLocalCandidate(snapshot, normalizedLevel, localBest, plan.localValidation),
-  ]);
-  const shouldOverride = localScore > candidateScore + LEVEL10_ENGINE_OVERRIDE_DELTA
-    || (candidateScore <= -90000 && localScore >= 0);
-
-  if (!shouldOverride) {
-    return { move: candidate, source: 'engine', depth: plan.localValidation.maxDepth ?? 0 };
-  }
-
-  logInfo('engine_bot_move_overridden_level10', {
-    candidateScore,
-    localScore,
-    level: normalizedLevel,
-    engineMove: moveToUci(candidate),
-    localMove: moveToUci(localBest),
-  });
-
-  return {
-    move: localBest,
-    source: 'local',
-    depth: plan.localValidation.maxDepth ?? 0,
   };
 }
 
@@ -831,7 +759,13 @@ async function analyzeGameWithEngineUncached(
     const { before: winPercentBefore, after: winPercentAfter } = getMoveWinPercents(before.evaluation, after.evaluation, color);
     const { best: bestWinPercent, played: playedWinPercent } = getMoveQualityWinPercents(bestEval, after.evaluation, color);
     const moveAccuracy = isExactBestMove ? 100 : moveAccuracyFromWinPercent(bestWinPercent, playedWinPercent);
-    const classification = classifyMove(moveAccuracy, isExactBestMove);
+    const classification = refineMoveClassification(classifyMove(moveAccuracy, isExactBestMove), {
+      isExactBestMove,
+      winPercentBefore,
+      winPercentAfter,
+      bestWinPercent,
+      playedWinPercent,
+    });
 
     evaluatedMoves.push({
       move,
@@ -924,19 +858,15 @@ export async function getBotMoveWithEngine(
     const resolved = await resolveBotMoveCandidate(snapshot, normalizedLevel, parsedMove, botId);
 
     if (resolved.source === 'engine') {
-      const validated = shouldApplyHighLevelEngineOverride(normalizedLevel)
-        ? await validateHighLevelEngineMove(snapshot, normalizedLevel, resolved.move!, botId)
-        : { move: resolved.move!, source: 'engine' as const, depth: result.depth };
-
       return {
-        move: validated.move,
+        move: resolved.move,
         evaluation: normalizeEngineEvaluation(result.evalCp, snapshot.turn),
         mate: normalizeEngineMate(result.mate, snapshot.turn),
-        bestMove: validated.move,
+        bestMove: resolved.move,
         principalVariation: result.pvUci ?? [],
         stats: {
-          source: validated.source === 'local' ? 'local' : remote ? 'service' : 'binary',
-          depth: validated.source === 'local' ? validated.depth : result.depth,
+          source: remote ? 'service' : 'binary',
+          depth: result.depth,
           selDepth: result.selDepth ?? undefined,
           nodes: result.nodes ?? undefined,
           nps: result.nps ?? undefined,

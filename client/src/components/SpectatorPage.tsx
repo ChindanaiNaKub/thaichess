@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import type { Position, PieceColor, ClientGameState, Move } from '@shared/types';
+import type { Position, PieceColor, ClientGameState, ClientMoveGameState, Move } from '@shared/types';
+import { applyMoveUpdate } from '../lib/liveGameState';
 import { getLastMoveForView } from '@shared/engine';
 import { socket, connectSocket } from '../lib/socket';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
@@ -66,8 +67,8 @@ export default function SpectatorPage() {
       setGameState(gs);
     };
 
-    const handleMoveMade = ({ move, gameState: gs }: { move: Move; gameState: ClientGameState }) => {
-      setGameState(gs);
+    const handleMoveMade = ({ move, gameState: gs }: { move: Move; gameState: ClientMoveGameState }) => {
+      setGameState(prev => applyMoveUpdate(prev, gs, move));
       setArrows([]);
       if (gs.isCheck) {
         playCheckSound();
@@ -155,7 +156,7 @@ export default function SpectatorPage() {
 
   const copySpectatorLink = () => {
     const link = window.location.href;
-    navigator.clipboard.writeText(link).then(() => {
+    void navigator.clipboard.writeText(link).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
@@ -185,7 +186,7 @@ export default function SpectatorPage() {
       <div className="min-h-screen bg-surface flex flex-col">
         <Header />
         <main id="main-content" className="flex-1 flex items-center justify-center p-4 sm:p-6">
-          <div className="bg-surface-alt border border-surface-hover rounded-xl p-6 sm:p-8 max-w-md w-full text-center">
+          <div className="bg-surface-alt border border-border rounded-xl p-6 sm:p-8 max-w-md w-full text-center">
             <div className="text-4xl mb-4">⚠️</div>
             <h2 className="text-lg sm:text-xl font-bold text-danger mb-2">{t('game.error')}</h2>
             <p className="text-text-dim mb-4 text-sm sm:text-base">{error}</p>

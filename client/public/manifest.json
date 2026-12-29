@@ -1,12 +1,21 @@
 {
+  "id": "/",
   "name": "ThaiChess",
   "short_name": "ThaiChess",
-  "description": "Play Makruk (Thai chess) online \u2014 free, no signup",
+  "description": "Play Makruk (Thai chess) online — free, no signup",
+  "lang": "th",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#201913",
   "theme_color": "#d58d25",
   "orientation": "any",
+  "categories": [
+    "games",
+    "board",
+    "education"
+  ],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -19,6 +28,44 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quick Play",
+      "short_name": "Play",
+      "url": "/quick-play",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Puzzles",
+      "short_name": "Puzzles",
+      "url": "/puzzles",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Lessons",
+      "short_name": "Lessons",
+      "url": "/lessons",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

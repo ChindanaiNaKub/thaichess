@@ -108,6 +108,22 @@ describe('Clock', () => {
     expect(screen.queryByTestId('clock-latency-chip')).not.toBeInTheDocument();
   });
 
+  it('shows the bot detail under the name instead of inside the timer eyebrow', () => {
+    render(
+      <Clock
+        time={60000}
+        isActive={false}
+        color="black"
+        playerName="Lalin Busaba"
+        detail="Mistress of the Moon Pavilion | Level 10 | 1800-2000 ELO"
+      />
+    );
+
+    expect(screen.getByTestId('clock-detail')).toHaveTextContent('Mistress of the Moon Pavilion | Level 10 | 1800-2000 ELO');
+    expect(screen.getByText('common.black')).toBeInTheDocument();
+    expect(screen.queryByText(/Mistress of the Moon Pavilion/)).toBe(screen.getByTestId('clock-detail'));
+  });
+
   it('surfaces degraded latency as a visible chip while healthy ping stays on the avatar title', () => {
     const { rerender } = render(
       <Clock

@@ -1,25 +1,19 @@
-import { useState, useCallback, useRef, memo, type CSSProperties, type MouseEvent, type TouchEvent } from 'react';
+import { useState, useCallback, useRef, memo, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
 import type { Board as BoardType, Position, PieceColor, Move, Piece } from '@shared/types';
 import { getBoardFileLabel, getBoardRankLabel } from '../lib/boardNotation';
-import type { Language } from '../lib/i18nRuntime';
+import { getPieceColorKey, getPieceNameKey } from '../lib/pieceLabels';
+import { translate, type Language } from '../lib/i18nRuntime';
 import { useCurrentLanguage } from '../lib/i18n';
 import { useBoardAppearance } from '../lib/pieceStyle';
 import PieceSVG from './PieceSVG';
 
-export interface Arrow {
-  from: Position;
-  to: Position;
-  color: string;
-}
+import type { Arrow, SquareHighlight } from '../lib/boardTypes';
 
-export interface SquareHighlight {
-  pos: Position;
-  color: string;
-}
+export type { Arrow, SquareHighlight };
 
 export interface SquareAnnotation {
   pos: Position;
-  icon: string;
+  icon: ReactNode;
   bgColor: string;
 }
 
@@ -43,6 +37,8 @@ interface BoardSquareProps {
   premove: boolean;
   animationState?: 'lift' | 'settle';
   lang: Language;
+  showEdgeCoordinates: boolean;
+  coordinatesOnEverySquare: boolean;
   onMouseDown: (e: MouseEvent<HTMLDivElement>, row: number, col: number) => void;
   onTouchStart: (e: TouchEvent<HTMLDivElement>, row: number, col: number) => void;
   onClick: (row: number, col: number) => void;
@@ -64,6 +60,8 @@ const BoardSquare = memo(function BoardSquare({
   premove,
   animationState,
   lang,
+  showEdgeCoordinates,
+  coordinatesOnEverySquare,
   onMouseDown,
   onTouchStart,
   onClick,
@@ -86,12 +84,16 @@ const BoardSquare = memo(function BoardSquare({
 
   const hasCapture = legal && piece !== null;
   const animationClass = animationState ? `piece-${animationState}ing` : '';
+  const coordinateLabel = `${getBoardFileLabel(boardCol, lang)}${getBoardRankLabel(boardRow)}`;
+  const squareLabel = piece
+    ? `${coordinateLabel}, ${translate(getPieceNameKey(piece.type), undefined, lang)}, ${translate(getPieceColorKey(piece.color), undefined, lang)}`
+    : coordinateLabel;
 
   return (
     <div
       role="button"
       tabIndex={0}
-      aria-label={`${getBoardFileLabel(boardCol, lang)}${getBoardRankLabel(boardRow)}`}
+      aria-label={squareLabel}
       className={`absolute ${classes.join(' ')} select-none`}
       data-testid={`board-square-${boardRow}-${boardCol}`}
       style={{
@@ -111,7 +113,7 @@ const BoardSquare = memo(function BoardSquare({
         }
       }}
     >
-      {displayCol === 0 && (
+      {showEdgeCoordinates && displayCol === 0 && (
         <span
           className="board-coordinate board-coordinate-rank top-0.5 left-1"
           data-testid={`board-rank-label-${boardRow}`}
@@ -121,7 +123,7 @@ const BoardSquare = memo(function BoardSquare({
           {getBoardRankLabel(boardRow)}
         </span>
       )}
-      {displayRow === 7 && (
+      {showEdgeCoordinates && displayRow === 7 && (
         <span
           className="board-coordinate board-coordinate-file bottom-0.5 right-1"
           data-testid={`board-file-label-${boardCol}`}
@@ -129,6 +131,16 @@ const BoardSquare = memo(function BoardSquare({
           style={{ color: 'var(--board-coordinate)' }}
         >
           {getBoardFileLabel(boardCol, lang)}
+        </span>
+      )}
+      {coordinatesOnEverySquare && (
+        <span
+          className="board-coordinate board-coordinate-square bottom-0.5 left-1"
+          data-testid={`board-square-coord-${boardRow}-${boardCol}`}
+          aria-hidden="true"
+          style={{ color: 'var(--board-coordinate)' }}
+        >
+          {coordinateLabel}
         </span>
       )}
 
@@ -144,7 +156,7 @@ const BoardSquare = memo(function BoardSquare({
 
       {piece && !isDragging && (
         <div
-          className={`absolute inset-[4.5%] z-[2] flex items-center justify-center piece ${selected ? 'piece-selected' : ''} ${animationClass}`}
+          className={`absolute board-piece z-[2] flex items-center justify-center piece ${selected ? 'piece-selected' : ''} ${animationClass}`}
           data-testid={`board-piece-${boardRow}-${boardCol}`}
         >
           <PieceSVG type={piece.type} color={piece.color} className="w-full h-full" />
@@ -155,21 +167,30 @@ const BoardSquare = memo(function BoardSquare({
         <div
           className="absolute pointer-events-none flex items-center justify-center rounded-full shadow-lg border-2 border-white/80"
           style={{
-            top: '-10%',
-            right: '-10%',
-            width: '36%',
-            height: '36%',
+            top: '4%',
+            right: '4%',
+            width: '32%',
+            height: '32%',
             backgroundColor: annotation.bgColor,
             color: '#20170b',
             zIndex: 60,
-            fontSize: '72%',
-            fontWeight: 800,
-            fontFamily: '"Noto Sans Thai", "Noto Sans", "DejaVu Sans", system-ui, sans-serif',
-            lineHeight: 1,
-            textShadow: '0 1px 0 rgba(255,255,255,0.35)',
           }}
         >
-          {annotation.icon}
+          {typeof annotation.icon === 'string' ? (
+            <span
+              style={{
+                fontSize: '72%',
+                fontWeight: 800,
+                fontFamily: '"Noto Sans Thai", "Noto Sans", "DejaVu Sans", system-ui, sans-serif',
+                lineHeight: 1,
+                textShadow: '0 1px 0 rgba(255,255,255,0.35)',
+              }}
+            >
+              {annotation.icon}
+            </span>
+          ) : (
+            annotation.icon
+          )}
         </div>
       )}
     </div>
@@ -187,6 +208,7 @@ interface BoardProps {
   isCheck: boolean;
   checkSquare: Position | null;
   onSquareClick: (pos: Position) => void;
+  onSquareRightClick?: (pos: Position) => void;
   onPieceDrop: (from: Position, to: Position) => void;
   disabled?: boolean;
   premove?: { from: Position; to: Position } | null;
@@ -196,6 +218,9 @@ interface BoardProps {
   squareAnnotations?: SquareAnnotation[];
   allowAnyPieceDrag?: boolean;
   className?: string;
+  showCoordinates?: boolean;
+  coordinatesOnEverySquare?: boolean;
+  clickOnly?: boolean;
 }
 
 export default memo(function Board({
@@ -208,6 +233,7 @@ export default memo(function Board({
   isCheck,
   checkSquare,
   onSquareClick,
+  onSquareRightClick,
   onPieceDrop,
   disabled,
   premove,
@@ -217,8 +243,12 @@ export default memo(function Board({
   squareAnnotations,
   allowAnyPieceDrag = false,
   className,
+  showCoordinates: showCoordinatesProp,
+  coordinatesOnEverySquare = false,
+  clickOnly = false,
 }: BoardProps) {
-  const { boardTheme } = useBoardAppearance();
+  const { boardTheme, showCoordinates: appearanceShowCoordinates = true, pieceScale = 100 } = useBoardAppearance();
+  const showCoordinates = showCoordinatesProp ?? appearanceShowCoordinates;
   const lang = useCurrentLanguage();
   const [dragPiece, setDragPiece] = useState<Position | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
@@ -308,6 +338,7 @@ export default memo(function Board({
     }
 
     if (disabled) return;
+    if (clickOnly) return;
     const piece = board[row][col];
     if (piece && (allowAnyPieceDrag || piece.color === draggableColor)) {
       setDragPiece({ row, col });
@@ -319,7 +350,7 @@ export default memo(function Board({
       }), 150);
       onSquareClick({ row, col });
     }
-  }, [arrows, setArrows, disabled, board, allowAnyPieceDrag, draggableColor, onSquareClick]);
+  }, [arrows, setArrows, disabled, board, allowAnyPieceDrag, draggableColor, onSquareClick, clickOnly]);
 
   const handleMouseMove = (e: MouseEvent) => {
     if (rightClickStart && boardRef.current) {
@@ -340,7 +371,11 @@ export default memo(function Board({
       const target = getSquareFromEvent(e.clientX, e.clientY);
       if (target) {
         if (target.row === rightClickStart.row && target.col === rightClickStart.col) {
-          setArrows([]);
+          if (onSquareRightClick) {
+            onSquareRightClick(rightClickStart);
+          } else {
+            setArrows([]);
+          }
         } else {
           const arrowColor = e.shiftKey ? '#e84040' : '#15781B';
           const newArrow: Arrow = { from: rightClickStart, to: target, color: arrowColor };
@@ -397,6 +432,7 @@ export default memo(function Board({
 
   const handleTouchStart = useCallback((e: TouchEvent, row: number, col: number) => {
     if (disabled) return;
+    if (clickOnly) return;
     const piece = board[row][col];
     if (piece && (allowAnyPieceDrag || piece.color === draggableColor)) {
       e.preventDefault();
@@ -411,7 +447,7 @@ export default memo(function Board({
         });
       }
     }
-  }, [disabled, board, allowAnyPieceDrag, draggableColor, onSquareClick]);
+  }, [disabled, board, allowAnyPieceDrag, draggableColor, onSquareClick, clickOnly]);
 
   const handleTouchMove = (e: TouchEvent) => {
     if (!dragPiece || !boardRef.current) return;
@@ -463,6 +499,8 @@ export default memo(function Board({
     '--board-legal-dot': boardTheme.legalDot,
     '--board-legal-capture': boardTheme.legalCapture,
     '--board-check-overlay': boardTheme.checkOverlay,
+    '--board-coordinates-display': showCoordinates ? 'block' : 'none',
+    '--piece-inset': `${(4.5 + (100 - pieceScale) * 0.32).toFixed(2)}%`,
   } as CSSProperties;
 
   const renderArrowSvg = () => {
@@ -485,6 +523,7 @@ export default memo(function Board({
 
     return (
       <svg
+        aria-hidden="true"
         className="absolute inset-0 w-full h-full pointer-events-none"
         viewBox="0 0 800 800"
         style={{ zIndex: 50 }}
@@ -570,6 +609,8 @@ export default memo(function Board({
             premove={isPremoveSquare(boardRow, boardCol)}
             animationState={pieceAnimations.get(`${boardRow}-${boardCol}`)}
             lang={lang}
+            showEdgeCoordinates={showCoordinates}
+            coordinatesOnEverySquare={showCoordinates && coordinatesOnEverySquare}
             onMouseDown={handleMouseDown}
             onTouchStart={handleTouchStart}
             onClick={handleClick}
@@ -584,8 +625,8 @@ export default memo(function Board({
     <div
       ref={boardRef}
       role="application"
-      aria-label="Makruk board"
-      className={`relative aspect-square w-full select-none overflow-hidden rounded-[1.1rem] shadow-xl board-no-select transition-[box-shadow,transform] duration-200 ${className ?? ''}`}
+      aria-label={translate('board.aria_label', undefined, lang)}
+      className={`relative aspect-square w-full select-none overflow-hidden rounded-board shadow-xl board-no-select transition-[box-shadow,transform] duration-200 ${className ?? ''}`}
       data-testid="board"
       style={boardSurfaceStyle}
       onMouseMove={handleMouseMove}
@@ -616,7 +657,7 @@ export default memo(function Board({
               height: '12.5%',
             }}
           >
-            <div className="absolute inset-[4.5%]">
+            <div className="absolute board-piece">
               <PieceSVG
                 type={draggedPiece.type}
                 color={draggedPiece.color}

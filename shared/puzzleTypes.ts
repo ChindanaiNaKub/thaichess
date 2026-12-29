@@ -1,6 +1,7 @@
 import type { PuzzleOrigin } from './puzzleMetadata';
 import type { PuzzlePiecePlacement } from './puzzlePosition';
 import type { Board, CountingState, PieceColor, Position, ResultReason } from './types';
+import type { AnalysisPositionSnapshot } from './engineAdapter';
 
 export interface PuzzleReviewChecklist {
   themeClarity: 'pass' | 'fail' | 'unreviewed';
@@ -46,10 +47,7 @@ export interface PuzzleSolutionLine {
   };
 }
 
-export interface PuzzleBoardPosition {
-  board: Board;
-  counting: CountingState | null;
-}
+export type PuzzleBoardPosition = Pick<AnalysisPositionSnapshot, 'board' | 'counting'>;
 
 export interface PuzzleDifficultyProfile {
   candidateMoveCount: number;

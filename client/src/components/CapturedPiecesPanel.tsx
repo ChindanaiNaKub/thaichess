@@ -1,4 +1,5 @@
 import type { Move, PieceColor, PieceType } from '@shared/types';
+import { useTranslation } from '../lib/i18n';
 import PieceSVG from './PieceSVG';
 
 type CapturedPiecesPanelProps = {
@@ -63,6 +64,7 @@ function CapturedRow({
   label: string;
   moves: Move[];
 }) {
+  const { t } = useTranslation();
   const capturedPieces = getCapturedPieces(moves, captorColor);
   const counts = getCounts(capturedPieces);
   const total = counts.reduce((sum, entry) => sum + entry.count, 0);
@@ -70,16 +72,16 @@ function CapturedRow({
   const capturedColor: PieceColor = captorColor === 'white' ? 'black' : 'white';
 
   return (
-    <div className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-2">
-      <div className="mb-1.5 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-text-dim">
-        <span>Captured by {label}</span>
+    <div className="rounded-lg border border-border bg-surface-alt px-3 py-2">
+      <div className="mb-1.5 flex items-center justify-between text-micro uppercase tracking-eyebrow text-text-dim">
+        <span>{t('captured.captured_by', { name: label })}</span>
         <span>{total > 0 ? `+${formatMaterial(materialWon)}` : '0'}</span>
       </div>
       <div className="flex min-h-8 flex-wrap items-center gap-1.5">
         {counts.map(({ type, count }) => (
           <div
             key={`${captorColor}-${type}`}
-            className="flex items-center gap-1 rounded-md border border-surface-hover/70 bg-surface px-1.5 py-0.5"
+            className="flex items-center gap-1 rounded-md border border-border bg-surface px-1.5 py-0.5"
           >
             <PieceSVG type={type} color={capturedColor} size={16} />
             <span className="text-xs font-semibold text-text-bright">x{count}</span>
@@ -97,6 +99,7 @@ export default function CapturedPiecesPanel({
   bottomColor,
   bottomLabel,
 }: CapturedPiecesPanelProps) {
+  const { t } = useTranslation();
   const topCaptured = getCapturedPieces(moves, topColor);
   const bottomCaptured = getCapturedPieces(moves, bottomColor);
   const topMaterial = getMaterialWon(topCaptured);
@@ -104,13 +107,13 @@ export default function CapturedPiecesPanel({
   const materialDiff = topMaterial - bottomMaterial;
 
   const summary = materialDiff === 0
-    ? 'Material even'
+    ? t('captured.material_even')
     : `${materialDiff > 0 ? topLabel : bottomLabel} +${formatMaterial(Math.abs(materialDiff))}`;
 
   return (
-    <section className="rounded-xl border border-surface-hover bg-surface/70 p-3">
+    <section className="rounded-xl border border-border bg-surface/70 p-3">
       <div className="mb-1 text-xs font-semibold uppercase tracking-[0.22em] text-text-dim">
-        Material
+        {t('captured.material')}
       </div>
       <div className="mb-2 text-sm font-semibold text-text-bright">
         {summary}

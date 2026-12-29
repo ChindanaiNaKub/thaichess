@@ -1,11 +1,5 @@
-import type { PieceColor, PieceType } from '@shared/types';
+import type { CapturedPieceSummary } from '../lib/capturedSummary';
 import PieceSVG from './PieceSVG';
-
-interface CapturedPieceSummary {
-  type: PieceType;
-  count: number;
-  capturedColor: PieceColor;
-}
 
 interface InlineCapturedSummaryProps {
   capturedPieces: CapturedPieceSummary[];

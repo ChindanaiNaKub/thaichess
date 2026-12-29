@@ -1,10 +1,12 @@
-import type { Ref } from 'react';
+import { useState, type Ref } from 'react';
+import type { PieceColor } from '@shared/types';
 import {
   GameAnalysis, AnalyzedMove, AnalysisProgress,
-  getClassificationColor, getClassificationSymbol,
+  getClassificationColor,
 } from '@shared/analysis';
+import { ClassificationIcon } from './ReviewOrnaments';
 import type { PositionAnalysisResult } from '@shared/engineAdapter';
-import { EvalGraph } from './analysis/EvalGraph';
+import GameReviewReport from './GameReviewReport';
 import { CompactEnginePanel } from './analysis/CompactEnginePanel';
 import { VariationLine } from './analysis/VariationLine';
 import { type MovePair, type TranslateFn } from './analysisPageHelpers';
@@ -22,6 +24,7 @@ type AnalysisGameSidePanelProps = {
   analyzing: boolean;
   gameAnalysisError: string | null;
   progress: AnalysisProgress | null;
+  viewAs: PieceColor;
   showBestMove: boolean;
   currentPlyIndex: number;
   highlightedMainLineMoveIndex: number;
@@ -55,6 +58,7 @@ export function AnalysisGameSidePanel({
   analyzing,
   gameAnalysisError,
   progress,
+  viewAs,
   showBestMove,
   currentPlyIndex,
   highlightedMainLineMoveIndex,
@@ -78,6 +82,8 @@ export function AnalysisGameSidePanel({
   onNavigateForward,
   onNavigateToEnd,
 }: AnalysisGameSidePanelProps) {
+  const [engineOpen, setEngineOpen] = useState(false);
+  const hasReview = analyzing || Boolean(analysis) || Boolean(gameAnalysisError);
   const analysisVariationsByRoot = new Map(
     review.analysisVariations.map((variation) => [variation.rootMoveIndex, variation.line]),
   );
@@ -103,20 +109,36 @@ export function AnalysisGameSidePanel({
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 w-full max-w-[760px] lg:h-[calc(100dvh-6rem)] lg:self-start lg:sticky lg:top-4 lg:overflow-hidden">
-      <div className="flex min-h-0 flex-col rounded-xl border border-white/10 bg-surface overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.16)] lg:flex-1">
-        <div className="shrink-0 px-3 py-2 border-b border-surface-hover flex items-center justify-between gap-2">
+    <div className="flex min-w-0 flex-col gap-2 w-full max-w-[760px] lg:h-[calc(100dvh-6rem)] lg:self-start lg:sticky lg:top-4 lg:overflow-y-auto lg:pr-1">
+      {hasReview ? (
+        <div className="shrink-0" data-testid="analysis-game-review-report">
+          <GameReviewReport
+            analysis={analysis}
+            analyzing={analyzing}
+            progress={progress}
+            error={gameAnalysisError}
+            selectedMoveIndex={currentPlyIndex}
+            playerColor={viewAs}
+            whitePlayerName={t('common.white')}
+            blackPlayerName={t('common.black')}
+            onSelectMove={onMoveClick}
+            variant="compact"
+          />
+        </div>
+      ) : null}
+      <div className="flex shrink-0 flex-col rounded-xl border border-border bg-surface overflow-hidden shadow-raised">
+        <div className="shrink-0 px-3 py-2 border-b border-border flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-sm font-semibold text-text-bright">{t('moves.title')}</h3>
               {review.mode === 'analysis' && (
-                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-light">
+                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-eyebrow text-primary-light">
                   {reviewT('review.analysis_branch')}
                 </span>
               )}
           </div>
           <div className="flex items-center gap-1.5">
             {analysis && (
-              <label className="flex items-center gap-1.5 text-[11px] text-text cursor-pointer whitespace-nowrap">
+              <label className="flex items-center gap-1.5 text-micro text-text cursor-pointer whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={showBestMove}
@@ -129,7 +151,7 @@ export function AnalysisGameSidePanel({
             <div className="hidden sm:flex items-center gap-1">
               <button type="button"
                 onClick={onNavigateToStart}
-                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
               
                 aria-label={t('moves.first_position')}
               >
@@ -137,7 +159,7 @@ export function AnalysisGameSidePanel({
               </button>
               <button type="button"
                 onClick={onNavigateBackward}
-                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
               
                 aria-label={t('moves.previous_move')}
               >
@@ -145,7 +167,7 @@ export function AnalysisGameSidePanel({
               </button>
               <button type="button"
                 onClick={onNavigateForward}
-                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
               
                 aria-label={t('moves.next_move')}
               >
@@ -153,7 +175,7 @@ export function AnalysisGameSidePanel({
               </button>
               <button type="button"
                 onClick={onNavigateToEnd}
-                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-surface-hover transition-colors"
+                className="px-2.5 py-1 text-xs rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
               
                 aria-label={t('moves.last_move')}
               >
@@ -162,11 +184,15 @@ export function AnalysisGameSidePanel({
             </div>
           </div>
         </div>
-        <div ref={scrollRef} data-testid="analysis-move-list" className="max-h-[460px] min-h-[12rem] overflow-y-auto p-1.5 lg:min-h-0 lg:max-h-none lg:flex-1">
+        <div
+          ref={scrollRef}
+          data-testid="analysis-move-list"
+          className={`${hasReview ? 'max-h-[100px] min-h-0' : 'max-h-[460px] min-h-[12rem]'} overflow-y-auto p-1.5`}
+        >
           {movePairs.length === 0 ? (
             <div className="text-text-dim text-sm text-center py-4">{t('moves.empty')}</div>
           ) : (
-            <div className="grid grid-cols-[auto_1fr_1fr] gap-x-2 text-[15px] leading-6">
+            <div className="grid grid-cols-[auto_1fr_1fr] gap-x-2 text-base leading-6">
               {renderVariationLine(-1)}
               {movePairs.map(({ num, white, black, whiteIdx, blackIdx, whiteClass, blackClass }, pairIndex) => (
                 <div key={num} className="contents">
@@ -182,8 +208,11 @@ export function AnalysisGameSidePanel({
                   >
                     <span className="text-text-bright">{white}</span>
                     {whiteClass && (
-                      <span className="ml-0.5 text-xs font-bold" style={{ color: getClassificationColor(whiteClass) }}>
-                        {getClassificationSymbol(whiteClass)}
+                      <span
+                        className="ml-0.5 inline-flex translate-y-px items-center"
+                        style={{ color: getClassificationColor(whiteClass) }}
+                      >
+                        <ClassificationIcon classification={whiteClass} className="h-3.5 w-3.5" />
                       </span>
                     )}
                   </button>
@@ -203,8 +232,11 @@ export function AnalysisGameSidePanel({
                       <>
                         <span className="text-text-bright">{black}</span>
                         {blackClass && (
-                          <span className="ml-0.5 text-xs font-bold" style={{ color: getClassificationColor(blackClass) }}>
-                            {getClassificationSymbol(blackClass)}
+                          <span
+                            className="ml-0.5 inline-flex translate-y-px items-center"
+                            style={{ color: getClassificationColor(blackClass) }}
+                          >
+                            <ClassificationIcon classification={blackClass} className="h-3.5 w-3.5" />
                           </span>
                         )}
                       </>
@@ -220,12 +252,12 @@ export function AnalysisGameSidePanel({
             </div>
           )}
         </div>
-        <div className="shrink-0 border-t border-surface-hover px-2.5 py-2 flex flex-wrap items-center gap-2">
+        <div className="shrink-0 border-t border-border px-2.5 py-2 flex flex-wrap items-center gap-2">
           {review.mode === 'analysis' ? (
             <>
               <button type="button"
                 onClick={review.returnToMainLine}
-                className="rounded-lg border border-surface-hover bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+                className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
               >
                 {reviewT('review.return_to_game')}
               </button>
@@ -250,39 +282,41 @@ export function AnalysisGameSidePanel({
         </div>
       </div>
 
-      <div className="shrink-0">
-        <CompactEnginePanel
-          currentPlyIndex={currentPlyIndex}
-          moveCount={gameData.moves.length}
-          currentEval={currentEval}
-          currentMate={currentMate}
-          winningChances={currentWinningChances}
-          turn={review.currentState.turn}
-          bestMoveText={currentBestMoveText}
-          principalVariation={currentPositionAnalysis?.principalVariation ?? []}
-          analyzing={currentPositionAnalyzing}
-          error={currentEngineError || gameAnalysisError}
-          reviewMode={review.mode}
-          currentAnalyzedMove={currentAnalyzedMove}
-          reviewIsProvisional={reviewIsProvisional}
-          analyzingGame={analyzing}
-          progress={progress}
-          analysisElapsedSeconds={analysisElapsedSeconds}
-          t={t}
-          reviewT={reviewT}
-        />
-      </div>
+      <button
+        type="button"
+        data-testid="analysis-engine-toggle"
+        aria-expanded={engineOpen}
+        onClick={() => setEngineOpen((open) => !open)}
+        className="flex w-full shrink-0 items-center justify-between rounded-xl border border-border bg-surface-alt/40 px-3 py-2 text-micro font-semibold text-text-dim transition-colors hover:border-border hover:bg-surface-hover/30 hover:text-text-bright"
+      >
+        <span>{reviewT('review.engine')}</span>
+        <span aria-hidden="true" className={`transition-transform ${engineOpen ? 'rotate-180' : ''}`}>⌄</span>
+      </button>
 
-      {analysis && analysis.evaluations.length > 1 && (
-        <div className="shrink-0 rounded-xl border border-white/10 bg-surface p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.16)]">
-          <EvalGraph
-            evaluations={analysis.evaluations}
-            moves={analysis.moves}
-            currentIndex={currentPlyIndex}
-            onClickIndex={onMoveClick}
+      {engineOpen ? (
+        <div className="shrink-0">
+          <CompactEnginePanel
+            currentPlyIndex={currentPlyIndex}
+            moveCount={gameData.moves.length}
+            currentEval={currentEval}
+            currentMate={currentMate}
+            winningChances={currentWinningChances}
+            turn={review.currentState.turn}
+            bestMoveText={currentBestMoveText}
+            principalVariation={currentPositionAnalysis?.principalVariation ?? []}
+            analyzing={currentPositionAnalyzing}
+            error={currentEngineError || gameAnalysisError}
+            reviewMode={review.mode}
+            currentAnalyzedMove={currentAnalyzedMove}
+            reviewIsProvisional={reviewIsProvisional}
+            analyzingGame={analyzing}
+            progress={progress}
+            analysisElapsedSeconds={analysisElapsedSeconds}
+            t={t}
+            reviewT={reviewT}
           />
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

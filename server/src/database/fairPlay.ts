@@ -1,8 +1,10 @@
 import type { Row } from '@libsql/client';
 import { logError } from '../logger';
-import { db, type SqlExecutor } from './connection';
+import { db, type SqlExecutor, withDatabaseWriteLock } from './connection';
 
-export type FairPlayStatus = 'clear' | 'restricted';
+import type { FairPlayStatus } from '../../../shared/contracts';
+
+export type { FairPlayStatus };
 export type FairPlayEventType = 'analysis_blocked' | 'user_reported';
 export type FairPlayCaseStatus = 'open' | 'reviewed' | 'restricted' | 'dismissed';
 
@@ -81,65 +83,41 @@ function normalizeFairPlayCaseStatus(value: unknown): FairPlayCaseStatus {
   return 'open';
 }
 
-async function getOpenFairPlayCaseForUser(executor: SqlExecutor, userId: string): Promise<{ id: number } | null> {
-  const result = await executor.execute({
-    sql: `
-      SELECT id
-      FROM fair_play_cases
-      WHERE user_id = ? AND status = 'open'
-      ORDER BY updated_at DESC
-      LIMIT 1
-    `,
-    args: [userId],
-  });
-
-  const row = result.rows[0];
-  return row ? { id: Number(row.id ?? 0) } : null;
-}
-
 async function ensureOpenFairPlayCase(
   executor: SqlExecutor,
   userId: string,
   reason: string,
   note?: string | null,
 ): Promise<number | null> {
-  const existing = await getOpenFairPlayCaseForUser(executor, userId);
-  if (existing) {
-    await executor.execute({
-      sql: `
-        UPDATE fair_play_cases
-        SET updated_at = unixepoch(),
-            note = COALESCE(?, note)
-        WHERE id = ?
-      `,
-      args: [note ?? null, existing.id],
-    });
-    return existing.id;
-  }
-
-  const inserted = await executor.execute({
+  const upserted = await executor.execute({
     sql: `
       INSERT INTO fair_play_cases (user_id, status, reason, note, updated_at)
       VALUES (?, 'open', ?, ?, unixepoch())
+      ON CONFLICT(user_id) WHERE status = 'open' DO UPDATE SET
+        updated_at = unixepoch(),
+        note = COALESCE(excluded.note, fair_play_cases.note)
       RETURNING id
     `,
     args: [userId, reason, note ?? null],
   });
 
-  const row = inserted.rows[0];
+  const row = upserted.rows[0];
   return row ? Number(row.id ?? 0) : null;
 }
 
-export async function recordFairPlayEvent(data: {
+export function recordFairPlayEvent(data: {
   userId: string;
   type: FairPlayEventType;
   gameId?: string | null;
   reporterUserId?: string | null;
   metadata?: Record<string, unknown> | null;
 }): Promise<{ event: FairPlayEventRecord | null; caseId: number | null }> {
+  return withDatabaseWriteLock(async () => {
+  let transaction: Awaited<ReturnType<typeof db.transaction>> | null = null;
   try {
     const metadataJson = data.metadata ? JSON.stringify(data.metadata) : null;
-    const insertResult = await db.execute({
+    transaction = await db.transaction('write');
+    const insertResult = await transaction.execute({
       sql: `
         INSERT INTO fair_play_events (user_id, type, game_id, reporter_user_id, metadata_json)
         VALUES (?, ?, ?, ?, ?)
@@ -151,21 +129,28 @@ export async function recordFairPlayEvent(data: {
     const eventRow = insertResult.rows[0];
     const fairPlayEvent = eventRow ? rowToFairPlayEvent(eventRow) : null;
     const caseId = await ensureOpenFairPlayCase(
-      db,
+      transaction,
       data.userId,
       data.type === 'user_reported' ? 'player report received' : 'analysis blocked during active rated game',
       null,
     );
 
+    await transaction.commit();
     return { event: fairPlayEvent, caseId };
   } catch (err) {
+    if (transaction && !transaction.closed) {
+      await transaction.rollback().catch(() => undefined);
+    }
     logError('database_record_fair_play_event_failed', err, {
       userId: data.userId,
       type: data.type,
       gameId: data.gameId ?? null,
     });
     return { event: null, caseId: null };
+  } finally {
+    transaction?.close();
   }
+  });
 }
 
 export async function getFairPlayCases(
@@ -273,69 +258,98 @@ export async function getFairPlayCaseCount(status?: 'all' | FairPlayCaseStatus):
   }
 }
 
-export async function dismissFairPlayCase(caseId: number, actorUserId: string, note?: string): Promise<boolean> {
+export function dismissFairPlayCase(caseId: number, actorUserId: string, note?: string): Promise<boolean> {
+  return withDatabaseWriteLock(async () => {
+  const transaction = await db.transaction('write');
   try {
-    await db.execute({
+    const result = await transaction.execute({
       sql: `
         UPDATE fair_play_cases
         SET status = 'dismissed',
             note = COALESCE(?, note),
             reviewed_by = ?,
             updated_at = unixepoch()
-        WHERE id = ?
+        WHERE id = ? AND status IN ('open', 'reviewed')
       `,
       args: [note ?? null, actorUserId, caseId],
     });
-    return true;
+    await transaction.commit();
+    return result.rowsAffected > 0;
   } catch (err) {
+    if (!transaction.closed) {
+      await transaction.rollback().catch(() => undefined);
+    }
     logError('database_dismiss_fair_play_case_failed', err, { caseId, actorUserId });
     return false;
+  } finally {
+    transaction.close();
   }
+  });
 }
 
-export async function restrictUserForFairPlay(caseId: number, actorUserId: string, note?: string): Promise<boolean> {
+export function restrictUserForFairPlay(caseId: number, actorUserId: string, note?: string): Promise<boolean> {
+  return withDatabaseWriteLock(async () => {
+  let transaction: Awaited<ReturnType<typeof db.transaction>> | null = null;
   try {
-    const caseResult = await db.execute({
-      sql: 'SELECT user_id FROM fair_play_cases WHERE id = ? LIMIT 1',
+    transaction = await db.transaction('write');
+    const caseResult = await transaction.execute({
+      sql: 'SELECT user_id, status FROM fair_play_cases WHERE id = ? LIMIT 1',
       args: [caseId],
     });
-    const userId = caseResult.rows[0]?.user_id;
-    if (!userId) {
+    const caseRow = caseResult.rows[0];
+    const userId = caseRow?.user_id;
+    const status = String(caseRow?.status ?? '');
+    if (!userId || (status !== 'open' && status !== 'reviewed')) {
+      await transaction.rollback();
       return false;
     }
 
-    await db.execute({
+    await transaction.execute({
       sql: `
         UPDATE users
         SET fair_play_status = 'restricted',
-            rated_restricted_at = unixepoch(),
+            rated_restricted_at = COALESCE(rated_restricted_at, unixepoch()),
             rated_restriction_note = ?,
             updated_at = unixepoch()
         WHERE id = ?
       `,
       args: [note ?? null, String(userId)],
     });
-    await db.execute({
+    const caseUpdate = await transaction.execute({
       sql: `
         UPDATE fair_play_cases
         SET status = 'restricted',
             note = COALESCE(?, note),
             reviewed_by = ?,
             updated_at = unixepoch()
-        WHERE id = ?
+        WHERE id = ? AND status IN ('open', 'reviewed')
       `,
       args: [note ?? null, actorUserId, caseId],
     });
+    if (caseUpdate.rowsAffected === 0) {
+      await transaction.rollback();
+      return false;
+    }
+    await transaction.commit();
     return true;
   } catch (err) {
+    if (transaction && !transaction.closed) {
+      await transaction.rollback().catch(() => undefined);
+    }
     logError('database_restrict_user_fair_play_failed', err, { caseId, actorUserId });
     return false;
+  } finally {
+    transaction?.close();
   }
+  });
 }
 
-export async function clearFairPlayRestriction(userId: string, actorUserId: string, note?: string): Promise<boolean> {
+export function clearFairPlayRestriction(userId: string, actorUserId: string, note?: string): Promise<boolean> {
+  return withDatabaseWriteLock(async () => {
+  let transaction: Awaited<ReturnType<typeof db.transaction>> | null = null;
   try {
-    await db.execute({
+    transaction = await db.transaction('write');
+    const userUpdate = await transaction.execute({
       sql: `
         UPDATE users
         SET fair_play_status = 'clear',
@@ -346,7 +360,11 @@ export async function clearFairPlayRestriction(userId: string, actorUserId: stri
       `,
       args: [userId],
     });
-    await db.execute({
+    if (userUpdate.rowsAffected === 0) {
+      await transaction.rollback();
+      return false;
+    }
+    await transaction.execute({
       sql: `
         UPDATE fair_play_cases
         SET status = CASE WHEN status = 'restricted' THEN 'reviewed' ELSE status END,
@@ -357,9 +375,16 @@ export async function clearFairPlayRestriction(userId: string, actorUserId: stri
       `,
       args: [note ?? null, actorUserId, userId],
     });
+    await transaction.commit();
     return true;
   } catch (err) {
+    if (transaction && !transaction.closed) {
+      await transaction.rollback().catch(() => undefined);
+    }
     logError('database_clear_fair_play_restriction_failed', err, { userId, actorUserId });
     return false;
+  } finally {
+    transaction?.close();
   }
+  });
 }

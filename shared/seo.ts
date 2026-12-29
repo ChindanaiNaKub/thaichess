@@ -1,6 +1,14 @@
-import { SEO_PUZZLES, findSeoPuzzleById, getSeoPuzzlePaths, isIndexableSeoPuzzle } from './seoPuzzleManifest';
+import type { SeoPuzzleEntry } from './seoPuzzleManifest';
 import type { PuzzlePiecePlacement } from './puzzlePosition';
 import type { PieceColor, PieceType } from './types';
+
+/** Puzzle data is injected so the client loads the puzzle catalogue only on puzzle routes. */
+export interface SeoPuzzleSource {
+  entries: SeoPuzzleEntry[];
+  findById(id: number): SeoPuzzleEntry | undefined;
+  isIndexable(id: number): boolean;
+  paths(): string[];
+}
 
 export const DEFAULT_SEO_IMAGE_PATH = '/og-felt-table.jpg';
 
@@ -8,7 +16,24 @@ export const DEFAULT_SEO_IMAGE_PATH = '/og-felt-table.jpg';
  * Static lastmod for sitemap entries. Bump when indexable content changes;
  * a per-request "today" date tells Google nothing about real content changes.
  */
-export const SEO_SITEMAP_LASTMOD = '2026-09-08';
+export const SEO_SITEMAP_LASTMOD = '2026-12-29';
+
+export interface SeoStudyData {
+  id: string;
+  name: string;
+  description: string;
+  visibility: 'public' | 'unlisted' | 'private';
+}
+
+export function truncateSeoDescription(value: string, maxLength = 160): string {
+  const normalized = value.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= maxLength) return normalized;
+  return `${normalized.slice(0, Math.max(0, maxLength - 1)).trimEnd()}…`;
+}
+
+export function getStudySeoTitle(name: string): string {
+  return `${name.trim().slice(0, 100)} • Study • ThaiChess`;
+}
 
 export interface SeoRouteData {
   title: string;
@@ -241,14 +266,19 @@ function normalizeSeoPath(pathname: string): string {
   return pathOnly.replace(/\/+$/, '') || '/';
 }
 
-export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteData {
+export function getPublicSeoRoute(
+  pathname: string,
+  baseUrl: string,
+  puzzles?: SeoPuzzleSource,
+  study?: SeoStudyData,
+): SeoRouteData {
   const cleanPath = normalizeSeoPath(pathname);
   const defaultImage = getSeoImageUrl(baseUrl);
 
   if (cleanPath === '/') {
     return {
-      title: 'เล่นหมากรุกไทยออนไลน์ฟรี | Play Makruk Online Free',
-      description: 'เล่นหมากรุกไทยออนไลน์ฟรี ฝึกกับบอท แก้โจทย์ และเรียนรู้กติกา Play Makruk online free.',
+      title: 'หมากรุกไทย | เล่นหมากรุกไทยออนไลน์ฟรี | ThaiChess',
+      description: 'หมากรุกไทยออนไลน์ฟรี เล่นกับเพื่อน ฝึกกับบอท แก้โจทย์ และเรียนกติกาหมากรุกไทยได้ทันทีในเบราว์เซอร์ ไม่ต้องสมัคร',
       path: '/',
       lang: 'th',
       keywords: [...defaultKeywords, 'เล่นหมากรุกไทยฟรี', 'หมากรุกไทยออนไลน์', 'สอนหมากรุกไทย', 'Makruk online free', 'Thai chess online free'],
@@ -261,9 +291,10 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
       ],
       snapshot: {
         kicker: { text: 'ThaiChess • Makruk • หมากรุกไทย' },
-        heading: { text: 'เล่นหมากรุกไทยออนไลน์', lang: 'th' },
+        heading: { text: 'หมากรุกไทย เล่นออนไลน์ได้ทันที', lang: 'th' },
         paragraphs: [
           { text: 'หมากรุกไทยหรือ Makruk เป็นหมากรุกดั้งเดิมของไทย เว็บไซต์นี้ให้เล่นหมากรุกไทยออนไลน์ฟรี ฝึกกับบอท แก้โจทย์ และเรียนรู้กติกา', lang: 'th' },
+          { text: 'หมากรุกไทยใช้กระดาน 8×8 มีขุน เม็ด โคน ม้า เรือ และเบี้ย เบี้ยเริ่มที่แถวสาม หงายเป็นเบี้ยหงาย และมีกฎการนับในช่วงท้ายเกม', lang: 'th' },
         ],
         bullets: [
           { text: 'เล่นหมากรุกไทยออนไลน์กับเพื่อนหรือผู้เล่นทั่วโลก', lang: 'th' },
@@ -277,6 +308,7 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
           { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
           { href: '/lessons', label: 'บทเรียนหมากรุกไทย', lang: 'th' },
           { href: '/bot', label: 'เล่นกับบอท', lang: 'th' },
+          { href: '/about', label: 'เกี่ยวกับ ThaiChess', lang: 'th' },
         ],
       },
     };
@@ -444,10 +476,10 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
 
   if (cleanPath === '/what-is-makruk') {
     return {
-      title: 'What Is Makruk (หมากรุกไทย)? | Learn Thai Chess',
-      description: 'Learn what Makruk, or หมากรุกไทย, is, how Thai chess differs from western chess, and why this traditional game rewards patient, technical play.',
+      title: 'หมากรุกไทยคืออะไร | กติกาและที่มาของหมากรุกไทย | What Is Makruk',
+      description: 'หมากรุกไทยคือหมากรุกดั้งเดิมของไทย อธิบายความต่างจากหมากรุกสากล การเดินหมาก การหงาย และกฎการนับแบบเข้าใจง่าย',
       path: '/what-is-makruk',
-      lang: 'en',
+      lang: 'th',
       keywords: [...defaultKeywords, 'what is Makruk', 'learn Makruk', 'Thai chess explained', 'หมากรุกไทยคืออะไร'],
       type: 'article',
       image: defaultImage,
@@ -455,10 +487,10 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
         {
           '@context': 'https://schema.org',
           '@type': 'Article',
-          headline: 'What Is Makruk (หมากรุกไทย)?',
+          headline: 'หมากรุกไทยคืออะไร',
           about: ['Makruk', 'Thai chess', 'หมากรุกไทย'],
           url: `${baseUrl}/what-is-makruk`,
-          description: 'An introduction to Makruk, the traditional chess game of Thailand.',
+          description: 'หมากรุกไทยคือหมากรุกดั้งเดิมของไทย และต่างจากหมากรุกสากลอย่างไร',
           inLanguage: ['en', 'th'],
           image: defaultImage,
         },
@@ -478,19 +510,19 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
         ]),
       ],
       snapshot: {
-        heading: { text: 'What Is Makruk?' },
+        heading: { text: 'หมากรุกไทยคืออะไร', lang: 'th' },
         paragraphs: [
-          { text: 'Makruk is the traditional chess game of Thailand. It is closely related to chess, but the piece values, openings, and endgames create a different strategic style.' },
           { text: 'หมากรุกไทยเป็นหมากรุกดั้งเดิมของไทย แม้จะเกี่ยวข้องกับหมากรุกสากล แต่รูปแบบการเดินหมากและแผนการเล่นมีเอกลักษณ์ของตัวเอง', lang: 'th' },
+          { text: 'เม็ดเดินได้สั้นกว่าควีน โคนเดินต่างจากบิชอป เบี้ยเริ่มที่แถวสาม และช่วงท้ายเกมมีกฎการนับ', lang: 'th' },
         ],
         bullets: [
-          { text: 'Learn how Makruk differs from western chess.' },
-          { text: 'Understand the role of promotion and the counting rule.' },
+          { text: 'หมากรุกไทยต่างจากหมากรุกสากลอย่างไร', lang: 'th' },
+          { text: 'การหงายเบี้ยและกฎการนับที่มือใหม่ต้องรู้', lang: 'th' },
         ],
         links: [
           { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
-          { href: '/play-makruk-online', label: 'Play Makruk online' },
-          { href: '/lessons', label: 'Makruk lessons' },
+          { href: '/play-makruk-online', label: 'เล่นหมากรุกไทยออนไลน์', lang: 'th' },
+          { href: '/lessons', label: 'บทเรียนหมากรุกไทย', lang: 'th' },
           { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
         ],
       },
@@ -561,10 +593,10 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
 
   if (cleanPath === '/play-makruk-online') {
     return {
-      title: 'Play Makruk Online | Thai Chess / หมากรุกไทย in Your Browser',
-      description: 'Play Makruk online in your browser, practice against the bot, solve Thai chess puzzles, or challenge other players without installing anything.',
+      title: 'เล่นหมากรุกไทยออนไลน์ | หมากรุกไทยในเบราว์เซอร์ | ThaiChess',
+      description: 'เล่นหมากรุกไทยออนไลน์ฟรีในเบราว์เซอร์ เจอผู้เล่นจริง ฝึกกับบอท แก้โจทย์ และเรียนกติกาได้ทันที ไม่ต้องติดตั้ง',
       path: '/play-makruk-online',
-      lang: 'en',
+      lang: 'th',
       keywords: [...defaultKeywords, 'play Makruk online', 'Thai chess online', 'browser Makruk', 'เล่นหมากรุกไทยออนไลน์'],
       type: 'article',
       image: defaultImage,
@@ -572,10 +604,10 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
         {
           '@context': 'https://schema.org',
           '@type': 'Article',
-          headline: 'Play Makruk Online',
-          about: ['Makruk', 'Thai chess online'],
+          headline: 'เล่นหมากรุกไทยออนไลน์',
+          about: ['Makruk', 'Thai chess online', 'หมากรุกไทย'],
           url: `${baseUrl}/play-makruk-online`,
-          description: 'A guide to the best ways to start playing Makruk online.',
+          description: 'วิธีเริ่มเล่นหมากรุกไทยออนไลน์ในเบราว์เซอร์',
           inLanguage: ['en', 'th'],
           image: defaultImage,
         },
@@ -595,17 +627,133 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
         ]),
       ],
       snapshot: {
-        heading: { text: 'Play Makruk Online' },
+        heading: { text: 'เล่นหมากรุกไทยออนไลน์', lang: 'th' },
         paragraphs: [
-          { text: 'Start playing Makruk in your browser with live games, bot practice, puzzles, and lessons. No installation is required.' },
           { text: 'เริ่มเล่นหมากรุกไทยออนไลน์ได้ทันทีในเบราว์เซอร์ ทั้งแบบเจอผู้เล่นจริง เล่นกับบอท และฝึกจากโจทย์', lang: 'th' },
+          { text: 'ไม่ต้องติดตั้งโปรแกรม และโหมดหลักไม่บังคับสมัครสมาชิก', lang: 'th' },
         ],
         links: [
-          { href: '/quick-play', label: 'Quick Play' },
-          { href: '/bot', label: 'Play vs Bot' },
+          { href: '/quick-play', label: 'เล่นด่วน', lang: 'th' },
+          { href: '/bot', label: 'เล่นกับบอท', lang: 'th' },
           { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
           { href: '/lessons', label: 'บทเรียนหมากรุกไทย', lang: 'th' },
           { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
+        ],
+      },
+    };
+  }
+
+  if (cleanPath === '/kramnik-plays-makruk') {
+    return {
+      title: 'Kramnik Plays Makruk Thai | World Champion’s First Makruk Game | ThaiChess',
+      description:
+        'World Chess Champion Vladimir Kramnik played Makruk for the first time in 2004. Replay his annotated game against René Gralla and the “Great Blockade”, with ThaiChess commentary.',
+      path: '/kramnik-plays-makruk',
+      lang: 'en',
+      keywords: [...defaultKeywords, 'Kramnik Makruk', 'Kramnik plays Makruk', 'Makruk classic games', 'Thai chess annotated games', 'หมากรุกไทย ครามนิก'],
+      type: 'article',
+      image: defaultImage,
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: 'Kramnik plays Makruk: the world champion’s first Makruk game',
+          about: ['Makruk', 'Thai chess', 'Kramnik', 'หมากรุกไทย'],
+          url: `${baseUrl}/kramnik-plays-makruk`,
+          description: 'Annotated Makruk games from Vladimir Kramnik’s first encounter with Thai chess in 2004.',
+          inLanguage: ['en', 'th'],
+          image: defaultImage,
+        },
+        buildFaqSchema([
+          {
+            question: 'Did Kramnik play Makruk?',
+            answer: 'Yes. In May 2004, World Chess Champion Vladimir Kramnik played Makruk for the first time in Bonn against Dr. René Gralla, learned the rules quickly, and won.',
+          },
+          {
+            question: 'What is the Great Blockade in Makruk?',
+            answer: 'It is a Makruk game where one side is left with almost every piece still on the board yet has no useful move, illustrating the strategic, endgame-like character of the game.',
+          },
+        ]),
+      ],
+      snapshot: {
+        heading: { text: 'Kramnik plays Makruk' },
+        paragraphs: [
+          {
+            text: 'In May 2004, World Chess Champion Vladimir Kramnik played Makruk for the first time at the Federal Hall of Arts in Bonn against Dr. René Gralla.',
+          },
+          {
+            text: 'Replay the annotated Kramnik–Gralla game and “The Great Blockade” with move-by-move commentary on ThaiChess.',
+          },
+        ],
+        bullets: [
+          { text: 'Kramnik–Gralla, Bonn 2004' },
+          { text: 'The Great Blockade, Mendel–Gralla, Hamburg 2004' },
+          { text: 'No castling, no two-square pawn move; the met moves one step diagonally.' },
+          { text: 'Pawns promote to met on rank 6.' },
+        ],
+        links: [
+          { href: '/studies', label: 'Public studies', lang: 'en' },
+          { href: '/makruk-strategy', label: 'Makruk strategy guide', lang: 'en' },
+          { href: '/chess-to-makruk', label: 'Chess to Makruk', lang: 'en' },
+        ],
+      },
+    };
+  }
+
+  if (cleanPath === '/makruk-strategy') {
+    return {
+      title: 'กลยุทธ์หมากรุกไทย | เปิดเกม กลางเกม ท้ายเกม | Makruk Strategy Guide',
+      description: 'คู่มือกลยุทธ์หมากรุกไทยสำหรับคนเล่นหมากรุกสากล: สร้างรูปหมาก เปิดเกมด้วยม้า ดันเบี้ยสูงในกลางเกม และคิดกฎการนับในท้ายเกม Makruk strategy principles for opening, middlegame, and endgame.',
+      path: '/makruk-strategy',
+      lang: 'th',
+      keywords: [...defaultKeywords, 'กลยุทธ์หมากรุกไทย', 'การเปิดเกมหมากรุกไทย', 'เกมกลางหมากรุกไทย', 'กฎการนับ', 'Makruk strategy', 'Makruk opening principles', 'Makruk endgame'],
+      type: 'article',
+      image: defaultImage,
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: 'กลยุทธ์หมากรุกไทย: เปิดเกม กลางเกม ท้ายเกม',
+          about: ['Makruk', 'Thai chess', 'หมากรุกไทย'],
+          url: `${baseUrl}/makruk-strategy`,
+          description: 'หลักการเล่นหมากรุกไทยในแต่ละช่วงเกม พร้อมแผนภาพกระดานและตารางกฎการนับ',
+          inLanguage: ['en', 'th'],
+          image: defaultImage,
+        },
+        buildFaqSchema([
+          {
+            question: 'หมากรุกไทยมีเป้าหมายอย่างไรในเปิดเกม?',
+            answer: 'เป้าหมายคือการสร้างรูปหมากที่ดี: แผงเบี้ยติดกัน ขึ้นม้าไปช่องที่ได้เปรียบ และวางโคนกับเม็ดค้ำไว้กับแผงเบี้ย ไม่ใช่การบุกทันที',
+          },
+          {
+            question: 'เบี้ยสูงในหมากรุกไทยคืออะไร?',
+            answer: 'เบี้ยสูงคือเบี้ยที่ขึ้นไปอยู่แถว 5 และกดพื้นที่ตัวหมากอีกฝ่าย คุณค่าสูงสุดเมื่ออยู่หน้าโคน รองลงมาคือหน้าเม็ด หน้าขุน หน้าม้า และหน้าเรือ',
+          },
+          {
+            question: 'กฎการนับในท้ายเกมหมากรุกไทยคืออะไร?',
+            answer: 'เมื่อไม่มีเบี้ยที่ยังไม่หงาย ฝ่ายเสียเปรียบเริ่มนับได้ 64 ตา หรือเมื่อเหลือขุนเดี่ยวจะเริ่มนับใหม่ตามตัวหมากของฝ่ายที่เป็นต่อ เช่น เรือหนึ่งตัวได้ 16 ตา สองเรือได้ 8 ตา',
+          },
+        ]),
+      ],
+      snapshot: {
+        heading: { text: 'กลยุทธ์หมากรุกไทย', lang: 'th' },
+        paragraphs: [
+          { text: 'หมากรุกไทยเป็นเกมที่ชนะด้วยรูปหมากและจังหวะ ไม่ใช่การบุกเร็ว เป้าหมายในเปิดเกมคือแผงเบี้ยติดกันและตำแหน่งม้าที่ดี', lang: 'th' },
+          { text: 'ในกลางเกมใช้เบี้ยสูงกดพื้นที่และตีโคนที่ติดกับง่าย ส่วนท้ายเกมให้คิดเรื่องกฎการนับก่อนถอดหมากทุกครั้ง' },
+          { text: 'A chess player’s guide to Makruk: build a formation, cramp with a high pawn, and count before trading in the endgame.' },
+        ],
+        bullets: [
+          { text: 'รูปเปิดยอดนิยม: ม้าโยงขวา ม้าเทียม ม้าซ้าย ม้ามังกร', lang: 'th' },
+          { text: 'แผนภาพกระดาน: เบี้ยคู่ เบี้ยลอย เบี้ยซ้อน และเบี้ยสูง', lang: 'th' },
+          { text: 'ตารางกฎการนับตัวหมาก: สองเรือ 8 ตา หนึ่งเรือ 16 ตา หนึ่งโคน 44 ตา', lang: 'th' },
+          { text: 'Chess-to-Makruk concept translation table.' },
+        ],
+        links: [
+          { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
+          { href: '/chess-to-makruk', label: 'หมากรุกสากลสู่หมากรุกไทย', lang: 'th' },
+          { href: '/lessons', label: 'บทเรียนหมากรุกไทย', lang: 'th' },
+          { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
+          { href: '/bot', label: 'เล่นกับบอท', lang: 'th' },
         ],
       },
     };
@@ -639,7 +787,7 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
           { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
           { href: '/bot', label: 'Play vs Bot' },
           { href: '/play-makruk-online', label: 'Play Makruk online' },
-          ...SEO_PUZZLES.map((puzzle) => ({
+          ...(puzzles?.entries ?? []).map((puzzle) => ({
             href: `/puzzle/${puzzle.id}`,
             label: getPublicPuzzleSeoTitle(puzzle.title),
           })),
@@ -648,35 +796,56 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
     };
   }
 
+  if (cleanPath === '/training/coordinate') {
+    return {
+      title: 'Makruk Coordinate Training | ThaiChess',
+      description: 'Practice Makruk square names with find-square and name-square drills. Train board coordinates in English or Thai.',
+      path: '/training/coordinate',
+      lang: 'en',
+      keywords: [...defaultKeywords, 'Makruk coordinates', 'chess coordinate training', 'ฝึกพิกัดกระดาน'],
+      image: defaultImage,
+      snapshot: {
+        heading: { text: 'Coordinate Training' },
+        paragraphs: [
+          { text: 'Train Makruk square recognition. Find a named square, or name a highlighted square, in English or Thai coordinates.' },
+          { text: 'ฝึกจำพิกัดช่องหมากรุกไทย ทั้งโหมดหาช่องและโหมดบอกชื่อช่อง', lang: 'th' },
+        ],
+        links: [
+          { href: '/puzzles', label: 'Makruk puzzles' },
+          { href: '/lessons', label: 'Makruk lessons' },
+        ],
+      },
+    };
+  }
+
   if (cleanPath === '/lessons' || cleanPath === '/course' || cleanPath === '/course-path' || cleanPath === '/learn') {
     return {
-      title: 'Makruk Lessons | Structured ThaiChess Course',
-      description: 'Study Makruk through a structured lessons course with guided explanations, interactive boards, and practice linked to real concepts.',
+      title: 'บทเรียนหมากรุกไทย | คอร์ส ThaiChess แบบเป็นลำดับ',
+      description: 'เรียนหมากรุกไทยจากคอร์สบทเรียนที่มีคำอธิบาย กระดานโต้ตอบ และแบบฝึกที่เชื่อมกับแนวคิดจริง',
       path: '/lessons',
-      lang: 'en',
-      keywords: [...defaultKeywords, 'Makruk lessons', 'Thai chess course', 'learn Makruk', 'บทเรียนหมากรุกไทย'],
+      lang: 'th',
+      keywords: [...defaultKeywords, 'บทเรียนหมากรุกไทย', 'คอร์สหมากรุกไทย', 'เรียนหมากรุกไทย', 'Makruk lessons', 'Thai chess course'],
       image: defaultImage,
       structuredData: [
         {
           '@context': 'https://schema.org',
           '@type': 'Course',
-          name: 'ThaiChess Makruk Lessons',
+          name: 'บทเรียนหมากรุกไทย ThaiChess',
           url: `${baseUrl}/lessons`,
-          description: 'A structured Makruk course with beginner, intermediate, and advanced lessons.',
+          description: 'คอร์สหมากรุกไทยแบบเป็นลำดับ สำหรับผู้เริ่มต้น ระดับกลาง และระดับสูง',
           educationalLevel: ['Beginner', 'Intermediate', 'Advanced'],
         },
       ],
       snapshot: {
-        heading: { text: 'Makruk Lessons' },
+        heading: { text: 'บทเรียนหมากรุกไทย', lang: 'th' },
         paragraphs: [
-          { text: 'Study Thai chess through a structured course with guided lessons, interactive boards, and practical training.' },
-          { text: 'เรียนหมากรุกไทยแบบเป็นลำดับจากบทเรียนที่มีคำอธิบายและแบบฝึกหัด', lang: 'th' },
+          { text: 'เรียนหมากรุกไทยแบบเป็นลำดับจากบทเรียนที่มีคำอธิบาย กระดานโต้ตอบ และการฝึกใช้จริง', lang: 'th' },
         ],
         links: [
           { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
           { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
-          { href: '/bot', label: 'Practice vs bot' },
-          { href: '/play-makruk-online', label: 'Play Makruk online' },
+          { href: '/bot', label: 'ฝึกกับบอท', lang: 'th' },
+          { href: '/play-makruk-online', label: 'เล่นหมากรุกไทยออนไลน์', lang: 'th' },
         ],
       },
     };
@@ -686,32 +855,31 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
     const lessonId = cleanPath.split('/')[2] ?? '';
 
     return {
-      title: 'Makruk Lesson | ThaiChess Course',
-      description: 'Work through an interactive Makruk lesson with guided steps, practice tasks, and follow-up puzzles.',
+      title: 'บทเรียนหมากรุกไทย | คอร์ส ThaiChess',
+      description: 'เรียนบทเรียนหมากรุกไทยแบบโต้ตอบ มีขั้นตอนนำทาง แบบฝึก และโจทย์ต่อยอด',
       path: lessonId ? `/lessons/${lessonId}` : '/lessons',
-      lang: 'en',
-      keywords: [...defaultKeywords, 'Makruk lesson', 'Thai chess training'],
+      lang: 'th',
+      keywords: [...defaultKeywords, 'บทเรียนหมากรุกไทย', 'Makruk lesson', 'Thai chess training'],
       image: defaultImage,
       structuredData: [
         {
           '@context': 'https://schema.org',
           '@type': 'LearningResource',
-          name: 'ThaiChess Makruk Lesson',
+          name: 'บทเรียนหมากรุกไทย ThaiChess',
           url: lessonId ? `${baseUrl}/lessons/${lessonId}` : `${baseUrl}/lessons`,
-          description: 'An interactive Makruk lesson from the ThaiChess course.',
+          description: 'บทเรียนหมากรุกไทยแบบโต้ตอบจากคอร์ส ThaiChess',
           learningResourceType: 'Interactive lesson',
         },
       ],
       snapshot: {
-        heading: { text: 'Makruk Lesson' },
+        heading: { text: 'บทเรียนหมากรุกไทย', lang: 'th' },
         paragraphs: [
-          { text: 'This lesson covers a focused Makruk idea with guided explanation and practice.' },
           { text: 'บทเรียนนี้อธิบายแนวคิดหมากรุกไทยแบบทีละขั้นและมีแบบฝึกให้ลอง', lang: 'th' },
         ],
         links: [
-          { href: '/lessons', label: 'All Makruk lessons' },
-          { href: '/puzzles', label: 'More puzzles' },
-          { href: '/how-to-play-makruk', label: 'Makruk rules' },
+          { href: '/lessons', label: 'บทเรียนหมากรุกไทยทั้งหมด', lang: 'th' },
+          { href: '/puzzles', label: 'โจทย์หมากรุกไทย', lang: 'th' },
+          { href: '/how-to-play-makruk', label: 'วิธีเล่นหมากรุกไทย', lang: 'th' },
         ],
       },
     };
@@ -719,8 +887,8 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
 
   if (cleanPath.startsWith('/puzzle/')) {
     const id = Number(cleanPath.split('/')[2]);
-    const puzzle = Number.isFinite(id) ? findSeoPuzzleById(id) : undefined;
-    const indexable = Number.isFinite(id) && isIndexableSeoPuzzle(id);
+    const puzzle = Number.isFinite(id) ? puzzles?.findById(id) : undefined;
+    const indexable = Number.isFinite(id) && Boolean(puzzles?.isIndexable(id));
     const puzzleTitle = puzzle ? getPublicPuzzleSeoTitle(puzzle.title) : `Puzzle ${id}`;
     const puzzleDescription = puzzle?.description ?? 'Interactive ThaiChess puzzle.';
 
@@ -847,12 +1015,224 @@ export function getPublicSeoRoute(pathname: string, baseUrl: string): SeoRouteDa
     };
   }
 
-  if (cleanPath.startsWith('/game/') || cleanPath.startsWith('/analysis/') || cleanPath === '/feedback' || cleanPath === '/login' || cleanPath === '/account' || cleanPath === '/donate') {
+  if (cleanPath === '/watch') {
+    return {
+      title: 'Watch Live Makruk Games | ThaiChess',
+      description: 'Watch live ThaiChess games in progress and follow Makruk players as they compete online.',
+      path: '/watch',
+      lang: 'en',
+      keywords: [...defaultKeywords, 'watch Makruk live', 'live Thai chess'],
+      image: defaultImage,
+      robots: 'noindex, follow',
+    };
+  }
+
+  if (cleanPath.startsWith('/spectate/')) {
+    return {
+      title: 'Spectate Makruk Game | ThaiChess',
+      description: 'Watch a live ThaiChess game in spectator mode.',
+      path: cleanPath,
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/puzzles/daily') {
+    return {
+      title: 'Makruk Daily Puzzle | ThaiChess',
+      description: 'Solve the same Makruk puzzle as everyone else today and keep your daily streak going.',
+      path: '/puzzles/daily',
+      lang: 'en',
+      robots: 'noindex, follow',
+    };
+  }
+
+  if (cleanPath === '/studies') {
+    return {
+      title: 'Makruk Studies | Interactive ThaiChess Study Boards',
+      description: 'Browse public Makruk studies on ThaiChess: interactive study boards with chapters, variations, comments, and annotations for learning Thai chess.',
+      path: '/studies',
+      lang: 'en',
+      keywords: [...defaultKeywords, 'Makruk studies', 'Thai chess study', 'หมากรุกไทยศึกษา'],
+      image: defaultImage,
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'Makruk Studies',
+          url: `${baseUrl}/studies`,
+          description: 'Public interactive Makruk study boards on ThaiChess.',
+        },
+      ],
+      snapshot: {
+        heading: { text: 'Makruk Studies' },
+        paragraphs: [
+          { text: 'Interactive study boards for Makruk: create chapters with positions, variations, comments, and annotations, or browse public studies to learn.' },
+          { text: 'กระดานศึกษาหมากรุกไทยแบบโต้ตอบ สร้างบทเรียนของตัวเองหรือดูบทเรียนสาธารณะจากผู้เล่นคนอื่นได้' },
+        ],
+        links: [
+          { href: '/lessons', label: 'Makruk lessons' },
+          { href: '/puzzles', label: 'Makruk puzzles' },
+          { href: '/analysis', label: 'Analysis board' },
+        ],
+      },
+    };
+  }
+
+  if (cleanPath.startsWith('/player/')) {
+    return {
+      title: 'Player Profile | ThaiChess',
+      description: 'View a ThaiChess player profile with Makruk rating, record, win rate, and recent finished games.',
+      path: cleanPath,
+      lang: 'en',
+      keywords: [...defaultKeywords, 'Makruk player profile', 'Thai chess player'],
+      image: defaultImage,
+      snapshot: {
+        heading: { text: 'ThaiChess Player Profile' },
+        paragraphs: [
+          { text: 'View a public ThaiChess player profile with Makruk rating, record, win rate, and recent finished games.' },
+          { text: 'ดูโปรไฟล์ผู้เล่นหมากรุกไทย พร้อมเรตติ้ง สถิติ และเกมล่าสุด', lang: 'th' },
+        ],
+        links: [
+          { href: '/leaderboard', label: 'Leaderboard' },
+          { href: '/database', label: 'Game Database' },
+        ],
+      },
+    };
+  }
+
+  if (cleanPath === '/study' || cleanPath.startsWith('/study/')) {
+    const studyPathMatch = cleanPath.match(/^\/study\/([^/]+)(\/.*)?$/);
+    const studyId = studyPathMatch?.[1];
+    const subPath = studyPathMatch?.[2] ?? '';
+    const hasMatchingStudy = Boolean(study && studyId && study.id === studyId);
+
+    if (hasMatchingStudy && study) {
+      const isPublic = study.visibility === 'public';
+      const description = truncateSeoDescription(
+        study.description || `Interactive Makruk study "${study.name}" on ThaiChess.`,
+      );
+      const canonicalPath = subPath ? cleanPath : `/study/${study.id}`;
+      const robots = isPublic && !subPath ? undefined : 'noindex, follow';
+      return {
+        title: getStudySeoTitle(study.name),
+        description,
+        path: canonicalPath,
+        lang: 'en',
+        image: defaultImage,
+        robots,
+        structuredData: isPublic && !subPath
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'LearningResource',
+                name: study.name,
+                url: `${baseUrl}/study/${study.id}`,
+                description,
+                learningResourceType: 'Study board',
+                about: 'Makruk',
+                isAccessibleForFree: true,
+              },
+            ]
+          : undefined,
+      };
+    }
+
+    return {
+      title: 'Makruk Study | ThaiChess',
+      description: 'Interactive Makruk study board on ThaiChess.',
+      path: cleanPath,
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/puzzles/streak') {
+    return {
+      title: 'Makruk Puzzle Streak | ThaiChess',
+      description: 'Solve a streak of ThaiChess puzzles and keep your Makruk tactics run going.',
+      path: '/puzzles/streak',
+      lang: 'en',
+      robots: 'noindex, follow',
+    };
+  }
+
+  if (cleanPath === '/puzzles/random' || cleanPath === '/puzzles/themes') {
+    return {
+      title: 'Makruk Puzzles | ThaiChess',
+      description: 'Practice Makruk tactics with interactive ThaiChess puzzles.',
+      path: cleanPath,
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/analysis' || cleanPath.startsWith('/analysis/')) {
+    return {
+      title: 'ThaiChess Analysis | Review Games and Positions',
+      description: 'Analyze ThaiChess games and positions with engine evaluation, best moves, and move-by-move review.',
+      path: cleanPath,
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/2fa') {
+    return {
+      title: 'Two-Factor Authentication | ThaiChess',
+      description: 'Verify your ThaiChess account with two-factor authentication.',
+      path: '/2fa',
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/settings/board-pieces') {
+    return {
+      title: 'Board and Piece Appearance | ThaiChess',
+      description: 'Customize how the ThaiChess board and Makruk pieces look.',
+      path: '/settings/board-pieces',
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath.startsWith('/game/') || cleanPath === '/feedback' || cleanPath === '/login' || cleanPath === '/account' || cleanPath === '/donate') {
     return {
       title: 'ThaiChess',
       description: 'Play ThaiChess online.',
       path: cleanPath,
       robots: 'noindex, nofollow',
+    };
+  }
+
+  if (cleanPath === '/privacy') {
+    return {
+      title: 'Privacy Policy | ThaiChess',
+      description: 'How ThaiChess handles account, gameplay, and optional analytics data.',
+      path: '/privacy',
+      robots: 'noindex, follow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/terms') {
+    return {
+      title: 'Terms of Service | ThaiChess',
+      description: 'Terms for playing Makruk on ThaiChess, including accounts, fair play, and acceptable use.',
+      path: '/terms',
+      robots: 'noindex, follow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/fair-play') {
+    return {
+      title: 'Fair Play | ThaiChess',
+      description: 'ThaiChess fair-play rules for rated Makruk games and reports.',
+      path: '/fair-play',
+      robots: 'noindex, follow',
+      lang: 'en',
     };
   }
 
@@ -869,7 +1249,7 @@ export function getNotFoundSeoRoute(pathname: string): SeoRouteData {
   };
 }
 
-export function getIndexablePaths(): string[] {
+export function getIndexablePaths(puzzles?: SeoPuzzleSource): string[] {
   return [
     '/',
     '/about',
@@ -880,11 +1260,19 @@ export function getIndexablePaths(): string[] {
     '/what-is-makruk',
     '/how-to-play-makruk',
     '/play-makruk-online',
+    '/makruk-strategy',
+    '/kramnik-plays-makruk',
     '/lessons',
     '/puzzles',
+    '/training/coordinate',
     '/quick-play',
     '/bot',
     '/local',
-    ...getSeoPuzzlePaths(),
+    '/studies',
+    ...(puzzles?.paths() ?? []),
   ];
+}
+
+export function getStudySitemapPaths(studies: Array<{ id: string }>): string[] {
+  return studies.map((study) => `/study/${encodeURIComponent(study.id)}`);
 }

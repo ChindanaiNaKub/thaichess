@@ -2,14 +2,31 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AccountPage from '../components/AccountPage';
 import type { AuthUser } from '../lib/auth';
+
+const fetchMock = vi.fn();
+
+function renderAccount() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  return render(
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <AccountPage />
+      </QueryClientProvider>
+    </MemoryRouter>
+  );
+}
 
 const {
   navigateMock,
   logoutMock,
   refreshUserMock,
   updateProfileMock,
+  updateAvatarMock,
+  removeAvatarMock,
+  createAvatarBlobMock,
   enableTwoFactorMock,
   verifyTotpMock,
   listSessionsMock,
@@ -24,6 +41,9 @@ const {
   logoutMock: vi.fn(),
   refreshUserMock: vi.fn(),
   updateProfileMock: vi.fn(),
+  updateAvatarMock: vi.fn(),
+  removeAvatarMock: vi.fn(),
+  createAvatarBlobMock: vi.fn(),
   enableTwoFactorMock: vi.fn(),
   verifyTotpMock: vi.fn(),
   listSessionsMock: vi.fn(),
@@ -119,8 +139,18 @@ vi.mock('../lib/auth', () => ({
     logout: logoutMock,
     refreshUser: refreshUserMock,
     updateProfile: updateProfileMock,
+    updateAvatar: updateAvatarMock,
+    removeAvatar: removeAvatarMock,
   }),
 }));
+
+vi.mock('../lib/avatarImage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/avatarImage')>();
+  return {
+    ...actual,
+    createAvatarBlob: createAvatarBlobMock,
+  };
+});
 
 vi.mock('../lib/authClient', () => ({
   authClient: {
@@ -174,10 +204,24 @@ vi.mock('../components/Header', () => ({
 
 describe('AccountPage', () => {
   beforeEach(() => {
+    fetchMock.mockReset();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.startsWith('/api/studies')) {
+        return { ok: true, status: 200, json: async () => ({ items: [], total: 0 }) };
+      }
+      if (url === '/api/awards') {
+        return { ok: true, status: 200, json: async () => ({ stats: {}, awards: [] }) };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+    vi.stubGlobal('fetch', fetchMock);
     navigateMock.mockReset();
     logoutMock.mockReset();
     refreshUserMock.mockReset();
     updateProfileMock.mockReset();
+    updateAvatarMock.mockReset();
+    removeAvatarMock.mockReset();
+    createAvatarBlobMock.mockReset();
     enableTwoFactorMock.mockReset();
     verifyTotpMock.mockReset();
     listSessionsMock.mockReset();
@@ -248,11 +292,7 @@ describe('AccountPage', () => {
   });
 
   it('renders rating and record stats for the authenticated user', () => {
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     expect(screen.getByText('1612')).toBeInTheDocument();
     expect(screen.getByText('24')).toBeInTheDocument();
@@ -274,11 +314,7 @@ describe('AccountPage', () => {
   });
 
   it('routes to the next recommended puzzle from the account page', () => {
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.click(screen.getByRole('button', { name: 'account.puzzle_continue' }));
     expect(navigateMock).toHaveBeenCalledWith('/puzzle/5001');
@@ -292,11 +328,7 @@ describe('AccountPage', () => {
       rated_restriction_note: 'Restricted pending review',
     };
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     expect(screen.getByText('account.rated_restricted_title')).toBeInTheDocument();
     expect(screen.getByText('Restricted pending review')).toBeInTheDocument();
@@ -311,11 +343,7 @@ describe('AccountPage', () => {
   it('collapses account details when cached auth is stale until the player expands them', () => {
     authState.authError = 'session_check_failed';
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     expect(screen.getByText(/player@example\.com/)).toBeInTheDocument();
     expect(screen.getByText('auth.session_check_failed')).toBeInTheDocument();
@@ -330,11 +358,7 @@ describe('AccountPage', () => {
     authState.user = null;
     authState.authError = 'session_check_failed';
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     expect(screen.getByText('auth.session_check_failed')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.retry' })).toBeInTheDocument();
@@ -349,11 +373,7 @@ describe('AccountPage', () => {
       username_updated_at: Math.floor(Date.now() / 1000),
     };
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.change(screen.getByDisplayValue('player_one'), {
       target: { value: 'player_two' },
@@ -366,11 +386,7 @@ describe('AccountPage', () => {
   it('shows a friendly profile update failure instead of raw exception text', async () => {
     updateProfileMock.mockRejectedValue(new Error('ECONNRESET boom'));
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.change(screen.getByDisplayValue('player_one'), {
       target: { value: 'player_two' },
@@ -389,11 +405,7 @@ describe('AccountPage', () => {
       twoFactorEnabled: false,
     };
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.click(screen.getByRole('button', { name: 'account.show_security' }));
 
@@ -414,11 +426,7 @@ describe('AccountPage', () => {
       twoFactorEnabled: false,
     };
 
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.click(screen.getByRole('button', { name: 'account.show_security' }));
     fireEvent.click(screen.getByRole('button', { name: 'account.show_admin_security' }));
@@ -438,12 +446,55 @@ describe('AccountPage', () => {
     expect(refreshUserMock).toHaveBeenCalled();
   });
 
+  it('uploads a new profile picture from the avatar picker', async () => {
+    createAvatarBlobMock.mockResolvedValue(new Blob(['avatar'], { type: 'image/webp' }));
+    updateAvatarMock.mockResolvedValue({
+      ...(authState.user as AuthUser),
+      image: 'data:image/webp;base64,AAAA',
+    });
+
+    renderAccount();
+
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(['avatar'], 'avatar.png', { type: 'image/png' });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect(await screen.findByText('account.avatar_updated')).toBeInTheDocument();
+    expect(createAvatarBlobMock).toHaveBeenCalledWith(file);
+    expect(updateAvatarMock).toHaveBeenCalledWith(expect.any(Blob));
+  });
+
+  it('removes an existing profile picture', async () => {
+    authState.user = {
+      ...(authState.user as AuthUser),
+      image: 'data:image/png;base64,AAAA',
+    };
+    removeAvatarMock.mockResolvedValue({ ...(authState.user as AuthUser), image: null });
+
+    renderAccount();
+
+    fireEvent.click(screen.getByRole('button', { name: 'account.avatar_remove' }));
+
+    expect(await screen.findByText('account.avatar_removed')).toBeInTheDocument();
+    expect(removeAvatarMock).toHaveBeenCalled();
+  });
+
+  it('shows a friendly error when the profile picture upload fails', async () => {
+    createAvatarBlobMock.mockRejectedValue(new Error('upload failed'));
+
+    renderAccount();
+
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(['avatar'], 'avatar.png', { type: 'image/png' })] },
+    });
+
+    expect(await screen.findByText('account.avatar_error_failed')).toBeInTheDocument();
+    expect(screen.queryByText(/upload failed/i)).not.toBeInTheDocument();
+  });
+
   it('lists active sessions and can sign out other devices while keeping the current one', async () => {
-    render(
-      <MemoryRouter>
-        <AccountPage />
-      </MemoryRouter>
-    );
+    renderAccount();
 
     fireEvent.click(screen.getByRole('button', { name: 'account.show_security' }));
 

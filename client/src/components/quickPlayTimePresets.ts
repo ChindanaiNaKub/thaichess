@@ -1,11 +1,16 @@
-export type QuickPlayTimePreset = {
+import type { TimeControl } from '@shared/types';
+
+export type TimePreset = {
   label: string;
   nameKey: string;
-  initial: number;
-  increment: number;
-};
+} & TimeControl;
 
-export type TimePaceGroup = 'bullet' | 'blitz' | 'rapid' | 'classical';
+export type QuickPlayTimePreset = TimePreset;
+
+import { TIME_PACE_ORDER, getTimeControlPace, type TimePace } from '@shared/timePace';
+
+export type TimePaceGroup = TimePace;
+export { TIME_PACE_ORDER };
 
 export const TIME_PRESETS: QuickPlayTimePreset[] = [
   { label: '1+0', nameKey: 'time.bullet', initial: 60, increment: 0 },
@@ -22,13 +27,8 @@ export const TIME_PRESETS: QuickPlayTimePreset[] = [
 /** Featured clocks — same progressive set as HomeFriendPanel. */
 export const FEATURED_TIME_LABELS = new Set(['3+0', '5+0', '10+0', '15+10']);
 
-export const TIME_PACE_ORDER: TimePaceGroup[] = ['bullet', 'blitz', 'rapid', 'classical'];
-
 export function getTimePaceGroup(preset: QuickPlayTimePreset): TimePaceGroup {
-  if (preset.nameKey === 'time.bullet') return 'bullet';
-  if (preset.nameKey === 'time.blitz') return 'blitz';
-  if (preset.nameKey === 'time.rapid') return 'rapid';
-  return 'classical';
+  return getTimeControlPace(preset.initial, preset.increment);
 }
 
 /** Group expanded clocks by Makruk pace so each decision stays ≤4 options. */
@@ -42,7 +42,7 @@ export function groupTimePresetsByPace(presets: readonly QuickPlayTimePreset[]) 
     .filter((group) => group.presets.length > 0);
 }
 
-export const BOT_FALLBACK_SECONDS = 12;
+export const BOT_FALLBACK_SECONDS = 5;
 /** Clear "Sending…" if connect / matchmaking_started never arrives. */
 export const REQUEST_PENDING_TIMEOUT_MS = 12_000;
 

@@ -14,16 +14,16 @@ interface AppearanceSettingsButtonProps {
   mode?: 'navigate' | 'popover';
 }
 
-type PanelTab = 'boards' | 'pieces';
+type PanelTab = 'boards' | 'pieces' | 'background';
 
 const triggerClass = (compact: boolean, className: string) =>
-  `inline-flex items-center justify-center rounded-md border border-surface-hover/60 bg-surface px-2.5 text-xs font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright ${compact ? 'h-7' : 'h-9'} ${className}`.trim();
+  `inline-flex items-center justify-center rounded-md border border-border bg-surface px-2.5 text-xs font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright ${compact ? 'h-7' : 'h-9'} ${className}`.trim();
 
 const optionClass = (active: boolean) =>
   `flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors ${
     active
       ? 'border-primary/45 bg-primary/10 text-text-bright'
-      : 'border-transparent text-text-dim hover:border-surface-hover hover:bg-surface hover:text-text-bright'
+      : 'border-transparent text-text-dim hover:border-border hover:bg-surface hover:text-text-bright'
   }`;
 
 function getFocusableElements(root: HTMLElement): HTMLElement[] {
@@ -48,6 +48,11 @@ export default function AppearanceSettingsButton({
     pieceThemes,
     setBoardThemeId,
     setPieceThemeId,
+    siteThemeId,
+    siteThemes,
+    customSiteColor,
+    setSiteThemeId,
+    setCustomSiteColor,
   } = useBoardAppearance();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<PanelTab>('boards');
@@ -156,16 +161,16 @@ export default function AppearanceSettingsButton({
           id={panelId}
           aria-label={t('appearance.board_and_pieces')}
           data-testid="appearance-popover"
-          className="absolute right-0 top-full z-40 m-0 mt-1 w-[min(18.5rem,calc(100vw-1.5rem))] max-w-none max-h-none rounded-xl border border-surface-hover/80 bg-surface-alt/95 p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+          className="absolute right-0 top-full z-40 m-0 mt-1 w-[min(18.5rem,calc(100vw-1.5rem))] max-w-none max-h-none rounded-xl border border-border bg-surface-alt/95 p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
           open
         >
-          <div className="mb-2 flex gap-1 border-b border-surface-hover/70 pb-2" role="tablist" aria-label={t('appearance.board_and_pieces')}>
+          <div className="mb-2 flex gap-1 border-b border-border pb-2" role="tablist" aria-label={t('appearance.board_and_pieces')}>
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'boards'}
               onClick={() => setTab('boards')}
-              className={`flex-1 rounded-md px-2 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] transition-colors ${
+              className={`flex-1 rounded-md px-2 py-1.5 text-eyebrow font-semibold uppercase tracking-[0.14em] transition-colors ${
                 tab === 'boards'
                   ? 'bg-primary/15 text-primary-light'
                   : 'text-text-dim hover:bg-surface hover:text-text-bright'
@@ -178,7 +183,7 @@ export default function AppearanceSettingsButton({
               role="tab"
               aria-selected={tab === 'pieces'}
               onClick={() => setTab('pieces')}
-              className={`flex-1 rounded-md px-2 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] transition-colors ${
+              className={`flex-1 rounded-md px-2 py-1.5 text-eyebrow font-semibold uppercase tracking-[0.14em] transition-colors ${
                 tab === 'pieces'
                   ? 'bg-primary/15 text-primary-light'
                   : 'text-text-dim hover:bg-surface hover:text-text-bright'
@@ -186,11 +191,71 @@ export default function AppearanceSettingsButton({
             >
               {t('appearance.pieces_tab')}
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'background'}
+              onClick={() => setTab('background')}
+              className={`flex-1 rounded-md px-2 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                tab === 'background'
+                  ? 'bg-primary/15 text-primary-light'
+                  : 'text-text-dim hover:bg-surface hover:text-text-bright'
+              }`}
+            >
+              {t('appearance.background_tab')}
+            </button>
           </div>
 
           <div className="max-h-64 space-y-1 overflow-y-auto" role="tabpanel">
-            {tab === 'boards'
+            {tab === 'background'
+              ? (
+                <>
+                  {siteThemes.map((theme) => {
+                    const active = theme.id === siteThemeId;
+                    return (
+                      <button
+                        type="button"
+                        key={theme.id}
+                        onClick={() => setSiteThemeId(theme.id)}
+                        className={optionClass(active)}
+                        aria-pressed={active}
+                      >
+                        <span
+                          className="inline-flex h-6 w-8 shrink-0 rounded border border-surface-hover/80"
+                          style={{ background: theme.swatch }}
+                          aria-hidden
+                        />
+                        <span className="min-w-0 flex-1 truncate font-semibold">{t(theme.labelKey)}</span>
+                        {active ? (
+                          <span className="text-[0.7rem] font-bold text-primary-light" aria-hidden>
+                            ✓
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                  <label className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-left text-xs text-text-dim transition-colors hover:border-surface-hover hover:bg-surface hover:text-text-bright">
+                    <input
+                      type="color"
+                      value={/^#[0-9a-f]{6}$/i.test(customSiteColor) ? customSiteColor : '#f6eedd'}
+                      onChange={(event) => setCustomSiteColor(event.target.value)}
+                      aria-label={t('appearance.site_theme_custom_label')}
+                      className="h-6 w-8 shrink-0 cursor-pointer rounded border border-surface-hover/80 bg-surface p-0.5"
+                    />
+                    <span className="min-w-0 flex-1 truncate font-semibold">
+                      {t('appearance.site_theme_custom_title')}
+                    </span>
+                    {siteThemeId === 'custom' ? (
+                      <span className="text-[0.7rem] font-bold text-primary-light" aria-hidden>
+                        ✓
+                      </span>
+                    ) : null}
+                  </label>
+                </>
+              )
+              : tab === 'boards'
               ? boardThemes.map((theme) => {
+
                   const active = theme.id === boardThemeId;
                   return (
                     <button
@@ -201,7 +266,7 @@ export default function AppearanceSettingsButton({
                       aria-pressed={active}
                     >
                       <span
-                        className="inline-flex h-6 w-8 shrink-0 overflow-hidden rounded border border-surface-hover/80"
+                        className="inline-flex h-6 w-8 shrink-0 overflow-hidden rounded border border-border"
                         aria-hidden
                       >
                         <span className="h-full w-1/2" style={{ background: theme.baseColor }} />
@@ -209,7 +274,7 @@ export default function AppearanceSettingsButton({
                       </span>
                       <span className="min-w-0 flex-1 truncate font-semibold">{theme.label}</span>
                       {active ? (
-                        <span className="text-[0.7rem] font-bold text-primary-light" aria-hidden>
+                        <span className="text-eyebrow font-bold text-primary-light" aria-hidden>
                           ✓
                         </span>
                       ) : null}
@@ -229,7 +294,7 @@ export default function AppearanceSettingsButton({
                       aria-pressed={active}
                     >
                       <span
-                        className="inline-flex h-6 w-8 shrink-0 overflow-hidden rounded border border-surface-hover/80"
+                        className="inline-flex h-6 w-8 shrink-0 overflow-hidden rounded border border-border"
                         aria-hidden
                       >
                         <span
@@ -243,7 +308,7 @@ export default function AppearanceSettingsButton({
                       </span>
                       <span className="min-w-0 flex-1 truncate font-semibold">{theme.label}</span>
                       {active ? (
-                        <span className="text-[0.7rem] font-bold text-primary-light" aria-hidden>
+                        <span className="text-eyebrow font-bold text-primary-light" aria-hidden>
                           ✓
                         </span>
                       ) : null}
@@ -251,6 +316,18 @@ export default function AppearanceSettingsButton({
                   );
                 })}
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              void navigate(routes.appearanceSettings);
+            }}
+            className="mt-2 flex w-full items-center justify-between rounded-lg border border-border bg-surface px-2.5 py-2 text-left text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
+          >
+            <span>{t('appearance.customize_tab')}</span>
+            <span aria-hidden>→</span>
+          </button>
         </dialog>
       ) : null}
     </div>

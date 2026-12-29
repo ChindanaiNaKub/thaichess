@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderSeoHtml } from '../seoHtml';
+import { getIndexablePaths, getStudySitemapPaths } from '../../../shared/seo';
 
 const template = `<!DOCTYPE html>
 <html lang="en">
@@ -29,7 +30,7 @@ describe('renderSeoHtml', () => {
     const html = renderSeoHtml(template, '/what-is-makruk', 'https://thaichess.dev');
 
     expect(html).toContain('<div id="root"><main data-seo-snapshot="true">');
-    expect(html).toContain('What Is Makruk (หมากรุกไทย)? | Learn Thai Chess');
+    expect(html).toContain('หมากรุกไทยคืออะไร | กติกาและที่มาของหมากรุกไทย | What Is Makruk');
     expect(html).toContain('หมากรุกไทยเป็นหมากรุกดั้งเดิมของไทย');
     expect(html).toContain('application/ld+json');
     expect(html).toContain('<meta property="og:image" content="https://thaichess.dev/og-felt-table.jpg" />');
@@ -61,6 +62,17 @@ describe('renderSeoHtml', () => {
     expect(html).not.toContain('data-seo-snapshot="true"');
   });
 
+  it('serves privacy and terms as real noindex pages instead of not-found', () => {
+    const privacy = renderSeoHtml(template, '/privacy', 'https://thaichess.dev');
+    const terms = renderSeoHtml(template, '/terms', 'https://thaichess.dev');
+
+    expect(privacy).toContain('<title>Privacy Policy | ThaiChess</title>');
+    expect(privacy).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(privacy).not.toContain('Page Not Found');
+    expect(terms).toContain('<title>Terms of Service | ThaiChess</title>');
+    expect(terms).not.toContain('Page Not Found');
+  });
+
   it('renders unknown paths as a noindex not-found route', () => {
     const html = renderSeoHtml(template, '/nonexistent-page-xyz', 'https://thaichess.dev');
 
@@ -81,6 +93,12 @@ describe('renderSeoHtml', () => {
   });
 
   it('sets html lang and og:locale per route and strips hreflang/alternate', () => {
+    const lessons = renderSeoHtml(template, '/lessons', 'https://thaichess.dev');
+    expect(lessons).toContain('<html lang="th">');
+    expect(lessons).toContain('<meta property="og:locale" content="th_TH" />');
+    expect(lessons).toContain('บทเรียนหมากรุกไทย');
+    expect(lessons).not.toContain('Study Thai chess through a structured course');
+
     const home = renderSeoHtml(template, '/', 'https://thaichess.dev');
     expect(home).toContain('<html lang="th">');
     expect(home).toContain('<meta property="og:locale" content="th_TH" />');
@@ -92,11 +110,11 @@ describe('renderSeoHtml', () => {
     expect(home).not.toContain('Play with friends, quick matchmaking');
     expect(home).toContain('เล่นกับบอท');
 
-    const guideEn = renderSeoHtml(template, '/what-is-makruk', 'https://thaichess.dev');
-    expect(guideEn).toContain('<html lang="en">');
-    expect(guideEn).toContain('<meta property="og:locale" content="en_US" />');
-    expect(guideEn).not.toContain('og:locale:alternate');
-    expect(guideEn).not.toContain('hreflang');
+    const guideThIntro = renderSeoHtml(template, '/what-is-makruk', 'https://thaichess.dev');
+    expect(guideThIntro).toContain('<html lang="th">');
+    expect(guideThIntro).toContain('<meta property="og:locale" content="th_TH" />');
+    expect(guideThIntro).not.toContain('og:locale:alternate');
+    expect(guideThIntro).not.toContain('hreflang');
 
     const guideTh = renderSeoHtml(template, '/how-to-play-makruk', 'https://thaichess.dev');
     expect(guideTh).toContain('<html lang="th">');
@@ -108,5 +126,51 @@ describe('renderSeoHtml', () => {
     const html = renderSeoHtml(staleTemplate, '/', 'https://thaichess.dev');
     expect(html).not.toContain('hreflang');
     expect(html).not.toContain('og:locale:alternate');
+  });
+});
+
+describe('study SEO', () => {
+  it('indexes public studies with escaped title and description', () => {
+    const html = renderSeoHtml(template, '/study/study-1', 'https://thaichess.dev', {
+      id: 'study-1',
+      name: 'Tactics <script>alert(1)</script>',
+      description: 'Learn "Makruk" & tactics <b>fast</b>',
+      visibility: 'public',
+    });
+
+    expect(html).toContain('<title>Tactics &lt;script&gt;alert(1)&lt;/script&gt; • Study • ThaiChess</title>');
+    expect(html).not.toContain('<script>alert(1)</script>');
+    expect(html).toContain('Learn &quot;Makruk&quot; &amp; tactics &lt;b&gt;fast&lt;/b&gt;');
+    expect(html).toContain('<meta name="robots" content="index, follow');
+    expect(html).toContain('data-seo-snapshot="true"');
+  });
+
+  it('noindexes unlisted and private studies and excludes them from the sitemap list', () => {
+    const unlisted = renderSeoHtml(template, '/study/study-2', 'https://thaichess.dev', {
+      id: 'study-2',
+      name: 'Unlisted Study',
+      description: '',
+      visibility: 'unlisted',
+    });
+    expect(unlisted).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(unlisted).not.toContain('data-seo-snapshot="true"');
+
+    const privateHtml = renderSeoHtml(template, '/study/study-3', 'https://thaichess.dev', {
+      id: 'study-3',
+      name: 'Private Study',
+      description: '',
+      visibility: 'private',
+    });
+    expect(privateHtml).toContain('<meta name="robots" content="noindex, follow" />');
+
+    const unknown = renderSeoHtml(template, '/study/unknown', 'https://thaichess.dev');
+    expect(unknown).toContain('noindex, nofollow');
+
+    expect(getIndexablePaths()).toContain('/studies');
+    expect(getIndexablePaths()).toContain('/training/coordinate');
+    expect(getStudySitemapPaths([{ id: 'study-1' }, { id: 'study-2' }])).toEqual([
+      '/study/study-1',
+      '/study/study-2',
+    ]);
   });
 });

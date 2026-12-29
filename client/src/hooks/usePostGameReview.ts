@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { CountingState, GameState, LastMove, Move, Piece, PieceColor, Position, ResultReason } from '@shared/types';
+import type { GameState, LastMove, Move, Piece, PieceColor, Position, ResultReason } from '@shared/types';
+import type { ReviewMode } from '../lib/reviewControlTypes';
 import { cloneBoard, createInitialGameState, createPromotedPawn, getLegalMoves, hasAnyLegalMoves, isInCheck, makeMove } from '@shared/engine';
 import {
   emptyBoardSelection,
@@ -8,26 +9,10 @@ import {
   selectBoardSquare,
 } from '../lib/boardSession';
 
-type ReviewMode = 'mainLine' | 'analysis';
-
-interface ReviewStateSource {
-  board: GameState['board'];
-  turn: PieceColor;
-  moveHistory: Move[];
+type ReviewStateSource = Omit<GameState, 'lastMove' | 'lastMoveTime'> & {
   lastMove: GameState['lastMove'] | LastMove | Move | null;
-  isCheck: boolean;
-  isCheckmate: boolean;
-  isStalemate: boolean;
-  isDraw: boolean;
-  gameOver: boolean;
-  winner: PieceColor | null;
-  resultReason: ResultReason;
-  counting: CountingState | null;
-  whiteTime: number;
-  blackTime: number;
-  moveCount: number;
   lastMoveTime?: number;
-}
+};
 
 interface AnalysisNode {
   id: string;
@@ -315,7 +300,10 @@ export function usePostGameReview(options: UsePostGameReviewOptions): UsePostGam
     return preferredAnalysisNodes.findIndex((node) => node.id === activeAnalysisNode.id);
   }, [activeAnalysisNode, activeBranch, preferredAnalysisNodes]);
 
-  const reviewIdentity = `${enabled}:${latestMoveIndex}:${mainLine.map((move) => `${move.from.row}${move.from.col}${move.to.row}${move.to.col}${move.promoted ? 'p' : ''}`).join(',')}`;
+  const finalStateIdentity = finalState
+    ? `${finalState.turn}:${finalState.board.map((row) => row.map((piece) => (piece ? `${piece.color[0]}${piece.type}` : '.')).join('')).join('/')}:${finalState.counting ? JSON.stringify(finalState.counting) : ''}`
+    : '';
+  const reviewIdentity = `${enabled}:${latestMoveIndex}:${mainLine.map((move) => `${move.from.row}${move.from.col}${move.to.row}${move.to.col}${move.promoted ? 'p' : ''}`).join(',')}:${finalStateIdentity}`;
   const [prevReviewIdentity, setPrevReviewIdentity] = useState(reviewIdentity);
   if (prevReviewIdentity !== reviewIdentity) {
     setPrevReviewIdentity(reviewIdentity);

@@ -1,9 +1,17 @@
-const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+declare global {
+  interface Window {
+    webkitAudioContext?: typeof AudioContext;
+  }
+}
+
 let audioCtx: AudioContext | null = null;
 
-function getAudioContext(): AudioContext {
+function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    audioCtx = new AudioContext();
+    const Ctor = window.AudioContext ?? window.webkitAudioContext;
+    if (!Ctor) return null;
+    audioCtx = new Ctor();
   }
   return audioCtx;
 }
@@ -11,6 +19,10 @@ function getAudioContext(): AudioContext {
 function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
   try {
     const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 

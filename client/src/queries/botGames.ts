@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { PieceColor, Move, Board } from '@shared/types';
-import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/socket';
+import type { Board, Move, PieceColor, TimeControl } from '@shared/types';
+import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/guestCredentials';
 
 export interface BotGameResult {
   id: string;
@@ -10,7 +10,7 @@ export interface BotGameResult {
   botId: string;
   result: PieceColor | 'draw';
   resultReason: string;
-  timeControl: { initial: number; increment: number };
+  timeControl: TimeControl;
   moves: Move[];
   finalBoard: Board;
   moveCount: number;
@@ -40,6 +40,7 @@ export function useSaveBotGameMutation() {
     onSuccess: () => {
       // Bot games are persisted into the shared history/stats surfaces.
       void queryClient.invalidateQueries({ queryKey: ['games'] });
+      void queryClient.invalidateQueries({ queryKey: ['bots'] });
       void queryClient.invalidateQueries({ queryKey: ['stats'] });
       void queryClient.invalidateQueries({ queryKey: ['openings'] });
     },

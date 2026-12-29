@@ -17,7 +17,7 @@ export function EvalBar({ eval: rawEval, mate }: { eval: number; mate?: number |
       />
       <div className="absolute inset-0 flex items-center justify-center">
         <span
-          className="text-[9px] font-bold tracking-[0.08em]"
+          className="text-[9px] font-bold tracking-[0.08em] tabular-nums"
           style={{
             color: isWhiteAdvantage ? 'oklch(0.16 0.015 65)' : 'oklch(0.92 0.01 65)',
             writingMode: 'vertical-rl',

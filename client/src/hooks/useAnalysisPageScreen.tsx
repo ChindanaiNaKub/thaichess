@@ -2,11 +2,11 @@ import { useState, useEffect, useCallback, useRef, useMemo, useLayoutEffect } fr
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Position, PieceColor, Move, Board as BoardType } from '@shared/types';
-import { createInitialBoard, posToAlgebraic } from '@shared/engine';
+import { createInitialBoard, createPositionState, posToAlgebraic } from '@shared/engine';
 import {
   GameAnalysis, AnalyzedMove,
   centipawnToWinPercent,
-  getClassificationColor, getClassificationIcon,
+  getClassificationColor,
   AnalysisProgress,
 } from '@shared/analysis';
 import {
@@ -14,10 +14,9 @@ import {
   deserializeAnalysisPosition,
   serializeAnalysisPosition,
   type AnalysisPositionSnapshot,
-  type PositionAnalysisResult,
 } from '@shared/engineAdapter';
-import { buildEditorAnalysisRoute, readInlineAnalysisPayload, requestPositionAnalysis } from '../lib/analysis';
-import { requestBrowserPositionAnalysis } from '../lib/browserEngineAnalysis';
+import { buildEditorAnalysisRoute, buildQuickAnalysisRoute, readInlineAnalysisPayload } from '../lib/analysis';
+import { warmBrowserEngine } from '../lib/browserEngineAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { resolveAnalysisRouteMode } from '../lib/analysisMode';
@@ -25,11 +24,13 @@ import { useBoardNavKeyboard } from './useBoardNavKeyboard';
 import { usePostGameReview } from './usePostGameReview';
 import { useReviewEngineAnalysis } from './useReviewEngineAnalysis';
 import type { Arrow, SquareHighlight, SquareAnnotation } from '../components/Board';
+import { ClassificationIcon } from '../components/ReviewOrnaments';
 import {
-  getEditorAnalysisSnapshotKey,
   getEditorPositionStatus,
   movePieceOnBoard,
+  parseEditorFen,
   withPieceAt,
+  type EditorHistoryEntry,
   type EditorTool,
 } from '../components/AnalysisEditorLogic';
 import type { WorkerResponse } from '../workers/analysisWorker';
@@ -48,6 +49,8 @@ import { AnalysisLoadingView, AnalysisErrorView } from '../components/AnalysisSt
 import { AnalysisQuickView } from '../components/AnalysisQuickView';
 import { AnalysisEditorView } from '../components/AnalysisEditorView';
 import { AnalysisGameView } from '../components/AnalysisGameView';
+import SaveToStudyDialog, { type SaveToStudyDraft } from '../components/SaveToStudyDialog';
+import { buildStudyDraftFromGame, buildStudyDraftFromPosition } from '../lib/studyDrafts';
 
 export function useAnalysisPageScreen() {
   const workerRef = useRef<Worker | null>(null);
@@ -84,17 +87,30 @@ export function useAnalysisPageScreen() {
   const [editorTurn, setEditorTurn] = useState<PieceColor>('white');
   const [editorTool, setEditorTool] = useState<EditorTool>(DEFAULT_EDITOR_TOOL);
   const [editorSelectedSquare, setEditorSelectedSquare] = useState<Position | null>(null);
-  const [positionAnalysis, setPositionAnalysis] = useState<PositionAnalysisResult | null>(null);
-  const [positionAnalysisKey, setPositionAnalysisKey] = useState<string | null>(null);
-  const [positionAnalyzing, setPositionAnalyzing] = useState(false);
+  const [editorHistory, setEditorHistory] = useState<EditorHistoryEntry[]>([]);
+  const [editorCopyFeedback, setEditorCopyFeedback] = useState<'position' | 'link' | 'failed' | null>(null);
+  const [saveToStudyDraft, setSaveToStudyDraft] = useState<SaveToStudyDraft | null>(null);
+  const editorCopyTimerRef = useRef<number | null>(null);
+  const syncedEditorRouteRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeMoveRef = useRef<HTMLElement | null>(null);
   const setActiveMoveElement = useCallback((node: HTMLElement | null) => {
     activeMoveRef.current = node;
   }, []);
 
+  useEffect(() => {
+    warmBrowserEngine();
+  }, []);
+
   // Load game from URL params (local) or API
   useEffect(() => {
+    const routeMode = resolveAnalysisRouteMode({ gameId, searchParams });
+    const currentRoute = `${window.location.pathname}${window.location.search}`;
+    if (routeMode === 'editor' && syncedEditorRouteRef.current === currentRoute) {
+      syncedEditorRouteRef.current = null;
+      return;
+    }
+
     workerRef.current?.terminate();
     workerRef.current = null;
     analysisRunKeyRef.current = null;
@@ -107,17 +123,15 @@ export function useAnalysisPageScreen() {
     setError(null);
     setLoading(true);
     setGameData(null);
-    setPositionAnalysis(null);
-    setPositionAnalysisKey(null);
-    setPositionAnalyzing(false);
     setEditorSelectedSquare(null);
     setEditorTool(DEFAULT_EDITOR_TOOL);
+    setEditorHistory([]);
+    setEditorCopyFeedback(null);
 
     const localMoves = searchParams.get('moves');
     const inlinePayloadKey = searchParams.get('payload');
     const localResult = searchParams.get('result');
     const localReason = searchParams.get('reason');
-    const routeMode = resolveAnalysisRouteMode({ gameId, searchParams });
     const encodedPosition = searchParams.get('position');
     const encodedCounting = searchParams.get('counting');
 
@@ -233,18 +247,6 @@ export function useAnalysisPageScreen() {
     if (mode !== 'game' || !gameData || analysis) return;
     if (authLoading) return;
 
-    if (!user) {
-      workerRef.current?.terminate();
-      workerRef.current = null;
-      analysisRunKeyRef.current = null;
-      setAnalyzing(false);
-      setGameAnalysisError(t('analysis.sign_in_required'));
-      setProgress(null);
-      setAnalysisStartedAt(null);
-      setAnalysisElapsedMs(0);
-      return;
-    }
-
     const cacheKey = getAnalysisCacheKey(gameData, REVIEW_MOVETIME_MS);
 
     if (analysisRunKeyRef.current === cacheKey) return;
@@ -324,9 +326,23 @@ export function useAnalysisPageScreen() {
     };
   }, [analysisStartedAt, analyzing]);
 
+  const quickInitialSnapshot = useMemo<AnalysisPositionSnapshot | null>(() => {
+    if (mode !== 'quick') return null;
+    const encodedPosition = searchParams.get('position');
+    if (!encodedPosition) return null;
+    return deserializeAnalysisPosition(encodedPosition, searchParams.get('counting'));
+  }, [mode, searchParams]);
+  const quickInitialState = useMemo(
+    () => (quickInitialSnapshot
+      ? createPositionState(quickInitialSnapshot.board, quickInitialSnapshot.turn, quickInitialSnapshot.counting)
+      : null),
+    [quickInitialSnapshot],
+  );
+
   const review = usePostGameReview({
     enabled: (mode === 'game' && Boolean(gameData)) || mode === 'quick',
     mainLine: mode === 'quick' ? QUICK_ANALYSIS_MAIN_LINE : gameData?.moves ?? QUICK_ANALYSIS_MAIN_LINE,
+    finalState: mode === 'quick' ? quickInitialState : null,
   });
 
   useEffect(() => {
@@ -463,51 +479,101 @@ export function useAnalysisPageScreen() {
     turn: editorTurn,
     counting: null,
   }), [editorBoard, editorTurn]);
-  const editorAnalysisKey = useMemo(
-    () => getEditorAnalysisSnapshotKey(editorSnapshot),
-    [editorSnapshot],
-  );
+
+  const handleOpenSaveToStudy = useCallback(() => {
+    if (!user) {
+      void navigate('/login');
+      return;
+    }
+    if (mode === 'editor') {
+      setSaveToStudyDraft(buildStudyDraftFromPosition(editorSnapshot));
+      return;
+    }
+    if (mode === 'game' && gameData) {
+      setSaveToStudyDraft(buildStudyDraftFromGame({
+        moves: gameData.moves,
+        result: gameData.result,
+        title: `Game ${gameData.id.slice(0, 8)}`,
+      }));
+      return;
+    }
+    setSaveToStudyDraft(buildStudyDraftFromPosition(currentReviewSnapshot ?? editorSnapshot));
+  }, [user, navigate, mode, editorSnapshot, gameData, currentReviewSnapshot]);
   const editorPositionStatus = useMemo(
     () => getEditorPositionStatus(editorBoard),
     [editorBoard],
   );
+  const editorUrl = useMemo(() => {
+    const route = buildEditorAnalysisRoute(editorSnapshot);
+    return typeof window === 'undefined' ? route : new URL(route, window.location.origin).toString();
+  }, [editorSnapshot]);
 
-  const handleAnalyzeEditorPosition = useCallback(async () => {
+  useEffect(() => {
+    if (mode !== 'editor' || loading) return;
+    const route = buildEditorAnalysisRoute(editorSnapshot);
+    const currentRoute = `${window.location.pathname}${window.location.search}`;
+    if (currentRoute === route) return;
+    syncedEditorRouteRef.current = route;
+    void navigate(route, { replace: true });
+  }, [editorSnapshot, loading, mode, navigate]);
+
+  useEffect(() => {
+    return () => {
+      if (editorCopyTimerRef.current !== null) {
+        window.clearTimeout(editorCopyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const commitEditorChange = useCallback((nextBoard: BoardType, nextTurn: PieceColor) => {
+    setEditorHistory((prev) => [
+      ...prev.slice(-49),
+      { board: cloneBoard(editorBoard), turn: editorTurn },
+    ]);
+    setEditorBoard(nextBoard);
+    setEditorTurn(nextTurn);
+    setEditorSelectedSquare(null);
+  }, [editorBoard, editorTurn]);
+
+  const handleEditorTurnChange = useCallback((color: PieceColor) => {
+    if (color === editorTurn) return;
+    commitEditorChange(editorBoard, color);
+  }, [commitEditorChange, editorBoard, editorTurn]);
+
+  const handleEditorBoardChange = useCallback((board: BoardType) => {
+    commitEditorChange(board, editorTurn);
+  }, [commitEditorChange, editorTurn]);
+
+  const handleEditorUndo = useCallback(() => {
+    if (editorHistory.length === 0) return;
+    const previous = editorHistory[editorHistory.length - 1];
+    setEditorHistory(editorHistory.slice(0, -1));
+    setEditorBoard(cloneBoard(previous.board));
+    setEditorTurn(previous.turn);
+    setEditorSelectedSquare(null);
+  }, [editorHistory]);
+
+  const handleEditorFenSubmit = useCallback((fen: string) => {
+    const snapshot = parseEditorFen(fen);
+    if (!snapshot) return false;
+    commitEditorChange(snapshot.board, snapshot.turn);
+    return true;
+  }, [commitEditorChange]);
+
+  const handleAnalyzeEditorPosition = useCallback(() => {
     if (!editorPositionStatus.canAnalyze) return;
-
-    setPositionAnalyzing(true);
-    setError(null);
-
-    try {
-      const result = await requestBrowserPositionAnalysis(editorSnapshot, {
-        movetimeMs: 700,
-      }).catch((browserError) => {
-        if (!user || authLoading) throw browserError;
-        return requestPositionAnalysis(editorSnapshot, {
-          movetimeMs: 700,
-          multipv: 1,
-        });
-      });
-      setPositionAnalysis(result);
-      setPositionAnalysisKey(editorAnalysisKey);
-    } catch {
-      setError(!user && !authLoading ? t('analysis.sign_in_required') : t('analysis.editor.error'));
-    } finally {
-      setPositionAnalyzing(false);
-    }
-  }, [authLoading, editorAnalysisKey, editorPositionStatus.canAnalyze, editorSnapshot, t, user]);
+    void navigate(buildQuickAnalysisRoute(editorSnapshot));
+  }, [editorPositionStatus.canAnalyze, editorSnapshot, navigate]);
 
   const handleEditorSquareClick = useCallback((pos: Position) => {
     if (editorTool === 'erase') {
-      setEditorBoard((prev) => withPieceAt(prev, pos, null));
-      setEditorSelectedSquare(null);
+      commitEditorChange(withPieceAt(editorBoard, pos, null), editorTurn);
       return;
     }
 
     if (editorTool !== 'move') {
       const [color, type] = editorTool.split(':') as ['white' | 'black', 'K' | 'M' | 'S' | 'R' | 'N' | 'P' | 'PM'];
-      setEditorBoard((prev) => withPieceAt(prev, pos, { color, type }));
-      setEditorSelectedSquare(null);
+      commitEditorChange(withPieceAt(editorBoard, pos, { color, type }), editorTurn);
       return;
     }
 
@@ -516,25 +582,48 @@ export function useAnalysisPageScreen() {
       return;
     }
 
-    setEditorBoard((prev) => movePieceOnBoard(prev, editorSelectedSquare, pos));
-    setEditorSelectedSquare(null);
-  }, [editorBoard, editorSelectedSquare, editorTool]);
+    commitEditorChange(movePieceOnBoard(editorBoard, editorSelectedSquare, pos), editorTurn);
+  }, [commitEditorChange, editorBoard, editorSelectedSquare, editorTool, editorTurn]);
+
+  const handleEditorSquareRightClick = useCallback((pos: Position) => {
+    if (!editorBoard[pos.row][pos.col]) return;
+    commitEditorChange(withPieceAt(editorBoard, pos, null), editorTurn);
+  }, [commitEditorChange, editorBoard, editorTurn]);
 
   const handleEditorPieceDrop = useCallback((from: Position, to: Position) => {
-    setEditorBoard((prev) => movePieceOnBoard(prev, from, to));
-    setEditorSelectedSquare(null);
+    commitEditorChange(movePieceOnBoard(editorBoard, from, to), editorTurn);
     setEditorTool(DEFAULT_EDITOR_TOOL);
+  }, [commitEditorChange, editorBoard, editorTurn]);
+
+  const reportEditorCopy = useCallback((target: 'position' | 'link' | 'failed') => {
+    setEditorCopyFeedback(target);
+    if (editorCopyTimerRef.current !== null) {
+      window.clearTimeout(editorCopyTimerRef.current);
+    }
+    editorCopyTimerRef.current = window.setTimeout(() => {
+      setEditorCopyFeedback(null);
+      editorCopyTimerRef.current = null;
+    }, 2000);
   }, []);
 
   const handleCopyEditorPosition = useCallback(async () => {
-    const serialized = serializeAnalysisPosition(editorSnapshot);
-    await navigator.clipboard.writeText(serialized.position);
-  }, [editorSnapshot]);
+    try {
+      const serialized = serializeAnalysisPosition(editorSnapshot);
+      await navigator.clipboard.writeText(serialized.position);
+      reportEditorCopy('position');
+    } catch {
+      reportEditorCopy('failed');
+    }
+  }, [editorSnapshot, reportEditorCopy]);
 
   const handleCopyEditorLink = useCallback(async () => {
-    const url = new URL(buildEditorAnalysisRoute(editorSnapshot), window.location.origin);
-    await navigator.clipboard.writeText(url.toString());
-  }, [editorSnapshot]);
+    try {
+      await navigator.clipboard.writeText(editorUrl);
+      reportEditorCopy('link');
+    } catch {
+      reportEditorCopy('failed');
+    }
+  }, [editorUrl, reportEditorCopy]);
 
   const analysisArrows = useMemo((): Arrow[] => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return [];
@@ -568,44 +657,25 @@ export function useAnalysisPageScreen() {
   const analysisHighlights = useMemo((): SquareHighlight[] => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return [];
     const analyzed = analysis.moves[currentPlyIndex];
-    const cls = analyzed.classification;
-    const color = getClassificationColor(cls);
+    const color = getClassificationColor(analyzed.classification);
 
-    const highlights: SquareHighlight[] = [
+    return [
       { pos: analyzed.move.to, color: `${color}40` },
       { pos: analyzed.move.from, color: `${color}25` },
     ];
-
-    if (showBestMove && analyzed.bestMove && (cls === 'inaccuracy' || cls === 'mistake' || cls === 'blunder')) {
-      highlights.push({ pos: analyzed.bestMove.to, color: '#56b33030' });
-    }
-
-    return highlights;
-  }, [analysis, currentPlyIndex, review.mode, showBestMove]);
+  }, [analysis, currentPlyIndex, review.mode]);
 
   const analysisAnnotations = useMemo((): SquareAnnotation[] => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return [];
     const analyzed = analysis.moves[currentPlyIndex];
     const cls = analyzed.classification;
-    const primaryIcon = getClassificationIcon(cls);
-    const primaryColor = getClassificationColor(cls);
 
-    const annotations: SquareAnnotation[] = [{
+    return [{
       pos: analyzed.move.to,
-      icon: primaryIcon,
-      bgColor: primaryColor,
+      icon: <ClassificationIcon classification={cls} className="h-[62%] w-[62%]" strokeWidth={1.75} />,
+      bgColor: getClassificationColor(cls),
     }];
-
-    if (showBestMove && analyzed.bestMove && (cls === 'inaccuracy' || cls === 'mistake' || cls === 'blunder')) {
-      annotations.push({
-        pos: analyzed.bestMove.to,
-        icon: '⭐',
-        bgColor: '#56b330',
-      });
-    }
-
-    return annotations;
-  }, [analysis, currentPlyIndex, review.mode, showBestMove]);
+  }, [analysis, currentPlyIndex, review.mode]);
 
   const currentAnalyzedMove = useMemo((): AnalyzedMove | null => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return null;
@@ -659,104 +729,130 @@ export function useAnalysisPageScreen() {
 
   if (mode === 'quick') {
     return (
-      <AnalysisQuickView
-        t={t}
-        reviewT={reviewT}
-        review={review}
-        viewAs={viewAs}
-        currentEval={currentEval}
-        currentMate={currentMate}
-        currentWinningChances={currentWinningChances}
-        currentBestMoveText={currentBestMoveText}
-        currentBestMoveArrow={currentBestMoveArrow}
-        arrows={arrows}
-        currentPositionAnalysis={currentPositionAnalysis}
-        currentPositionAnalyzing={currentPositionAnalyzing}
-        currentEngineError={currentEngineError}
-        analysisElapsedSeconds={analysisElapsedSeconds}
-        onViewAsChange={setViewAs}
-        onArrowsChange={setArrows}
-        onNavigateToStart={navigateToStart}
-        onNavigateBackward={navigateBackward}
-        onNavigateForward={navigateForward}
-        onNavigateToEnd={navigateToEnd}
-        onResetQuickAnalysis={handleResetQuickAnalysis}
-        onOpenEditor={() => navigate(buildEditorAnalysisRoute())}
-      />
+      <>
+        <AnalysisQuickView
+          t={t}
+          reviewT={reviewT}
+          review={review}
+          viewAs={viewAs}
+          currentEval={currentEval}
+          currentMate={currentMate}
+          currentWinningChances={currentWinningChances}
+          currentBestMoveText={currentBestMoveText}
+          currentBestMoveArrow={currentBestMoveArrow}
+          arrows={arrows}
+          currentPositionAnalysis={currentPositionAnalysis}
+          currentPositionAnalyzing={currentPositionAnalyzing}
+          currentEngineError={currentEngineError}
+          analysisElapsedSeconds={analysisElapsedSeconds}
+          onViewAsChange={setViewAs}
+          onArrowsChange={setArrows}
+          onNavigateToStart={navigateToStart}
+          onNavigateBackward={navigateBackward}
+          onNavigateForward={navigateForward}
+          onNavigateToEnd={navigateToEnd}
+          onResetQuickAnalysis={handleResetQuickAnalysis}
+          onOpenEditor={() => navigate(buildEditorAnalysisRoute())}
+          onSaveToStudy={handleOpenSaveToStudy}
+        />
+        <SaveToStudyDialog
+          open={Boolean(saveToStudyDraft)}
+          draft={saveToStudyDraft}
+          onClose={() => setSaveToStudyDraft(null)}
+        />
+      </>
     );
   }
 
   if (mode === 'editor') {
     return (
-      <AnalysisEditorView
-        t={t}
-        viewAs={viewAs}
-        editorBoard={editorBoard}
-        editorTurn={editorTurn}
-        editorTool={editorTool}
-        editorSelectedSquare={editorSelectedSquare}
-        editorSnapshot={editorSnapshot}
-        editorAnalysisKey={editorAnalysisKey}
-        editorPositionStatus={editorPositionStatus}
-        positionAnalysis={positionAnalysis}
-        positionAnalysisKey={positionAnalysisKey}
-        positionAnalyzing={positionAnalyzing}
-        arrows={arrows}
-        onViewAsChange={setViewAs}
-        onEditorTurnChange={setEditorTurn}
-        onEditorToolChange={setEditorTool}
-        onEditorBoardChange={setEditorBoard}
-        onEditorSquareClick={handleEditorSquareClick}
-        onEditorPieceDrop={handleEditorPieceDrop}
-        onArrowsChange={setArrows}
-        onAnalyzePosition={handleAnalyzeEditorPosition}
-        onCopyPosition={handleCopyEditorPosition}
-        onCopyLink={handleCopyEditorLink}
-        onBackHome={() => navigate('/')}
-      />
+      <>
+        <AnalysisEditorView
+          t={t}
+          viewAs={viewAs}
+          editorBoard={editorBoard}
+          editorTurn={editorTurn}
+          editorTool={editorTool}
+          editorSelectedSquare={editorSelectedSquare}
+          editorSnapshot={editorSnapshot}
+          editorPositionStatus={editorPositionStatus}
+          editorUrl={editorUrl}
+          editorCopyFeedback={editorCopyFeedback}
+          canUndo={editorHistory.length > 0}
+          arrows={arrows}
+          onViewAsChange={setViewAs}
+          onEditorTurnChange={handleEditorTurnChange}
+          onEditorToolChange={setEditorTool}
+          onEditorBoardChange={handleEditorBoardChange}
+          onEditorSquareClick={handleEditorSquareClick}
+          onEditorSquareRightClick={handleEditorSquareRightClick}
+          onEditorPieceDrop={handleEditorPieceDrop}
+          onEditorUndo={handleEditorUndo}
+          onEditorFenSubmit={handleEditorFenSubmit}
+          onArrowsChange={setArrows}
+          onAnalyzePosition={handleAnalyzeEditorPosition}
+          onCopyPosition={handleCopyEditorPosition}
+          onCopyLink={handleCopyEditorLink}
+          onBackHome={() => navigate('/')}
+          onSaveToStudy={handleOpenSaveToStudy}
+        />
+        <SaveToStudyDialog
+          open={Boolean(saveToStudyDraft)}
+          draft={saveToStudyDraft}
+          onClose={() => setSaveToStudyDraft(null)}
+        />
+      </>
     );
   }
 
   if (!gameData) return null;
 
   return (
-    <AnalysisGameView
-      t={t}
-      reviewT={reviewT}
-      review={review}
-      gameData={gameData}
-      analysis={analysis}
-      analyzing={analyzing}
-      gameAnalysisError={gameAnalysisError}
-      progress={progress}
-      viewAs={viewAs}
-      showBestMove={showBestMove}
-      currentPlyIndex={currentPlyIndex}
-      highlightedMainLineMoveIndex={highlightedMainLineMoveIndex}
-      currentEval={currentEval}
-      currentMate={currentMate}
-      currentWinningChances={currentWinningChances}
-      currentBestMoveText={currentBestMoveText}
-      currentPositionAnalysis={currentPositionAnalysis}
-      currentPositionAnalyzing={currentPositionAnalyzing}
-      currentEngineError={currentEngineError}
-      currentAnalyzedMove={currentAnalyzedMove}
-      reviewIsProvisional={reviewIsProvisional}
-      analysisElapsedSeconds={analysisElapsedSeconds}
-      analysisArrows={analysisArrows}
-      analysisHighlights={analysisHighlights}
-      analysisAnnotations={analysisAnnotations}
-      arrows={arrows}
-      scrollRef={scrollRef}
-      setActiveMoveElement={setActiveMoveElement}
-      onViewAsChange={setViewAs}
-      onShowBestMoveChange={setShowBestMove}
-      onArrowsChange={setArrows}
-      onMoveClick={handleMoveClick}
-      onNavigateToStart={navigateToStart}
-      onNavigateBackward={navigateBackward}
-      onNavigateForward={navigateForward}
-      onNavigateToEnd={navigateToEnd}
-    />
+    <>
+      <AnalysisGameView
+        t={t}
+        reviewT={reviewT}
+        review={review}
+        gameData={gameData}
+        analysis={analysis}
+        analyzing={analyzing}
+        gameAnalysisError={gameAnalysisError}
+        progress={progress}
+        viewAs={viewAs}
+        showBestMove={showBestMove}
+        currentPlyIndex={currentPlyIndex}
+        highlightedMainLineMoveIndex={highlightedMainLineMoveIndex}
+        currentEval={currentEval}
+        currentMate={currentMate}
+        currentWinningChances={currentWinningChances}
+        currentBestMoveText={currentBestMoveText}
+        currentPositionAnalysis={currentPositionAnalysis}
+        currentPositionAnalyzing={currentPositionAnalyzing}
+        currentEngineError={currentEngineError}
+        currentAnalyzedMove={currentAnalyzedMove}
+        reviewIsProvisional={reviewIsProvisional}
+        analysisElapsedSeconds={analysisElapsedSeconds}
+        analysisArrows={analysisArrows}
+        analysisHighlights={analysisHighlights}
+        analysisAnnotations={analysisAnnotations}
+        arrows={arrows}
+        scrollRef={scrollRef}
+        setActiveMoveElement={setActiveMoveElement}
+        onViewAsChange={setViewAs}
+        onShowBestMoveChange={setShowBestMove}
+        onArrowsChange={setArrows}
+        onMoveClick={handleMoveClick}
+        onNavigateToStart={navigateToStart}
+        onNavigateBackward={navigateBackward}
+        onNavigateForward={navigateForward}
+        onNavigateToEnd={navigateToEnd}
+        onSaveToStudy={handleOpenSaveToStudy}
+      />
+      <SaveToStudyDialog
+        open={Boolean(saveToStudyDraft)}
+        draft={saveToStudyDraft}
+        onClose={() => setSaveToStudyDraft(null)}
+      />
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DEFAULT_BOT_PERSONA_ID, getBotPersonaById } from '@shared/botPersonas';
 import { getBotPublicStrengthLabel } from '@shared/botEngine';
@@ -32,11 +33,13 @@ import { getBotRequestTimeoutMs } from '../lib/botRequestTimeout';
 import { requestLocalBotMove } from '../lib/localBot';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
 import { useAuth } from '../lib/auth';
+import { getGuestProfile } from '../lib/guestProfile';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { useToast } from '../lib/toast';
 import { getCapturedSummary } from '../lib/capturedSummary';
 import { useSaveBotGameMutation } from '../queries/botGames';
+import { botStatsQueryOptions } from '../queries/games';
 import type { Arrow } from '../components/Board';
 import { BotGameActiveView } from '../components/BotGameActiveView';
 import { BotGameSetupView } from '../components/BotGameSetupView';
@@ -45,7 +48,7 @@ import {
   buildNoMoveGameOverState,
   createBotGameId,
   getBotCountingLabel,
-  getHighLevelLocalFallbackDelayMs,
+  getBotTranslation,
   useBotTranslation,
   type SideChoice,
 } from '../components/botGameHelpers';
@@ -65,6 +68,17 @@ export function useBotGameScreen() {
   const [sideChoice, setSideChoice] = useState<SideChoice>('white');
   const [gameState, setGameState] = useState<GameState>(() => createInitialGameState(playTimeMs, playTimeMs));
   const [showDetails, setShowDetails] = useState(false);
+  const { data: botStatsData } = useQuery({
+    ...botStatsQueryOptions(),
+    enabled: !gameStarted,
+  });
+  const botRecords = useMemo(() => {
+    const records: Record<string, NonNullable<typeof botStatsData>['bots'][number]> = {};
+    for (const record of botStatsData?.bots ?? []) {
+      records[record.botId] = record;
+    }
+    return records;
+  }, [botStatsData]);
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [legalMoves, setLegalMoves] = useState<Position[]>([]);
   const [gameOverInfo, setGameOverInfo] = useState<{ reason: string; winner: PieceColor | null } | null>(null);
@@ -108,9 +122,10 @@ export function useBotGameScreen() {
   const botLevel = selectedBot.engine.level;
   const botColor: PieceColor = playerColor === 'white' ? 'black' : 'white';
   const isPlayerTurn = gameState.turn === playerColor;
+  const guestProfile = getGuestProfile();
   const playerDisplayName = user?.username?.trim()
     || user?.email.split('@')[0]?.trim()
-    || 'Anonymous';
+    || t('common.guest_player', { number: guestProfile.number });
   const botName = selectedBot.name;
   const setupIntroPreview = getBotDialoguePack(selectedBot, lang).intro[0] ?? selectedBot.flavorIntroLine;
 
@@ -160,7 +175,7 @@ export function useBotGameScreen() {
   // Helper to save bot game and navigate to analysis
   const handleAnalyzeGame = useCallback(() => {
     if (!currentGameId || gameState.moveHistory.length === 0) {
-      navigate('/analysis');
+      void navigate('/analysis');
       return;
     }
 
@@ -181,11 +196,11 @@ export function useBotGameScreen() {
     // Save to database first, then navigate to analysis with real game ID
     saveBotGameMutation.mutate(gameResult, {
       onSuccess: () => {
-        navigate(`/analysis/${currentGameId}`);
+        void navigate(`/analysis/${currentGameId}`);
       },
       onError: () => {
         // Fallback: navigate to inline analysis if save fails
-        navigate(buildInlineAnalysisRoute({
+        void navigate(buildInlineAnalysisRoute({
           source: 'bot',
           moves: gameState.moveHistory,
           result: gameState.winner || 'draw',
@@ -219,15 +234,12 @@ export function useBotGameScreen() {
   // gameState object here — that aborted in-flight bot requests, left
   // botThinking stuck true, and made the player's turn feel like a premove.
   useEffect(() => {
-    let localFallbackTimer: ReturnType<typeof setTimeout> | undefined;
     let requestAbortTimer: ReturnType<typeof setTimeout> | undefined;
 
     const clearBotRequestTimers = () => {
       if (requestAbortTimer !== undefined) clearTimeout(requestAbortTimer);
       requestAbortTimer = undefined;
       botRequestTimeoutRef.current = null;
-      if (localFallbackTimer !== undefined) clearTimeout(localFallbackTimer);
-      localFallbackTimer = undefined;
     };
 
     if (!gameStarted || gameState.gameOver || isPlayerTurn) {
@@ -273,32 +285,10 @@ export function useBotGameScreen() {
       try {
         botMove = await requestBrowserEngineBotMove(requestedState, level).catch(() => null);
         if (!botMove) {
-          const localFallbackDelayMs = getHighLevelLocalFallbackDelayMs(level);
-          const serverMovePromise = requestBotMove(requestedState, level, {
+          botMove = await requestBotMove(requestedState, level, {
             signal: controller.signal,
             botId,
           }).then((result) => result.move);
-
-          if (localFallbackDelayMs === null) {
-            botMove = await serverMovePromise;
-          } else {
-            const localFallbackPromise = new Promise<{ from: Position; to: Position } | null>((resolve) => {
-              localFallbackTimer = setTimeout(() => {
-                requestLocalBotMove(requestedState, level, botId)
-                  .then(resolve)
-                  .catch(() => resolve(null));
-              }, localFallbackDelayMs);
-            });
-
-            botMove = await Promise.race([
-              serverMovePromise.catch(() => null),
-              localFallbackPromise,
-            ]);
-
-            if (botMove) {
-              controller.abort();
-            }
-          }
         }
       } catch {
         botMove = await requestLocalBotMove(requestedState, level, botId).catch(() => null);
@@ -373,8 +363,6 @@ export function useBotGameScreen() {
       botTimeoutRef.current = null;
       if (requestAbortTimer !== undefined) clearTimeout(requestAbortTimer);
       requestAbortTimer = undefined;
-      if (localFallbackTimer !== undefined) clearTimeout(localFallbackTimer);
-      localFallbackTimer = undefined;
       clearPendingBotRequest();
     };
   }, [
@@ -640,7 +628,7 @@ export function useBotGameScreen() {
     }
   }, [isPlayerTurn, botThinking, playerColor]);
 
-  const handleStartGame = () => {
+  const handleStartGame = useCallback(() => {
     clearPendingBotRequest();
     const resolvedColor: PieceColor = sideChoice === 'random'
       ? (Math.random() < 0.5 ? 'white' : 'black')
@@ -663,7 +651,16 @@ export function useBotGameScreen() {
     setPremove(null);
     resetBotChat(freshState);
     queueIntro();
-  };
+  }, [sideChoice, playTimeMs, clearPendingBotRequest, resetBotChat, queueIntro]);
+
+  // `/bot?start=1` skips the setup screen so the fallback from quick play lands on a board.
+  const autoStartRef = useRef(false);
+  useEffect(() => {
+    if (autoStartRef.current) return;
+    if (searchParams.get('start') !== '1') return;
+    autoStartRef.current = true;
+    handleStartGame();
+  }, [searchParams, handleStartGame]);
 
   const handleReset = () => {
     clearPendingBotRequest();
@@ -733,6 +730,7 @@ export function useBotGameScreen() {
         difficultyLabel={difficultyLabel}
         estimatedEloLabel={estimatedEloLabel}
         setupIntroPreview={setupIntroPreview}
+        botRecords={botRecords}
         onSelectBot={setSelectedBotId}
         onSideChange={setSideChoice}
         onToggleDetails={() => setShowDetails(!showDetails)}
@@ -758,7 +756,7 @@ export function useBotGameScreen() {
     : isPlayerTurn
       ? t('bot.your_turn')
       : t('bot.bot_thinking');
-  const botClockSubtitle = `${selectedBot.title} | ${levelLabel} | ${estimatedEloLabel}`;
+  const botClockSubtitle = `${getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title} | ${levelLabel} | ${estimatedEloLabel}`;
 
   const handleStartCounting = () => {
     const newState = startCounting(gameState);

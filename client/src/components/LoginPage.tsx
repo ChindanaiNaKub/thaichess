@@ -8,7 +8,7 @@ import { routes } from '../lib/routes';
 // Google Icon Component
 function GoogleIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
       <path
         fill="#4285F4"
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -32,7 +32,7 @@ function GoogleIcon({ className }: { className?: string }) {
 // Loading Spinner Component
 function LoadingSpinner({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle
         cx="12"
         cy="12"
@@ -143,7 +143,7 @@ export default function LoginPage() {
     try {
       const result = await verifyCode(email, code);
       if (!result.twoFactorRedirect) {
-        navigate('/account', { replace: true });
+        void navigate('/account', { replace: true });
       }
     } catch (err) {
       setError(getErrorMessage(err, t('auth.sign_in_failed')));
@@ -192,7 +192,7 @@ export default function LoginPage() {
           </div>
 
           {/* Consent Checkbox - Required by PDPA */}
-          <div className={`mb-6 rounded-xl border ${consentError ? 'border-danger bg-danger/5' : 'border-surface-hover bg-surface-alt/50'} p-4 transition-colors`}>
+          <div className={`mb-6 rounded-xl border ${consentError ? 'border-danger bg-danger/5' : 'border-border bg-surface-alt/50'} p-4 transition-colors`}>
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -201,7 +201,7 @@ export default function LoginPage() {
                   setConsentChecked(e.target.checked);
                   if (e.target.checked) setConsentError(false);
                 }}
-                className="mt-0.5 h-4 w-4 rounded border-surface-hover text-primary focus:ring-primary"
+                className="ui-checkbox mt-0.5"
               />
               <span className="text-sm text-text-dim">
                 {lang === 'th' ? 'ฉันยอมรับ' : 'I agree to the'}{' '}
@@ -263,17 +263,20 @@ export default function LoginPage() {
           {/* Email Form - Collapsible */}
           {showEmailFallback && (
             <div className="mt-6 animate-slideUp">
-              <div className="rounded-xl border border-surface-hover bg-surface-alt p-5">
+              <div className="rounded-xl border border-border bg-surface-alt p-5">
                 {step === 'email' ? (
                   <form onSubmit={handleEmailSubmit} className="space-y-4">
                     <input
                       type="email"
+                      name="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       autoComplete="email"
+                      inputMode="email"
+                      spellCheck={false}
                       placeholder={t('auth.email_placeholder')}
-                      className="w-full rounded-lg border border-surface-hover bg-surface px-4 py-3 text-text-bright outline-none transition-colors placeholder:text-text-dim/60 focus:border-primary"
+                      className="ui-input"
                     />
                     <button
                       type="submit"
@@ -295,9 +298,10 @@ export default function LoginPage() {
                       onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       required
                       inputMode="numeric"
+                      autoComplete="one-time-code"
                       pattern="\d{6}"
                       placeholder={t('auth.code_placeholder')}
-                      className="w-full rounded-lg border border-surface-hover bg-surface px-4 py-3 text-text-bright outline-none tracking-[0.3em] text-center font-mono text-lg transition-colors placeholder:text-text-dim/60 placeholder:tracking-normal placeholder:font-sans placeholder:text-sm focus:border-primary"
+                      className="ui-input text-center font-mono text-lg tracking-[0.3em] placeholder:font-sans placeholder:text-sm placeholder:tracking-normal"
                     />
                     <button
                       type="submit"

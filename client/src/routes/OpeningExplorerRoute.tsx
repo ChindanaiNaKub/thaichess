@@ -235,7 +235,7 @@ export default function OpeningExplorerRoute() {
               {t('openings.database_link')}
             </button>
             <button type="button" onClick={() => navigate(routes.leaderboard)} className="ui-btn-secondary px-3 py-1.5 text-xs sm:text-sm">
-              Leaderboard
+              {t('leaderboard.title')}
             </button>
           </div>
         </div>

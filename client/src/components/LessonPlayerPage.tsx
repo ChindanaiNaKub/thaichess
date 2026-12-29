@@ -90,7 +90,7 @@ function useStructuredLessonPlayerScreen() {
 
   useEffect(() => {
     if (!lesson || lessonUnlocked) return;
-    navigate(routes.lessons, { replace: true });
+    void navigate(routes.lessons, { replace: true });
   }, [lesson, lessonUnlocked, navigate]);
   const relatedPuzzles = useMemo(() => (lesson ? getRelatedPuzzlesForLesson(lesson) : []), [lesson]);
 
@@ -227,7 +227,7 @@ function useStructuredLessonPlayerScreen() {
     ? 'border-accent/35 bg-accent/12 text-text-bright'
     : feedback?.tone === 'error'
       ? 'border-danger/35 bg-danger/12 text-danger'
-      : 'border-surface-hover bg-surface-alt text-text-dim';
+      : 'border-border bg-surface-alt text-text-dim';
 
   const activePanelTitle = activeStep && 'title' in activeStep ? activeStep.title : t('lessons.player.practice_task');
   const progressLabel = phase === 'guided'
@@ -261,8 +261,8 @@ function useStructuredLessonPlayerScreen() {
 
       <main id="main-content" className="flex-1 overflow-hidden px-3 py-3 sm:px-4 sm:py-4">
         <div className="mx-auto grid h-full max-w-[1400px] grid-rows-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-1">
-          <section className="flex min-h-0 flex-col overflow-hidden rounded-[0.9rem] border border-surface-hover/70 bg-surface-alt/60 p-3 sm:p-4">
-            <header className="shrink-0 border-b border-surface-hover/60 pb-3">
+          <section className="flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-surface-alt/60 p-3 sm:p-4">
+            <header className="shrink-0 border-b border-border pb-3">
               <h1 className="text-xl font-bold tracking-tight text-text-bright sm:text-2xl">
                 {getLocalizedLessonTitle(lesson, lang)}
               </h1>
@@ -315,7 +315,7 @@ function useStructuredLessonPlayerScreen() {
             </div>
           </section>
 
-          <aside className="flex min-h-0 flex-col overflow-hidden rounded-[0.9rem] border border-surface-hover/70 bg-surface-alt/80">
+          <aside className="flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-surface-alt/80">
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
               <h2 className="text-xl font-bold tracking-tight text-text-bright">{activePanelTitle}</h2>
               <p className="mt-1 text-sm text-text-dim">{progressLabel}</p>
@@ -359,7 +359,7 @@ function useStructuredLessonPlayerScreen() {
               )}
 
               {phase === 'practice' && activeStep && 'candidateMoves' in activeStep && (
-                <ul className="mt-5 divide-y divide-surface-hover/70 border-y border-surface-hover/70">
+                <ul className="mt-5 divide-y divide-surface-hover/70 border-y border-border">
                   {activeStep.candidateMoves.map((candidate) => (
                     <li
                       key={`${candidate.move.from.row}${candidate.move.from.col}-${candidate.move.to.row}${candidate.move.to.col}`}
@@ -378,7 +378,7 @@ function useStructuredLessonPlayerScreen() {
               )}
 
               {feedback && (
-                <p className={`mt-4 rounded-[0.6rem] border px-3 py-2.5 text-sm ${feedbackClasses}`}>
+                <p className={`mt-4 rounded-control border px-3 py-2.5 text-sm ${feedbackClasses}`}>
                   {feedback.message}
                 </p>
               )}
@@ -388,7 +388,7 @@ function useStructuredLessonPlayerScreen() {
                   <button
                     type="button"
                     onClick={goForward}
-                    className="button-accent-contrast rounded-[0.6rem] px-4 py-2.5 text-sm font-bold"
+                    className="button-accent-contrast px-4 py-2.5 text-sm font-bold"
                   >
                     {guidedIndex === lesson.guidedSteps.length - 1
                       ? t('lessons.player.start_mini_practice')
@@ -399,7 +399,7 @@ function useStructuredLessonPlayerScreen() {
                   <button
                     type="button"
                     onClick={goForward}
-                    className="button-accent-contrast rounded-[0.6rem] px-4 py-2.5 text-sm font-bold"
+                    className="button-accent-contrast px-4 py-2.5 text-sm font-bold"
                   >
                     {phase === 'guided'
                       ? (guidedIndex === lesson.guidedSteps.length - 1
@@ -429,7 +429,7 @@ function useStructuredLessonPlayerScreen() {
                   </h3>
                   <p className="mt-1 text-sm text-text-dim">{t('lessons.player.puzzles_reinforce_desc')}</p>
                   {relatedPuzzles.length > 0 ? (
-                    <ul className="mt-3 divide-y divide-surface-hover/70 border-y border-surface-hover/70">
+                    <ul className="mt-3 divide-y divide-surface-hover/70 border-y border-border">
                       {relatedPuzzles.map((puzzle) => (
                         <li key={puzzle.id}>
                           <button
@@ -452,7 +452,7 @@ function useStructuredLessonPlayerScreen() {
                 </section>
             </div>
 
-            <div className="shrink-0 border-t border-surface-hover/60 px-4 py-3 sm:px-5">
+            <div className="shrink-0 border-t border-border px-4 py-3 sm:px-5">
               <div className="flex flex-wrap gap-2">
                 {previousLessonId && (
                   <button

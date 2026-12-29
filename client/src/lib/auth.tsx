@@ -1,30 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { maybeCaptureSignup } from './analytics';
-import { authClient } from './authClient';
 import { scheduleOnUserIntent } from './defer';
+import { readSessionStorage, removeSessionStorage, writeSessionStorage } from './safeStorage';
 
-export interface AuthUser {
-  id: string;
+import type { AuthUser as SharedAuthUser } from '@shared/contracts';
+
+export type AuthUser = Omit<SharedAuthUser, 'name' | 'email_verified' | 'image'> & {
   name?: string;
-  email: string;
   email_verified?: boolean;
-  twoFactorEnabled: boolean;
   image?: string | null;
-  username: string | null;
-  username_updated_at?: number | null;
-  role: 'user' | 'admin';
-  fair_play_status: 'clear' | 'restricted';
-  rated_restricted_at: number | null;
-  rated_restriction_note: string | null;
-  rating: number;
-  rated_games: number;
-  wins: number;
-  losses: number;
-  draws: number;
-  created_at: number;
-  updated_at: number;
-  last_login_at: number | null;
-}
+};
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -37,6 +22,8 @@ interface AuthContextValue {
   signInWithFacebook: () => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (username: string) => Promise<AuthUser>;
+  updateAvatar: (image: Blob) => Promise<AuthUser>;
+  removeAvatar: () => Promise<AuthUser>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -76,13 +63,13 @@ async function readJsonOrThrow(response: Response) {
 function readCachedUser(): AuthUser | null {
   if (typeof window === 'undefined') return null;
 
-  const raw = window.sessionStorage.getItem(AUTH_CACHE_KEY);
+  const raw = readSessionStorage(AUTH_CACHE_KEY);
   if (!raw) return null;
 
   try {
     return JSON.parse(raw) as AuthUser;
   } catch {
-    window.sessionStorage.removeItem(AUTH_CACHE_KEY);
+    removeSessionStorage(AUTH_CACHE_KEY);
     return null;
   }
 }
@@ -91,11 +78,11 @@ function writeCachedUser(user: AuthUser | null) {
   if (typeof window === 'undefined') return;
 
   if (user) {
-    window.sessionStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(user));
+    writeSessionStorage(AUTH_CACHE_KEY, JSON.stringify(user));
     return;
   }
 
-  window.sessionStorage.removeItem(AUTH_CACHE_KEY);
+  removeSessionStorage(AUTH_CACHE_KEY);
 }
 
 function shouldDeferInitialAuthRefresh() {
@@ -104,7 +91,13 @@ function shouldDeferInitialAuthRefresh() {
 }
 
 
+async function loadAuthClient() {
+  const { authClient } = await import('./authClient');
+  return authClient;
+}
+
 async function requestCode(email: string) {
+  const authClient = await loadAuthClient();
   const response = await authClient.emailOtp.sendVerificationOtp({
     email,
     type: 'sign-in',
@@ -122,6 +115,7 @@ async function signInWithProvider(provider: 'google' | 'facebook') {
     ? '/account'
     : `${window.location.origin}/account`;
 
+  const authClient = await loadAuthClient();
   const response = await authClient.signIn.social({
     provider,
     callbackURL,
@@ -157,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(nextUser);
       writeCachedUser(nextUser);
       setAuthError(null);
-      maybeCaptureSignup(nextUser);
+      void maybeCaptureSignup(nextUser);
     } catch (error) {
       setAuthError('session_check_failed');
       throw error;
@@ -182,6 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [deferInitialRefresh, refreshUser]);
 
   const verifyCode = useCallback(async (email: string, code: string) => {
+    const authClient = await loadAuthClient();
     const response = await authClient.signIn.emailOtp({
       email,
       otp: code,
@@ -206,9 +201,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshUser]);
 
   const logout = useCallback(async () => {
+    const authClient = await loadAuthClient();
     await authClient.signOut();
     await fetch('/api/auth/logout', { method: 'POST' });
-    const { resetGuestCredentials } = await import('./socket');
+    const { resetGuestCredentials } = await import('./guestCredentials');
     resetGuestCredentials();
     setUser(null);
     setAuthError(null);
@@ -227,6 +223,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.user as AuthUser;
   }, []);
 
+  const updateAvatar = useCallback(async (image: Blob) => {
+    const response = await fetch('/api/auth/avatar', {
+      method: 'PUT',
+      headers: { 'Content-Type': image.type || 'image/webp' },
+      body: image,
+    });
+    const data = await readJsonOrThrow(response);
+    setUser(data.user);
+    writeCachedUser(data.user as AuthUser);
+    return data.user as AuthUser;
+  }, []);
+
+  const removeAvatar = useCallback(async () => {
+    const response = await fetch('/api/auth/avatar', { method: 'DELETE' });
+    const data = await readJsonOrThrow(response);
+    setUser(data.user);
+    writeCachedUser(data.user as AuthUser);
+    return data.user as AuthUser;
+  }, []);
+
   const value = useMemo<AuthContextValue>(() => ({
     user,
     loading,
@@ -238,7 +254,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithFacebook,
     logout,
     updateProfile,
-  }), [user, loading, authError, refreshUser, verifyCode, logout, updateProfile]);
+    updateAvatar,
+    removeAvatar,
+  }), [user, loading, authError, refreshUser, verifyCode, logout, updateProfile, updateAvatar, removeAvatar]);
 
   return (
     <AuthContext.Provider value={value}>

@@ -34,7 +34,19 @@ export interface BrowserPositionAnalysisErrorMessage {
   message: string;
 }
 
-export type WorkerIncomingMessage = BrowserPositionAnalysisMessage | BrowserGameAnalysisMessage;
+export interface BrowserEngineWarmupMessage {
+  type: 'browser-engine-warmup';
+}
+
+export interface BrowserPositionAnalysisCancelMessage {
+  type: 'browser-position-analysis-cancel';
+}
+
+export type WorkerIncomingMessage =
+  | BrowserPositionAnalysisMessage
+  | BrowserGameAnalysisMessage
+  | BrowserEngineWarmupMessage
+  | BrowserPositionAnalysisCancelMessage;
 export type WorkerResponse =
   | BrowserPositionAnalysisResultMessage
   | BrowserGameAnalysisResultMessage
@@ -54,6 +66,20 @@ function parsePrincipalVariation(tokens: string[]): string[] {
   if (index < 0) return [];
 
   return tokens.slice(index + 1).filter((token) => /^[a-h][1-8][a-h][1-8][a-z]?$/.test(token));
+}
+
+export function normalizeBrowserAnalysisPerspective(
+  result: PositionAnalysisResult,
+  position: string,
+): PositionAnalysisResult {
+  const turn = position.trim().split(/\s+/)[1];
+  if (turn !== 'b') return result;
+
+  return {
+    ...result,
+    evaluation: -result.evaluation,
+    mate: result.mate === null || result.mate === undefined ? result.mate : -result.mate,
+  };
 }
 
 export function parseBrowserEngineAnalysisLines(lines: string[]): PositionAnalysisResult {

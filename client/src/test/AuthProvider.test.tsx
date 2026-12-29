@@ -11,6 +11,7 @@ describe('AuthProvider', () => {
   beforeEach(() => {
     window.sessionStorage.clear();
     window.localStorage.clear();
+    window.localStorage.setItem('thaichess-lang', 'en');
   });
 
   afterEach(() => {

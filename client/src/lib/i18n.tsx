@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import {
   applyParams,
   BOOTSTRAP_TRANSLATIONS,
+  THAI_BOOTSTRAP_TRANSLATIONS,
   detectLanguage,
   ensureTranslations,
   fullEnglishLoaded,
@@ -13,10 +14,12 @@ import {
 
 export type { Language } from './i18nRuntime';
 
+export type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
+
 interface I18nContextType {
   lang: Language;
   setLang: (lang: Language) => void;
-  t: (key: string, params?: Record<string, string | number>) => string;
+  t: TranslateFn;
 }
 
 const I18nContext = createContext<I18nContextType | null>(null);
@@ -28,15 +31,23 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((newLang: Language) => {
     const applyLanguage = () => {
       setLangState(newLang);
-      localStorage.setItem('thaichess-lang', newLang);
+      try {
+        localStorage.setItem('thaichess-lang', newLang);
+      } catch {
+        // Storage may be unavailable; language still applies for this session.
+      }
       document.documentElement.lang = newLang;
     };
 
     if (newLang === 'th' && !loadedTranslations.th) {
-      void ensureTranslations(newLang).then(() => {
-        applyLanguage();
-        setCatalogVersion((version) => version + 1);
-      });
+      void ensureTranslations(newLang)
+        .then(() => {
+          applyLanguage();
+          setCatalogVersion((version) => version + 1);
+        })
+        .catch(() => {
+          applyLanguage();
+        });
       return;
     }
 
@@ -68,10 +79,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
 
-    void ensureTranslations(lang).then(() => {
-      if (cancelled) return;
-      setCatalogVersion((version) => version + 1);
-    });
+    void ensureTranslations(lang)
+      .then(() => {
+        if (cancelled) return;
+        setCatalogVersion((version) => version + 1);
+      })
+      .catch(() => {
+        // Keep bootstrap translations when the catalog chunk fails to load.
+      });
 
     return () => {
       cancelled = true;
@@ -98,8 +113,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const t = useCallback((key: string, params?: Record<string, string | number>): string => {
     // Read catalogVersion so `t` refreshes after async translation catalogs load
     // (getTranslations() itself reads a mutable module-level cache).
-    const translations = catalogVersion >= 0 ? getTranslations(lang) : BOOTSTRAP_TRANSLATIONS;
-    return applyParams(translations[key] || BOOTSTRAP_TRANSLATIONS[key] || key, params);
+    const translations = catalogVersion >= 0 ? getTranslations(lang) : (lang === 'th' ? THAI_BOOTSTRAP_TRANSLATIONS : BOOTSTRAP_TRANSLATIONS);
+    const bootstrap = lang === 'th' ? THAI_BOOTSTRAP_TRANSLATIONS : BOOTSTRAP_TRANSLATIONS;
+    return applyParams(translations[key] || bootstrap[key] || BOOTSTRAP_TRANSLATIONS[key] || key, params);
   }, [lang, catalogVersion]);
 
   const value = useMemo<I18nContextType>(() => ({

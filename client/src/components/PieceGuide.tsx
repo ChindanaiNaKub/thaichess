@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import PieceSVG from './PieceSVG';
 import { useTranslation } from '../lib/i18n';
 import type { PieceType } from '@shared/types';
@@ -19,17 +20,35 @@ const PIECES: { type: PieceType; nameKey: string; thai: string; moveKey: string 
 
 export default function PieceGuide({ show, onClose }: PieceGuideProps) {
   const { t } = useTranslation();
+
+  useEffect(() => {
+    if (!show) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [show, onClose]);
+
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 animate-fadeIn p-4" onClick={onClose}>
+    <div className="fixed inset-0 ui-scrim flex items-center justify-center z-50 animate-fadeIn p-4" onClick={onClose}>
       <div
-        className="bg-surface-alt border border-surface-hover rounded-xl p-5 sm:p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto animate-slideUp"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="piece-guide-title"
+        className="ui-card rounded-panel p-5 sm:p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto animate-slideUp"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-text-bright">{t('guide.title')}</h2>
-          <button type="button" onClick={onClose} className="text-text-dim hover:text-text-bright text-2xl leading-none">&times;</button>
+          <h2 id="piece-guide-title" className="text-xl font-bold text-text-bright">{t('guide.title')}</h2>
+          <button type="button" onClick={onClose} aria-label={t('common.close')} className="text-text-dim hover:text-text-bright text-2xl leading-none">&times;</button>
         </div>
 
         <div className="space-y-3">

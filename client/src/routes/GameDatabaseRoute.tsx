@@ -1,12 +1,32 @@
 import { useState, useCallback, useId } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '../lib/i18n';
-import { routes, savedGameAnalysisRoute } from '../lib/routes';
+import { playerRoute, routes, savedGameAnalysisRoute } from '../lib/routes';
 import { gameSearchQueryOptions, type GameEntry, type GameSearchParams } from '../queries/games';
 import { formatTimeAgo, formatWholeMinuteTimeControl as formatTimeControl } from '../lib/gamePresentation';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+
+function paginationItems(currentPage: number, totalPages: number): Array<number | 'ellipsis'> {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+  const pages = new Set<number>([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+  if (currentPage <= 4) [2, 3, 4].forEach((pageNumber) => pages.add(pageNumber));
+  if (currentPage >= totalPages - 3) {
+    [totalPages - 3, totalPages - 2, totalPages - 1].forEach((pageNumber) => pages.add(pageNumber));
+  }
+  const sorted = [...pages].filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages).sort((a, b) => a - b);
+  const items: Array<number | 'ellipsis'> = [];
+  let previous = 0;
+  for (const pageNumber of sorted) {
+    if (pageNumber - previous > 1) items.push('ellipsis');
+    items.push(pageNumber);
+    previous = pageNumber;
+  }
+  return items;
+}
 
 function formatResult(result: string): { text: string; color: string } {
   if (result === 'draw') return { text: '½-½', color: 'text-accent' };
@@ -14,9 +34,27 @@ function formatResult(result: string): { text: string; color: string } {
   return { text: '0-1', color: 'text-text-bright' };
 }
 
-function formatPlayerLabel(name: string, rating: number | null | undefined): string {
+function PlayerLabel({
+  name,
+  rating,
+  userId,
+}: {
+  name: string;
+  rating: number | null | undefined;
+  userId?: string | null;
+}) {
   const displayName = name.trim() || 'Anonymous';
-  return typeof rating === 'number' ? `${displayName} (${rating})` : displayName;
+  const label = typeof rating === 'number' ? `${displayName} (${rating})` : displayName;
+  if (!userId) return <>{label}</>;
+  return (
+    <Link
+      to={playerRoute(userId)}
+      onClick={(event) => event.stopPropagation()}
+      className="hover:text-primary-light hover:underline"
+    >
+      {label}
+    </Link>
+  );
 }
 
 function GameRow({
@@ -35,14 +73,24 @@ function GameRow({
 
   return (
     <tr
-      className="border-b border-surface-hover/50 cursor-pointer hover:bg-surface-hover/30 transition-colors"
+      className="border-b border-border cursor-pointer hover:bg-surface-hover/30 transition-colors"
       onClick={onClick}
     >
       <td className="px-3 sm:px-4 py-3">
         <div className="flex flex-col gap-1">
           <span className="font-mono text-text-bright text-xs truncate block max-w-[100px] sm:max-w-[140px]">{game.id}</span>
           <span className="text-text-bright text-xs sm:text-sm truncate block max-w-[220px] sm:max-w-[340px]">
-            {formatPlayerLabel(game.white_name, game.white_rating_before ?? game.white_rating_after)} vs {formatPlayerLabel(game.black_name, game.black_rating_before ?? game.black_rating_after)}
+            <PlayerLabel
+              name={game.white_name}
+              rating={game.white_rating_before ?? game.white_rating_after}
+              userId={game.white_user_id}
+            />{' '}
+            {t('player.vs')}{' '}
+            <PlayerLabel
+              name={game.black_name}
+              rating={game.black_rating_before ?? game.black_rating_after}
+              userId={game.black_user_id}
+            />
           </span>
           <div className="flex flex-wrap items-center gap-2 text-xs text-text-dim">
             {isBot ? (
@@ -143,45 +191,45 @@ export default function GameDatabaseRoute() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
-                <label htmlFor={playerFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.player')}</label>
+                <label htmlFor={playerFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.player')}</label>
                 <input
                   id={playerFieldId}
                   type="text"
                   value={pendingParams.player ?? ''}
                   onChange={(e) => setPendingParams(p => ({ ...p, player: e.target.value || undefined }))}
                   placeholder={t('database.search_player')}
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 />
               </div>
               <div>
-                <label htmlFor={minRatingFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.min_rating')}</label>
+                <label htmlFor={minRatingFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.min_rating')}</label>
                 <input
                   id={minRatingFieldId}
                   type="number"
                   value={pendingParams.minRating ?? ''}
                   onChange={(e) => setPendingParams(p => ({ ...p, minRating: e.target.value ? parseInt(e.target.value, 10) : undefined }))}
                   placeholder="500"
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 />
               </div>
               <div>
-                <label htmlFor={maxRatingFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.max_rating')}</label>
+                <label htmlFor={maxRatingFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.max_rating')}</label>
                 <input
                   id={maxRatingFieldId}
                   type="number"
                   value={pendingParams.maxRating ?? ''}
                   onChange={(e) => setPendingParams(p => ({ ...p, maxRating: e.target.value ? parseInt(e.target.value, 10) : undefined }))}
                   placeholder="3000"
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 />
               </div>
               <div>
-                <label htmlFor={resultFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.result')}</label>
+                <label htmlFor={resultFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.result')}</label>
                 <select
                   id={resultFieldId}
                   value={pendingParams.result ?? ''}
                   onChange={(e) => setPendingParams(p => ({ ...p, result: (e.target.value as 'white' | 'black' | 'draw') || undefined }))}
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 >
                   <option value="">{t('database.any')}</option>
                   <option value="white">{t('database.white_wins')}</option>
@@ -190,7 +238,7 @@ export default function GameDatabaseRoute() {
                 </select>
               </div>
               <div>
-                <label htmlFor={typeFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.type')}</label>
+                <label htmlFor={typeFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.type')}</label>
                 <select
                   id={typeFieldId}
                   value={pendingParams.rated === true ? 'rated' : pendingParams.rated === false ? 'casual' : ''}
@@ -201,7 +249,7 @@ export default function GameDatabaseRoute() {
                       rated: val === 'rated' ? true : val === 'casual' ? false : undefined,
                     }));
                   }}
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 >
                   <option value="">{t('database.any')}</option>
                   <option value="rated">{t('database.rated')}</option>
@@ -209,12 +257,12 @@ export default function GameDatabaseRoute() {
                 </select>
               </div>
               <div>
-                <label htmlFor={modeFieldId} className="block text-xs font-semibold uppercase tracking-[0.18em] text-text-dim mb-1">{t('database.mode')}</label>
+                <label htmlFor={modeFieldId} className="block text-xs font-semibold uppercase tracking-eyebrow text-text-dim mb-1">{t('database.mode')}</label>
                 <select
                   id={modeFieldId}
                   value={pendingParams.gameMode ?? ''}
                   onChange={(e) => setPendingParams(p => ({ ...p, gameMode: e.target.value || undefined }))}
-                  className="w-full rounded-lg border border-surface-hover bg-surface px-3 py-2 text-sm text-text-bright focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="ui-input"
                 >
                   <option value="">{t('database.any')}</option>
                   <option value="quick_play">{t('database.quick_play')}</option>
@@ -236,30 +284,51 @@ export default function GameDatabaseRoute() {
           </div>
         </div>
 
-        <div className="ui-card mb-4 px-4 py-3 flex items-center justify-between">
-          <span className="text-text-dim text-sm">{t('database.games_found', { count: total })}</span>
+        <div className="ui-card mb-4 px-4 py-3 flex flex-col items-center gap-3">
+          <span className="text-text-dim text-sm tabular-nums">{t('database.games_found', { count: total })}</span>
           {totalPages > 1 && (
-            <div className="flex gap-1">
+            <nav className="flex items-center justify-center gap-1 sm:gap-1.5" aria-label={t('database.results_caption')}>
               <button type="button"
                 onClick={() => setPage(p => Math.max(0, p - 1))}
                 disabled={page === 0}
-                className="ui-btn-secondary px-2 py-1 text-xs disabled:opacity-40"
+                className="ui-btn-secondary px-2.5 py-1.5 text-xs sm:text-sm disabled:opacity-40"
                 aria-label={t('database.prev_page')}
               >
-                {t('database.prev')}
+                <span aria-hidden="true">‹</span>
+                <span className="hidden sm:inline">{t('database.prev')}</span>
               </button>
-              <span className="text-text-dim text-xs px-2 py-1" aria-live="polite">
-                {page + 1} / {totalPages}
-              </span>
+              <div className="flex items-center gap-1 sm:gap-1.5" aria-live="polite">
+                {paginationItems(page + 1, totalPages).map((item, index) =>
+                  item === 'ellipsis' ? (
+                    <span key={`ellipsis-${index}`} className="px-1 text-text-dim text-sm select-none" aria-hidden="true">…</span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setPage(item - 1)}
+                      aria-label={`${item} / ${totalPages}`}
+                      aria-current={item === page + 1 ? 'page' : undefined}
+                      className={`min-w-9 h-9 px-2 text-xs sm:text-sm tabular-nums rounded-control transition-colors ${
+                        item === page + 1
+                          ? 'ui-btn-primary'
+                          : 'ui-btn-secondary text-text-dim hover:text-text-bright'
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  )
+                )}
+              </div>
               <button type="button"
                 onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
                 disabled={page >= totalPages - 1}
-                className="ui-btn-secondary px-2 py-1 text-xs disabled:opacity-40"
+                className="ui-btn-secondary px-2.5 py-1.5 text-xs sm:text-sm disabled:opacity-40"
                 aria-label={t('database.next_page')}
               >
-                {t('database.next')}
+                <span className="hidden sm:inline">{t('database.next')}</span>
+                <span aria-hidden="true">›</span>
               </button>
-            </div>
+            </nav>
           )}
         </div>
 
@@ -268,20 +337,20 @@ export default function GameDatabaseRoute() {
             <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
         ) : isError ? (
-          <div className="ui-card rounded-2xl border-danger/30 bg-danger/10 px-6 py-10 text-center">
+          <div className="ui-card rounded-card border-danger/30 bg-danger/10 px-6 py-10 text-center">
             <p className="text-danger">{error?.message || t('database.failed')}</p>
             <button type="button" onClick={() => window.location.reload()} className="ui-btn-primary mt-4 px-4 py-2">
               {t('common.retry')}
             </button>
           </div>
         ) : games.length === 0 ? (
-          <div className="ui-card rounded-2xl px-6 py-10 text-center sm:px-10 sm:py-12">
+          <div className="ui-card rounded-card px-6 py-10 text-center sm:px-10 sm:py-12">
             <div className="text-4xl mb-4">♟</div>
             <p className="text-text-bright text-lg sm:text-xl font-semibold mb-2">{t('database.empty_title')}</p>
             <p className="text-text-dim text-sm sm:text-base mb-6 max-w-md mx-auto">{t('database.empty_desc')}</p>
           </div>
         ) : (
-          <div className="ui-card overflow-hidden">
+          <div className="ui-card overflow-hidden p-0">
             <table className="w-full text-left text-sm" aria-label={t('database.results_caption')}>
               <caption className="sr-only">{t('database.results_caption')}</caption>
               <thead className="bg-surface-hover/30 text-text-dim text-xs uppercase tracking-wider">

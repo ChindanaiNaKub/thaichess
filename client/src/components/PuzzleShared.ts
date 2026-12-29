@@ -79,8 +79,12 @@ export function writeRandomResultHistory(history: RandomResultEntry[]): void {
 
 export interface StreakFeedback {
   tone: 'neutral' | 'success' | 'failed';
-  title: string;
-  detail: string;
+  /** Translation key resolved at render so the copy follows language switches. */
+  titleKey: string;
+  detailKey?: string;
+  detailParams?: Record<string, string | number>;
+  /** Raw puzzle content that still needs translatePuzzleContent at render. */
+  detailText?: string;
 }
 
 function movesMatch(
@@ -135,6 +139,12 @@ export function translatePuzzleContent(
   t: (key: string, vars?: Record<string, string | number>) => string,
 ): string {
   if (!text) return text;
+
+  // Some puzzle records store a translation key verbatim as their title.
+  const directKeyTranslation = t(text);
+  if (directKeyTranslation !== text) {
+    return directKeyTranslation;
+  }
 
   // Try exact match first
   const exactKey = `puzzleContent.${text}`;

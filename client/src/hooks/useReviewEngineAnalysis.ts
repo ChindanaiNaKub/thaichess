@@ -134,7 +134,7 @@ export function useReviewEngineAnalysis(
 
         retryTimeoutRef.current = window.setTimeout(() => {
           if (requestIdRef.current === requestId) {
-            performAnalysis(requestId, controller, attemptNumber + 1);
+            void performAnalysis(requestId, controller, attemptNumber + 1);
           }
         }, delay);
 
@@ -177,7 +177,7 @@ export function useReviewEngineAnalysis(
       setError(null);
       retryCountRef.current = 0;
 
-      performAnalysis(requestId, controller, 0);
+      void performAnalysis(requestId, controller, 0);
     }, REVIEW_ENGINE_DEBOUNCE_MS);
 
     return () => {

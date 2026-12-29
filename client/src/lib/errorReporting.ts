@@ -7,8 +7,21 @@ interface ReportClientErrorInput {
 }
 
 let initialized = false;
+const reportedFingerprints = new Set<string>();
+const MAX_REPORTED_FINGERPRINTS = 25;
+
+function getErrorFingerprint(input: ReportClientErrorInput): string {
+  return `${input.source}:${input.error.message}:${input.error.stack ?? ''}`.slice(0, 500);
+}
 
 export async function reportClientError(input: ReportClientErrorInput) {
+  const fingerprint = getErrorFingerprint(input);
+  if (reportedFingerprints.has(fingerprint)) return;
+  if (reportedFingerprints.size >= MAX_REPORTED_FINGERPRINTS) {
+    reportedFingerprints.clear();
+  }
+  reportedFingerprints.add(fingerprint);
+
   try {
     await fetch('/api/client-errors', {
       method: 'POST',

@@ -19,7 +19,7 @@ export default function BoardSnapshot({
   className,
   size,
 }: BoardSnapshotProps) {
-  const { boardTheme } = useBoardAppearance();
+  const { boardTheme, showCoordinates = true, pieceScale = 100 } = useBoardAppearance();
   const lang = useCurrentLanguage();
   const flipped = playerColor === 'black';
   const squares = [];
@@ -44,7 +44,7 @@ export default function BoardSnapshot({
             background: isLastMoveSquare ? boardTheme.lastMoveBackground : 'transparent',
           }}
         >
-          {displayCol === 0 && (
+          {showCoordinates && displayCol === 0 && (
             <span
               className="board-coordinate board-coordinate-rank top-0.5 left-1"
               data-testid={`board-snapshot-rank-label-${row}`}
@@ -54,7 +54,7 @@ export default function BoardSnapshot({
               {getBoardRankLabel(row)}
             </span>
           )}
-          {displayRow === 7 && (
+          {showCoordinates && displayRow === 7 && (
             <span
               className="board-coordinate board-coordinate-file bottom-0.5 right-1"
               data-testid={`board-snapshot-file-label-${col}`}
@@ -65,7 +65,10 @@ export default function BoardSnapshot({
             </span>
           )}
           {piece && (
-            <div className="absolute inset-[11%] flex items-center justify-center drop-shadow-[0_6px_12px_rgba(0,0,0,0.18)]">
+            <div
+              className="absolute flex items-center justify-center drop-shadow-[0_6px_12px_rgba(0,0,0,0.18)]"
+              style={{ inset: `${(11 + (100 - pieceScale) * 0.3).toFixed(2)}%` }}
+            >
               <PieceSVG type={piece.type} color={piece.color} className="h-full w-full" />
             </div>
           )}
@@ -76,11 +79,11 @@ export default function BoardSnapshot({
 
   return (
     <div
-      className={`relative aspect-square overflow-hidden rounded-[18px] bg-[#14100d] shadow-[0_10px_28px_rgba(0,0,0,0.16)] ${className ?? ''}`}
+      className={`relative aspect-square overflow-hidden rounded-board bg-[#14100d] shadow-[0_10px_28px_rgba(0,0,0,0.16)] ${className ?? ''}`}
       style={size ? { width: `${size}px`, height: `${size}px` } : undefined}
     >
       <div
-        className="relative grid h-full w-full grid-cols-8 overflow-hidden rounded-[18px]"
+        className="relative grid h-full w-full grid-cols-8 overflow-hidden rounded-board"
         style={{
           background: boardTheme.surfaceBackground,
           boxShadow: `inset 0 0 0 1px ${boardTheme.gridColor}`,

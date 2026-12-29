@@ -21,8 +21,14 @@ COPY server/ ./server/
 COPY client/ ./client/
 COPY scripts/ ./scripts/
 
-# Build the client (prepare:engine needs scripts/setup-browser-fairy-stockfish.mjs)
-RUN npm run build --workspace=client
+# Build-time client env (Vite inlines these into the client bundle)
+ARG VITE_POSTHOG_KEY
+ARG VITE_POSTHOG_HOST
+ENV VITE_POSTHOG_KEY=$VITE_POSTHOG_KEY
+ENV VITE_POSTHOG_HOST=$VITE_POSTHOG_HOST
+
+# Build the client (prepare:engine needs scripts/setup-browser-fairy-stockfish.mjs) and the server
+RUN npm run build --workspace=client && npm run build --workspace=server
 
 # --- Production stage ---
 FROM node:22-bookworm-slim
@@ -37,13 +43,14 @@ COPY package*.json ./
 COPY server/package*.json ./server/
 COPY client/package*.json ./client/
 
-# Install production + dev deps (need tsx for running TypeScript)
+# Install workspace dependencies
 RUN npm install
 
 COPY shared/ ./shared/
 COPY server/ ./server/
 COPY scripts/ ./scripts/
 COPY --from=builder /app/client/dist ./client/dist
+COPY --from=builder /app/server/dist ./server/dist
 
 # Create data directory for SQLite
 RUN mkdir -p /app/data
@@ -52,4 +59,4 @@ ENV NODE_ENV=production
 
 EXPOSE 3000
 
-CMD ["npx", "tsx", "server/src/index.ts"]
+CMD ["node", "server/dist/server/src/index.js"]

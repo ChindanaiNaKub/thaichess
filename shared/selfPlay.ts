@@ -22,6 +22,11 @@ export interface SelfPlayGame {
   seed: number;
 }
 
+export interface SelfPlayGameRecord extends SelfPlayGame {
+  id: string;
+  source: string;
+}
+
 function pickOpeningMove(state: GameState, random: () => number): { from: Position; to: Position } | null {
   const legalMoves = getAllLegalMoves(state.board, state.turn);
   if (legalMoves.length === 0) return null;

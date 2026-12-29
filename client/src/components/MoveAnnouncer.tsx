@@ -1,19 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { ClientGameState, GameState, Move, PieceColor, PieceType, ResultReason } from '@shared/types';
 import { getBoardFileLabel, getBoardRankLabel } from '../lib/boardNotation';
+import { getPieceNameKey } from '../lib/pieceLabels';
 import { useCurrentLanguage } from '../lib/i18n';
 import type { Language } from '../lib/i18nRuntime';
 import type { TranslateFn } from './gamePageHelpers';
-
-const PIECE_NAME_KEYS: Record<PieceType, string> = {
-  K: 'guide.king',
-  M: 'guide.queen',
-  S: 'guide.bishop',
-  R: 'guide.rook',
-  N: 'guide.knight',
-  P: 'guide.pawn',
-  PM: 'guide.promoted',
-};
 
 const REASON_KEYS: Record<string, string> = {
   checkmate: 'gameover.by_checkmate',
@@ -30,7 +21,7 @@ function squareLabel(pos: { row: number; col: number }, lang: Language): string 
 }
 
 function describeMove(move: Move, lang: Language, t: TranslateFn): string {
-  const pieceName = (type: PieceType | undefined) => t(PIECE_NAME_KEYS[type ?? 'P']);
+  const pieceName = (type: PieceType | undefined) => t(getPieceNameKey(type ?? 'P'));
   let text = t('announce.move', {
     piece: pieceName(move.movedPiece?.type),
     from: squareLabel(move.from, lang),

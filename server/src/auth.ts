@@ -44,11 +44,9 @@ function hashAuthValue(value: string) {
     .digest('hex');
 }
 
-export interface GuestCredentials {
-  playerId: string;
-  token: string;
-  expiresAt: number;
-}
+import type { GuestCredentials } from '../../shared/contracts';
+
+export type { GuestCredentials };
 
 const GUEST_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -79,7 +77,7 @@ export function hasAdminMfaAccess(user: Pick<AuthUser, 'role' | 'twoFactorEnable
   return user.role === 'admin' && user.twoFactorEnabled;
 }
 
-function parseCookies(cookieHeader?: string) {
+export function parseCookies(cookieHeader?: string) {
   const cookies: Record<string, string> = {};
   if (!cookieHeader) return cookies;
 
@@ -88,8 +86,13 @@ function parseCookies(cookieHeader?: string) {
     if (separatorIndex === -1) continue;
 
     const key = pair.slice(0, separatorIndex).trim();
-    const value = pair.slice(separatorIndex + 1).trim();
-    cookies[key] = decodeURIComponent(value);
+    if (!key) continue;
+    const rawValue = pair.slice(separatorIndex + 1).trim();
+    try {
+      cookies[key] = decodeURIComponent(rawValue);
+    } catch {
+      cookies[key] = rawValue;
+    }
   }
 
   return cookies;
