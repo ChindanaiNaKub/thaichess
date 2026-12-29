@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  getActivePlayers,
   getLeaderboard,
   getLeaderboardCount,
   getStats,
@@ -29,11 +30,12 @@ export function createLeaderboardRouter(deps: LeaderboardRouterDeps): Router {
   router.get('/api/leaderboard', asyncRoute(async (req, res) => {
     const page = normalizeLeaderboardPage(req.query.page as string | undefined);
     const limit = normalizeLeaderboardLimit(req.query.limit as string | undefined);
-    const [players, total] = await Promise.all([
+    const [players, total, activePlayers] = await Promise.all([
       getLeaderboard(limit, page * limit),
       getLeaderboardCount(),
+      getActivePlayers(5),
     ]);
-    res.json({ players, total, page, limit });
+    res.json({ players, total, page, limit, active_players: activePlayers });
   }));
 
   router.get('/api/stats', asyncRoute(async (_req, res) => {

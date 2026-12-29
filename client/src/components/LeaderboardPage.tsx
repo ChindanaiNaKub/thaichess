@@ -6,6 +6,7 @@ import Header from './Header';
 import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { routes } from '../lib/routes';
+import { formatTimeAgo } from '../lib/gamePresentation';
 import { leaderboardQueryOptions, type LeaderboardEntry } from '../queries/leaderboard';
 import { JellyStar } from './jelly/jelly-icons';
 
@@ -20,7 +21,7 @@ function getWinRate(player: LeaderboardEntry): string {
 
 export default function LeaderboardPage() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { user } = useAuth();
   const limit = 50;
   const [page, setPage] = useState(0);
@@ -34,6 +35,7 @@ export default function LeaderboardPage() {
   } = useQuery(leaderboardQueryOptions(limit, page));
 
   const players = data?.players ?? [];
+  const activePlayers = data?.active_players ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
@@ -68,6 +70,43 @@ export default function LeaderboardPage() {
             </div>
           </div>
         </div>
+
+        {!isLoading && !isError && (
+          <section
+            aria-labelledby="active-players-title"
+            className="rounded-2xl border border-surface-hover bg-surface-alt overflow-hidden mb-6"
+          >
+            <div className="px-4 py-4 sm:px-5">
+              <h2 id="active-players-title" className="text-lg font-bold text-text-bright">
+                {t('leaderboard.active_title')}
+              </h2>
+              <p className="text-xs text-text-dim mt-1">{t('leaderboard.active_desc')}</p>
+            </div>
+            {activePlayers.length === 0 ? (
+              <p className="border-t border-surface-hover px-4 py-4 text-sm text-text-dim sm:px-5">
+                {t('leaderboard.active_empty')}
+              </p>
+            ) : (
+              <ul className="divide-y divide-surface-hover/70 border-t border-surface-hover">
+                {activePlayers.map((player) => (
+                  <li key={player.id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                    <span className="font-semibold text-text-bright truncate min-w-0">{player.display_name}</span>
+                    <div className="text-right text-xs text-text-dim">
+                      <div>{t('leaderboard.active_games', { count: player.recent_games })}</div>
+                      {typeof player.last_played_at === 'number' && (
+                        <div>
+                          {t('leaderboard.last_played', {
+                            time: formatTimeAgo(player.last_played_at, t, lang),
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         {isLoading ? (
           <div className="flex justify-center py-12">
@@ -156,6 +195,13 @@ export default function LeaderboardPage() {
                             </span>
                           )}
                         </div>
+                        {typeof player.last_played_at === 'number' && (
+                          <div className="mt-0.5 text-xs text-text-dim">
+                            {t('leaderboard.last_played', {
+                              time: formatTimeAgo(player.last_played_at, t, lang),
+                            })}
+                          </div>
+                        )}
                         <div className="sm:hidden mt-1 text-xs text-text-dim">
                           {t('leaderboard.mobile_stats', {
                             games: player.rated_games,

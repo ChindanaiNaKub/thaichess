@@ -9,6 +9,7 @@ export interface LeaderboardResponse {
   total: number;
   page: number;
   limit: number;
+  active_players: LeaderboardEntry[];
 }
 
 async function fetchLeaderboard(limit: number, page: number): Promise<LeaderboardResponse> {
