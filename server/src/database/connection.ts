@@ -29,9 +29,6 @@ const VALID_MIGRATION_TABLES = new Set([
   'auth_sessions',
   'twoFactor',
   'verifications',
-  'camps',
-  'camp_bouts',
-  'camp_fixtures',
   'studies',
   'study_chapters',
   'study_members',
@@ -53,12 +50,6 @@ const VALID_MIGRATION_COLUMNS: Record<string, Set<string>> = {
   ]),
   puzzle_progress: new Set(['last_played_at', 'attempts', 'successes', 'failures']),
   twoFactor: new Set(['verified', 'failedVerificationCount', 'lockedUntil']),
-  camps: new Set([
-    'league_division', 'league_week', 'training_points', 'specialization',
-    'daily_streak', 'daily_streak_longest', 'daily_bout_last_day', 'site_points',
-  ]),
-  camp_bouts: new Set(['mode', 'training_gained']),
-  camp_fixtures: new Set(['opponent_specialization']),
 };
 
 // Valid SQLite type definitions (prevents SQL injection in column definitions)
@@ -465,98 +456,6 @@ async function runSchemaMigration() {
       )
     `,
     `
-      CREATE TABLE IF NOT EXISTS camps (
-        id TEXT PRIMARY KEY,
-        owner_key TEXT NOT NULL UNIQUE,
-        name TEXT NOT NULL,
-        archetype TEXT NOT NULL,
-        aggression REAL NOT NULL,
-        caution REAL NOT NULL,
-        trickiness REAL NOT NULL,
-        rating INTEGER NOT NULL DEFAULT 760,
-        wins INTEGER NOT NULL DEFAULT 0,
-        losses INTEGER NOT NULL DEFAULT 0,
-        draws INTEGER NOT NULL DEFAULT 0,
-        league_division INTEGER NOT NULL DEFAULT 1,
-        league_week TEXT,
-        training_points INTEGER NOT NULL DEFAULT 0,
-        specialization TEXT,
-        daily_streak INTEGER NOT NULL DEFAULT 0,
-        daily_streak_longest INTEGER NOT NULL DEFAULT 0,
-        daily_bout_last_day TEXT,
-        site_points INTEGER NOT NULL DEFAULT 0,
-        created_at INTEGER DEFAULT (unixepoch()),
-        updated_at INTEGER DEFAULT (unixepoch())
-      )
-    `,
-    `
-      CREATE TABLE IF NOT EXISTS camp_bouts (
-        id TEXT PRIMARY KEY,
-        camp_id TEXT NOT NULL,
-        game_id TEXT NOT NULL,
-        opponent_bot_id TEXT NOT NULL,
-        opponent_name TEXT NOT NULL,
-        opponent_level INTEGER NOT NULL,
-        opponent_rating INTEGER NOT NULL,
-        camp_side TEXT NOT NULL,
-        outcome TEXT NOT NULL,
-        rating_before INTEGER NOT NULL,
-        rating_after INTEGER NOT NULL,
-        mode TEXT NOT NULL DEFAULT 'sparring',
-        training_gained INTEGER NOT NULL DEFAULT 0,
-        report_json TEXT NOT NULL,
-        created_at INTEGER DEFAULT (unixepoch())
-      )
-    `,
-    `
-      CREATE TABLE IF NOT EXISTS camp_fixtures (
-        id TEXT PRIMARY KEY,
-        camp_id TEXT NOT NULL,
-        week_key TEXT NOT NULL,
-        division INTEGER NOT NULL,
-        slot INTEGER NOT NULL,
-        opponent_camp_id TEXT,
-        opponent_bot_id TEXT,
-        opponent_name TEXT NOT NULL,
-        opponent_level INTEGER NOT NULL,
-        opponent_rating INTEGER NOT NULL,
-        opponent_archetype TEXT,
-        opponent_specialization TEXT,
-        opponent_aggression REAL,
-        opponent_caution REAL,
-        opponent_trickiness REAL,
-        status TEXT NOT NULL DEFAULT 'pending',
-        game_id TEXT,
-        bout_id TEXT,
-        outcome TEXT,
-        created_at INTEGER DEFAULT (unixepoch()),
-        played_at INTEGER
-      )
-    `,
-    `
-      CREATE TABLE IF NOT EXISTS camp_point_ledger (
-        id TEXT PRIMARY KEY,
-        camp_id TEXT NOT NULL,
-        amount INTEGER NOT NULL,
-        reason TEXT NOT NULL,
-        reference_id TEXT,
-        balance_after INTEGER NOT NULL,
-        created_at INTEGER DEFAULT (unixepoch())
-      )
-    `,
-    `
-      CREATE TABLE IF NOT EXISTS camp_fixture_bets (
-        id TEXT PRIMARY KEY,
-        fixture_id TEXT NOT NULL UNIQUE,
-        camp_id TEXT NOT NULL,
-        stake INTEGER NOT NULL,
-        status TEXT NOT NULL DEFAULT 'pending',
-        payout INTEGER NOT NULL DEFAULT 0,
-        created_at INTEGER DEFAULT (unixepoch()),
-        settled_at INTEGER
-      )
-    `,
-    `
       CREATE TABLE IF NOT EXISTS game_positions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         game_id TEXT NOT NULL,
@@ -663,12 +562,6 @@ async function runSchemaMigration() {
     'CREATE INDEX IF NOT EXISTS idx_game_positions_hash ON game_positions(position_hash)',
     'CREATE INDEX IF NOT EXISTS idx_game_positions_game ON game_positions(game_id, ply)',
     'CREATE INDEX IF NOT EXISTS idx_game_positions_move ON game_positions(position_hash, move_uci)',
-    'CREATE INDEX IF NOT EXISTS idx_camps_owner_key ON camps(owner_key)',
-    'CREATE INDEX IF NOT EXISTS idx_camp_bouts_camp ON camp_bouts(camp_id, created_at DESC)',
-    'CREATE INDEX IF NOT EXISTS idx_camp_fixtures_camp_week ON camp_fixtures(camp_id, week_key)',
-    'CREATE INDEX IF NOT EXISTS idx_camp_fixtures_week_division ON camp_fixtures(week_key, division)',
-    'CREATE INDEX IF NOT EXISTS idx_camp_point_ledger_camp ON camp_point_ledger(camp_id, created_at DESC)',
-    'CREATE INDEX IF NOT EXISTS idx_camp_fixture_bets_camp ON camp_fixture_bets(camp_id)',
     'CREATE INDEX IF NOT EXISTS idx_studies_visibility_updated ON studies(visibility, updated_at DESC)',
     'CREATE INDEX IF NOT EXISTS idx_studies_owner ON studies(owner_user_id)',
     'CREATE INDEX IF NOT EXISTS idx_study_chapters_study_order ON study_chapters(study_id, order_index)',
@@ -746,17 +639,6 @@ async function runSchemaMigration() {
   await ensureColumn('games', 'black_rating_before', 'INTEGER');
   await ensureColumn('games', 'white_rating_after', 'INTEGER');
   await ensureColumn('games', 'black_rating_after', 'INTEGER');
-  await ensureColumn('camps', 'league_division', 'INTEGER NOT NULL DEFAULT 1');
-  await ensureColumn('camps', 'league_week', 'TEXT');
-  await ensureColumn('camps', 'training_points', 'INTEGER NOT NULL DEFAULT 0');
-  await ensureColumn('camps', 'specialization', 'TEXT');
-  await ensureColumn('camps', 'daily_streak', 'INTEGER NOT NULL DEFAULT 0');
-  await ensureColumn('camps', 'daily_streak_longest', 'INTEGER NOT NULL DEFAULT 0');
-  await ensureColumn('camps', 'daily_bout_last_day', 'TEXT');
-  await ensureColumn('camps', 'site_points', 'INTEGER NOT NULL DEFAULT 0');
-  await ensureColumn('camp_bouts', 'mode', "TEXT NOT NULL DEFAULT 'sparring'");
-  await ensureColumn('camp_bouts', 'training_gained', 'INTEGER NOT NULL DEFAULT 0');
-  await ensureColumn('camp_fixtures', 'opponent_specialization', 'TEXT');
   await ensureColumn('puzzle_progress', 'last_played_at', 'INTEGER');
   await ensureColumn('puzzle_progress', 'attempts', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('puzzle_progress', 'successes', 'INTEGER NOT NULL DEFAULT 0');

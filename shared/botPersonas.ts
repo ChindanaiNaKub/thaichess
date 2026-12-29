@@ -63,7 +63,6 @@ export interface BotEnginePersona {
   trickiness: number;
   development: number;
   endgame: number;
-  specialization?: import('./campTraining').CampSpecializationId;
 }
 
 export interface BotDialoguePack extends Record<BotDialogueCategory, string[]> {}

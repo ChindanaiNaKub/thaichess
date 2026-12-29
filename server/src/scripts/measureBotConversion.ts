@@ -1,7 +1,6 @@
 import { createInitialGameState, makeMove } from '../../../shared/engine';
 import { deserializeAnalysisPosition } from '../../../shared/engineAdapter';
 import { getBotMoveForLevel } from '../../../shared/botEngine';
-import { simulateCampVsCampBout } from '../../../shared/campBout';
 import { mulberry32 } from '../../../shared/random';
 import type { GameState } from '../../../shared/types';
 
@@ -10,17 +9,12 @@ interface Options {
   plies: number;
   budgetMs: number;
   levels: number[];
-  skipSeries: boolean;
 }
 
 function parseOptions(argv: string[]): Options {
-  const options: Options = { games: 4, plies: 200, budgetMs: 25, levels: [4, 7, 10], skipSeries: false };
+  const options: Options = { games: 4, plies: 200, budgetMs: 25, levels: [4, 7, 10] };
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
-    if (token === '--skip-series') {
-      options.skipSeries = true;
-      continue;
-    }
     const value = argv[index + 1];
     if (token === '--games' && value) {
       options.games = Math.max(1, Number.parseInt(value, 10) || options.games);
@@ -45,30 +39,6 @@ function summarizeReason(reasons: Record<string, number>): string {
     .sort((a, b) => b[1] - a[1])
     .map(([reason, count]) => `${reason}:${count}`)
     .join(', ');
-}
-
-function runCampSeries(level: number, opponentLevel: number, options: Options) {
-  const reasons: Record<string, number> = {};
-  let decisive = 0;
-  let totalPlies = 0;
-  for (let index = 0; index < options.games; index += 1) {
-    const result = simulateCampVsCampBout({
-      white: { archetype: 'fimeu', style: { aggression: 1, caution: 1, trickiness: 1 }, level },
-      black: { archetype: 'fimeu', style: { aggression: 1, caution: 1, trickiness: 1 }, level: opponentLevel },
-      seed: 1000 + index * 97,
-      maxPlies: options.plies,
-      moveBudgetMs: options.budgetMs,
-    });
-    if (result.winner !== 'draw') decisive += 1;
-    totalPlies += result.moveCount;
-    reasons[result.resultReason] = (reasons[result.resultReason] ?? 0) + 1;
-  }
-  return {
-    matchup: `${level}v${opponentLevel}`,
-    decisive: `${decisive}/${options.games}`,
-    avgPlies: Number((totalPlies / options.games).toFixed(1)),
-    reasons: summarizeReason(reasons),
-  };
 }
 
 function stateFromSnapshot(snapshot: string): GameState {
@@ -118,13 +88,6 @@ function runConversionPositions(level: number, options: Options) {
 }
 
 const options = parseOptions(process.argv.slice(2));
-if (!options.skipSeries) {
-  console.log('Camp self-play series (equal levels and stronger-vs-weaker):');
-  console.table([
-    ...options.levels.map((level) => runCampSeries(level, level, options)),
-    ...options.levels.slice(1).map((level, index) => runCampSeries(level, options.levels[index], options)),
-  ]);
-}
 console.log('Winning endgame conversion positions:');
 for (const level of options.levels) {
   console.log(JSON.stringify(runConversionPositions(level, options)));

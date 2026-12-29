@@ -17,8 +17,6 @@ import {
   isStreakAtRisk,
   shouldSendStreakReminder,
 } from '@shared/reminders';
-import { computeDailyBoutPoints, fixtureBetPayout } from '@shared/campPoints';
-import { divisionAfterWeek, getIsoWeekKey } from '@shared/campLeague';
 import { evaluateAwards, getAwardMetricKey } from '@shared/awards';
 import { mulberry32 } from '@shared/random';
 import { pickDailyPuzzleId } from '@shared/dailyPuzzle';
@@ -109,33 +107,6 @@ describe('streak reminders', () => {
     expect(shouldSendStreakReminder({ ...settings, lastSentDay: '2026-12-28' }, sendTime)).toBe(false);
     expect(shouldSendStreakReminder(settings, new Date('2026-12-28T13:15:00Z'))).toBe(false);
     expect(shouldSendStreakReminder({ ...settings, enabled: false }, sendTime)).toBe(false);
-  });
-});
-
-describe('camp scoring and leagues', () => {
-  it('caps the daily streak bonus', () => {
-    expect(computeDailyBoutPoints('win', 1)).toBe(15);
-    expect(computeDailyBoutPoints('win', 3)).toBe(19);
-    expect(computeDailyBoutPoints('loss', 50)).toBe(16);
-  });
-
-  it('pays fixture bets correctly', () => {
-    expect(fixtureBetPayout(25, 'win')).toBe(50);
-    expect(fixtureBetPayout(25, 'draw')).toBe(25);
-    expect(fixtureBetPayout(25, 'loss')).toBe(0);
-    expect(fixtureBetPayout(Number.NaN, 'win')).toBe(0);
-  });
-
-  it('promotes and relegates only in a full division', () => {
-    expect(divisionAfterWeek({ division: 1, rank: 1, total: 8 })).toEqual({ division: 2, promoted: true, relegated: false });
-    expect(divisionAfterWeek({ division: 1, rank: 8, total: 8 })).toEqual({ division: 1, promoted: false, relegated: false });
-    expect(divisionAfterWeek({ division: 2, rank: 8, total: 8 })).toEqual({ division: 1, promoted: false, relegated: true });
-    expect(divisionAfterWeek({ division: 2, rank: 1, total: 3 })).toEqual({ division: 2, promoted: false, relegated: false });
-  });
-
-  it('computes ISO week keys across year boundaries', () => {
-    expect(getIsoWeekKey(new Date('2026-01-01T12:00:00Z'))).toBe('2026-W01');
-    expect(getIsoWeekKey(new Date('2025-12-29T12:00:00Z'))).toBe('2026-W01');
   });
 });
 

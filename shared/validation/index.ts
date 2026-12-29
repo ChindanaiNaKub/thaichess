@@ -33,6 +33,3 @@ export * from './dailyHabits';
 
 // Environment configuration
 export * from './env';
-
-// AI camp (manager mode)
-export * from './camp';
