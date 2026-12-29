@@ -165,6 +165,8 @@ const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThe
         alt=""
         aria-hidden="true"
         draggable={false}
+        data-piece-svg={type}
+        data-piece-color={color}
         {...(className
           ? { className }
           : { width: size ?? 80, height: size ?? 80 }
@@ -179,6 +181,8 @@ const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThe
   return (
     <svg
       viewBox={traditionalAsset?.viewBox ?? '0 0 80 80'}
+      data-piece-svg={type}
+      data-piece-color={color}
       {...(className
         ? { className }
         : { width: size ?? 80, height: size ?? 80 }

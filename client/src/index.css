@@ -125,6 +125,18 @@
     mix-blend-mode: soft-light;
   }
 
+  /* Light site themes: lighter cloth noise so light surfaces stay clean */
+  html[data-site-tone='light'] body::before {
+    opacity: 0.09;
+    mix-blend-mode: multiply;
+  }
+
+  /* Light site themes: outline light piece artwork that sits on the page
+     background (board squares already give pieces their own contrast) */
+  html[data-site-tone='light'] [data-piece-svg][data-piece-color='white']:not(.piece) {
+    filter: drop-shadow(0 0 0.6px rgb(58 44 30 / 0.9)) drop-shadow(0 1px 1px rgb(58 44 30 / 0.3));
+  }
+
   #root {
     position: relative;
     z-index: 1;
@@ -922,6 +934,10 @@
   background: oklch(0.32 0.015 65);
 }
 
+html[data-site-tone='light'] ::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-dim);
+}
+
 /* ─── Reduced motion ─────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1017,3 +1033,115 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* ─── Site backdrop (floating pieces, grid, glow, custom image) ───── */
+
+html[data-site-backdrop='true'] #root .min-h-screen.bg-surface {
+  background-color: transparent;
+}
+
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.site-backdrop-image {
+  position: absolute;
+  inset: -2%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(2px) saturate(0.95);
+  transform: scale(1.02);
+}
+
+.site-backdrop-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--color-surface);
+}
+
+.site-backdrop-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-text-dim) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-text-dim) 18%, transparent) 1px, transparent 1px);
+  background-size: clamp(52px, 7vw, 96px) clamp(52px, 7vw, 96px);
+  mask-image: radial-gradient(ellipse 78% 68% at 50% 32%, black 12%, transparent 82%);
+  opacity: 0.7;
+}
+
+.site-backdrop-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.5;
+  animation: site-backdrop-breathe 18s ease-in-out infinite;
+}
+
+.site-backdrop-glow-a {
+  width: 46vmax;
+  height: 46vmax;
+  left: -16vmax;
+  top: -18vmax;
+  background: color-mix(in oklab, var(--color-accent) 30%, transparent);
+}
+
+.site-backdrop-glow-b {
+  width: 38vmax;
+  height: 38vmax;
+  right: -14vmax;
+  bottom: -16vmax;
+  background: color-mix(in oklab, var(--color-primary) 26%, transparent);
+  animation-delay: -8s;
+}
+
+@keyframes site-backdrop-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.38; }
+  50% { transform: scale(1.12); opacity: 0.58; }
+}
+
+.site-backdrop-pieces {
+  position: absolute;
+  inset: 0;
+}
+
+.site-backdrop-piece {
+  position: absolute;
+  display: block;
+  opacity: 0.11;
+  animation-name: site-backdrop-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+html[data-site-tone='light'] .site-backdrop-piece {
+  opacity: 0.09;
+}
+
+.site-backdrop-piece svg,
+.site-backdrop-piece img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes site-backdrop-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--piece-tilt, 0deg)); }
+  25% { transform: translate3d(10px, -22px, 0) rotate(calc(var(--piece-tilt, 0deg) + 3deg)); }
+  50% { transform: translate3d(-8px, -34px, 0) rotate(calc(var(--piece-tilt, 0deg) - 3deg)); }
+  75% { transform: translate3d(-14px, -12px, 0) rotate(calc(var(--piece-tilt, 0deg) + 2deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-backdrop-piece,
+  .site-backdrop-glow {
+    animation: none !important;
+  }
+}
+

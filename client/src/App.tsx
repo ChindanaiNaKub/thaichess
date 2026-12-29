@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import CookieConsent from './components/CookieConsent';
 import PrivacyAnalytics from './components/PrivacyAnalytics';
+import SiteBackdrop from './components/SiteBackdrop';
 import HomePage from './components/HomePage';
 import { useTranslation } from './lib/i18n';
 import { logClientPerfEvent } from './lib/perfDebug';
@@ -123,6 +124,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-surface">
       <SeoHeadManager />
+      <SiteBackdrop />
       <a href="#main-content" className="skip-to-content">
         {t('app.skip_to_content')}
       </a>

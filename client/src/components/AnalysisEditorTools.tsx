@@ -25,7 +25,7 @@ export function EditorPieceBank({ color, selectedTool, onSelectTool, label }: Ed
     <div
       role="group"
       aria-label={bankLabel}
-      className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-surface-alt px-3 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.14)]"
+      className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-hover/70 bg-surface-alt px-3 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.14)]"
     >
       <span className="sr-only">{bankLabel}</span>
       {EDITOR_PIECE_ORDER.map(type => {

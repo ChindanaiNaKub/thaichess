@@ -150,7 +150,7 @@ export function AnalysisEditorView({
           </div>
 
           <div className="flex flex-col gap-3 lg:w-80 w-full max-w-[720px] lg:self-start">
-            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-raised">
+            <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.tools')}</h3>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button"
@@ -168,7 +168,7 @@ export function AnalysisEditorView({
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-raised">
+            <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.validation')}</h3>
               {editorPositionStatus.canAnalyze ? (
                 <div className="rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
@@ -190,7 +190,7 @@ export function AnalysisEditorView({
               )}
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-raised">
+            <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.actions')}</h3>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button"
@@ -223,7 +223,7 @@ export function AnalysisEditorView({
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-raised">
+            <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.position')}</h3>
               <textarea
                 readOnly
@@ -242,7 +242,7 @@ export function AnalysisEditorView({
             </div>
 
             {visiblePositionAnalysis && (
-              <div className="rounded-xl border border-white/10 bg-surface p-3 shadow-raised">
+              <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
                 <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.engine')}</h3>
                 <div className="space-y-2 text-sm text-text">
                   <div className="flex items-center justify-between">
