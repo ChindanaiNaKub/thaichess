@@ -555,7 +555,6 @@ function MomentumGraph({
   const firstPoint = points[0] ?? { x: padding.left, y: graphBottom };
   const lastPoint = points[points.length - 1] ?? firstPoint;
   const whiteAreaPath = `${linePath} L ${lastPoint.x} ${graphBottom} L ${firstPoint.x} ${graphBottom} Z`;
-  const blackAreaPath = `${linePath} L ${lastPoint.x} ${padding.top} L ${firstPoint.x} ${padding.top} Z`;
   const centerY = padding.top + graphHeight / 2;
   const currentPointIndex = Math.min(points.length - 1, Math.max(0, selectedMoveIndex + 1));
   const currentPoint = points[currentPointIndex] ?? points[0];
@@ -617,11 +616,11 @@ function MomentumGraph({
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.12em] text-text/65">
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#e4cf9a]" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--color-gold)' }} />
               {t('common.white')}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#79b69d]" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--color-primary)' }} />
               {t('common.black')}
             </span>
           </div>
@@ -643,19 +642,15 @@ function MomentumGraph({
         >
           <defs>
             <linearGradient id={`${gradientId}-white-area`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#e4cf9a" stopOpacity="0.46" />
-              <stop offset="100%" stopColor="#e4cf9a" stopOpacity="0.12" />
-            </linearGradient>
-            <linearGradient id={`${gradientId}-black-area`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#79b69d" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#79b69d" stopOpacity="0.08" />
+              <stop offset="0%" stopColor="var(--color-gold)" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="var(--color-gold)" stopOpacity="0.45" />
             </linearGradient>
             <clipPath id={`${gradientId}-clip`}>
               <rect x={padding.left} y={padding.top} width={graphWidth} height={graphHeight} rx="10" />
             </clipPath>
             <linearGradient id={`${gradientId}-line`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#f3e6c9" stopOpacity="0.86" />
-              <stop offset="100%" stopColor="#d9c18a" />
+              <stop offset="0%" stopColor="var(--color-text-bright)" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="var(--color-gold)" />
             </linearGradient>
             <filter id={`${gradientId}-glow`} x="-20%" y="-40%" width="140%" height="180%">
               <feGaussianBlur stdDeviation="1.6" result="blur" />
@@ -672,10 +667,9 @@ function MomentumGraph({
             width={graphWidth}
             height={graphHeight}
             rx="10"
-            fill="rgba(255,255,255,0.03)"
+            fill="color-mix(in oklab, var(--color-text) 6%, transparent)"
           />
           <g clipPath={`url(#${gradientId}-clip)`}>
-            <path d={blackAreaPath} fill={`url(#${gradientId}-black-area)`} />
             <path d={whiteAreaPath} fill={`url(#${gradientId}-white-area)`} />
             {[0.25, 0.5, 0.75].map((ratio) => (
               <line
@@ -684,7 +678,7 @@ function MomentumGraph({
                 y1={padding.top}
                 x2={padding.left + graphWidth * ratio}
                 y2={graphBottom}
-                stroke="rgba(255,255,255,0.055)"
+                stroke="color-mix(in oklab, var(--color-text) 10%, transparent)"
                 strokeWidth="0.8"
               />
             ))}
@@ -693,7 +687,7 @@ function MomentumGraph({
               y1={centerY}
               x2={padding.left + graphWidth}
               y2={centerY}
-              stroke="rgba(247,233,205,0.24)"
+              stroke="color-mix(in oklab, var(--color-text) 28%, transparent)"
               strokeWidth="0.7"
               strokeDasharray="2 4"
             />
@@ -727,7 +721,7 @@ function MomentumGraph({
                   height="4.2"
                   rx="0.6"
                   fill={color}
-                  stroke="#17130f"
+                  stroke="var(--color-surface-alt)"
                   strokeWidth="0.9"
                   transform={`rotate(45 ${point.x} ${point.y})`}
                 />
@@ -740,7 +734,7 @@ function MomentumGraph({
             y1={padding.top - 1}
             x2={currentPoint.x}
             y2={padding.top + graphHeight + 1}
-            stroke={GOLD}
+            stroke="var(--color-gold)"
             strokeWidth="1.4"
             strokeOpacity="0.9"
           />
@@ -750,8 +744,8 @@ function MomentumGraph({
             width="5.2"
             height="5.2"
             rx="0.8"
-            fill={GOLD}
-            stroke="#17130f"
+            fill="var(--color-gold)"
+            stroke="var(--color-surface-alt)"
             strokeWidth="1"
             transform={`rotate(45 ${currentPoint.x} ${currentPoint.y})`}
           />
@@ -763,18 +757,18 @@ function MomentumGraph({
                 y1={padding.top}
                 x2={hoveredPoint.x}
                 y2={graphBottom}
-                stroke="rgba(247,233,205,0.32)"
+                stroke="color-mix(in oklab, var(--color-text) 36%, transparent)"
                 strokeWidth="0.9"
               />
-              <circle cx={hoveredPoint.x} cy={hoveredPoint.y} r="2.4" fill="#f3e6c9" />
+              <circle cx={hoveredPoint.x} cy={hoveredPoint.y} r="2.4" fill="var(--color-text-bright)" />
               <rect
                 x={tooltipX}
                 y={tooltipY}
                 width={tooltipWidth}
                 height={tooltipHeight}
                 rx="4"
-                fill="rgba(23,19,15,0.94)"
-                stroke="rgba(247,233,205,0.22)"
+                fill="var(--color-surface-alt)"
+                stroke="color-mix(in oklab, var(--color-text) 26%, transparent)"
                 strokeWidth="0.7"
               />
               <text
@@ -782,7 +776,7 @@ function MomentumGraph({
                 y={tooltipY + tooltipHeight - (compact ? 4 : 4.6)}
                 textAnchor="middle"
                 fontSize={compact ? 8 : 9}
-                fill="rgba(247,233,205,0.95)"
+                fill="var(--color-text-bright)"
               >
                 {hoveredLabel}
               </text>
@@ -972,11 +966,11 @@ function QualityBreakdown({ analysis }: { analysis: GameAnalysis }) {
         action={
           <span className="flex items-center gap-2 text-[8px] font-medium uppercase tracking-[0.12em] text-text-dim">
             <span className="inline-flex items-center gap-1">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#e4cf9a]" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--color-gold)' }} />
               {t('common.white')}
             </span>
             <span className="inline-flex items-center gap-1">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#79b69d]" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--color-primary)' }} />
               {t('common.black')}
             </span>
           </span>
