@@ -75,7 +75,7 @@ function findCombCandidates(profile: Float32Array, peaks: number[]): CombGrid[] 
         const spacing = distance / divisor;
         if (spacing < MIN_GRID_SPACING) continue;
         const tolerance = Math.max(1.5, spacing * 0.12);
-        const hits: number[] = [];
+        const hitSet = new Set<number>();
         for (let multiple = -GRID_LINE_COUNT; multiple <= GRID_LINE_COUNT; multiple += 1) {
           const expected = strong[i] + multiple * spacing;
           if (expected < 1 || expected > profile.length - 2) continue;
@@ -88,9 +88,9 @@ function findCombCandidates(profile: Float32Array, peaks: number[]): CombGrid[] 
               matchDistance = delta;
             }
           }
-          if (match >= 0 && !hits.includes(match)) hits.push(match);
+          if (match >= 0) hitSet.add(match);
         }
-        hits.sort((left, right) => left - right);
+        const hits = [...hitSet].sort((left, right) => left - right);
         const run = longestEvenRun(hits, spacing, tolerance);
         if (run.length < 4) continue;
         const base = run[0];

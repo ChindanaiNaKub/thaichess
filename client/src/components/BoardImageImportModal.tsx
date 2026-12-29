@@ -30,7 +30,7 @@ export default function BoardImageImportModal({ onClose, onApply }: BoardImageIm
   const [status, setStatus] = useState<ImportStatus>('idle');
   const [source, setSource] = useState<HTMLCanvasElement | null>(null);
   const [corners, setCorners] = useState<OcrBoardCorners | null>(null);
-  const [detectedCorners, setDetectedCorners] = useState<OcrBoardCorners | null>(null);
+  const detectedCornersRef = useRef<OcrBoardCorners | null>(null);
   const [result, setResult] = useState<OcrRecognitionResult | null>(null);
   const [turn, setTurn] = useState<PieceColor>('white');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -75,7 +75,7 @@ export default function BoardImageImportModal({ onClose, onApply }: BoardImageIm
       const detected = detectOcrBoardCorners(canvas);
       const initialCorners = detected ?? createDefaultBoardCorners(canvas.width, canvas.height);
       setSource(canvas);
-      setDetectedCorners(detected);
+      detectedCornersRef.current = detected;
       setCorners(initialCorners);
       setResult(null);
       if (detected) {
@@ -126,7 +126,7 @@ export default function BoardImageImportModal({ onClose, onApply }: BoardImageIm
 
   const handleResetCorners = () => {
     if (!source) return;
-    setCorners(detectedCorners ?? createDefaultBoardCorners(source.width, source.height));
+    setCorners(detectedCornersRef.current ?? createDefaultBoardCorners(source.width, source.height));
   };
 
   const handleErrorBack = () => {
