@@ -105,10 +105,11 @@ export function pickTarget({
   const dropFile = rng() < 0.5;
 
   if (previous) {
-    if (filePool.length > 1 && dropFile) {
+    const canDropFile = filePool.length > 1;
+    const canDropRank = rankPool.length > 1;
+    if (canDropFile && (!canDropRank || dropFile)) {
       filePool = filePool.filter((file) => file !== previous.col);
-    }
-    if (rankPool.length > 1 && !dropFile) {
+    } else if (canDropRank) {
       rankPool = rankPool.filter((rank) => rank !== previous.row);
     }
   }

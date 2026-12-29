@@ -138,14 +138,37 @@ describe('pickTarget', () => {
   it('drops the previous file or rank when more than one remains', () => {
     const previous = { row: 3, col: 4 };
     for (let seed = 0; seed < 40; seed += 1) {
+      const dropFile = seed % 2 === 0;
       const rng = sequenceRng([
-        seed % 2 === 0 ? 0.1 : 0.9,
+        dropFile ? 0.1 : 0.9,
         ((seed * 3) % 10) / 10,
         ((seed * 7) % 10) / 10,
       ]);
       const next = pickTarget({ previous, files: null, ranks: null, rng });
-      expect(next.col === previous.col && next.row === previous.row).toBe(false);
+      if (dropFile) expect(next.col).not.toBe(previous.col);
+      else expect(next.row).not.toBe(previous.row);
     }
+  });
+
+  it('drops the remaining axis when only one file or rank is available', () => {
+    const previous = { row: 3, col: 4 };
+    const nextFromSingleFile = pickTarget({
+      previous,
+      files: [4],
+      ranks: null,
+      rng: sequenceRng([0.1, 0, 0]),
+    });
+    expect(nextFromSingleFile.col).toBe(4);
+    expect(nextFromSingleFile.row).not.toBe(previous.row);
+
+    const nextFromSingleRank = pickTarget({
+      previous,
+      files: null,
+      ranks: [3],
+      rng: sequenceRng([0.9, 0, 0]),
+    });
+    expect(nextFromSingleRank.row).toBe(3);
+    expect(nextFromSingleRank.col).not.toBe(previous.col);
   });
 
   it('returns the only square in a single-square pool', () => {
