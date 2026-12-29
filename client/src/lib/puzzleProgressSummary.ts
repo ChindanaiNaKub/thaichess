@@ -40,9 +40,13 @@ export function normalizePuzzleProgressRecords(records: PuzzleProgressRecord[]):
     const completedAt = record.completedAt === null || record.completedAt === undefined
       ? null
       : Number(record.completedAt);
-    const attempts = Math.max(0, Number(record.attempts ?? 0));
-    const successes = Math.max(0, Number(record.successes ?? (completedAt ? 1 : 0)));
-    const failures = Math.max(0, Number(record.failures ?? 0));
+    const toNonNegativeCount = (value: unknown, fallback: number) => {
+      const parsed = Number(value ?? fallback);
+      return Number.isFinite(parsed) ? Math.max(0, Math.floor(parsed)) : 0;
+    };
+    const attempts = toNonNegativeCount(record.attempts, 0);
+    const successes = toNonNegativeCount(record.successes, completedAt ? 1 : 0);
+    const failures = toNonNegativeCount(record.failures, 0);
     const existing = deduped.get(puzzleId);
 
     if (!existing) {

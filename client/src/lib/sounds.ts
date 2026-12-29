@@ -20,6 +20,9 @@ function playTone(frequency: number, duration: number, type: OscillatorType = 's
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
