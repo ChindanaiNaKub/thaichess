@@ -6,6 +6,7 @@ export const routes = {
   dailyPuzzle: '/puzzles/daily',
   puzzleRandom: '/puzzles/random',
   puzzleStreak: '/puzzles/streak',
+  coordinateTraining: '/training/coordinate',
   puzzleThemes: '/puzzles/themes',
   lessons: '/lessons',
   course: '/course',
