@@ -8,6 +8,26 @@ import { formatTimeAgo, formatWholeMinuteTimeControl as formatTimeControl } from
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 
+function paginationItems(currentPage: number, totalPages: number): Array<number | 'ellipsis'> {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+  const pages = new Set<number>([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+  if (currentPage <= 4) [2, 3, 4].forEach((pageNumber) => pages.add(pageNumber));
+  if (currentPage >= totalPages - 3) {
+    [totalPages - 3, totalPages - 2, totalPages - 1].forEach((pageNumber) => pages.add(pageNumber));
+  }
+  const sorted = [...pages].filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages).sort((a, b) => a - b);
+  const items: Array<number | 'ellipsis'> = [];
+  let previous = 0;
+  for (const pageNumber of sorted) {
+    if (pageNumber - previous > 1) items.push('ellipsis');
+    items.push(pageNumber);
+    previous = pageNumber;
+  }
+  return items;
+}
+
 function formatResult(result: string): { text: string; color: string } {
   if (result === 'draw') return { text: '½-½', color: 'text-accent' };
   if (result === 'white') return { text: '1-0', color: 'text-text-bright' };
@@ -264,30 +284,51 @@ export default function GameDatabaseRoute() {
           </div>
         </div>
 
-        <div className="ui-card mb-4 px-4 py-3 flex items-center justify-between">
-          <span className="text-text-dim text-sm">{t('database.games_found', { count: total })}</span>
+        <div className="ui-card mb-4 px-4 py-3 flex flex-col items-center gap-3">
+          <span className="text-text-dim text-sm tabular-nums">{t('database.games_found', { count: total })}</span>
           {totalPages > 1 && (
-            <div className="flex gap-1">
+            <nav className="flex items-center justify-center gap-1 sm:gap-1.5" aria-label={t('database.results_caption')}>
               <button type="button"
                 onClick={() => setPage(p => Math.max(0, p - 1))}
                 disabled={page === 0}
-                className="ui-btn-secondary px-2 py-1 text-xs disabled:opacity-40"
+                className="ui-btn-secondary px-2.5 py-1.5 text-xs sm:text-sm disabled:opacity-40"
                 aria-label={t('database.prev_page')}
               >
-                {t('database.prev')}
+                <span aria-hidden="true">‹</span>
+                <span className="hidden sm:inline">{t('database.prev')}</span>
               </button>
-              <span className="text-text-dim text-xs px-2 py-1" aria-live="polite">
-                {page + 1} / {totalPages}
-              </span>
+              <div className="flex items-center gap-1 sm:gap-1.5" aria-live="polite">
+                {paginationItems(page + 1, totalPages).map((item, index) =>
+                  item === 'ellipsis' ? (
+                    <span key={`ellipsis-${index}`} className="px-1 text-text-dim text-sm select-none" aria-hidden="true">…</span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setPage(item - 1)}
+                      aria-label={`${item} / ${totalPages}`}
+                      aria-current={item === page + 1 ? 'page' : undefined}
+                      className={`min-w-9 h-9 px-2 text-xs sm:text-sm tabular-nums rounded-control transition-colors ${
+                        item === page + 1
+                          ? 'ui-btn-primary'
+                          : 'ui-btn-secondary text-text-dim hover:text-text-bright'
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  )
+                )}
+              </div>
               <button type="button"
                 onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
                 disabled={page >= totalPages - 1}
-                className="ui-btn-secondary px-2 py-1 text-xs disabled:opacity-40"
+                className="ui-btn-secondary px-2.5 py-1.5 text-xs sm:text-sm disabled:opacity-40"
                 aria-label={t('database.next_page')}
               >
-                {t('database.next')}
+                <span className="hidden sm:inline">{t('database.next')}</span>
+                <span aria-hidden="true">›</span>
               </button>
-            </div>
+            </nav>
           )}
         </div>
 
