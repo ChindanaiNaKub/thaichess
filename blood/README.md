@@ -77,7 +77,7 @@ stalemate, threefold repetition and the 64-move counting draw in JavaScript.
 | Opponent (Fairy-Stockfish, makruk NNUE) | Time control | Result |
 | --- | --- | --- |
 | Full strength | 100 ms/move | 0 wins, 0 draws, 4 losses |
-| `Skill Level 3` | 100 ms/move | 2 wins, 2 draws, 0 losses |
+| `Skill Level 3` | 100 ms/move | 2 wins, 4 draws, 0 losses (+120 Elo) |
 
 Fairy-Stockfish's Makruk build is a 3,000+ Elo-class NNUE engine; the Blood engine is a
 classical evaluation + PVS search and does not reach it yet. The training pipeline below is
@@ -95,6 +95,12 @@ the intended path to close the gap.
 
 `--tune` prints the refitted weights for the 15 features in `makruk-core/src/eval.blood`
 (`default_weights`). Pipe them back into `default_weights` and rebuild to use them.
+
+Observed so far on an M4: 160 games at 40 ms/move produced 22,780 positions (91% draws) and
+300 games at 15 ms/move with blunder noise produced 71,219 positions (86% draws). With that
+draw rate the logistic fit drives the weights toward zero — the labels are too balanced to
+identify the weights. More decisive games (shorter time control, more opening diversity, or a
+richer opening book) are needed before the tuned weights are worth shipping.
 
 ## Using it with thaichess.dev
 
