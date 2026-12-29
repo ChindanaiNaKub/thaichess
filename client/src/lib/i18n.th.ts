@@ -1500,6 +1500,8 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'leaderboard.eyebrow': 'อันดับเกมจัดอันดับ',
   'leaderboard.title': 'ตารางคะแนน',
   'leaderboard.desc': 'ผู้เล่นเรตติ้งสูงสุดจากเกมควิกเพลย์แบบจัดอันดับที่จบแล้ว',
+  'leaderboard.provisional_label': 'ชั่วคราว: ยังเล่นจัดอันดับไม่ถึง {count} เกม',
+  'leaderboard.provisional_note': 'เครื่องหมาย ? แสดงเรตติ้งชั่วคราวที่ยังเล่นจัดอันดับไม่ถึง {count} เกม',
   'leaderboard.count': 'ผู้เล่นติดอันดับ {count} คน',
   'leaderboard.empty': 'ยังไม่มีผู้เล่นจัดอันดับ',
   'leaderboard.empty_desc': 'เล่นควิกเพลย์แบบจัดอันดับให้จบสักเกม แล้วชื่อจะขึ้นที่นี่',

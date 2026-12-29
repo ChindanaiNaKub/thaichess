@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { PROVISIONAL_RATED_GAMES } from '@shared/rating';
 import Header from './Header';
 import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
@@ -52,6 +53,9 @@ export default function LeaderboardPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-light">{t('leaderboard.eyebrow')}</p>
               <h1 className="text-2xl sm:text-3xl font-bold text-text-bright mt-2">{t('leaderboard.title')}</h1>
               <p className="text-sm text-text-dim mt-2">{t('leaderboard.desc')}</p>
+              <p className="text-xs text-text-dim mt-1">
+                {t('leaderboard.provisional_note', { count: PROVISIONAL_RATED_GAMES })}
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-text-dim text-xs sm:text-sm">{t('leaderboard.count', { count: total })}</span>
@@ -162,7 +166,19 @@ export default function LeaderboardPage() {
                       </td>
 
                       <td className="px-4 py-4 text-right align-middle">
-                        <div className="text-lg font-bold text-text-bright">{player.rating}</div>
+                        <div className="text-lg font-bold text-text-bright">
+                          {player.rating}
+                          {player.provisional && (
+                            <span
+                              role="img"
+                              aria-label={t('leaderboard.provisional_label', { count: PROVISIONAL_RATED_GAMES })}
+                              title={t('leaderboard.provisional_label', { count: PROVISIONAL_RATED_GAMES })}
+                              className="ml-1 align-super text-xs font-semibold text-text-dim"
+                            >
+                              ?
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="hidden sm:table-cell px-4 py-4 text-right align-middle text-text-dim">{player.rated_games}</td>

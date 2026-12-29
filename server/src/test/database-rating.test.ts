@@ -280,6 +280,7 @@ describe('database rated game persistence', () => {
       wins: 1,
       losses: 0,
       draws: 0,
+      provisional: true,
     });
     expect(leaderboard[1]).toMatchObject({
       id: 'second-user',
@@ -289,6 +290,7 @@ describe('database rated game persistence', () => {
       wins: 0,
       losses: 1,
       draws: 0,
+      provisional: true,
     });
   });
 
@@ -713,5 +715,51 @@ describe('database rated game persistence', () => {
     const reviewedCases = await database.getFairPlayCases(10, 0, 'reviewed');
     expect(reviewedCases).toHaveLength(1);
     expect(reviewedCases[0]?.user_id).toBe('suspect-user');
+  });
+
+  it('ranks established players before provisional players and exposes the provisional flag', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    const { db } = await import('../database/connection');
+
+    await database.upsertUserByEmail({
+      id: 'established-player',
+      email: 'established@example.com',
+      role: 'user',
+    });
+    await database.upsertUserByEmail({
+      id: 'provisional-player',
+      email: 'provisional@example.com',
+      role: 'user',
+    });
+    await database.upsertUserByEmail({
+      id: 'threshold-player',
+      email: 'threshold@example.com',
+      role: 'user',
+    });
+
+    await db.execute({
+      sql: 'UPDATE users SET rating = ?, rated_games = ?, wins = ? WHERE id = ?',
+      args: [1505, 10, 10, 'established-player'],
+    });
+    await db.execute({
+      sql: 'UPDATE users SET rating = ?, rated_games = ?, wins = ? WHERE id = ?',
+      args: [1513, 1, 1, 'provisional-player'],
+    });
+    await db.execute({
+      sql: 'UPDATE users SET rating = ?, rated_games = ?, wins = ? WHERE id = ?',
+      args: [1400, 5, 5, 'threshold-player'],
+    });
+
+    const leaderboard = await database.getLeaderboard(10, 0);
+
+    expect(leaderboard.map((entry) => entry.id)).toEqual([
+      'established-player',
+      'threshold-player',
+      'provisional-player',
+    ]);
+    expect(leaderboard[0]).toMatchObject({ rating: 1505, rated_games: 10, provisional: false });
+    expect(leaderboard[1]).toMatchObject({ rating: 1400, rated_games: 5, provisional: false });
+    expect(leaderboard[2]).toMatchObject({ rating: 1513, rated_games: 1, provisional: true });
   });
 });
