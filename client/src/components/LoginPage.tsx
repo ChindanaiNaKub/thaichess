@@ -268,10 +268,13 @@ export default function LoginPage() {
                   <form onSubmit={handleEmailSubmit} className="space-y-4">
                     <input
                       type="email"
+                      name="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       autoComplete="email"
+                      inputMode="email"
+                      spellCheck={false}
                       placeholder={t('auth.email_placeholder')}
                       className="ui-input"
                     />
@@ -295,6 +298,7 @@ export default function LoginPage() {
                       onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       required
                       inputMode="numeric"
+                      autoComplete="one-time-code"
                       pattern="\d{6}"
                       placeholder={t('auth.code_placeholder')}
                       className="ui-input text-center font-mono text-lg tracking-[0.3em] placeholder:font-sans placeholder:text-sm placeholder:tracking-normal"

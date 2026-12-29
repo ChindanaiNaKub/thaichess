@@ -1,6 +1,6 @@
 import type { Socket } from 'socket.io';
 import type { ZodError } from 'zod';
-import { logInfo, logWarn } from './logger';
+import { logError, logInfo, logWarn } from './logger';
 import type { ServerToClientEvents, ClientToServerEvents, GameRoom, RatingChangeSummary, ClientGameState, ClientMoveGameState } from '../../shared/types';
 import type { GameManager } from './gameManager';
 import type { MatchmakingQueue, QueueEntry } from './matchmaking';
@@ -148,6 +148,21 @@ function emitMoveToParticipants(io: IoLike, gameManager: GameManager, room: Game
       io.to(spectatorSocketId).emit('move_made', spectatorPayload);
     }
   }
+}
+
+function persistGameAndEmitGameOver(
+  deps: SocketHandlerDeps,
+  room: GameRoom,
+  reason: string,
+) {
+  void deps.saveGameToDb(room, reason)
+    .then(({ ratingChange }) => {
+      emitGameOverToParticipants(deps.io, deps.gameManager, room, reason, ratingChange);
+    })
+    .catch((error) => {
+      logError('game_persistence_failed', error, { gameId: room.id, reason });
+      emitGameOverToParticipants(deps.io, deps.gameManager, room, reason, null);
+    });
 }
 
 export function emitGameOverToParticipants(
@@ -559,9 +574,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
           if (bothPlayersReady) deps.gameManager.startClock(gameId, (updatedRoom) => {
             if (updatedRoom.gameState.gameOver) {
               const reason = updatedRoom.gameState.whiteTime <= 0 || updatedRoom.gameState.blackTime <= 0 ? 'timeout' : 'unknown';
-              void deps.saveGameToDb(updatedRoom, reason).then(({ ratingChange }) => {
-                emitGameOverToParticipants(deps.io, deps.gameManager, updatedRoom, reason, ratingChange);
-              });
+              persistGameAndEmitGameOver(deps, updatedRoom, reason);
             } else {
               deps.io.to(gameId).emit('clock_update', {
                 whiteTime: updatedRoom.gameState.whiteTime,
@@ -695,9 +708,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       if (room.gameState.gameOver) {
         const reason = room.gameState.resultReason ?? 'draw';
         deps.monitoring.increment('gamesFinished');
-        void deps.saveGameToDb(room, reason).then(({ ratingChange }) => {
-          emitGameOverToParticipants(deps.io, deps.gameManager, room, reason, ratingChange);
-        });
+        persistGameAndEmitGameOver(deps, room, reason);
       }
     });
 
@@ -710,9 +721,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       if (!room) return;
 
       deps.monitoring.increment('gamesFinished');
-      void deps.saveGameToDb(room, 'resignation').then(({ ratingChange }) => {
-        emitGameOverToParticipants(deps.io, deps.gameManager, room, 'resignation', ratingChange);
-      });
+      persistGameAndEmitGameOver(deps, room, 'resignation');
     });
 
     socket.on('offer_draw', () => {
@@ -772,9 +781,7 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
 
       if (accept) {
         deps.monitoring.increment('gamesFinished');
-        void deps.saveGameToDb(room, 'draw_agreement').then(({ ratingChange }) => {
-          emitGameOverToParticipants(deps.io, deps.gameManager, room, 'draw_agreement', ratingChange);
-        });
+        persistGameAndEmitGameOver(deps, room, 'draw_agreement');
       } else {
         const offerer = room.white === socket.id ? room.black : room.white;
         if (offerer) deps.io.to(offerer).emit('draw_declined');
