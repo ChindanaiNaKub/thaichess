@@ -285,6 +285,7 @@ export const BOOTSTRAP_TRANSLATIONS: TranslationCatalog = {
   'nav.puzzles_random': 'Random Puzzle',
   'nav.puzzles_themes': 'Puzzle Themes',
   'nav.puzzles_streak': 'Puzzle Streak',
+  'nav.coordinate': 'Coordinate Training',
   'nav.bot': 'Play vs Bot',
   'nav.more': 'More',
   'nav.tools': 'Tools',

@@ -19,6 +19,7 @@ const LocalGame = lazy(loadLocalGameRoute);
 const QuickPlay = lazy(loadQuickPlayRoute);
 const BotGame = lazy(loadBotGameRoute);
 const PuzzleStreakPage = lazy(() => import('./routes/PuzzleStreakRoute'));
+const CoordinateTrainingPage = lazy(() => import('./routes/CoordinateTrainingRoute'));
 const DailyPuzzlePage = lazy(() => import('./routes/DailyPuzzleRoute'));
 const PuzzleListPage = lazy(() => import('./routes/PuzzleLessonsRoute'));
 const LessonCoursePage = lazy(() => import('./routes/LessonCourseRoute'));
@@ -145,6 +146,7 @@ export default function App() {
           <Route path={routes.puzzles} element={<PuzzleListPage />} />
           <Route path={routes.puzzleRandom} element={<RandomPuzzleRedirect />} />
           <Route path={routes.puzzleStreak} element={<PuzzleStreakPage />} />
+          <Route path={routes.coordinateTraining} element={<CoordinateTrainingPage />} />
           <Route path={routes.dailyPuzzle} element={<DailyPuzzlePage />} />
           <Route path={routes.puzzleThemes} element={<Navigate to={routes.puzzles} replace />} />
           <Route path="/puzzles/:id" element={<PuzzleIdRedirect />} />
