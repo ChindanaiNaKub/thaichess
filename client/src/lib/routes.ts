@@ -23,6 +23,7 @@ export const routes = {
   howToPlayMakruk: '/how-to-play-makruk',
   chessToMakruk: '/chess-to-makruk',
   makrukStrategy: '/makruk-strategy',
+  kramnikMakruk: '/kramnik-plays-makruk',
   playMakrukOnline: '/play-makruk-online',
   feedback: '/feedback',
   fairPlay: '/fair-play',
