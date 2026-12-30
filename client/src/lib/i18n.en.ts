@@ -2228,6 +2228,10 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'puzzleCopy.only_checkmate': '{side} to move. Find the only checkmate.',
   'puzzleCopy.finish_only_checkmate': '{side} to move. Finish the attack with the only checkmate.',
   'puzzleCopy.first_rank_mate': '{side} to move. Finish with the mate on the first rank.',
+
+  'puzzleCopy.force_mate_objective': '{side} to move. Force checkmate in {n} with the only winning line.',
+  'puzzleCopy.promote_objective': '{side} to move. Promote the bia with the only winning continuation.',
+  'puzzleCopy.win_piece_objective': '{side} to move. Win a full piece with the only winning tactic in the position.',
   'puzzleCopy.rook_cutoff_objective': 'Checkmate {side} with the rook cut-off.',
 
 

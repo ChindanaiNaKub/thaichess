@@ -11,7 +11,13 @@ function stripPuzzleIds(text: string): string {
   return text.replace(UUID_SUFFIX, '').replace(SHORT_ID_SUFFIX, '').trim();
 }
 
+export function shouldTranslateGeneratedPuzzleCopy(t: Translate): boolean {
+  return t('common.white') === 'ขาว';
+}
+
 export function translateGeneratedPuzzleText(text: string, t: Translate): string | null {
+  if (!shouldTranslateGeneratedPuzzleCopy(t)) return null;
+
   const cleaned = stripPuzzleIds(text);
 
   const mateTitle = cleaned.match(/^Game-Blunder Mate in (\d+)$/i);
@@ -40,6 +46,21 @@ export function translateGeneratedPuzzleText(text: string, t: Translate): string
   const tacticDesc = cleaned.match(/^(White|Black) to move\. Win a full piece with the only winning tactic\.$/i);
   if (tacticDesc) {
     return t('puzzleCopy.win_full_piece', { side: sideLabel(tacticDesc[1], t) });
+  }
+
+  const mateObjective = cleaned.match(/^(White|Black) to move\. Force checkmate in (\d+) with the only winning line\.$/i);
+  if (mateObjective) {
+    return t('puzzleCopy.force_mate_objective', { side: sideLabel(mateObjective[1], t), n: mateObjective[2] });
+  }
+
+  const promotionObjective = cleaned.match(/^(White|Black) to move\. Promote the bia with the only winning continuation\.$/i);
+  if (promotionObjective) {
+    return t('puzzleCopy.promote_objective', { side: sideLabel(promotionObjective[1], t) });
+  }
+
+  const tacticObjective = cleaned.match(/^(White|Black) to move\. Win a full piece with the only winning tactic in the position\.$/i);
+  if (tacticObjective) {
+    return t('puzzleCopy.win_piece_objective', { side: sideLabel(tacticObjective[1], t) });
   }
 
   const mateMotif = cleaned.match(/^Mined from a real game blunder: forced mate in (\d+)$/i);

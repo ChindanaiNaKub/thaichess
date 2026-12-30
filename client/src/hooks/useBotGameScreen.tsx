@@ -757,7 +757,7 @@ export function useBotGameScreen() {
     : isPlayerTurn
       ? t('bot.your_turn')
       : t('bot.bot_thinking');
-  const botClockSubtitle = `${getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title} | ${levelLabel} | ${estimatedEloLabel}`;
+  const botClockSubtitle = `${levelLabel} · ${getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title} · ${estimatedEloLabel}`;
 
   const handleStartCounting = () => {
     const newState = startCounting(gameState);

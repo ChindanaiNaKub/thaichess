@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { Flame } from './icons';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
 import { useDailyStreak } from '../lib/dailyStreak';
 import { routes } from '../lib/routes';
@@ -11,7 +13,13 @@ interface DailyStreakBadgeProps {
 export default function DailyStreakBadge({ className = '' }: DailyStreakBadgeProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { loading, sessionChecked, refreshUser } = useAuth();
   const summary = useDailyStreak();
+
+  useEffect(() => {
+    if (sessionChecked || loading) return;
+    void refreshUser().catch(() => undefined);
+  }, [loading, refreshUser, sessionChecked]);
 
   if (!summary || summary.hidden || summary.currentStreak <= 0) return null;
 

@@ -374,7 +374,7 @@ export function BotGameSetupView({
                     </div>
                     <div className="min-w-0 flex-1">
                       <h2 className="text-xl font-bold text-text-bright">{selectedBot.name}</h2>
-                      <p className="text-xs text-text-dim truncate">{getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title}</p>
+                      <p className="text-xs leading-5 text-text-dim">{getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title}</p>
                       <div className="mt-2">
                         <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-eyebrow font-semibold text-text-dim">{levelLabel}</span>
                       </div>

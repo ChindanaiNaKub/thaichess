@@ -14,6 +14,7 @@ export type AuthUser = Omit<SharedAuthUser, 'name' | 'email_verified' | 'image'>
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
+  sessionChecked: boolean;
   authError: 'session_check_failed' | null;
   refreshUser: () => Promise<void>;
   requestCode: (email: string) => Promise<{ ok: true }>;
@@ -139,6 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const deferInitialRefresh = !initialUser && shouldDeferInitialAuthRefresh();
   const [user, setUser] = useState<AuthUser | null>(initialUser);
   const [loading, setLoading] = useState(!initialUser && !deferInitialRefresh);
+  const [sessionChecked, setSessionChecked] = useState(Boolean(initialUser));
   const [authError, setAuthError] = useState<AuthContextValue['authError']>(null);
 
   const refreshUser = useCallback(async () => {
@@ -152,12 +154,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       writeCachedUser(nextUser);
       setAuthError(null);
       void maybeCaptureSignup(nextUser);
-      void import('./dailyStreak').then(({ loadDailyStreak, resetDailyStreakCache }) => {
-        if (nextUser) void loadDailyStreak(true);
-        else resetDailyStreakCache();
-      });
+      setSessionChecked(true);
     } catch (error) {
       setAuthError('session_check_failed');
+      setSessionChecked(true);
       throw error;
     }
   }, []);
@@ -178,6 +178,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch(() => void 0)
       .finally(() => setLoading(false));
   }, [deferInitialRefresh, refreshUser]);
+
+  useEffect(() => {
+    if (!sessionChecked) return;
+    void import('./dailyStreak').then(({ setDailyStreakSignedIn }) => {
+      setDailyStreakSignedIn(Boolean(user));
+    });
+  }, [sessionChecked, user]);
 
   const verifyCode = useCallback(async (email: string, code: string) => {
     const authClient = await loadAuthClient();
@@ -213,8 +220,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setAuthError(null);
     writeCachedUser(null);
-    void import('./dailyStreak').then(({ resetDailyStreakCache }) => {
-      resetDailyStreakCache();
+    setSessionChecked(true);
+    void import('./dailyStreak').then(({ setDailyStreakSignedIn }) => {
+      setDailyStreakSignedIn(false);
     });
   }, []);
 
@@ -253,6 +261,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(() => ({
     user,
     loading,
+    sessionChecked,
     authError,
     refreshUser,
     requestCode,
@@ -263,7 +272,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     updateProfile,
     updateAvatar,
     removeAvatar,
-  }), [user, loading, authError, refreshUser, verifyCode, logout, updateProfile, updateAvatar, removeAvatar]);
+  }), [user, loading, sessionChecked, authError, refreshUser, verifyCode, logout, updateProfile, updateAvatar, removeAvatar]);
 
   return (
     <AuthContext.Provider value={value}>

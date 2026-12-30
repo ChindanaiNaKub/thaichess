@@ -222,7 +222,7 @@ export default function Clock({
               playerName={displayName}
             />
             {detail && (
-              <div className="mt-0.5 truncate text-eyebrow font-medium text-text-dim lg:text-[0.68rem]" data-testid="clock-detail">
+              <div className="mt-0.5 whitespace-normal break-words text-eyebrow font-medium leading-snug text-text-dim lg:text-[0.68rem]" data-testid="clock-detail">
                 {detail}
               </div>
             )}
