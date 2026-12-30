@@ -110,7 +110,7 @@ pub fn slot_of(ply: u64) -> u64 {
     if ply < NNUE_SLOTS { ply } else { NNUE_SLOTS - 1 }
 }
 
-@inline(never)
+@inline(always)
 @overflow(wrap)
 priv fn add_vec(mut dst: [i16; 64], ws: [i16]) {
     if ws.len() < NNUE_NL {
@@ -125,7 +125,7 @@ priv fn add_vec(mut dst: [i16; 64], ws: [i16]) {
     }
 }
 
-@inline(never)
+@inline(always)
 @overflow(wrap)
 priv fn sub_vec(mut dst: [i16; 64], ws: [i16]) {
     if ws.len() < NNUE_NL {
@@ -140,7 +140,7 @@ priv fn sub_vec(mut dst: [i16; 64], ws: [i16]) {
     }
 }
 
-@inline(never)
+@inline(always)
 @overflow(wrap)
 priv fn copy_vec(mut dst: [i16; 64], src: [i16; 64]) {
     let i: u64 = 0
@@ -151,7 +151,7 @@ priv fn copy_vec(mut dst: [i16; 64], src: [i16; 64]) {
     }
 }
 
-@inline(never)
+@inline(always)
 @overflow(wrap)
 priv fn fill_vec(mut dst: [i16; 64], src: [i16]) {
     if src.len() < NNUE_NL {
