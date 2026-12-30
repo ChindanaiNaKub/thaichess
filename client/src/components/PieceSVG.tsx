@@ -174,6 +174,81 @@ function renderTraditional(type: PieceType, uid: string, palette: TraditionalPie
   };
 }
 
+function sizeProps(className: string | undefined, size: number | undefined) {
+  return className ? { className } : { width: size ?? 80, height: size ?? 80 };
+}
+
+function SpritePiece({
+  type,
+  color,
+  src,
+  size,
+  className,
+  crop,
+}: {
+  type: PieceType;
+  color: PieceColor;
+  src: string;
+  size?: number;
+  className?: string;
+  crop: boolean;
+}) {
+  const image = (
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      data-piece-svg={type}
+      data-piece-color={color}
+      {...sizeProps(className, size)}
+    />
+  );
+
+  if (!crop) return image;
+
+  return (
+    <span className={`piece-svg-crop${className ? ` ${className}` : ''}`} data-piece-svg={type} data-piece-color={color}>
+      {image}
+    </span>
+  );
+}
+
+function TraditionalPiece({
+  type,
+  color,
+  size,
+  className,
+  crop,
+  uid,
+  palette,
+}: {
+  type: PieceType;
+  color: PieceColor;
+  size?: number;
+  className?: string;
+  crop: boolean;
+  uid: string;
+  palette: TraditionalPiecePalette;
+}) {
+  const asset = renderTraditional(type, uid, palette, color);
+  const viewBox = asset.viewBox ?? '0 0 80 80';
+
+  return (
+    <svg
+      viewBox={crop ? cropViewBox(viewBox) : viewBox}
+      data-piece-svg={type}
+      data-piece-color={color}
+      data-piece-crop={crop ? 'true' : undefined}
+      {...sizeProps(className, size)}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      {asset.defs}
+      {asset.content}
+    </svg>
+  );
+}
+
 const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThemeId, crop = false }: PieceSVGProps) {
   const { pieceThemeId: activeThemeFromContext, pieceTheme: contextPieceTheme } = useBoardAppearance();
   const traditionalId = useId().replace(/[:]/g, '');
@@ -183,53 +258,28 @@ const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThe
     : getPieceThemeById(activePieceTheme);
 
   if (pieceTheme.rendering === 'sprite' && pieceTheme.sprites) {
-    const spriteSrc = pieceTheme.sprites[color][type];
-
-    const image = (
-      <img
-        src={spriteSrc}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        data-piece-svg={type}
-        data-piece-color={color}
-        {...(className
-          ? { className }
-          : { width: size ?? 80, height: size ?? 80 }
-        )}
-      />
-    );
-
-    if (!crop) return image;
-
     return (
-      <span className={`piece-svg-crop${className ? ` ${className}` : ''}`} data-piece-svg={type} data-piece-color={color}>
-        {image}
-      </span>
+      <SpritePiece
+        type={type}
+        color={color}
+        src={pieceTheme.sprites[color][type]}
+        size={size}
+        className={className}
+        crop={crop}
+      />
     );
   }
 
-  const traditionalAsset = renderTraditional(type, traditionalId, pieceTheme.colors![color], color);
-  const content = traditionalAsset.content;
-  const viewBox = crop
-    ? cropViewBox(traditionalAsset?.viewBox ?? '0 0 80 80')
-    : (traditionalAsset?.viewBox ?? '0 0 80 80');
-
   return (
-    <svg
-      viewBox={viewBox}
-      data-piece-svg={type}
-      data-piece-color={color}
-      data-piece-crop={crop ? 'true' : undefined}
-      {...(className
-        ? { className }
-        : { width: size ?? 80, height: size ?? 80 }
-      )}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {traditionalAsset?.defs}
-      {content}
-    </svg>
+    <TraditionalPiece
+      type={type}
+      color={color}
+      size={size}
+      className={className}
+      crop={crop}
+      uid={traditionalId}
+      palette={pieceTheme.colors![color]}
+    />
   );
 });
 
