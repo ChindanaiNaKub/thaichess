@@ -1182,7 +1182,9 @@ html[data-site-tone='light'] .site-backdrop-piece {
 .captured-summary-button,
 .captured-summary-placeholder {
   display: flex;
+  flex-wrap: wrap;
   min-height: 22px;
+  width: 100%;
   max-width: 100%;
   align-items: center;
   gap: 0.35rem;
@@ -1205,8 +1207,10 @@ html[data-site-tone='light'] .site-backdrop-piece {
 
 .captured-summary-desktop {
   display: none;
+  flex-wrap: wrap;
   align-items: center;
   gap: 9px;
+  max-width: 100%;
 }
 
 .captured-summary-mobile {
@@ -1214,6 +1218,7 @@ html[data-site-tone='light'] .site-backdrop-piece {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem 0.5rem;
+  max-width: 100%;
 }
 
 .captured-summary-group {
@@ -1306,6 +1311,11 @@ html[data-site-tone='light'] .site-backdrop-piece {
   background: #201913;
   box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
   color: #f2eadb;
+}
+
+.captured-summary-popover-above {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 
 .captured-summary-popover-title {

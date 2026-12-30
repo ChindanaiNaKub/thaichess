@@ -118,4 +118,77 @@ describe('InlineCapturedSummary', () => {
     expect(popover).toHaveTextContent('Ahead by 2.5 pts');
     expect(popover).toHaveTextContent('Bia 1, Met 2, Bia Ngai 2, Khon 2.5, Ma 3, Rua 5');
   });
+
+  it('keeps the popover open after the mobile tap sequence and closes on a second tap', () => {
+    render(
+      <InlineCapturedSummary
+        playerName="Panya"
+        capturedPieces={[{ type: 'P', count: 1, capturedColor: 'black' }]}
+        advantage={1}
+      />
+    );
+
+    const summary = screen.getByTestId('inline-captured-summary');
+    const button = screen.getByRole('button');
+
+    fireEvent.mouseEnter(summary);
+    fireEvent.focus(button);
+    fireEvent.click(button);
+
+    expect(screen.getByTestId('captured-summary-popover')).toBeInTheDocument();
+
+    fireEvent.click(button);
+    expect(screen.queryByTestId('captured-summary-popover')).not.toBeInTheDocument();
+  });
+
+  it('keeps the popover open when a desktop click follows hover', () => {
+    render(
+      <InlineCapturedSummary
+        playerName="Panya"
+        capturedPieces={[{ type: 'N', count: 1, capturedColor: 'white' }]}
+        advantage={null}
+      />
+    );
+
+    const summary = screen.getByTestId('inline-captured-summary');
+    const button = screen.getByRole('button');
+
+    fireEvent.mouseEnter(summary);
+    expect(screen.getByTestId('captured-summary-popover')).toBeInTheDocument();
+
+    fireEvent.click(button);
+    expect(screen.getByTestId('captured-summary-popover')).toBeInTheDocument();
+
+    fireEvent.mouseLeave(summary);
+    expect(screen.getByTestId('captured-summary-popover')).toBeInTheDocument();
+  });
+
+  it('dismisses the popover on outside pointer, Escape, and blur', () => {
+    render(
+      <div>
+        <InlineCapturedSummary
+          playerName="Panya"
+          capturedPieces={[{ type: 'R', count: 1, capturedColor: 'black' }]}
+          advantage={5}
+        />
+        <button type="button">Outside</button>
+      </div>
+    );
+
+    const button = screen.getByRole('button', { name: /Pieces Panya captured/ });
+    fireEvent.click(button);
+    expect(screen.getByTestId('captured-summary-popover')).toBeInTheDocument();
+
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }));
+    expect(screen.queryByTestId('captured-summary-popover')).not.toBeInTheDocument();
+
+    fireEvent.click(button);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByTestId('captured-summary-popover')).not.toBeInTheDocument();
+
+    fireEvent.focus(button);
+    expect(screen.getByTestId('captured-summary-popover')).toBeInTheDocument();
+    fireEvent.blur(button);
+    expect(screen.queryByTestId('captured-summary-popover')).not.toBeInTheDocument();
+  });
 });

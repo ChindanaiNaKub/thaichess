@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CapturedPieceSummary } from '../lib/capturedSummary';
 import {
   CAPTURE_PIECE_NAME_KEYS,
@@ -38,21 +38,36 @@ export default function InlineCapturedSummary({
   const { t } = useTranslation();
   const popoverId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const pinnedRef = useRef(false);
   const [open, setOpen] = useState(false);
+  const [placeAbove, setPlaceAbove] = useState(false);
   const hasCaptures = capturedPieces.length > 0;
   const showAdvantage = typeof advantage === 'number' && advantage > 0;
+  const canOpen = hasCaptures || showAdvantage;
   const title = t('captured.captured_by', { name: playerName });
+
+  const openPopover = (pin: boolean) => {
+    if (!canOpen) return;
+    if (pin) pinnedRef.current = true;
+    setOpen(true);
+  };
+
+  const closePopover = () => {
+    pinnedRef.current = false;
+    setOpen(false);
+  };
 
   useEffect(() => {
     if (!open) return;
 
     const onPointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
+        closePopover();
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') closePopover();
     };
 
     document.addEventListener('pointerdown', onPointerDown);
@@ -61,6 +76,17 @@ export default function InlineCapturedSummary({
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open || !rootRef.current || !popoverRef.current) {
+      setPlaceAbove(false);
+      return;
+    }
+    const rootRect = rootRef.current.getBoundingClientRect();
+    const popoverHeight = popoverRef.current.offsetHeight;
+    const spaceBelow = window.innerHeight - rootRect.bottom;
+    setPlaceAbove(spaceBelow < popoverHeight + 8);
   }, [open]);
 
   const detailParts = capturedPieces.map((piece) => (
@@ -81,23 +107,31 @@ export default function InlineCapturedSummary({
       ref={rootRef}
       className="captured-summary"
       data-testid="inline-captured-summary"
-      onMouseEnter={() => {
-        if (hasCaptures || showAdvantage) setOpen(true);
+      onMouseEnter={() => openPopover(false)}
+      onMouseLeave={() => {
+        if (pinnedRef.current) return;
+        if (rootRef.current?.contains(document.activeElement)) return;
+        closePopover();
       }}
-      onMouseLeave={() => setOpen(false)}
     >
-      {hasCaptures || showAdvantage ? (
+      {canOpen ? (
         <button
           type="button"
           className="captured-summary-button"
           aria-label={ariaLabel}
           aria-expanded={open}
           aria-controls={popoverId}
-          onClick={() => setOpen((current) => !current)}
-          onFocus={() => setOpen(true)}
+          onClick={() => {
+            if (pinnedRef.current) {
+              closePopover();
+              return;
+            }
+            openPopover(true);
+          }}
+          onFocus={() => openPopover(false)}
           onBlur={(event) => {
             if (!rootRef.current?.contains(event.relatedTarget as Node)) {
-              setOpen(false);
+              closePopover();
             }
           }}
         >
@@ -135,10 +169,11 @@ export default function InlineCapturedSummary({
         <div className="captured-summary-placeholder" aria-hidden="true" />
       )}
 
-      {open && (hasCaptures || showAdvantage) && (
+      {open && canOpen && (
         <div
+          ref={popoverRef}
           id={popoverId}
-          className="captured-summary-popover"
+          className={`captured-summary-popover${placeAbove ? ' captured-summary-popover-above' : ''}`}
           role="tooltip"
           data-testid="captured-summary-popover"
         >
