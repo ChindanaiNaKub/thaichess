@@ -38,6 +38,8 @@ pub struct Searcher {
     pub nodes: u64,
     pub killers: Vec<u32>,
     pub history: Vec<i32>,
+    pub counter: Vec<u32>,
+    pub evals: Vec<i32>,
     pub lmr: Vec<i32>,
     pub net: NnueNet,
     pub nnue: NnueStack,
@@ -51,7 +53,7 @@ pub fn Searcher.new(size_mb: u64) -> Searcher {
     let lmr: Vec<i32> = Vec.filled<i32>(64 * 64, 0)
     for d in 1..64 {
         for m in 1..64 {
-            let v = 0.77 + 0.36 * (d.to_f32()).ln() * (m.to_f32()).ln()
+            let v = 0.75 + 0.80 * (d.to_f32()).ln() * (m.to_f32()).ln()
             lmr[d * 64 + m] = v.to_i32()
         }
     }
@@ -60,6 +62,8 @@ pub fn Searcher.new(size_mb: u64) -> Searcher {
         nodes: 0,
         killers: Vec.filled<u32>(128, MOVE_NONE),
         history: Vec.filled<i32>(2 * 64 * 64, 0),
+        counter: Vec.filled<u32>(64 * 64, MOVE_NONE),
+        evals: Vec.filled<i32>(128, 0),
         lmr,
         net: NnueNet.empty(),
         nnue: NnueStack.new(),
@@ -341,10 +345,18 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
     }
     let static_eval = if s.use_nnue { eval_nnue(s.net, s.nnue, b, ply) } else { evaluate(b, t) }
     let pv_node = (beta - alpha) > 1
+    let improving = if ply >= 2 && ply < 128 {
+        static_eval > s.evals[ply - 2]
+    } else {
+        true
+    }
+    if ply < 128 {
+        s.evals[ply] = static_eval
+    }
 
     // Reverse futility pruning.
     if !pv_node && !in_check && depth <= 7 && beta < SCORE_MATE_BOUND && beta > -SCORE_MATE_BOUND {
-        let margin = 80 * depth
+        let margin = if improving { 70 * depth } else { 95 * depth }
         if static_eval - margin >= beta {
             return static_eval
         }
@@ -363,7 +375,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
             if s.use_nnue {
                 NnueStack.copy_to_next(mut s.nnue, ply)
             }
-            let r = 3 + depth / 4
+            let r = if improving { 3 + depth / 4 } else { 4 + depth / 3 }
             let nm_alpha: i32 = 0 - beta
             let nm_beta: i32 = 0 - beta + 1
             let sc = -alpha_beta(mut s, mut b, t, depth - r, mut nm_alpha, mut nm_beta, ply + 1)
@@ -382,6 +394,12 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
     gen_pseudo(b, t, mut list)
 
     let kslot = (ply % 60) * 2
+    let cm: u32 = if b.history.len() > 0 {
+        let pm = b.history[b.history.len() - 1].mv
+        s.counter[move_from(pm).to_u64() * 64 + move_to(pm).to_u64()]
+    } else {
+        MOVE_NONE
+    }
     for i in 0..list.count {
         let mv = list.moves[i]
         let to = move_to(mv)
@@ -402,6 +420,8 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
             list.scores[i] = 90_000
         } else if mv == s.killers[kslot + 1] {
             list.scores[i] = 80_000
+        } else if mv == cm {
+            list.scores[i] = 85_000
         } else {
             list.scores[i] = s.history[us.to_u64() * 4096 + move_from(mv).to_u64() * 64 + move_to(mv).to_u64()]
         }
@@ -424,7 +444,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
             if depth <= 2 && static_eval + 100 * depth <= alpha {
                 continue
             }
-            if depth <= 3 && searched >= 6 + depth.to_u64() * depth.to_u64() * 2 {
+            if depth <= 5 && searched >= 6 + depth.to_u64() * depth.to_u64() * 2 {
                 continue
             }
         }
@@ -447,7 +467,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
             if depth >= 3 && searched >= 3 && !is_capture && !is_promo && !in_check {
                 let di: u64 = if depth < 64 { depth.to_u64() } else { 63 }
                 let mi: u64 = if searched < 64 { searched } else { 63 }
-                let r = s.lmr[di * 64 + mi]
+                let r = s.lmr[di * 64 + mi] + (if improving { 0 } else { 1 })
                 if pv_node {
                     r -= 1
                 }
@@ -489,6 +509,10 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
                             s.killers[kslot + 1] = s.killers[kslot]
                             s.killers[kslot] = mv
                         }
+                        if b.history.len() > 0 {
+                            let pm = b.history[b.history.len() - 1].mv
+                            s.counter[move_from(pm).to_u64() * 64 + move_to(pm).to_u64()] = mv
+                        }
                         let idx = us.to_u64() * 4096 + move_from(mv).to_u64() * 64 + move_to(mv).to_u64()
                         let bonus = depth * depth
                         let hv = s.history[idx] + bonus
@@ -518,6 +542,12 @@ pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) ->
     s.stopped = false
     for i in 0..s.killers.len() {
         s.killers[i] = MOVE_NONE
+    }
+    for i in 0..s.counter.len() {
+        s.counter[i] = MOVE_NONE
+    }
+    for i in 0..s.history.len() {
+        s.history[i] = s.history[i] / 2
     }
     let start = std.perf.now_ns()
     s.has_deadline = false
