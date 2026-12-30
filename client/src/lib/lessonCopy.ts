@@ -1,4 +1,19 @@
-import type { MakrukLesson } from './lessons';
+import type { LessonModule, MakrukLesson } from './lessons';
+
+const MODULE_COPY_TH: Record<string, { title: string; description: string }> = {
+  'beginner-foundations': {
+    title: 'พื้นฐานมือใหม่',
+    description: 'เรียนรู้กระดาน การเดินของตัวหมาก การดูแลหมากให้ปลอดภัย และรูปแบบรุกจนพื้นฐาน',
+  },
+  'intermediate-principles': {
+    title: 'หลักการระดับกลาง',
+    description: 'ต่อจากกติกาการเดิน ไปสู่แนวคิดที่ใช้จริง ทั้งการพัฒนาตัวหมาก การประสานงาน แท็กติก และความมีวินัย',
+  },
+  'advanced-strategy': {
+    title: 'กลยุทธ์ขั้นสูง',
+    description: 'เปลี่ยนการเดินที่มั่นคงให้เป็นแผนระยะยาว โครงสร้างหมากที่ดีขึ้น และการเล่นช่วงท้ายเกมที่ชัดขึ้น',
+  },
+};
 
 const LESSON_COPY_TH: Record<string, { title: string; objective: string }> = {
   'board-and-battlefield': {
@@ -23,7 +38,7 @@ const LESSON_COPY_TH: Record<string, { title: string; objective: string }> = {
   },
   'met-basics': {
     title: 'บทบาทและข้อจำกัดของเม็ด',
-    objective: 'ใช้เม็ดให้ดีโดยไม่คิดว่าเป็นควีนแบบหมากฝรั่ง',
+    objective: 'ใช้เม็ดให้ดีโดยไม่คิดว่าเป็นควีนแบบหมากรุกฝรั่ง',
   },
   'values-captures-and-safety': {
     title: 'ค่าตัว การกิน และความปลอดภัย',
@@ -102,4 +117,14 @@ export function getLocalizedLessonTitle(lesson: Pick<MakrukLesson, 'id' | 'title
 export function getLocalizedLessonObjective(lesson: Pick<MakrukLesson, 'id' | 'objective'>, lang: string): string {
   if (lang === 'th') return LESSON_COPY_TH[lesson.id]?.objective ?? lesson.objective;
   return LESSON_COPY_EN[lesson.id]?.objective ?? lesson.objective;
+}
+
+export function getLocalizedModuleTitle(module: Pick<LessonModule, 'id' | 'title'>, lang: string): string {
+  if (lang === 'th') return MODULE_COPY_TH[module.id]?.title ?? module.title;
+  return module.title;
+}
+
+export function getLocalizedModuleDescription(module: Pick<LessonModule, 'id' | 'description'>, lang: string): string {
+  if (lang === 'th') return MODULE_COPY_TH[module.id]?.description ?? module.description;
+  return module.description;
 }

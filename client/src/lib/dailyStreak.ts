@@ -36,9 +36,30 @@ export function resetDailyStreakCache(): void {
   cachedSummary = null;
   loadedForDay = null;
   inFlightLoad = null;
+  publishDailyStreak(null);
+}
+
+let signedInForStreak: boolean | null = null;
+
+export function setDailyStreakSignedIn(signedIn: boolean | null): void {
+  signedInForStreak = signedIn;
+  if (signedIn === true) {
+    void loadDailyStreak(true);
+    return;
+  }
+  if (signedIn === false) {
+    resetDailyStreakCache();
+  }
 }
 
 export async function loadDailyStreak(force = false): Promise<DailyStreakSummary | null> {
+  if (signedInForStreak !== true) {
+    if (signedInForStreak === false) {
+      publishDailyStreak(null);
+    }
+    return null;
+  }
+
   const day = toLocalDayKey();
   if (!force && loadedForDay === day && cachedSummary) return cachedSummary;
   if (inFlightLoad) return inFlightLoad;
@@ -68,6 +89,9 @@ export async function qualifyDailyActivity(
   action: DailyStreakAction,
   day: string = toLocalDayKey(),
 ): Promise<DailyStreakSummary | null> {
+  if (!cachedSummary && signedInForStreak === true) {
+    await loadDailyStreak();
+  }
   if (!cachedSummary) return null;
   try {
     const response = await fetch('/api/streak/qualify', {

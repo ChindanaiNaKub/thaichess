@@ -714,7 +714,7 @@ export function useBotGameScreen() {
   const isViewingHistory = reviewActive
     ? reviewIsViewingHistory
     : isViewingHistoryIndex(viewMoveIndex, gameState.moveHistory.length);
-  const difficultyLabel = getBotPublicStrengthLabel(selectedBot.engine.level);
+  const difficultyLabel = t(`bot.strength.${getBotPublicStrengthLabel(selectedBot.engine.level)}`);
   const levelLabel = t('bot.level_short', { level: botLevel });
   const estimatedEloLabel = t('bot.estimated_elo_range', { range: formatBotEstimatedEloRange(botLevel) });
 
@@ -757,7 +757,7 @@ export function useBotGameScreen() {
     : isPlayerTurn
       ? t('bot.your_turn')
       : t('bot.bot_thinking');
-  const botClockSubtitle = `${getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title} | ${levelLabel} | ${estimatedEloLabel}`;
+  const botClockSubtitle = `${levelLabel} · ${getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title} · ${estimatedEloLabel}`;
 
   const handleStartCounting = () => {
     const newState = startCounting(gameState);

@@ -1,4 +1,5 @@
 import { useTranslation } from '../lib/i18n';
+import QuickPlayAlternatives from './QuickPlayAlternatives';
 import { formatSearchTime, type QuickPlayTimePreset } from './quickPlayTimePresets';
 
 type QuickPlaySearchingPanelProps = {
@@ -9,6 +10,8 @@ type QuickPlaySearchingPanelProps = {
   onPlayBot: () => void;
   onKeepSearching: () => void;
   onCancel: () => void;
+  onChallengeFriend: () => void;
+  onDailyPuzzle: () => void;
 };
 
 export default function QuickPlaySearchingPanel({
@@ -19,6 +22,8 @@ export default function QuickPlaySearchingPanel({
   onPlayBot,
   onKeepSearching,
   onCancel,
+  onChallengeFriend,
+  onDailyPuzzle,
 }: QuickPlaySearchingPanelProps) {
   const { t } = useTranslation();
   // The server counts this socket in the queue; show only the other waiting players.
@@ -40,26 +45,14 @@ export default function QuickPlaySearchingPanel({
         </p>
       )}
       {showBotFallback && (
-        <div className="mt-5 rounded-lg border border-accent/30 bg-accent/10 px-4 py-3 text-left">
-          <h3 className="text-sm font-semibold text-text-bright">{t('quick.fallback_title')}</h3>
-          <p className="mt-1 text-xs leading-5 text-text-dim">{t('quick.fallback_desc')}</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={onPlayBot}
-              className="button-accent-contrast px-4 py-2 text-sm font-bold"
-            >
-              {t('quick.play_bot_now')}
-            </button>
-            <button
-              type="button"
-              onClick={onKeepSearching}
-              className="ui-btn-secondary px-4 py-2 text-sm"
-            >
-              {t('quick.keep_searching')}
-            </button>
-          </div>
-        </div>
+        <QuickPlayAlternatives
+          title={t('quick.fallback_title')}
+          description={t('quick.fallback_desc')}
+          onPlayBot={onPlayBot}
+          onChallengeFriend={onChallengeFriend}
+          onDailyPuzzle={onDailyPuzzle}
+          onKeepSearching={onKeepSearching}
+        />
       )}
       <div className="flex gap-3 mt-6">
         <button

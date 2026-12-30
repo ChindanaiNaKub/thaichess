@@ -14,6 +14,8 @@ const { navigateMock, authState } = vi.hoisted(() => ({
   authState: {
     user: null as AuthUser | null,
     loading: false,
+    sessionChecked: true,
+    refreshUser: vi.fn(),
   },
 }));
 

@@ -188,7 +188,8 @@ describe('LoginPage', () => {
         email: 'test@example.com',
         otp: '123456',
       });
-      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(fetchMock.mock.calls.some(([url]) => String(url).startsWith('/api/streak'))).toBe(true);
     });
 
     const cachedUser = JSON.parse(window.sessionStorage.getItem('thaichess-auth-user') ?? 'null') as Record<string, unknown> | null;

@@ -27,7 +27,7 @@ function BotCard({
   stats,
 }: BotCardProps) {
   const hook = getBotTranslation(persona.id, 'hook') || persona.personalityHook;
-  const difficultyLabel = getBotPublicStrengthLabel(persona.engine.level);
+  const difficultyLabel = t(`bot.strength.${getBotPublicStrengthLabel(persona.engine.level)}`);
   const staggerClass = index < 10 ? `stagger-${index + 1}` : '';
 
   return (
@@ -48,7 +48,7 @@ function BotCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold text-text-bright transition-colors group-hover:text-accent">{persona.name}</div>
-          <div className="text-xs text-text-dim truncate">{getBotTranslation(persona.id, 'title') || persona.title}</div>
+          <div className="text-xs leading-5 text-text-dim">{getBotTranslation(persona.id, 'title') || persona.title}</div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-surface px-2 py-0.5 text-eyebrow font-semibold text-text-dim border border-border">
               {t('bot.level_short', { level: persona.engine.level })}

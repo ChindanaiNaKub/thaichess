@@ -146,7 +146,7 @@ export default function MobileBotCarousel({
         >
           {filtered.map((persona) => {
             const isSelected = persona.id === selectedId;
-            const difficultyLabel = getBotPublicStrengthLabel(persona.engine.level);
+            const difficultyLabel = t(`bot.strength.${getBotPublicStrengthLabel(persona.engine.level)}`);
 
             return (
               <button
@@ -212,7 +212,7 @@ export default function MobileBotCarousel({
         {personas.map((persona, index) => {
           const isSelected = persona.id === selectedId;
           const hook = getBotTranslation(persona.id, 'hook') || persona.personalityHook;
-          const difficultyLabel = getBotPublicStrengthLabel(persona.engine.level);
+          const difficultyLabel = t(`bot.strength.${getBotPublicStrengthLabel(persona.engine.level)}`);
 
           return (
             <button
@@ -229,7 +229,7 @@ export default function MobileBotCarousel({
                 <BotAvatar avatar={persona.avatar} size={72} className="shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="text-lg font-semibold text-text-bright">{persona.name}</div>
-                  <div className="truncate text-sm text-text-dim">{getBotTranslation(persona.id, 'title') || persona.title}</div>
+                  <div className="line-clamp-2 text-sm leading-5 text-text-dim">{getBotTranslation(persona.id, 'title') || persona.title}</div>
                   <div className="mt-2 flex items-center gap-2">
                     <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-text-dim">
                       {t('bot.level_short', { level: persona.engine.level })}

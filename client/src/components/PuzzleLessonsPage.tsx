@@ -179,7 +179,7 @@ function usePuzzleLessonsPageScreen() {
         {recommendedPuzzle && (
           <section className="ui-card mt-8 p-5 sm:p-6">
             <h2 className="text-xl font-bold tracking-tight text-text-bright">
-              #{recommendedPuzzle.id} · {getPublicPuzzleTitle(recommendedPuzzle.title)}
+              #{recommendedPuzzle.id} · {translatePuzzleContent(getPublicPuzzleTitle(recommendedPuzzle.title), t)}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-text-dim">
               {translatePuzzleContent(recommendedPuzzle.description, t)}
@@ -285,7 +285,7 @@ function usePuzzleLessonsPageScreen() {
                     >
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-text-bright">
-                          #{puzzle.id} · {getPublicPuzzleTitle(puzzle.title)}
+                          #{puzzle.id} · {translatePuzzleContent(getPublicPuzzleTitle(puzzle.title), t)}
                           {isRecommended && (
                             <span className="ml-2 text-sm font-medium text-accent">
                               {t('puzzle.start_here')}
