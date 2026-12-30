@@ -1,1 +1,9 @@
-{}
+{
+  "deep10": {
+    "sha256": "505b8c345e0f98a63851b433f42c78bc10a5d5e16fa87ff6e1c7544729d58e7d",
+    "rows": 145685,
+    "bytes": 8295894,
+    "about": "145k positions, FSF deep10 labels from THAI-19 handoff",
+    "registeredAt": "2026-12-30T12:57:43.758Z"
+  }
+}
