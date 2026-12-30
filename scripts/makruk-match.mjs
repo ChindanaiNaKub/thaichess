@@ -37,12 +37,18 @@ function expectedScore(elo) {
   return 1 / (1 + 10 ** (-elo / 400));
 }
 
-// Trinomial log-likelihood ratio of one game result (1, 0.5 or 0).
-function sprtLn(x, elo0, elo1) {
-  const p0 = expectedScore(elo0);
-  const p1 = expectedScore(elo1);
-  const L = (p) => (x === 1 ? Math.log(p) : x === 0 ? Math.log(1 - p) : Math.log(2 * Math.sqrt(p * (1 - p))));
-  return L(p1) - L(p0);
+// Trinomial GSPRT log-likelihood ratio (normal approximation, as in fastchess)
+// over the accumulated win/draw/loss counts.
+function sprtLlr(wins, draws, losses, elo0, elo1) {
+  // A tiny prior keeps the variance positive when every result is identical.
+  const counts = [losses, draws, wins].map((c) => (c === 0 ? 1e-3 : c));
+  const n = counts.reduce((sum, c) => sum + c, 0);
+  const probs = counts.map((c) => c / n);
+  const mean = probs[1] / 2 + probs[2];
+  const variance = probs.reduce((sum, p, i) => sum + p * (i / 2 - mean) ** 2, 0);
+  const s0 = expectedScore(elo0);
+  const s1 = expectedScore(elo1);
+  return (n * (s1 - s0) * (2 * mean - s0 - s1)) / (2 * variance);
 }
 
 // ---------------------------------------------------------------- referee
@@ -362,21 +368,18 @@ async function main() {
       await result.forfeit.restart();
     }
     let verdict;
-    let x;
     if (result.winner) {
       const aWon = (result.winner === 'w') === aIsWhite;
       verdict = (aWon ? 'A' : 'B') + (result.forfeit ? '(foul)' : '');
-      x = aWon ? 1 : 0;
       if (aWon) stats.aWins += 1;
       else stats.bWins += 1;
     } else {
       stats.draws += 1;
       verdict = 'draw';
-      x = 0.5;
     }
     stats.details.push({ game: g + 1, verdict, reason: result.reason, plies: result.plies });
     if (args.sprt) {
-      llr += sprtLn(x, args.elo0, args.elo1);
+      llr = sprtLlr(stats.aWins, stats.draws, stats.bWins, args.elo0, args.elo1);
       if (llr >= llrBoundHi) decision = 'accept H1';
       else if (llr <= llrBoundLo) decision = 'accept H0';
     }
