@@ -148,6 +148,17 @@ pub fn split_by_game(mut samples: Vec<NnueSample>, seed: u64) -> u64 {
     split
 }
 
+// Limits that keep inference inside its integer ranges: 32 features plus the
+// bias must fit an i16 accumulator, and 128 products must fit an i32 sum.
+pub const NNUE_FT_LIMIT: f32 = 3.8
+pub const NNUE_OUT_LIMIT: f32 = 500.0
+pub const NNUE_OUT_BIAS_LIMIT: f32 = 1000.0
+
+@inline(always)
+fn clamp_w(x: f32, limit: f32) -> f32 {
+    if x > limit { limit } else if x < -limit { -limit } else { x }
+}
+
 @inline(always)
 pub fn clampf01(x: f32) -> f32 {
     if x < 0.0 {
@@ -364,19 +375,21 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, split: u64, cfg: NnueCfg) -> N
                 m_ftb[i] = b1 * m_ftb[i] + (1.0 - b1) * g
                 v_ftb[i] = b2 * v_ftb[i] + (1.0 - b2) * g * g
                 ft_b[i] += lr * (m_ftb[i] / bc1) / ((v_ftb[i] / bc2).sqrt() + eps)
-                ft_b[i] *= 1.0 - cfg.wd
+                ft_b[i] = clamp_w(ft_b[i] * (1.0 - cfg.wd), NNUE_FT_LIMIT)
             }
             for i in 0..NNUE_OUT_COUNT {
                 let g = g_outw[i] * inv_bs
                 m_outw[i] = b1 * m_outw[i] + (1.0 - b1) * g
                 v_outw[i] = b2 * v_outw[i] + (1.0 - b2) * g * g
                 out_w[i] += lr * (m_outw[i] / bc1) / ((v_outw[i] / bc2).sqrt() + eps)
+                out_w[i] = clamp_w(out_w[i], NNUE_OUT_LIMIT)
             }
             for i in 0..NNUE_OUT_BUCKETS {
                 let g = g_outb[i] * inv_bs
                 m_outb[i] = b1 * m_outb[i] + (1.0 - b1) * g
                 v_outb[i] = b2 * v_outb[i] + (1.0 - b2) * g * g
                 out_b[i] += lr * (m_outb[i] / bc1) / ((v_outb[i] / bc2).sqrt() + eps)
+                out_b[i] = clamp_w(out_b[i], NNUE_OUT_BIAS_LIMIT)
             }
             for k2 in 0..touched_list.len() {
                 let f = touched_list[k2]
@@ -387,7 +400,7 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, split: u64, cfg: NnueCfg) -> N
                         m_ftw[row + i] = b1 * m_ftw[row + i] + (1.0 - b1) * g
                         v_ftw[row + i] = b2 * v_ftw[row + i] + (1.0 - b2) * g * g
                         ft_w[row + i] += lr * (m_ftw[row + i] / bc1) / ((v_ftw[row + i] / bc2).sqrt() + eps)
-                        ft_w[row + i] *= 1.0 - cfg.wd
+                        ft_w[row + i] = clamp_w(ft_w[row + i] * (1.0 - cfg.wd), NNUE_FT_LIMIT)
                     }
                     g_ftw[row + i] = 0.0
                 }
