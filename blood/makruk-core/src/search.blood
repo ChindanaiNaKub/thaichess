@@ -149,6 +149,27 @@ pub fn Searcher.set_net(mut s: Searcher, move net: NnueNet) {
     s.use_nnue = s.net.loaded
 }
 
+/// Forget everything learned by earlier searches, keeping the network.
+pub fn Searcher.clear(mut s: Searcher) {
+    s.tt.clear()
+    for i in 0..s.history.len() {
+        s.history[i] = 0
+    }
+    for i in 0..s.killers.len() {
+        s.killers[i] = MOVE_NONE
+    }
+    for i in 0..s.counter.len() {
+        s.counter[i] = MOVE_NONE
+    }
+    for i in 0..s.evals.len() {
+        s.evals[i] = 0
+    }
+    for i in 0..s.excluded_move.len() {
+        s.excluded_move[i] = MOVE_NONE
+    }
+    s.nnue.precomputed = 9999
+}
+
 /// Static evaluation for a search node, using the network when one is loaded.
 @inline(always)
 pub fn eval_node(mut s: Searcher, b: Board, t: Tables, ply: u64) -> i32 {

@@ -100,6 +100,9 @@ Two runtime self-tests guard the evaluation code (both exit non-zero on any mism
 # SEE vs. fixed cases and a recursive minimax reference over random positions
 ./makruk --selftest-see 12345 1000
 
+# ucinewgame clears search state (run from the repository root)
+node scripts/makruk-uci-check.mjs ./makruk
+
 # incremental NNUE accumulators vs. a full refresh, incl. real searches with
 # quiescence check evasions and null-move pruning
 ./makruk --selftest-nnue net/makruk.nnue 777 400

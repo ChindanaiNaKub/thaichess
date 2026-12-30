@@ -21,8 +21,7 @@ pub fn Engine.new(hash_mb: u64) -> Engine {
 
 pub fn Engine.reset(mut e: Engine) {
     e.board = makruk.core.Board.startpos(e.tables.zobrist)
-    e.searcher.tt.hits = 0
-    e.searcher.tt.stores = 0
+    makruk.core.Searcher.clear(mut e.searcher)
 }
 
 @overflow(wrap)
