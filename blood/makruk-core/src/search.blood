@@ -47,6 +47,7 @@ pub struct Searcher {
     pub deadline_ns: u64,
     pub has_deadline: bool,
     pub stopped: bool,
+    pub excluded: u32,
 }
 
 pub fn Searcher.new(size_mb: u64) -> Searcher {
@@ -71,6 +72,7 @@ pub fn Searcher.new(size_mb: u64) -> Searcher {
         deadline_ns: 0,
         has_deadline: false,
         stopped: false,
+        excluded: MOVE_NONE,
     }
 }
 
@@ -340,6 +342,29 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
         }
     }
 
+    // Singular extension: when the transposition move is clearly better than
+    // every alternative, extend its search by one ply.
+    let extension: i32 = 0
+    if ply > 0 && depth >= 6 && tt_mv != MOVE_NONE && s.excluded == MOVE_NONE {
+        if te is .Some(entry) {
+            let ttsc = score_from_tt(entry.score.to_i32(), ply)
+            if entry.depth.to_i32() >= depth - 3 && entry.flag != TT_UPPER
+                && ttsc > -SCORE_MATE_BOUND + 100 && ttsc < SCORE_MATE_BOUND - 100 {
+                let se_beta = ttsc - depth
+                let se_alpha = se_beta - 1
+                s.excluded = tt_mv
+                let se_sc = alpha_beta(mut s, mut b, t, depth / 2, mut se_alpha, mut se_beta, ply)
+                s.excluded = MOVE_NONE
+                if s.stopped {
+                    return 0
+                }
+                if se_sc < se_beta {
+                    extension = 1
+                }
+            }
+        }
+    }
+
     if s.use_nnue {
         NnueStack.ensure(mut s.nnue, s.net, b, ply)
     }
@@ -436,6 +461,9 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
         let i = pick_next(list, used, 0)
         used.moves[i] = 1
         let mv = list.moves[i]
+        if mv == s.excluded && s.excluded != MOVE_NONE {
+            continue
+        }
         let victim = b.mailbox[move_to(mv)]
         let is_capture = victim != EMPTY
         let is_promo = move_is_promo(mv)
@@ -458,10 +486,11 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
         }
 
         let sc: i32 = 0
+        let ext: i32 = if mv == tt_mv { extension } else { 0 }
         if searched == 0 {
             let full_alpha: i32 = 0 - beta
             let full_beta: i32 = 0 - alpha
-            sc = -alpha_beta(mut s, mut b, t, depth - 1, mut full_alpha, mut full_beta, ply + 1)
+            sc = -alpha_beta(mut s, mut b, t, depth - 1 + ext, mut full_alpha, mut full_beta, ply + 1)
         } else {
             let red: i32 = 0
             if depth >= 3 && searched >= 3 && !is_capture && !is_promo && !in_check {
@@ -481,16 +510,16 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
             }
             let pvs_alpha: i32 = 0 - alpha - 1
             let pvs_beta: i32 = 0 - alpha
-            sc = -alpha_beta(mut s, mut b, t, depth - 1 - red, mut pvs_alpha, mut pvs_beta, ply + 1)
+            sc = -alpha_beta(mut s, mut b, t, depth - 1 - red + ext, mut pvs_alpha, mut pvs_beta, ply + 1)
             if sc > alpha && red > 0 {
                 let red_alpha: i32 = 0 - alpha - 1
                 let red_beta: i32 = 0 - alpha
-                sc = -alpha_beta(mut s, mut b, t, depth - 1, mut red_alpha, mut red_beta, ply + 1)
+                sc = -alpha_beta(mut s, mut b, t, depth - 1 + ext, mut red_alpha, mut red_beta, ply + 1)
             }
             if sc > alpha && sc < beta {
                 let ws_alpha: i32 = 0 - beta
                 let ws_beta: i32 = 0 - alpha
-                sc = -alpha_beta(mut s, mut b, t, depth - 1, mut ws_alpha, mut ws_beta, ply + 1)
+                sc = -alpha_beta(mut s, mut b, t, depth - 1 + ext, mut ws_alpha, mut ws_beta, ply + 1)
             }
         }
         unmake_move(mut b, t.zobrist)
@@ -540,6 +569,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
 pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) -> SearchResult {
     s.nodes = 0
     s.stopped = false
+    s.excluded = MOVE_NONE
     for i in 0..s.killers.len() {
         s.killers[i] = MOVE_NONE
     }
