@@ -24,12 +24,27 @@ pub struct NnueSample {
     pub us: u8,
     pub ob: u8,
     pub target: f32,
+    pub game: u64,
+}
+
+@overflow(wrap)
+priv fn hash_id(id: str) -> u64 {
+    let h: u64 = 0xCBF2_9CE4_8422_2325
+    for i in 0..id.len() {
+        h = (h ^ id.byte(i).to_u64()) * 0x0000_0100_0000_01B3
+    }
+    h
 }
 
 @overflow(wrap)
 pub fn parse_nnue_samples(t: Tables, text: str, k: f32, blend: f32, quiet_only: bool) -> Vec<NnueSample> {
     let out: Vec<NnueSample> = Vec.with_capacity(4096)
     let lines = text.split("\n")
+    // Legacy rows carry no game id: infer a boundary when the move number goes
+    // backwards or the result changes.
+    let legacy_game: u64 = 0
+    let prev_ply: u64 = 0
+    let prev_wdl: f32 = -1.0
     for i in 0..lines.len() {
         let line = lines[i]
         if line.len() < 10 {
@@ -43,11 +58,27 @@ pub fn parse_nnue_samples(t: Tables, text: str, k: f32, blend: f32, quiet_only: 
             _ => .None,
         }
         if parsed is .Some(b) {
-            if quiet_only && b.in_check(t, b.side) {
-                continue
-            }
             let score_stm = try { std.num.parse_f64(parts[1])?.to_i32() } catch { _ => 0 }
             let wdl_white = try { std.num.parse_f64(parts[2])?.to_f32() } catch { _ => 0.5 }
+            let game: u64 = 0
+            if parts.len() >= 4 && parts[3].len() > 0 {
+                game = hash_id(parts[3])
+            } else {
+                let game_ply = b.fullmove.to_u64() * 2 + b.side.to_u64()
+                if game_ply < prev_ply || wdl_white != prev_wdl {
+                    legacy_game += 1
+                }
+                prev_ply = game_ply
+                prev_wdl = wdl_white
+                let mix = Rng.new(legacy_game)
+                game = mix.next()
+            }
+            if quiet_only {
+                let best: u32 = if parts.len() >= 5 { with_promo_flag(b, parse_uci(parts[4]) ?? MOVE_NONE) } else { MOVE_NONE }
+                if !is_quiet_sample(b, t, score_stm, best) {
+                    continue
+                }
+            }
             let wdl_stm = if b.side == WHITE { wdl_white } else { 1.0 - wdl_white }
             let target = sigmoid(score_stm.to_f32() / k) * (1.0 - blend) + wdl_stm * blend
             let feats: [i16; 64] = [0; 64]
@@ -68,10 +99,67 @@ pub fn parse_nnue_samples(t: Tables, text: str, k: f32, blend: f32, quiet_only: 
                 }
             }
             let n = if np > 32 { 32 } else { np }
-            out.push(NnueSample { feats, np: n, us: b.side, ob: output_bucket_of(b).to_u8(), target })
+            out.push(NnueSample { feats, np: n, us: b.side, ob: output_bucket_of(b).to_u8(), target, game })
         }
     }
     out
+}
+
+/// Move roughly 10% of games, chosen at random from `seed`, to the end of
+/// `samples` and return the index where that validation slice starts.
+@overflow(wrap)
+pub fn split_by_game(mut samples: Vec<NnueSample>, seed: u64) -> u64 {
+    let n = samples.len()
+    let is_val: Vec<bool> = Vec.with_capacity(n)
+    let held: u64 = 0
+    for i in 0..n {
+        let r = Rng.new(samples[i].game ^ (seed * 0xD1B5_4A32_D192_ED03))
+        let v = (r.next() >> 32) % 10 == 0
+        if v {
+            held += 1
+        }
+        is_val.push(v)
+    }
+    // Too few games for a random draw: hold out the first game seen.
+    if n > 0 && (held == 0 || held == n) {
+        held = 0
+        let first = samples[0].game
+        for i in 0..n {
+            is_val[i] = samples[i].game == first
+            if is_val[i] {
+                held += 1
+            }
+        }
+        if held == n {
+            return n
+        }
+    }
+    let split = n - held
+    let hi = split
+    for lo in 0..split {
+        if is_val[lo] {
+            while is_val[hi] {
+                hi += 1
+            }
+            let tmp = samples[lo].clone()
+            samples[lo] = samples[hi].clone()
+            samples[hi] = tmp
+            is_val[lo] = false
+            is_val[hi] = true
+        }
+    }
+    split
+}
+
+// Limits that keep inference inside its integer ranges: 32 features plus the
+// bias must fit an i16 accumulator, and 128 products must fit an i32 sum.
+pub const NNUE_FT_LIMIT: f32 = 3.8
+pub const NNUE_OUT_LIMIT: f32 = 500.0
+pub const NNUE_OUT_BIAS_LIMIT: f32 = 1000.0
+
+@inline(always)
+fn clamp_w(x: f32, limit: f32) -> f32 {
+    if x > limit { limit } else if x < -limit { -limit } else { x }
 }
 
 @inline(always)
@@ -139,7 +227,7 @@ pub fn rand_f32(mut state: u64) -> f32 {
 }
 
 @overflow(wrap)
-pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
+pub fn train_nnue_float(samples: Vec<NnueSample>, split: u64, cfg: NnueCfg) -> NnueFloat {
     let ft_w: Vec<f32> = Vec.filled<f32>(NNUE_FT_COUNT, 0.0)
     let ft_b: Vec<f32> = Vec.filled<f32>(NNUE_NL, 0.0)
     let out_w: Vec<f32> = Vec.filled<f32>(NNUE_OUT_COUNT, 0.0)
@@ -183,8 +271,6 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
     let g_us: [f32; 64] = [0.0; 64]
     let g_them: [f32; 64] = [0.0; 64]
 
-    let n = samples.len()
-    let split = n - n / 10
     let batch = if cfg.batch < 1 { 1 } else { cfg.batch }
     let b1: f32 = 0.9
     let b2: f32 = 0.999
@@ -292,19 +378,21 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
                 m_ftb[i] = b1 * m_ftb[i] + (1.0 - b1) * g
                 v_ftb[i] = b2 * v_ftb[i] + (1.0 - b2) * g * g
                 ft_b[i] += lr * (m_ftb[i] / bc1) / ((v_ftb[i] / bc2).sqrt() + eps)
-                ft_b[i] *= 1.0 - cfg.wd
+                ft_b[i] = clamp_w(ft_b[i] * (1.0 - cfg.wd), NNUE_FT_LIMIT)
             }
             for i in 0..NNUE_OUT_COUNT {
                 let g = g_outw[i] * inv_bs
                 m_outw[i] = b1 * m_outw[i] + (1.0 - b1) * g
                 v_outw[i] = b2 * v_outw[i] + (1.0 - b2) * g * g
                 out_w[i] += lr * (m_outw[i] / bc1) / ((v_outw[i] / bc2).sqrt() + eps)
+                out_w[i] = clamp_w(out_w[i], NNUE_OUT_LIMIT)
             }
             for i in 0..NNUE_OUT_BUCKETS {
                 let g = g_outb[i] * inv_bs
                 m_outb[i] = b1 * m_outb[i] + (1.0 - b1) * g
                 v_outb[i] = b2 * v_outb[i] + (1.0 - b2) * g * g
                 out_b[i] += lr * (m_outb[i] / bc1) / ((v_outb[i] / bc2).sqrt() + eps)
+                out_b[i] = clamp_w(out_b[i], NNUE_OUT_BIAS_LIMIT)
             }
             for k2 in 0..touched_list.len() {
                 let f = touched_list[k2]
@@ -315,7 +403,7 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
                         m_ftw[row + i] = b1 * m_ftw[row + i] + (1.0 - b1) * g
                         v_ftw[row + i] = b2 * v_ftw[row + i] + (1.0 - b2) * g * g
                         ft_w[row + i] += lr * (m_ftw[row + i] / bc1) / ((v_ftw[row + i] / bc2).sqrt() + eps)
-                        ft_w[row + i] *= 1.0 - cfg.wd
+                        ft_w[row + i] = clamp_w(ft_w[row + i] * (1.0 - cfg.wd), NNUE_FT_LIMIT)
                     }
                     g_ftw[row + i] = 0.0
                 }
@@ -329,6 +417,13 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
     NnueFloat { ft_w, ft_b, out_w, out_b }
 }
 
+/// Round to nearest and saturate at `limit`.
+fn quantize(x: f32, limit: i64) -> i64 {
+    let bound = limit.to_f32()
+    let c = if x > bound { bound } else if x < -bound { -bound } else { x }
+    c.round().to_i64()
+}
+
 /// Quantise the float network into the i16 tables the engine loads.
 @overflow(wrap)
 pub fn quantize_nnue(nf: NnueFloat) -> NnueNet {
@@ -336,20 +431,16 @@ pub fn quantize_nnue(nf: NnueFloat) -> NnueNet {
     let qa = NNUE_QA.to_f32()
     let qb = NNUE_QB.to_f32()
     for i in 0..NNUE_FT_COUNT {
-        let v = (nf.ft_w[i] * qa).to_i64()
-        let c = if v > 32000 { 32000 } else if v < -32000 { -32000 } else { v }
-        net.ft_w[i] = c.to_i16()
+        net.ft_w[i] = quantize(nf.ft_w[i] * qa, 32000).to_i16()
     }
     for i in 0..NNUE_NL {
-        net.ft_b[i] = (nf.ft_b[i] * qa).to_i64().to_i16()
+        net.ft_b[i] = quantize(nf.ft_b[i] * qa, 32000).to_i16()
     }
     for i in 0..NNUE_OUT_COUNT {
-        let v = (nf.out_w[i] * qb).to_i64()
-        let c = if v > 32000 { 32000 } else if v < -32000 { -32000 } else { v }
-        net.out_w[i] = c.to_i16()
+        net.out_w[i] = quantize(nf.out_w[i] * qb, 32000).to_i16()
     }
     for i in 0..NNUE_OUT_BUCKETS {
-        net.out_b[i] = (nf.out_b[i] * qa * qb).to_i64().to_i32()
+        net.out_b[i] = quantize(nf.out_b[i] * qa * qb, 1_000_000_000).to_i32()
     }
     net.loaded = true
     net

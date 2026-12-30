@@ -2,7 +2,7 @@
 // Thin wrapper around the Blood Makruk engine for training workflows.
 //
 //   node scripts/makruk-engine.mjs selfplay <games> <movetimeMs|0> <out> [threads] [depth] [blunder] [seed] [net]
-//   node scripts/makruk-engine.mjs train-nnue <dataFile> [epochs] [lr] [out.nnue]
+//   node scripts/makruk-engine.mjs train-nnue <dataFile> [epochs] [lr] [out.nnue] [wdl] [quiet] [shuffle] [seed]
 //   node scripts/makruk-engine.mjs tune-pst <dataFile> [epochs] [lr] [out.txt]
 //   node scripts/makruk-engine.mjs embed-pst <weights.txt>
 //   node scripts/makruk-engine.mjs perft <depth>
@@ -23,7 +23,7 @@ const args = {
     }
     return out;
   },
-  'train-nnue': () => ['--train-nnue', rest[0] ?? 'data/selfplay.txt', rest[1] ?? '24', rest[2] ?? '0.001', rest[3] ?? 'data/makruk.nnue'],
+  'train-nnue': () => ['--train-nnue', rest[0] ?? 'data/selfplay.txt', rest[1] ?? '24', rest[2] ?? '0.001', rest[3] ?? 'data/makruk.nnue', ...rest.slice(4)],
   'tune-pst': () => ['--tune', rest[0] ?? 'data/selfplay.txt', rest[1] ?? '16', rest[2] ?? '0.1', rest[3] ?? 'data/pst.txt'],
   'embed-pst': () => null,
   perft: () => ['--perft', 'startpos', rest[0] ?? '5'],

@@ -55,3 +55,11 @@ pub fn Tt.store(mut tt: Tt, hash: u64, mv: u32, score: i32, depth: i32, flag: u8
     }
     tt.stores += 1
 }
+
+pub fn Tt.clear(mut tt: Tt) {
+    for i in 0..tt.table.len() {
+        tt.table[i] = TtEntry { key: 0, mv: MOVE_NONE, score: 0, depth: 0, flag: TT_EMPTY }
+    }
+    tt.stores = 0
+    tt.hits = 0
+}

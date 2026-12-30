@@ -47,7 +47,14 @@ pub struct Searcher {
     pub deadline_ns: u64,
     pub has_deadline: bool,
     pub stopped: bool,
-    pub excluded: u32,
+    pub max_nodes: u64,
+    pub excluded_move: Vec<u32>,
+    pub nnue_check: bool,
+    pub nnue_fresh: NnueStack,
+    pub nnue_mismatches: u64,
+    pub nnue_checked: u64,
+    pub nnue_evasions: u64,
+    pub nnue_nulls: u64,
 }
 
 pub fn Searcher.new(size_mb: u64) -> Searcher {
@@ -72,7 +79,14 @@ pub fn Searcher.new(size_mb: u64) -> Searcher {
         deadline_ns: 0,
         has_deadline: false,
         stopped: false,
-        excluded: MOVE_NONE,
+        max_nodes: 0,
+        excluded_move: Vec.filled<u32>(MAX_PLY, MOVE_NONE),
+        nnue_check: false,
+        nnue_fresh: NnueStack.new(),
+        nnue_mismatches: 0,
+        nnue_checked: 0,
+        nnue_evasions: 0,
+        nnue_nulls: 0,
     }
 }
 
@@ -146,6 +160,26 @@ pub fn eval_node(mut s: Searcher, b: Board, t: Tables, ply: u64) -> i32 {
     }
 }
 
+/// Self-test hook: compare the incremental accumulator at `ply` with a full refresh.
+@inline(never)
+@overflow(wrap)
+fn check_nnue_node(mut s: Searcher, b: Board, ply: u64) {
+    NnueStack.ensure(mut s.nnue_fresh, s.net, b, 0)
+    let slot = slot_of(ply)
+    let bad = eval_nnue(s.net, s.nnue, b, ply) != eval_nnue(s.net, s.nnue_fresh, b, 0)
+    for persp in 0..2 {
+        for i in 0..NNUE_NL {
+            if s.nnue.acc[slot * 2 + persp].v[i] != s.nnue_fresh.acc[persp].v[i] {
+                bad = true
+            }
+        }
+    }
+    s.nnue_checked += 1
+    if bad {
+        s.nnue_mismatches += 1
+    }
+}
+
 @inline(always)
 fn check_stop(mut s: Searcher) {
     if s.has_deadline && std.perf.now_ns() > s.deadline_ns {
@@ -173,6 +207,9 @@ priv fn pick_next(list: MoveList, used: MoveList, start: u64) -> u64 {
 @overflow(wrap)
 pub fn quiesce(mut s: Searcher, mut b: Board, t: Tables, mut alpha: i32, beta: i32, ply: u64) -> i32 {
     s.nodes += 1
+    if s.max_nodes > 0 && s.nodes >= s.max_nodes {
+        s.stopped = true
+    }
     if (s.nodes & 2047) == 0 {
         check_stop(mut s)
     }
@@ -184,8 +221,12 @@ pub fn quiesce(mut s: Searcher, mut b: Board, t: Tables, mut alpha: i32, beta: i
     }
     let us = b.side
     let in_check = b.in_check(t, us)
-    if s.use_nnue && !in_check {
+    // Children build on this slot, so it must be current even in check.
+    if s.use_nnue {
         NnueStack.ensure(mut s.nnue, s.net, b, ply)
+        if s.nnue_check {
+            check_nnue_node(mut s, b, ply)
+        }
     }
     let stand: i32 = if in_check { -SCORE_INF } else if s.use_nnue { eval_nnue(s.net, s.nnue, b, ply) } else { evaluate(b, t) }
     if !in_check {
@@ -263,6 +304,9 @@ pub fn quiesce(mut s: Searcher, mut b: Board, t: Tables, mut alpha: i32, beta: i
         legal += 1
         let q_alpha: i32 = 0 - beta
         let q_beta: i32 = 0 - alpha
+        if s.nnue_check && in_check {
+            s.nnue_evasions += 1
+        }
         let sc = -quiesce(mut s, mut b, t, mut q_alpha, q_beta, ply + 1)
         unmake_move(mut b, t.zobrist)
         if s.stopped {
@@ -285,6 +329,9 @@ pub fn quiesce(mut s: Searcher, mut b: Board, t: Tables, mut alpha: i32, beta: i
 pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut alpha: i32, mut beta: i32, ply: u64) -> i32 {
     let depth = depth_in
     s.nodes += 1
+    if s.max_nodes > 0 && s.nodes >= s.max_nodes {
+        s.stopped = true
+    }
     if (s.nodes & 2047) == 0 {
         check_stop(mut s)
     }
@@ -322,13 +369,15 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
         depth += 1
     }
 
+    let excluded = if ply < MAX_PLY { s.excluded_move[ply] } else { MOVE_NONE }
+    let verifying = excluded != MOVE_NONE
     let tt_mv: u32 = MOVE_NONE
     let te = s.tt.probe(b.hash)
     if te is .Some(entry) {
         if entry.mv != MOVE_NONE {
             tt_mv = entry.mv
         }
-        if ply > 0 && entry.depth.to_i32() >= depth && entry.flag != TT_EMPTY {
+        if ply > 0 && !verifying && entry.depth.to_i32() >= depth && entry.flag != TT_EMPTY {
             let sc = score_from_tt(entry.score.to_i32(), ply)
             if entry.flag == TT_EXACT {
                 return sc
@@ -345,16 +394,16 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
     // Singular extension: when the transposition move is clearly better than
     // every alternative, extend its search by one ply.
     let extension: i32 = 0
-    if ply > 0 && depth >= 6 && tt_mv != MOVE_NONE && s.excluded == MOVE_NONE {
+    if ply > 0 && ply < MAX_PLY && depth >= 6 && tt_mv != MOVE_NONE && !verifying {
         if te is .Some(entry) {
             let ttsc = score_from_tt(entry.score.to_i32(), ply)
             if entry.depth.to_i32() >= depth - 3 && entry.flag != TT_UPPER
                 && ttsc > -SCORE_MATE_BOUND + 100 && ttsc < SCORE_MATE_BOUND - 100 {
                 let se_beta = ttsc - depth
                 let se_alpha = se_beta - 1
-                s.excluded = tt_mv
+                s.excluded_move[ply] = tt_mv
                 let se_sc = alpha_beta(mut s, mut b, t, depth / 2, mut se_alpha, mut se_beta, ply)
-                s.excluded = MOVE_NONE
+                s.excluded_move[ply] = MOVE_NONE
                 if s.stopped {
                     return 0
                 }
@@ -367,6 +416,9 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
 
     if s.use_nnue {
         NnueStack.ensure(mut s.nnue, s.net, b, ply)
+        if s.nnue_check {
+            check_nnue_node(mut s, b, ply)
+        }
     }
     let static_eval = if s.use_nnue { eval_nnue(s.net, s.nnue, b, ply) } else { evaluate(b, t) }
     let pv_node = (beta - alpha) > 1
@@ -380,7 +432,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
     }
 
     // Reverse futility pruning.
-    if !pv_node && !in_check && depth <= 7 && beta < SCORE_MATE_BOUND && beta > -SCORE_MATE_BOUND {
+    if !verifying && !pv_node && !in_check && depth <= 7 && beta < SCORE_MATE_BOUND && beta > -SCORE_MATE_BOUND {
         let margin = if improving { 70 * depth } else { 95 * depth }
         if static_eval - margin >= beta {
             return static_eval
@@ -388,7 +440,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
     }
 
     // Null move pruning.
-    if !pv_node && !in_check && depth >= 3 && ply > 0 && ply < 90 && static_eval >= beta && beta < SCORE_MATE_BOUND {
+    if !verifying && !pv_node && !in_check && depth >= 3 && ply > 0 && ply < 90 && static_eval >= beta && beta < SCORE_MATE_BOUND {
         let non_pawn = b.occ[us.to_u64()]
             & ~b.pieces[us.to_u64() * 6 + PT_KING.to_u64()]
             & ~b.pieces[us.to_u64() * 6 + PT_PAWN.to_u64()]
@@ -399,6 +451,9 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
             b.hash ^= t.zobrist.side
             if s.use_nnue {
                 NnueStack.copy_to_next(mut s.nnue, ply, b.hash)
+                if s.nnue_check {
+                    s.nnue_nulls += 1
+                }
             }
             let r = if improving { 3 + depth / 4 } else { 4 + depth / 3 }
             let nm_alpha: i32 = 0 - beta
@@ -462,7 +517,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
         let i = pick_next(list, used, 0)
         used.moves[i] = 1
         let mv = list.moves[i]
-        if mv == s.excluded && s.excluded != MOVE_NONE {
+        if verifying && mv == excluded {
             continue
         }
         let victim = b.mailbox[move_to(mv)]
@@ -548,7 +603,9 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
                         let hv = s.history[idx] + bonus
                         s.history[idx] = if hv > 16_000 { 16_000 } else { hv }
                     }
-                    s.tt.store(b.hash, mv, score_to_tt(sc, ply), depth, TT_LOWER)
+                    if !verifying {
+                        s.tt.store(b.hash, mv, score_to_tt(sc, ply), depth, TT_LOWER)
+                    }
                     return sc
                 }
             }
@@ -556,21 +613,29 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
     }
 
     if searched == 0 {
+        if verifying {
+            return alpha
+        }
         if in_check {
             return -SCORE_MATE + ply.to_i32()
         }
         return 0
     }
     let flag = if best_score >= beta { TT_LOWER } else if best_score <= alpha { TT_UPPER } else { TT_EXACT }
-    s.tt.store(b.hash, best_move, score_to_tt(best_score, ply), depth, flag)
+    if !verifying {
+        s.tt.store(b.hash, best_move, score_to_tt(best_score, ply), depth, flag)
+    }
     best_score
 }
 
 @overflow(wrap)
-pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) -> SearchResult {
+fn begin_search(mut s: Searcher, b: Board, limits: SearchLimits) -> u64 {
     s.nodes = 0
     s.stopped = false
-    s.excluded = MOVE_NONE
+    s.max_nodes = limits.max_nodes
+    for i in 0..s.excluded_move.len() {
+        s.excluded_move[i] = MOVE_NONE
+    }
     for i in 0..s.killers.len() {
         s.killers[i] = MOVE_NONE
     }
@@ -598,6 +663,13 @@ pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) ->
         s.deadline_ns = start + (budget - 2) * 1_000_000
         s.has_deadline = true
     }
+
+    start
+}
+
+@overflow(wrap)
+pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) -> SearchResult {
+    let start = begin_search(mut s, b, limits)
 
     let root_list = MoveList.new()
     gen_pseudo(b, t, mut root_list)
@@ -716,6 +788,11 @@ pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) ->
             }
             settled = true
         }
+        if s.stopped && completed == 0 && iter_score > -SCORE_INF {
+            // Keep the partial first iteration when the budget is tiny.
+            best_move = iter_best
+            best_score = iter_score
+        }
         if s.stopped || !settled {
             break
         }
@@ -738,6 +815,44 @@ pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) ->
     }
 }
 
+pub struct NnueSearchCheck {
+    pub mismatches: u64
+    pub checked: u64
+    pub evasions: u64
+    pub nulls: u64
+}
+
+/// Run real searches from seeded random positions and check every accumulator
+/// the search materialises against a full refresh.
+@overflow(wrap)
+pub fn nnue_search_selftest(t: Tables, move net: NnueNet, seed: u64, games: u64) -> NnueSearchCheck {
+    let s = Searcher.new(8)
+    Searcher.set_net(mut s, move net)
+    s.nnue_check = true
+    let rng = Rng.new(seed)
+    let limits = LIMITS_DEFAULT
+    limits.max_depth = 6
+    let g: u64 = 0
+    while g < games || (g < games + 40 && (s.nnue_evasions == 0 || s.nnue_nulls == 0)) {
+        let b = Board.startpos(t.zobrist)
+        let plies = 10 + (rng.next() >> 32) % 50
+        for _ in 0..plies {
+            let legal = MoveList.new()
+            gen_legal(mut b, t, mut legal)
+            if legal.count == 0 {
+                break
+            }
+            let mv = legal.moves[(rng.next() >> 32) % legal.count]
+            if !make_move(mut b, t.zobrist, mv) {
+                break
+            }
+        }
+        let _ = search(mut s, mut b, t, limits)
+        g += 1
+    }
+    NnueSearchCheck { mismatches: s.nnue_mismatches, checked: s.nnue_checked, evasions: s.nnue_evasions, nulls: s.nnue_nulls }
+}
+
 pub struct RootScore {
     pub mv: u32,
     pub score: i32,
@@ -748,6 +863,7 @@ pub struct RootScore {
 pub fn root_scores(mut s: Searcher, mut b: Board, t: Tables, depth: i32) -> Vec<RootScore> {
     s.has_deadline = false
     s.stopped = false
+    s.max_nodes = 0
     s.nodes = 0
     if s.use_nnue {
         NnueStack.ensure(mut s.nnue, s.net, b, 0)
@@ -770,6 +886,101 @@ pub fn root_scores(mut s: Searcher, mut b: Board, t: Tables, depth: i32) -> Vec<
         let sc = -alpha_beta(mut s, mut b, t, depth - 1, mut a, mut beta, 1)
         unmake_move(mut b, t.zobrist)
         out.push(RootScore { mv, score: sc })
+    }
+    out
+}
+
+/// Search the `count` best root moves. Each line excludes the moves already
+/// chosen at that depth; the result holds the last fully completed depth.
+@overflow(wrap)
+pub fn search_multipv(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits, count: u64) -> Vec<SearchResult> {
+    let start = begin_search(mut s, b, limits)
+    let legal = MoveList.new()
+    gen_legal(mut b, t, mut legal)
+    let n = legal.count
+    let lines = if count < n { count } else { n }
+    let out: Vec<SearchResult> = Vec.with_capacity(lines)
+    if n == 0 {
+        return out
+    }
+    if s.use_nnue {
+        NnueStack.ensure(mut s.nnue, s.net, b, 0)
+    }
+    let order: Vec<u32> = Vec.with_capacity(n)
+    for i in 0..n {
+        order.push(legal.moves[i])
+    }
+    let scores: Vec<i32> = Vec.filled<i32>(lines, 0)
+    let done_moves: Vec<u32> = Vec.filled<u32>(lines, MOVE_NONE)
+    let done_scores: Vec<i32> = Vec.filled<i32>(lines, 0)
+    for k in 0..lines {
+        done_moves[k] = order[k]
+    }
+    let completed: u32 = 0
+    let d: i32 = 1
+    while d <= limits.max_depth.to_i32() && !s.stopped {
+        for k in 0..lines {
+            let lo: i32 = -SCORE_INF
+            let pick = k
+            for j in k..n {
+                if !make_move(mut b, t.zobrist, order[j]) {
+                    continue
+                }
+                let sc: i32 = 0
+                if j == k {
+                    let a: i32 = -SCORE_INF
+                    let z: i32 = SCORE_INF
+                    sc = -alpha_beta(mut s, mut b, t, d - 1, mut a, mut z, 1)
+                } else {
+                    let za: i32 = 0 - lo - 1
+                    let zb: i32 = 0 - lo
+                    sc = -alpha_beta(mut s, mut b, t, d - 1, mut za, mut zb, 1)
+                    if sc > lo && !s.stopped {
+                        let a: i32 = -SCORE_INF
+                        let z: i32 = 0 - lo
+                        sc = -alpha_beta(mut s, mut b, t, d - 1, mut a, mut z, 1)
+                    }
+                }
+                unmake_move(mut b, t.zobrist)
+                if s.stopped {
+                    break
+                }
+                if j == k || sc > lo {
+                    lo = sc
+                    pick = j
+                }
+            }
+            if s.stopped {
+                break
+            }
+            let chosen = order[pick]
+            let m = pick
+            while m > k {
+                order[m] = order[m - 1]
+                m -= 1
+            }
+            order[k] = chosen
+            scores[k] = lo
+        }
+        if s.stopped {
+            break
+        }
+        for k in 0..lines {
+            let at = k
+            while at > 0 && done_scores[at - 1] < scores[k] {
+                done_scores[at] = done_scores[at - 1]
+                done_moves[at] = done_moves[at - 1]
+                at -= 1
+            }
+            done_scores[at] = scores[k]
+            done_moves[at] = order[k]
+        }
+        completed = d.to_u32()
+        d += 1
+    }
+    let elapsed = (std.perf.now_ns() - start) / 1_000_000
+    for k in 0..lines {
+        out.push(SearchResult { best_move: done_moves[k], score: done_scores[k], depth: completed, nodes: s.nodes, elapsed_ms: elapsed })
     }
     out
 }

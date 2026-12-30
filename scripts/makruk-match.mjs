@@ -3,22 +3,27 @@
 //
 // Usage:
 //   node scripts/makruk-match.mjs --a "blood/makruk-engine/makruk" --b "node scripts/uci-stub.mjs" \
-//        --games 20 --movetime 200 --opening startpos
+//        --games 20 --movetime 200 --book fixed --concurrency 4
 //
 // A small Makruk referee decides legality, checkmate, stalemate, threefold
-// repetition and the 64-move counting draw, so results do not depend on the
-// engine under test noticing game end by itself.
+// repetition, bare kings and the Makruk counting draws, so results do not
+// depend on the engine under test noticing game end by itself. A 400-ply cap
+// remains as a backstop for games the counting rules do not cover.
 
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const PIECE_CHARS = 'pmsnrk';
 const START_FEN = 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1';
 
-const NUMERIC_ARGS = new Set(['games', 'movetime', 'elo0', 'elo1', 'alpha', 'beta']);
+// One fixed book keeps results from different matches comparable.
+const BOOKS = { fixed: fileURLToPath(new URL('./makruk-book.epd', import.meta.url)) };
+
+const NUMERIC_ARGS = new Set(['games', 'movetime', 'timeout', 'concurrency', 'elo0', 'elo1', 'alpha', 'beta']);
 
 function parseArgs(argv) {
-  const args = { games: 10, movetime: 200, opening: START_FEN, elo0: 0, elo1: 5, alpha: 0.05, beta: 0.05 };
+  const args = { games: 10, movetime: 200, concurrency: 1, elo0: 0, elo1: 5, alpha: 0.05, beta: 0.05 };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i].replace(/^--/, '');
     if (key === 'sprt') {
@@ -37,12 +42,18 @@ function expectedScore(elo) {
   return 1 / (1 + 10 ** (-elo / 400));
 }
 
-// Trinomial log-likelihood ratio of one game result (1, 0.5 or 0).
-function sprtLn(x, elo0, elo1) {
-  const p0 = expectedScore(elo0);
-  const p1 = expectedScore(elo1);
-  const L = (p) => (x === 1 ? Math.log(p) : x === 0 ? Math.log(1 - p) : Math.log(2 * Math.sqrt(p * (1 - p))));
-  return L(p1) - L(p0);
+// Trinomial GSPRT log-likelihood ratio (normal approximation, as in fastchess)
+// over the accumulated win/draw/loss counts.
+function sprtLlr(wins, draws, losses, elo0, elo1) {
+  // Half a pseudo-game per outcome keeps the variance positive early on.
+  const counts = [losses, draws, wins].map((c) => c + 0.5);
+  const n = counts.reduce((sum, c) => sum + c, 0);
+  const probs = counts.map((c) => c / n);
+  const mean = probs[1] / 2 + probs[2];
+  const variance = probs.reduce((sum, p, i) => sum + p * (i / 2 - mean) ** 2, 0);
+  const s0 = expectedScore(elo0);
+  const s1 = expectedScore(elo1);
+  return (n * (s1 - s0) * (2 * mean - s0 - s1)) / (2 * variance);
 }
 
 // ---------------------------------------------------------------- referee
@@ -164,16 +175,85 @@ function outcome(pos) {
   return null;
 }
 
+// Counting rules follow shared/makrukRules.ts and shared/engine.ts. Board
+// honour is optional on the site; here the weaker side starts it at once.
+const MATERIAL = { r: 500, n: 300, s: 250, m: 200, k: 0 };
+
+function pieceHonorLimit(types) {
+  const n = (t) => types.filter((x) => x === t).length;
+  if (n('r') >= 2) return 8;
+  if (n('r') === 1) return 16;
+  if (n('s') >= 2) return 22;
+  if (n('n') >= 2) return 32;
+  if (n('s') === 1) return 44;
+  return 64;
+}
+
+function freshCount(pos) {
+  const pieces = pos.board.filter(Boolean);
+  if (pieces.some((p) => p.type === 'p')) return null;
+  const side = (c) => pieces.filter((p) => p.color === c && p.type !== 'k').map((p) => p.type);
+  const w = side('w');
+  const b = side('b');
+  if (!w.length && !b.length) return null;
+  if (!w.length || !b.length) {
+    const strong = w.length ? 'w' : 'b';
+    return { type: 'pieces', strong, weak: strong === 'w' ? 'b' : 'w', count: pieces.length, total: pieces.length, limit: pieceHonorLimit(w.length ? w : b), finalAttack: false };
+  }
+  const score = (t) => t.reduce((sum, x) => sum + MATERIAL[x], 0);
+  const diff = score(w) - score(b);
+  if (diff === 0) return null;
+  return { type: 'board', strong: diff > 0 ? 'w' : 'b', weak: diff > 0 ? 'b' : 'w', count: 0, limit: 64, finalAttack: false };
+}
+
+// Advance the count after `mover` has moved to `pos`. Returns the new state
+// and whether the game is drawn.
+function stepCount(prev, pos, mover) {
+  let c = freshCount(pos);
+  if (!c) return { c, drawn: false };
+  const fresh = c;
+  if (prev && prev.type === c.type && prev.strong === c.strong) {
+    c = { ...c, count: prev.count, limit: c.type === 'pieces' ? prev.limit : c.limit, finalAttack: prev.finalAttack };
+  }
+  if (c.type === 'pieces' && fresh.total + 1 > fresh.limit) return { c, drawn: true };
+  if (mover === c.weak) {
+    c.count += 1;
+    if (c.count > c.limit) return { c, drawn: true };
+    if (c.type === 'pieces' && c.count === c.limit) c.finalAttack = true;
+  } else if (c.type === 'pieces' && c.finalAttack) {
+    return { c, drawn: true };
+  }
+  return { c, drawn: false };
+}
+
 // ---------------------------------------------------------------- engine io
 
+class EngineError extends Error {
+  constructor(engine, reason) {
+    super(`${engine.name}: ${reason}`);
+    this.engine = engine;
+    this.reason = reason;
+  }
+}
+
 class Engine {
-  constructor(command, name) {
-    const [bin, ...rest] = command.split(' ');
+  constructor(command, name, variant) {
+    this.command = command;
     this.name = name;
-    this.proc = spawn(bin, rest, { stdio: ['pipe', 'pipe', 'pipe'] });
+    this.variant = variant;
+    this.spawn();
+  }
+
+  spawn() {
+    const [bin, ...rest] = this.command.split(' ');
+    const proc = spawn(bin, rest, { stdio: ['pipe', 'pipe', 'pipe'] });
+    this.proc = proc;
     this.lines = [];
     this.buffer = '';
-    this.proc.stdout.on('data', (chunk) => {
+    this.dead = false;
+    this.wake = null;
+    proc.stdout.on('data', (chunk) => {
+      if (this.proc !== proc) return;
       this.buffer += chunk.toString();
       let idx = this.buffer.indexOf('\n');
       while (idx >= 0) {
@@ -183,25 +263,50 @@ class Engine {
         this.buffer = this.buffer.slice(idx + 1);
         idx = this.buffer.indexOf('\n');
       }
+      this.wake?.();
     });
-    this.proc.stderr.on('data', () => {});
+    proc.stderr.on('data', () => {});
+    const die = () => {
+      if (this.proc !== proc) return;
+      this.dead = true;
+      this.wake?.();
+    };
+    proc.on('error', die);
+    proc.stdin.on('error', die);
+    proc.on('close', die);
   }
 
   send(line) {
-    this.proc.stdin.write(`${line}\n`);
+    if (!this.dead) this.proc.stdin.write(`${line}\n`);
   }
 
   async waitFor(predicate, timeoutMs = 30000) {
     const deadline = Date.now() + timeoutMs;
     for (;;) {
       const idx = this.lines.findIndex(predicate);
-      if (idx >= 0) return this.lines.splice(idx, 1)[0];
-      if (Date.now() > deadline) throw new Error(`${this.name}: timeout waiting for engine`);
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      if (idx >= 0) return this.lines.splice(0, idx + 1)[idx];
+      if (this.dead) throw new EngineError(this, 'crash');
+      const left = deadline - Date.now();
+      if (left <= 0) throw new EngineError(this, 'timeout');
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, left);
+        this.wake = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+      });
+      this.wake = null;
     }
   }
 
-  async init(variant) {
+  async restart() {
+    this.close();
+    this.spawn();
+    await this.init();
+  }
+
+  async init() {
+    const { variant } = this;
     this.send('uci');
     await this.waitFor((line) => line.startsWith('uciok'));
     if (variant) this.send(`setoption name UCI_Variant value ${variant}`);
@@ -209,10 +314,16 @@ class Engine {
     await this.waitFor((line) => line === 'readyok');
   }
 
-  async go(fen, moves, limits) {
+  async newGame() {
+    this.send('ucinewgame');
+    this.send('isready');
+    await this.waitFor((line) => line === 'readyok');
+  }
+
+  async go(fen, moves, limits, timeoutMs) {
     this.send(`position fen ${fen}${moves.length ? ` moves ${moves.join(' ')}` : ''}`);
     this.send(limits);
-    const line = await this.waitFor((l) => l.startsWith('bestmove'));
+    const line = await this.waitFor((l) => l.startsWith('bestmove'), timeoutMs);
     return line.split(' ')[1];
   }
 
@@ -226,19 +337,36 @@ class Engine {
 
 // ---------------------------------------------------------------- match
 
-async function playGame(a, b, { fen, movetime, aIsWhite }) {
+// Any forfeit is a loss for the offending engine.
+function forfeit(offender, aIsWhite, reason, plies, moves) {
+  const offenderIsWhite = (offender.name === 'A') === aIsWhite;
+  return { winner: offenderIsWhite ? 'b' : 'w', reason, plies, moves, forfeit: offender };
+}
+
+async function playGame(a, b, { fen, movetime, timeout, aIsWhite }) {
   const white = aIsWhite ? a : b;
   const black = aIsWhite ? b : a;
+  try {
+    await a.newGame();
+    await b.newGame();
+  } catch (err) {
+    if (err instanceof EngineError) return forfeit(err.engine, aIsWhite, err.reason, 0, []);
+    throw err;
+  }
   let pos = parseFen(fen);
   const moves = [];
   const history = new Map();
   let plies = 0;
+  let count = freshCount(pos);
+  let countDrawn = false;
   for (;;) {
     const status = outcome(pos);
     if (status) {
       if (status.winner) return { winner: status.winner, reason: 'mate', plies, moves };
       return { draw: true, reason: status.reason, plies, moves };
     }
+    if (pos.board.filter(Boolean).length === 2) return { draw: true, reason: 'bare-kings', plies, moves };
+    if (countDrawn) return { draw: true, reason: `${count.type}-count`, plies, moves };
     if (plies >= 400) return { draw: true, reason: 'move-limit', plies, moves };
     const key = JSON.stringify(pos.board.map((p) => (p ? p.color + p.type : '.'))) + pos.side;
     history.set(key, (history.get(key) ?? 0) + 1);
@@ -246,19 +374,27 @@ async function playGame(a, b, { fen, movetime, aIsWhite }) {
 
     const engine = pos.side === 'w' ? white : black;
     const legal = legalMoves(pos);
-    const uci = await engine.go(fen, moves, `go movetime ${movetime}`);
+    let uci;
+    try {
+      uci = await engine.go(fen, moves, `go movetime ${movetime}`, timeout ?? movetime + 10000);
+    } catch (err) {
+      if (err instanceof EngineError) return forfeit(engine, aIsWhite, err.reason, plies, moves);
+      throw err;
+    }
     if (process.env.MAKRUK_MATCH_DEBUG) {
       console.error(`ply ${plies} ${engine.name} plays ${uci}; legal: ${legal.map(moveToUci).join(' ')}`);
       console.error(`   fen ${fen} moves ${moves.join(' ')}`);
     }
-    if (!uci || uci === '0000') {
-      return { draw: true, reason: 'no-move', plies, moves, forfeit: engine.name };
+    if (!uci || uci === '0000' || uci === '(none)') {
+      return forfeit(engine, aIsWhite, 'no-move', plies, moves);
     }
     const match = legal.find((m) => moveToUci(m) === uci.slice(0, 4));
     if (!match) {
-      return { draw: true, reason: `illegal ${uci}`, plies, moves, forfeit: engine.name };
+      return forfeit(engine, aIsWhite, `illegal ${uci}`, plies, moves);
     }
+    const mover = pos.side;
     pos = applyMove(pos, match[0], match[1]);
+    ({ c: count, drawn: countDrawn } = stepCount(count, pos, mover));
     moves.push(uci);
     plies += 1;
   }
@@ -267,55 +403,88 @@ async function playGame(a, b, { fen, movetime, aIsWhite }) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.a || !args.b) {
-    console.error('usage: node scripts/makruk-match.mjs --a <cmd> --b <cmd> [--games N] [--movetime MS] [--opening FEN]');
+    console.error('usage: node scripts/makruk-match.mjs --a <cmd> --b <cmd> [--games N] [--movetime MS] [--book fixed|startpos|FILE] [--opening FEN] [--concurrency N] [--timeout MS] [--sprt --elo0 X --elo1 Y]');
     process.exit(1);
   }
-  const openings = args.openings
-    ? readFileSync(args.openings, 'utf8').split('\n').filter(Boolean)
-    : [args.opening ?? START_FEN];
+  const bookName = args.book ?? (args.openings ?? (args.opening ? 'single' : 'fixed'));
+  let openings;
+  if (bookName === 'single') {
+    openings = [!args.opening || args.opening === 'startpos' ? START_FEN : args.opening];
+  } else if (bookName === 'startpos') {
+    openings = [START_FEN];
+  } else {
+    openings = readFileSync(BOOKS[bookName] ?? bookName, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+  }
+  if (openings.length === 0) {
+    console.error(`opening book ${bookName} is empty`);
+    process.exit(1);
+  }
+  if (args.variant === undefined && /stockfish|fsf/i.test(`${args.a} ${args.b}`)) args.variant = 'makruk';
+  console.log(`book: ${bookName} (${openings.length} positions)`);
 
-  const a = new Engine(args.a, 'A');
-  const b = new Engine(args.b, 'B');
-  await a.init(args.variant);
-  await b.init(args.variant);
+  // Games are scheduled in colour-reversed pairs per opening.
+  const total = args.games + (args.games % 2);
+  if (total !== args.games) console.log(`rounding --games up to ${total} to complete the last pair`);
+  const workers = Math.max(1, Math.min(args.concurrency, total / 2));
 
   const stats = { aWins: 0, bWins: 0, draws: 0, details: [] };
   const llrBoundLo = Math.log(args.beta / (1 - args.alpha));
   const llrBoundHi = Math.log((1 - args.beta) / args.alpha);
   let llr = 0;
   let decision = null;
-  for (let g = 0; g < args.games && !decision; g += 1) {
-    // Each opening is played twice, once with each colour, to keep the
-    // comparison paired regardless of the number of games.
-    const fen = openings[Math.floor(g / 2) % openings.length];
-    const aIsWhite = g % 2 === 0;
-    const result = await playGame(a, b, { fen, movetime: args.movetime, aIsWhite });
+  let nextGame = 0;
+
+  const record = (g, aIsWhite, result) => {
     let verdict;
     if (result.winner) {
       const aWon = (result.winner === 'w') === aIsWhite;
-      verdict = aWon ? 'A' : 'B';
+      verdict = (aWon ? 'A' : 'B') + (result.forfeit ? '(foul)' : '');
       if (aWon) stats.aWins += 1;
       else stats.bWins += 1;
     } else {
       stats.draws += 1;
-      verdict = result.forfeit ? (result.forfeit === 'A' ? 'B(foul)' : 'A(foul)') : 'draw';
+      verdict = 'draw';
     }
     stats.details.push({ game: g + 1, verdict, reason: result.reason, plies: result.plies });
-    if (args.sprt) {
-      const x = verdict === 'A' ? 1 : verdict === 'B' ? 0 : 0.5;
-      llr += sprtLn(x, args.elo0, args.elo1);
-      if (llr >= llrBoundHi) decision = 'accept H1';
-      else if (llr <= llrBoundLo) decision = 'accept H0';
-    }
-    const played = g + 1;
+    if (args.sprt) llr = sprtLlr(stats.aWins, stats.draws, stats.bWins, args.elo0, args.elo1);
+    const played = stats.details.length;
     const scoreNow = (stats.aWins + stats.draws / 2) / played;
     const eloNow = scoreNow > 0 && scoreNow < 1 ? -400 * Math.log10(1 / scoreNow - 1) : NaN;
-    console.log(`game ${played}: ${verdict} (${result.reason}, ${result.plies} plies)${args.sprt ? ` llr ${llr.toFixed(2)} elo ${Number.isFinite(eloNow) ? eloNow.toFixed(0) : 'n/a'}` : ''}`);
-  }
-  if (decision) console.log(`SPRT: ${decision} (bounds ${llrBoundLo.toFixed(2)}..${llrBoundHi.toFixed(2)}, llr ${llr.toFixed(2)})`);
+    console.log(`game ${g + 1}: ${verdict} (${result.reason}, ${result.plies} plies)${args.sprt ? ` llr ${llr.toFixed(2)} elo ${Number.isFinite(eloNow) ? eloNow.toFixed(0) : 'n/a'}` : ''}`);
+  };
 
-  a.close();
-  b.close();
+  const worker = async () => {
+    const a = new Engine(args.a, 'A', args.variant);
+    const b = new Engine(args.b, 'B', args.variant);
+    try {
+      await Promise.all([a.init(), b.init()]);
+      while (nextGame < total && !decision) {
+        const first = nextGame;
+        nextGame += 2;
+        const fen = openings[(first / 2) % openings.length];
+        for (const g of [first, first + 1]) {
+          const aIsWhite = g % 2 === 0;
+          const result = await playGame(a, b, { fen, movetime: args.movetime, timeout: args.timeout, aIsWhite });
+          record(g, aIsWhite, result);
+          if (result.forfeit && (result.reason === 'crash' || result.reason === 'timeout')) {
+            await result.forfeit.restart();
+          }
+        }
+        if (args.sprt && !decision) {
+          if (llr >= llrBoundHi) decision = 'accept H1';
+          else if (llr <= llrBoundLo) decision = 'accept H0';
+        }
+      }
+    } catch (err) {
+      nextGame = total;
+      throw err;
+    } finally {
+      a.close();
+      b.close();
+    }
+  };
+  await Promise.all(Array.from({ length: workers }, worker));
+  if (decision) console.log(`SPRT: ${decision} (bounds ${llrBoundLo.toFixed(2)}..${llrBoundHi.toFixed(2)}, llr ${llr.toFixed(2)})`);
 
   const n = stats.aWins + stats.bWins + stats.draws;
   const scoreA = (stats.aWins + stats.draws / 2) / n;
