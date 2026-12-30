@@ -18,3 +18,4 @@
 - #11 [strength] **discard**: disallow consecutive null moves. SPRT inconclusive after 1000 games (llr -0.46). (elo=3.5 llr=-0.46 games=1000 wins=144 draws=722 losses=134 sprt_h1=0 sprt_h0=0 forfeits=0 over_budget=0)
 - (before #12) no-double-null showed +3.5 elo but died at the 1000-game cap; profile now 3000 games
 - #12 [strength] **discard**: extra LMR reduction in non-PV (cut) nodes. SPRT accepted H0 (llr -3.04). (elo=-3.8 llr=-3.04 games=1656 wins=223 draws=1192 losses=241 sprt_h1=0 sprt_h0=1 forfeits=0 over_budget=0)
+- #13 [speed] **discard**: drop redundant length guards in inlined NNUE vector helpers. -0.66% nps is below +2%. (nps=9049845 bench_nodes=4190976 base_nps=9109918 base_bench_nodes=4190976 nps_gain_pct=-0.66 bench_same=1)
