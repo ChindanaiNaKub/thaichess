@@ -7,3 +7,4 @@
 - #3 [speed] **discard**: skip repetition scan when halfmove < 4. -0.68% nps is below +2%. (nps=8238388 bench_nodes=4190976 base_nps=8295100 base_bench_nodes=4190976 nps_gain_pct=-0.68 bench_same=1)
 - #4 [speed] **keep**: inline NNUE accumulator vector helpers. +8.00% nps, identical bench. (nps=8868641 bench_nodes=4190976 base_nps=8211846 base_bench_nodes=4190976 nps_gain_pct=8 bench_same=1)
 - #5 [speed] **discard**: reuse per-ply move lists instead of zeroing one per node. -1.30% nps is below +2%. (nps=8744185 bench_nodes=4190976 base_nps=8859319 base_bench_nodes=4190976 nps_gain_pct=-1.3 bench_same=1)
+- #6 [speed] **discard**: load accumulator views directly in eval_nnue. -1.16% nps is below +2%. (nps=8825411 bench_nodes=4190976 base_nps=8928871 base_bench_nodes=4190976 nps_gain_pct=-1.16 bench_same=1)
