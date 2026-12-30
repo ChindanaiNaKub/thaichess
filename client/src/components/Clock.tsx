@@ -6,6 +6,7 @@ import BotAvatar from './BotAvatar';
 import PlayerAvatar from './PlayerAvatar';
 import InlineCapturedSummary from './InlineCapturedSummary';
 import { CLOCK_CRITICAL_MS } from './gamePageHelpers';
+import { maybePlayLowTimeSound } from '../lib/sounds';
 
 const EMPTY_CAPTURED_PIECES: Array<{ type: PieceType; count: number; capturedColor: PieceColor }> = [];
 
@@ -99,6 +100,11 @@ export default function Clock({
   const displayTime = isActive
     ? Math.max(0, sync.time - (Date.now() - sync.syncedAt))
     : time;
+
+  useEffect(() => {
+    if (!showTimer) return;
+    maybePlayLowTimeSound(displayTime, color);
+  }, [displayTime, showTimer, color]);
 
   const isLow = displayTime < 30000;
   const isCritical = displayTime < CLOCK_CRITICAL_MS;

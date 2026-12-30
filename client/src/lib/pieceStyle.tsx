@@ -57,6 +57,12 @@ type BoardAppearanceContextValue = {
   setShowCoordinates: (show: boolean) => void;
   pieceScale: number;
   setPieceScale: (scale: number) => void;
+  pieceAnimation: boolean;
+  setPieceAnimation: (enabled: boolean) => void;
+  soundEnabled: boolean;
+  setSoundEnabled: (enabled: boolean) => void;
+  soundVolume: number;
+  setSoundVolume: (volume: number) => void;
   resetAppearance: () => void;
   corePieceShapeLabel: string;
   siteThemeId: SiteThemeId;
@@ -79,6 +85,9 @@ const CUSTOM_BOARD_STORAGE_KEY = 'thaichess-board-custom';
 const CUSTOM_PIECE_STORAGE_KEY = 'thaichess-piece-custom';
 const COORDINATES_STORAGE_KEY = 'thaichess-board-coordinates';
 const PIECE_SCALE_STORAGE_KEY = 'thaichess-piece-scale';
+const PIECE_ANIMATION_STORAGE_KEY = 'thaichess-piece-animation';
+const SOUND_ENABLED_STORAGE_KEY = 'thaichess-sound-enabled';
+const SOUND_VOLUME_STORAGE_KEY = 'thaichess-sound-volume';
 
 export const MIN_PIECE_SCALE = 80;
 export const MAX_PIECE_SCALE = 120;
@@ -111,6 +120,12 @@ const FALLBACK_APPEARANCE: BoardAppearanceContextValue = {
   setShowCoordinates: () => {},
   pieceScale: 100,
   setPieceScale: () => {},
+  pieceAnimation: true,
+  setPieceAnimation: () => {},
+  soundEnabled: true,
+  setSoundEnabled: () => {},
+  soundVolume: 1,
+  setSoundVolume: () => {},
   resetAppearance: () => {},
   corePieceShapeLabel: CORE_PIECE_SHAPE_LABEL,
   siteThemeId: DEFAULT_SITE_THEME_ID,
@@ -239,6 +254,25 @@ function getInitialPieceScale(): number {
   return clampScale(Number(saved));
 }
 
+function getInitialPieceAnimation(): boolean {
+  return readStorage(PIECE_ANIMATION_STORAGE_KEY) !== 'false';
+}
+
+function getInitialSoundEnabled(): boolean {
+  return readStorage(SOUND_ENABLED_STORAGE_KEY) !== 'false';
+}
+
+function clampVolume(value: number): number {
+  if (!Number.isFinite(value)) return 1;
+  return Math.min(1, Math.max(0, value));
+}
+
+function getInitialSoundVolume(): number {
+  const saved = readStorage(SOUND_VOLUME_STORAGE_KEY);
+  if (!saved) return 1;
+  return clampVolume(Number(saved));
+}
+
 type SiteSettings = {
   id: SiteThemeId;
   customColor: string;
@@ -286,6 +320,9 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   const [customPieceColors, setCustomPieceColorsState] = useState<CustomPieceColors>(getInitialCustomPieceColors);
   const [showCoordinates, setShowCoordinates] = useState<boolean>(getInitialShowCoordinates);
   const [pieceScale, setPieceScaleState] = useState<number>(getInitialPieceScale);
+  const [pieceAnimation, setPieceAnimation] = useState<boolean>(getInitialPieceAnimation);
+  const [soundEnabled, setSoundEnabledState] = useState<boolean>(getInitialSoundEnabled);
+  const [soundVolume, setSoundVolumeState] = useState<number>(getInitialSoundVolume);
   const [siteThemeId, setSiteThemeIdState] = useState<SiteThemeId>(() => getInitialSiteSettings().id);
   const [customSiteColor, setCustomSiteColorState] = useState<string>(() => getInitialSiteSettings().customColor);
   const [backdropEffect, setBackdropEffectState] = useState<BackdropEffectId>(() => getInitialSiteSettings().backdropEffect);
@@ -316,6 +353,18 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     writeLocalStorage(PIECE_SCALE_STORAGE_KEY, String(pieceScale));
   }, [pieceScale]);
+
+  useEffect(() => {
+    writeLocalStorage(PIECE_ANIMATION_STORAGE_KEY, String(pieceAnimation));
+  }, [pieceAnimation]);
+
+  useEffect(() => {
+    writeLocalStorage(SOUND_ENABLED_STORAGE_KEY, String(soundEnabled));
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    writeLocalStorage(SOUND_VOLUME_STORAGE_KEY, String(soundVolume));
+  }, [soundVolume]);
 
   useEffect(() => {
     try {
@@ -359,6 +408,8 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   };
 
   const setPieceScale = (scale: number) => setPieceScaleState(clampScale(scale));
+  const setSoundEnabled = (enabled: boolean) => setSoundEnabledState(enabled);
+  const setSoundVolume = (volume: number) => setSoundVolumeState(clampVolume(volume));
 
   const setSiteThemeId = useCallback((themeId: SiteThemeId) => {
     const nextId = normalizeSiteThemeId(themeId);
@@ -391,6 +442,9 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     setCustomPieceColorsState(DEFAULT_CUSTOM_PIECE_COLORS);
     setShowCoordinates(true);
     setPieceScaleState(100);
+    setPieceAnimation(true);
+    setSoundEnabledState(true);
+    setSoundVolumeState(1);
   };
 
   const value = useMemo<BoardAppearanceContextValue>(() => {
@@ -424,6 +478,12 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
       setShowCoordinates,
       pieceScale,
       setPieceScale,
+      pieceAnimation,
+      setPieceAnimation,
+      soundEnabled,
+      setSoundEnabled,
+      soundVolume,
+      setSoundVolume,
       resetAppearance,
       corePieceShapeLabel: CORE_PIECE_SHAPE_LABEL,
       siteThemeId,
@@ -446,6 +506,9 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     customPieceColors,
     showCoordinates,
     pieceScale,
+    pieceAnimation,
+    soundEnabled,
+    soundVolume,
     siteThemeId,
     customSiteColor,
     backdropEffect,

@@ -1,70 +1,200 @@
-declare global {
-  interface Window {
-    webkitAudioContext?: typeof AudioContext;
-  }
+import { readLocalStorage, writeLocalStorage } from './safeStorage';
+
+export const SOUND_ENABLED_STORAGE_KEY = 'thaichess-sound-enabled';
+export const SOUND_VOLUME_STORAGE_KEY = 'thaichess-sound-volume';
+export const LOW_TIME_THRESHOLD_MS = 10_000;
+
+type SoundName =
+  | 'move'
+  | 'capture'
+  | 'check'
+  | 'promote'
+  | 'start'
+  | 'end'
+  | 'lowtime'
+  | 'illegal';
+
+const SOUND_FILES: Record<SoundName, string> = {
+  move: '/sounds/move.mp3',
+  capture: '/sounds/capture.mp3',
+  check: '/sounds/check.mp3',
+  promote: '/sounds/promote.mp3',
+  start: '/sounds/start.mp3',
+  end: '/sounds/end.mp3',
+  lowtime: '/sounds/lowtime.mp3',
+  illegal: '/sounds/illegal.mp3',
+};
+
+const POOL_SIZE = 4;
+
+const pools = new Map<SoundName, HTMLAudioElement[]>();
+const poolIndex = new Map<SoundName, number>();
+const lowTimePlayed = new Map<string, boolean>();
+const lastClockMs = new Map<string, number>();
+
+function canUseAudio(): boolean {
+  return typeof window !== 'undefined' && typeof Audio !== 'undefined';
 }
 
-let audioCtx: AudioContext | null = null;
-
-function getAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  if (!audioCtx) {
-    const Ctor = window.AudioContext ?? window.webkitAudioContext;
-    if (!Ctor) return null;
-    audioCtx = new Ctor();
-  }
-  return audioCtx;
-}
-
-function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
+function readEnabled(): boolean {
+  if (typeof window === 'undefined') return true;
   try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      void ctx.resume();
-    }
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(frequency, ctx.currentTime);
-    gain.gain.setValueAtTime(volume, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + duration);
+    return readLocalStorage(SOUND_ENABLED_STORAGE_KEY) !== 'false';
   } catch {
-    // Audio may be blocked before a user gesture; ignore playback failures.
+    return true;
+  }
+}
+
+function readVolume(): number {
+  if (typeof window === 'undefined') return 1;
+  try {
+    const raw = readLocalStorage(SOUND_VOLUME_STORAGE_KEY);
+    if (!raw) return 1;
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return 1;
+    return Math.min(1, Math.max(0, value));
+  } catch {
+    return 1;
+  }
+}
+
+export function isSoundEnabled(): boolean {
+  return readEnabled();
+}
+
+export function getSoundVolume(): number {
+  return readVolume();
+}
+
+export function setSoundEnabled(enabled: boolean): void {
+  try {
+    writeLocalStorage(SOUND_ENABLED_STORAGE_KEY, String(enabled));
+  } catch {
+    // Ignore storage failures; playback still respects the in-memory toggle if we stored it.
+  }
+}
+
+export function setSoundVolume(volume: number): void {
+  const next = Math.min(1, Math.max(0, volume));
+  try {
+    writeLocalStorage(SOUND_VOLUME_STORAGE_KEY, String(next));
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function getPool(name: SoundName): HTMLAudioElement[] | null {
+  if (!canUseAudio()) return null;
+  const existing = pools.get(name);
+  if (existing) return existing;
+
+  const created = Array.from({ length: POOL_SIZE }, () => {
+    const audio = new Audio(SOUND_FILES[name]);
+    audio.preload = 'auto';
+    return audio;
+  });
+  pools.set(name, created);
+  poolIndex.set(name, 0);
+  return created;
+}
+
+function playNamedSound(name: SoundName): void {
+  try {
+    if (!readEnabled()) return;
+    const pool = getPool(name);
+    if (!pool) return;
+    const index = poolIndex.get(name) ?? 0;
+    const audio = pool[index];
+    poolIndex.set(name, (index + 1) % pool.length);
+    audio.pause();
+    audio.currentTime = 0;
+    audio.volume = readVolume();
+    void Promise.resolve(audio.play()).catch(() => {
+      // Autoplay may be blocked before a user gesture.
+    });
+  } catch {
+    // Audio may be unavailable; ignore playback failures.
   }
 }
 
 export function playMoveSound() {
-  playTone(600, 0.08, 'sine', 0.12);
+  playNamedSound('move');
 }
 
 export function playCaptureSound() {
-  playTone(300, 0.15, 'square', 0.1);
-  setTimeout(() => playTone(200, 0.1, 'square', 0.08), 50);
+  playNamedSound('capture');
 }
 
 export function playCheckSound() {
-  playTone(800, 0.1, 'sawtooth', 0.08);
-  setTimeout(() => playTone(1000, 0.1, 'sawtooth', 0.06), 80);
+  playNamedSound('check');
+}
+
+export function playPromotionSound() {
+  playNamedSound('promote');
 }
 
 export function playGameOverSound() {
-  playTone(523, 0.2, 'sine', 0.1);
-  setTimeout(() => playTone(659, 0.2, 'sine', 0.1), 150);
-  setTimeout(() => playTone(784, 0.3, 'sine', 0.1), 300);
+  playNamedSound('end');
 }
 
 export function playGameStartSound() {
-  playTone(440, 0.1, 'sine', 0.1);
-  setTimeout(() => playTone(554, 0.1, 'sine', 0.1), 100);
+  playNamedSound('start');
 }
 
 export function playLowTimeSound() {
-  playTone(440, 0.05, 'square', 0.06);
+  playNamedSound('lowtime');
+}
+
+export function playIllegalSound() {
+  playNamedSound('illegal');
+}
+
+export function playAfterMoveSound(options: {
+  isCheck?: boolean;
+  captured?: unknown;
+  promoted?: boolean;
+}): void {
+  if (options.isCheck) {
+    playCheckSound();
+    return;
+  }
+  if (options.promoted) {
+    playPromotionSound();
+    return;
+  }
+  if (options.captured) {
+    playCaptureSound();
+    return;
+  }
+  playMoveSound();
+}
+
+export function resetLowTimeWarning(): void {
+  lowTimePlayed.clear();
+  lastClockMs.clear();
+}
+
+export function maybePlayLowTimeSound(
+  timeMs: number,
+  clockKey = 'default',
+  thresholdMs = LOW_TIME_THRESHOLD_MS,
+): boolean {
+  const previous = lastClockMs.get(clockKey);
+  if (previous !== undefined && timeMs > previous + 1500) {
+    lowTimePlayed.set(clockKey, false);
+  }
+  lastClockMs.set(clockKey, timeMs);
+
+  if (lowTimePlayed.get(clockKey)) return false;
+  if (timeMs <= 0 || timeMs > thresholdMs) return false;
+
+  lowTimePlayed.set(clockKey, true);
+  playLowTimeSound();
+  return true;
+}
+
+export function preloadBoardSounds(): void {
+  (Object.keys(SOUND_FILES) as SoundName[]).forEach((name) => {
+    getPool(name);
+  });
 }
