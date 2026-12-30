@@ -14,3 +14,5 @@
 - (before #9) LMR slope 0.90 was inconclusive at 1000 games (elo +0.7)
 - #9 [strength] **discard**: razoring at depth <= 2. SPRT inconclusive after 1000 games (llr -1.69). (elo=-0.7 llr=-1.69 games=1000 wins=138 draws=722 losses=140 sprt_h1=0 sprt_h0=0 forfeits=0 over_budget=0)
 - #10 [speed] **discard**: inline TT probe and store. -0.41% nps is below +2%. (nps=9254853 bench_nodes=4190976 base_nps=9293199 base_bench_nodes=4190976 nps_gain_pct=-0.41 bench_same=1)
+- (before #11) razoring depth<=2 was neutral at 1000 games (elo -0.7)
+- #11 [strength] **discard**: disallow consecutive null moves. SPRT inconclusive after 1000 games (llr -0.46). (elo=3.5 llr=-0.46 games=1000 wins=144 draws=722 losses=134 sprt_h1=0 sprt_h0=0 forfeits=0 over_budget=0)
