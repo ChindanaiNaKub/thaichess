@@ -22,7 +22,7 @@ blood/
     src/search.blood       iterative deepening PVS, quiescence, aspiration windows, SEE pruning, singular extensions
     src/weights.blood      tuned piece-square table (used when no network is loaded)
   makruk-engine/           UCI binary `makruk`
-    net/makruk.nnue        trained network shipped with the engine (788 KB)
+    net/makruk.nnue        trained network (not tracked in git — see the training pipeline)
 ```
 
 ## Rules implemented
@@ -73,8 +73,10 @@ Requires Blood 0.0.26 (pinned in `workspace.blood`).
 | `./makruk --bench 10 [net]` | fixed-depth benchmark, prints nodes/s |
 | `./makruk --root <fen> <depth>` | score every legal root move |
 | `./makruk --selftest <fen> <depth>` | verifies make/unmake restores the board exactly |
-| `./makruk --selfplay <games> <movetime_ms> <out> [threads] [depth] [blunder%] [seed] [net]` | self-play data: `fen\|score\|wdl` per line |
-| `./makruk --train-nnue <data> <epochs> <lr> <out.nnue>` | fit the network to a self-play corpus |
+| `./makruk --selftest-see <seed> <positions>` | compares `see` against a recursive minimax reference on random positions |
+| `./makruk --selftest-nnue <net> <seed> <plies>` | checks the incremental NNUE accumulators against a full refresh on every ply (including the null-move path) |
+| `./makruk --selfplay <games> <movetime_ms> <out> [threads] [depth] [blunder%] [seed] [net]` | self-play data: `fen\|score\|wdl` per line (quiet positions only) |
+| `./makruk --train-nnue <data> <epochs> <lr> <out.nnue>` | fit the network to a self-play corpus (WDL-blended target, per-epoch shuffle) |
 | `./makruk --tune <data> <epochs> <lr> <out.txt>` | fit the piece-square table |
 | `./makruk --dump-pst <path>` | write the shipped piece-square table |
 | `./makruk --eval-nnue <fen> [net]` | print the piece-square and network evaluations of a FEN |
@@ -91,6 +93,24 @@ evaluation and search rewrites):
 | depth | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
 | nodes | 23 | 529 | 12,012 | 273,026 | 6,223,994 |
+
+Two runtime self-tests guard the evaluation code (both exit non-zero on any mismatch):
+
+```sh
+# SEE vs. a recursive minimax reference over random positions
+./makruk --selftest-see 12345 1000
+
+# incremental NNUE accumulators vs. a full refresh, every ply, incl. null-move copy
+./makruk --selftest-nnue net/makruk.nnue 777 400
+```
+
+Round 3 fixed three SEE defects (the moved piece could recapture itself, the exchange chain
+used the attacker's value instead of the captured piece's, and king recaptures were dropped),
+two NNUE accumulator defects (ply slots past the stack size were updated from the wrong
+parent, and a null-move precomputation could leak into the next sibling), and the root PVS
+loop now raises its lower bound as it goes. At fixed depth 10 (`--bench 10`) the four bench
+positions went from 5.42M to 0.90M nodes for the same answer, and time-to-depth improved
+accordingly.
 
 ## Speed on Apple M4
 
@@ -149,8 +169,14 @@ node scripts/makruk-embed-weights.mjs data/pst.txt
 
 Self-play rows are `fen|score|wdl`: `score` is the search score for the side to move in
 centipawns (the network's regression target is `sigmoid(score / 400)`), and `wdl` is the game
-result. Games start with 3–7 random plies and take 8% random moves so that the corpus is not
-all one line; a transposition/64-move/repetition draw ends the game.
+result from White's point of view. Games start with 3–7 random plies and (by default) play
+no random moves afterwards; a transposition/64-move/repetition draw ends the game.
+
+Rows are written only for quiet positions: the side to move is not in check and the previous
+move was not a capture. `--train-nnue` additionally drops rows where the side to move is in
+check, and shuffles the training order every epoch. The trainer takes optional parameters
+`[wdl_blend] [quiet_only] [shuffle]` (defaults `0`, `1`, `1`); a 0.3 WDL blend was measured at
+−203 Elo over 40 games on the 2.5M corpus and is off by default.
 
 Generated corpora (all on the Apple M4, 8 threads):
 

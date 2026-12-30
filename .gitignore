@@ -76,3 +76,7 @@ client/public/engines/stockfish.wasm
 client/public/engines/stockfish.worker.js
 .codex
 .codex/
+
+# Trained Makruk networks (binary, regenerate with --train-nnue)
+blood/makruk-engine/net/*.nnue
+blood/makruk-engine/makruk
