@@ -80,3 +80,19 @@ client/public/engines/stockfish.worker.js
 # Trained Makruk networks (binary, regenerate with --train-nnue)
 blood/makruk-engine/net/*.nnue
 blood/makruk-engine/makruk
+
+# Makruk autoresearch artifacts (.auto/log.jsonl and .auto/learnings.md stay tracked)
+/makruk
+/blood/makruk
+/net/
+.auto/best/
+.auto/best.*/
+.auto/original/
+.auto/work/
+.auto/runs/
+.auto/nets/
+.auto/data/
+.auto/config.local.json
+.auto/PAUSE
+.auto/*.lock
+*.nnue

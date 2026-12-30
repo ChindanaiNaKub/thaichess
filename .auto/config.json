@@ -1,0 +1,72 @@
+{
+  "maxIterations": 100,
+  "compactEvery": 10,
+  "compactAtPercent": 70,
+  "experimentTimeGoalSeconds": 7200,
+  "makruk": {
+    "build": {
+      "blood": "blood",
+      "flags": ["--opt=3", "--lto=full"]
+    },
+    "match": {
+      "concurrency": "auto",
+      "movetimeMs": 60,
+      "nodes": null,
+      "moveTimeoutMs": null,
+      "maxTimeRatio": 1.25,
+      "timeSlackMs": 3
+    },
+    "sprt": {
+      "elo0": 0,
+      "elo1": 5,
+      "alpha": 0.05,
+      "beta": 0.05,
+      "maxGames": 4000
+    },
+    "checks": {
+      "seeSeed": 12345,
+      "seePositions": 1000,
+      "nnueSeed": 777,
+      "nnuePlies": 400,
+      "smokeGames": 10,
+      "smokeMovetimeMs": 5
+    },
+    "speed": {
+      "positions": 12,
+      "depth": 10,
+      "warmup": 1,
+      "runs": 7,
+      "minGainPercent": 2,
+      "tieTolerancePercent": 1,
+      "nonRegression": {
+        "elo0": -3,
+        "elo1": 0,
+        "maxGames": 4000,
+        "movetimeMs": 60,
+        "minLlrAtCap": 0
+      }
+    },
+    "train": {
+      "sprt": {}
+    },
+    "timeoutsSeconds": {
+      "build": 600,
+      "perft": 120,
+      "selftest-see": 60,
+      "selftest-nnue": 120,
+      "uci-check": 180,
+      "smoke": 600,
+      "sprt": 28800,
+      "bench-warmup": 300,
+      "bench": 900,
+      "nonregression": 28800,
+      "dataset": 300,
+      "train": 14400
+    },
+    "compaction": {
+      "hintEvery": 10,
+      "keepRecentRuns": 15
+    },
+    "protectedBranches": ["main", "master", "develop", "production", "capy/makruk-blood-engine", "fix/makruk-engine-review-fixes"]
+  }
+}

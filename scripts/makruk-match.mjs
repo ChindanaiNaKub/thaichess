@@ -5,6 +5,9 @@
 //   node scripts/makruk-match.mjs --a "blood/makruk-engine/makruk" --b "node scripts/uci-stub.mjs" \
 //        --games 20 --movetime 200 --book fixed --concurrency 4
 //
+// --nodes N searches a fixed number of nodes per move instead of --movetime.
+// --usage prints the thinking time each engine used.
+//
 // A small Makruk referee decides legality, checkmate, stalemate, threefold
 // repetition, bare kings and the Makruk counting draws, so results do not
 // depend on the engine under test noticing game end by itself. A 400-ply cap
@@ -20,14 +23,14 @@ const START_FEN = 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1';
 // One fixed book keeps results from different matches comparable.
 const BOOKS = { fixed: fileURLToPath(new URL('./makruk-book.epd', import.meta.url)) };
 
-const NUMERIC_ARGS = new Set(['games', 'movetime', 'timeout', 'concurrency', 'elo0', 'elo1', 'alpha', 'beta']);
+const NUMERIC_ARGS = new Set(['games', 'movetime', 'timeout', 'concurrency', 'elo0', 'elo1', 'alpha', 'beta', 'nodes']);
 
 function parseArgs(argv) {
   const args = { games: 10, movetime: 200, concurrency: 1, elo0: 0, elo1: 5, alpha: 0.05, beta: 0.05 };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i].replace(/^--/, '');
-    if (key === 'sprt') {
-      args.sprt = true;
+    if (key === 'sprt' || key === 'usage') {
+      args[key] = true;
       continue;
     }
     const value = argv[i + 1];
@@ -241,6 +244,7 @@ class Engine {
     this.command = command;
     this.name = name;
     this.variant = variant;
+    this.used = { ms: 0, moves: 0 };
     this.spawn();
   }
 
@@ -322,8 +326,11 @@ class Engine {
 
   async go(fen, moves, limits, timeoutMs) {
     this.send(`position fen ${fen}${moves.length ? ` moves ${moves.join(' ')}` : ''}`);
+    const started = performance.now();
     this.send(limits);
     const line = await this.waitFor((l) => l.startsWith('bestmove'), timeoutMs);
+    this.used.ms += performance.now() - started;
+    this.used.moves += 1;
     return line.split(' ')[1];
   }
 
@@ -343,7 +350,7 @@ function forfeit(offender, aIsWhite, reason, plies, moves) {
   return { winner: offenderIsWhite ? 'b' : 'w', reason, plies, moves, forfeit: offender };
 }
 
-async function playGame(a, b, { fen, movetime, timeout, aIsWhite }) {
+async function playGame(a, b, { fen, movetime, nodes, timeout, aIsWhite }) {
   const white = aIsWhite ? a : b;
   const black = aIsWhite ? b : a;
   try {
@@ -376,7 +383,7 @@ async function playGame(a, b, { fen, movetime, timeout, aIsWhite }) {
     const legal = legalMoves(pos);
     let uci;
     try {
-      uci = await engine.go(fen, moves, `go movetime ${movetime}`, timeout ?? movetime + 10000);
+      uci = await engine.go(fen, moves, nodes ? `go nodes ${nodes}` : `go movetime ${movetime}`, timeout ?? (nodes ? 60000 : movetime + 10000));
     } catch (err) {
       if (err instanceof EngineError) return forfeit(engine, aIsWhite, err.reason, plies, moves);
       throw err;
@@ -453,9 +460,12 @@ async function main() {
     console.log(`game ${g + 1}: ${verdict} (${result.reason}, ${result.plies} plies)${args.sprt ? ` llr ${llr.toFixed(2)} elo ${Number.isFinite(eloNow) ? eloNow.toFixed(0) : 'n/a'}` : ''}`);
   };
 
+  const usage = { A: { ms: 0, moves: 0 }, B: { ms: 0, moves: 0 } };
   const worker = async () => {
     const a = new Engine(args.a, 'A', args.variant);
     const b = new Engine(args.b, 'B', args.variant);
+    a.used = usage.A;
+    b.used = usage.B;
     try {
       await Promise.all([a.init(), b.init()]);
       while (nextGame < total && !decision) {
@@ -464,7 +474,7 @@ async function main() {
         const fen = openings[(first / 2) % openings.length];
         for (const g of [first, first + 1]) {
           const aIsWhite = g % 2 === 0;
-          const result = await playGame(a, b, { fen, movetime: args.movetime, timeout: args.timeout, aIsWhite });
+          const result = await playGame(a, b, { fen, movetime: args.movetime, nodes: args.nodes, timeout: args.timeout, aIsWhite });
           record(g, aIsWhite, result);
           if (result.forfeit && (result.reason === 'crash' || result.reason === 'timeout')) {
             await result.forfeit.restart();
@@ -485,6 +495,10 @@ async function main() {
   };
   await Promise.all(Array.from({ length: workers }, worker));
   if (decision) console.log(`SPRT: ${decision} (bounds ${llrBoundLo.toFixed(2)}..${llrBoundHi.toFixed(2)}, llr ${llr.toFixed(2)})`);
+
+  if (args.usage) {
+    for (const side of ['A', 'B']) console.log(`usage ${side}: ${usage[side].ms.toFixed(0)} ms over ${usage[side].moves} moves`);
+  }
 
   const n = stats.aWins + stats.bWins + stats.draws;
   const scoreA = (stats.aWins + stats.draws / 2) / n;
