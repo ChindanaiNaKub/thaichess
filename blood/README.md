@@ -19,7 +19,7 @@ blood/
     src/train.blood        multi-threaded self-play data generation, piece-square tuner
     src/train_nnue.blood   network trainer (Adam, quantisation, serialisation)
     src/tt.blood           transposition table
-    src/search.blood       iterative deepening PVS, quiescence, aspiration windows, SEE pruning
+    src/search.blood       iterative deepening PVS, quiescence, aspiration windows, SEE pruning, singular extensions
     src/weights.blood      tuned piece-square table (used when no network is loaded)
   makruk-engine/           UCI binary `makruk`
     net/makruk.nnue        trained network shipped with the engine (788 KB)
@@ -122,6 +122,10 @@ precise measurements.
 | **shipped engine** | Fairy-Stockfish full strength | 100 ms/move | **5 wins, 4 draws, 17 losses (26 games, −173 Elo)** |
 | shipped engine + sharper search | shipped engine | 60 ms/move | 6 wins, 18 draws, 2 losses (26 games, +54 Elo) |
 | shipped engine + sharper search | Fairy-Stockfish full strength | 100 ms/move | 4 wins, 5 draws, 17 losses (26 games, −191 Elo) |
+| shipped engine + singular extensions | shipped engine + sharper search | 60 ms/move | 4 wins, 19 draws, 3 losses (26 games, +13 Elo) |
+| shipped engine + depth-10 network | previous network | 60 ms/move | 18 wins, 24 draws, 10 losses (52 games, +54 Elo) |
+| shipped engine + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | 6 wins, 5 draws, 15 losses (26 games, −125 Elo, old book) |
+| shipped engine + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | 1 win, 4 draws, 21 losses (26 games, −354 Elo, mid-game book) |
 
 Fairy-Stockfish's Makruk build with its own makruk NNUE is a 3,000+ Elo-class engine; the
 Blood engine is a 6,144 → 64 → 8 network trained from scratch on this machine and does not
@@ -159,6 +163,7 @@ Generated corpora (all on the Apple M4, 8 threads):
 | gen5 | 1.59M network | 7 | 2,400 | 490,485 | 96,459 / 290,201 / 103,825 | `makruk-v5` |
 | gen6 | 2.08M network | 8 | 600 | 116,371 | 26,772 / 59,660 / 29,939 | `makruk.nnue` (shipped) |
 | gen8 | shipped network | 8 | 2,700 | 512,900 | 137,031 / 239,267 / 136,602 | (did not beat `makruk.nnue`) |
+| gen10 | shipped network | 10 | 750 | 145,685 | 37,589 / 70,595 / 37,501 | `makruk.nnue` (shipped, mixed) |
 
 The shipped network was trained on all 2,192,513 positions of the corpora above
 (24 epochs, lr 0.001, batch 64, Adam). The trainer prints the mean squared error of
@@ -167,13 +172,22 @@ falls from 0.00061 (piece-square baseline) to 0.00051 (gen1 net), 0.00034 (gen2)
 on the multi-million-position corpora, where the label noise of the depth-7/8 search starts
 to dominate.
 
-Retraining on the enlarged corpus did not produce a stronger network. A 64-wide net fitted to
-the 2.77M positions (the 2.19M above plus 456k depth-8 positions from gen8) scored 4 wins,
-15 draws, 7 losses against `makruk.nnue` at 60 ms/move, and widening the hidden layer was
-neutral or worse (−54 Elo for 128 neurons, −125 Elo for 256, 26 games each) while costing
-20% of the nodes/s. The shipped network is therefore unchanged; the strength gained in the
-search rewrite (`perf(engine): sharper reductions, countermove ordering and improving
-heuristic`) is what moved the engine: +54 Elo over the previous build with the same network.
+Retraining on a bigger *shallow* corpus did not produce a stronger network. A 64-wide net
+fitted to the 2.77M positions (the 2.19M above plus 456k depth-8 positions from gen8) scored
+4 wins, 15 draws, 7 losses against the previous `makruk.nnue` at 60 ms/move, and widening the
+hidden layer was neutral or worse (−54 Elo for 128 neurons, −125 Elo for 256, 26 games each)
+while costing 20% of the nodes/s.
+
+Raising the label *depth* did work. gen10 is 145,685 positions of depth-10 self-play (750
+games, 8 threads, ~4.3k positions/min on the Apple M4, teacher = the shipped network). The
+shipped network is now fitted to the 2,310,533 positions of gen1–gen5 plus the 145,685 gen10
+positions (2,456,218 in total, 4 epochs, lr 0.002). Against the previous network it scored 18
+wins, 24 draws, 10 losses over 52 games at 60 ms/move (+54 Elo), and a controlled run
+(`gen1–gen5` alone vs `gen1–gen5 + gen10`) also came out +54 Elo over 52 games (12 wins, 36
+draws, 4 losses) — so the gain is the depth-10 labels, not the retraining. A network fitted
+to the 146k depth-10 positions *alone* overfits and loses badly (0 wins, 2 draws, 24
+losses); deep labels only pay off when mixed into the large corpus, so more of them should
+keep paying (+54 Elo came from 6% of the positions being depth 10).
 
 ## Using it with thaichess.dev
 
