@@ -3,3 +3,4 @@
 `run_experiment.sh` appends one line per experiment. Pass `--learning "..."` to add your own takeaway.
 
 - #1 [speed] **keep**: drop used MoveList from move loop via score sentinel. +22.33% nps, identical bench. (nps=8304244 bench_nodes=4190976 base_nps=6788375 base_bench_nodes=4190976 nps_gain_pct=22.33 bench_same=1)
+- #2 [speed] **discard**: piece_value without stack array literal. +0.27% nps is below +2%. (nps=8034109 bench_nodes=4190976 base_nps=8012600 base_bench_nodes=4190976 nps_gain_pct=0.27 bench_same=1)
