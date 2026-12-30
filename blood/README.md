@@ -73,10 +73,10 @@ Requires Blood 0.0.26 (pinned in `workspace.blood`).
 | `./makruk --bench 10 [net]` | fixed-depth benchmark, prints nodes/s |
 | `./makruk --root <fen> <depth>` | score every legal root move |
 | `./makruk --selftest <fen> <depth>` | verifies make/unmake restores the board exactly |
-| `./makruk --selftest-see <seed> <positions>` | compares `see` against a recursive minimax reference on random positions |
-| `./makruk --selftest-nnue <net> <seed> <plies>` | checks the incremental NNUE accumulators against a full refresh on every ply (including the null-move path) |
-| `./makruk --selfplay <games> <movetime_ms> <out> [threads] [depth] [blunder%] [seed] [net]` | self-play data: `fen\|score\|wdl` per line (quiet positions only) |
-| `./makruk --train-nnue <data> <epochs> <lr> <out.nnue>` | fit the network to a self-play corpus (WDL-blended target, per-epoch shuffle) |
+| `./makruk --selftest-see <seed> <positions>` | checks `see` against fixed cases (king recaptures, promotions, x-rays) and a recursive minimax reference on random positions |
+| `./makruk --selftest-nnue <net> <seed> <plies>` | checks the incremental NNUE accumulators against a full refresh on every ply of a random walk and at every node of real searches |
+| `./makruk --selfplay <games> <movetime_ms> <out> [threads] [depth] [blunder%] [seed] [net]` | self-play data: `fen\|score\|wdl\|game_id\|best_move` per line (quiet positions only, `blunder%` defaults to 0) |
+| `./makruk --train-nnue <data> <epochs> <lr> <out.nnue> [wdl_blend] [quiet_only] [shuffle] [split_seed]` | fit the network to a self-play corpus (WDL-blended target, per-epoch shuffle) |
 | `./makruk --tune <data> <epochs> <lr> <out.txt>` | fit the piece-square table |
 | `./makruk --dump-pst <path>` | write the shipped piece-square table |
 | `./makruk --eval-nnue <fen> [net]` | print the piece-square and network evaluations of a FEN |
@@ -97,10 +97,11 @@ evaluation and search rewrites):
 Two runtime self-tests guard the evaluation code (both exit non-zero on any mismatch):
 
 ```sh
-# SEE vs. a recursive minimax reference over random positions
+# SEE vs. fixed cases and a recursive minimax reference over random positions
 ./makruk --selftest-see 12345 1000
 
-# incremental NNUE accumulators vs. a full refresh, every ply, incl. null-move copy
+# incremental NNUE accumulators vs. a full refresh, incl. real searches with
+# quiescence check evasions and null-move pruning
 ./makruk --selftest-nnue net/makruk.nnue 777 400
 ```
 
@@ -123,12 +124,34 @@ accordingly.
 ## Strength, measured
 
 Matches are run with `node scripts/makruk-match.mjs`, which referees legality, checkmate,
-stalemate, threefold repetition and the 64-move counting draw in JavaScript. Games are played
-from a shared opening book (`--openings`), each opening twice with colours reversed.
-A 26-game match has roughly ±100 Elo of noise, so the small differences below are trends, not
-precise measurements. Pass `--sprt --elo0 0 --elo1 5` (with `--alpha`/`--beta`) to stop a
-match as soon as the trinomial SPRT decision is reached; the referee prints the running LLR
-and Elo after every game.
+stalemate, threefold repetition, bare kings and the Makruk counting draws from
+`shared/makrukRules.ts`. Board honour (64 moves) starts automatically for the weaker side,
+and a 400-ply cap ends any game the counting rules do not cover. Each opening is played
+twice with colours reversed. `--book` selects the opening book and defaults to `fixed`
+(`scripts/makruk-book.epd`, 200 positions); `--concurrency N` plays pairs in parallel.
+
+`--sprt --elo0 0 --elo1 5` stops a match once a trinomial GSPRT over the W/D/L counts
+crosses ±2.94 (`--alpha 0.05 --beta 0.05`). Illegal moves, missing moves, crashes and
+timeouts count as losses.
+
+The results below predate the fixed book and the current referee, which then used only a
+400-ply cap and an invalid SPRT model. Compare rows only within one table. A 26-game match
+has roughly ±100 Elo of noise.
+
+### Old book
+
+| Stage | Opponent | Time control | Result |
+| --- | --- | --- | --- |
+| shipped engine + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | 6 wins, 5 draws, 15 losses (26 games, −125 Elo) |
+
+### Mid-game book (16 positions)
+
+| Stage | Opponent | Time control | Result |
+| --- | --- | --- | --- |
+| shipped engine + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | 1 win, 4 draws, 21 losses (26 games, −354 Elo) |
+| **fixed engine** (SEE/NNUE/root-alpha fixes) + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | **2 wins, 5 draws, 19 losses (26 games, −272 Elo)** |
+
+### Book not recorded
 
 | Stage | Opponent | Time control | Result |
 | --- | --- | --- | --- |
@@ -139,16 +162,13 @@ and Elo after every game.
 | 1.06M positions | gen1 network | 80 ms/move | 8 wins, 17 draws, 1 loss (26 games, +96 Elo) |
 | 1.59M positions | 1.06M network | 80 ms/move | 7 wins, 18 draws, 1 loss (26 games, +82 Elo) |
 | 2.08M positions | 1.59M network | 80 ms/move | 6 wins, 15 draws, 5 losses (26 games, +13 Elo) |
-| shipped network (2.19M positions) | 2.08M network | 60 ms/move | 16 wins, 21 draws, 15 losses (52 games, +7 Elo) |
-| **shipped engine** | Fairy-Stockfish `Skill Level 3` | 60 ms/move | **30 wins, 12 draws, 10 losses (52 games, +141 Elo)** |
-| **shipped engine** | Fairy-Stockfish full strength | 100 ms/move | **5 wins, 4 draws, 17 losses (26 games, −173 Elo)** |
-| shipped engine + sharper search | shipped engine | 60 ms/move | 6 wins, 18 draws, 2 losses (26 games, +54 Elo) |
-| shipped engine + sharper search | Fairy-Stockfish full strength | 100 ms/move | 4 wins, 5 draws, 17 losses (26 games, −191 Elo) |
-| shipped engine + singular extensions | shipped engine + sharper search | 60 ms/move | 4 wins, 19 draws, 3 losses (26 games, +13 Elo) |
-| shipped engine + depth-10 network | previous network | 60 ms/move | 18 wins, 24 draws, 10 losses (52 games, +54 Elo) |
-| shipped engine + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | 6 wins, 5 draws, 15 losses (26 games, −125 Elo, old book) |
-| shipped engine + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | 1 win, 4 draws, 21 losses (26 games, −354 Elo, mid-game book) |
-| **fixed engine** (SEE/NNUE/root-alpha fixes) + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | **2 wins, 5 draws, 19 losses (26 games, −272 Elo, mid-game book)** |
+| gen6 network (2.19M positions) | 2.08M network | 60 ms/move | 16 wins, 21 draws, 15 losses (52 games, +7 Elo) |
+| **gen6-era engine** | Fairy-Stockfish `Skill Level 3` | 60 ms/move | **30 wins, 12 draws, 10 losses (52 games, +141 Elo)** |
+| **gen6-era engine** | Fairy-Stockfish full strength | 100 ms/move | **5 wins, 4 draws, 17 losses (26 games, −173 Elo)** |
+| gen6-era engine + sharper search | gen6-era engine | 60 ms/move | 6 wins, 18 draws, 2 losses (26 games, +54 Elo) |
+| gen6-era engine + sharper search | Fairy-Stockfish full strength | 100 ms/move | 4 wins, 5 draws, 17 losses (26 games, −191 Elo) |
+| gen6-era engine + singular extensions | gen6-era engine + sharper search | 60 ms/move | 4 wins, 19 draws, 3 losses (26 games, +13 Elo) |
+| engine + depth-10 network | previous network | 60 ms/move | 18 wins, 24 draws, 10 losses (52 games, +54 Elo) |
 | fixed engine + depth-10 network | pre-fix engine, same network | 60 ms/move | +134 Elo after 38 games (SPRT running, llr 0.20) |
 
 Fairy-Stockfish's Makruk build with its own makruk NNUE is a 3,000+ Elo-class engine; the
@@ -171,16 +191,26 @@ Everything below runs on the machine, no Python and no GPU.
 node scripts/makruk-embed-weights.mjs data/pst.txt
 ```
 
-Self-play rows are `fen|score|wdl`: `score` is the search score for the side to move in
-centipawns (the network's regression target is `sigmoid(score / 400)`), and `wdl` is the game
-result from White's point of view. Games start with 3–7 random plies and (by default) play
-no random moves afterwards; a transposition/64-move/repetition draw ends the game.
+Self-play rows are `fen|score|wdl|game_id|best_move`: `score` is the search score for the
+side to move in centipawns (the network's regression target is `sigmoid(score / 400)`), and
+`wdl` is the game result from White's point of view. `game_id` and `best_move` are optional,
+so older `fen|score|wdl` files still load. Games start with 3–7 random plies and (by default)
+play no random moves afterwards; threefold repetition, 100 plies without a capture or pawn
+move, or 320 plies in total end the game as a draw.
 
-Rows are written only for quiet positions: the side to move is not in check and the previous
-move was not a capture. `--train-nnue` additionally drops rows where the side to move is in
-check, and shuffles the training order every epoch. The trainer takes optional parameters
-`[wdl_blend] [quiet_only] [shuffle]` (defaults `0`, `1`, `1`); a 0.3 WDL blend was measured at
-−203 Elo over 40 games on the 2.5M corpus and is off by default.
+Self-play, the trainer and the Fairy-Stockfish labeller share one quiet filter. It drops
+positions where the side to move is in check, the best move is a capture or a promotion, or
+the score is a mate score. Scores of 0 are kept. For legacy rows without `best_move` the
+trainer can only apply the check and mate tests.
+
+`--train-nnue` takes optional parameters `[wdl_blend] [quiet_only] [shuffle] [split_seed]`
+(defaults `0`, `1`, `1`, `1`). Validation holds out about 10% of games, chosen at random
+from `split_seed`. For legacy files the trainer infers game boundaries where the move number
+goes backwards or the result changes.
+
+`wdl_blend` is the share of the target taken from the game result. **0.1–0.3 is the
+recommended range** to try. The default stays `0` because a 0.3 blend measured −203 Elo over
+40 games on the 2.5M corpus with the older trainer, so confirm any blend with an SPRT match.
 
 Generated corpora (all on the Apple M4, 8 threads):
 
@@ -191,26 +221,27 @@ Generated corpora (all on the Apple M4, 8 threads):
 | gen3 | gen2 network | 7 | 3,200 | 740,021 | 61,097 / 611,293 / 67,631 | `makruk-v3` |
 | gen4 | 1.06M network | 7 | 2,400 | 521,307 | 74,678 / 367,873 / 78,756 | `makruk-v4` |
 | gen5 | 1.59M network | 7 | 2,400 | 490,485 | 96,459 / 290,201 / 103,825 | `makruk-v5` |
-| gen6 | 2.08M network | 8 | 600 | 116,371 | 26,772 / 59,660 / 29,939 | `makruk.nnue` (shipped) |
-| gen8 | shipped network | 8 | 2,700 | 512,900 | 137,031 / 239,267 / 136,602 | (did not beat `makruk.nnue`) |
-| gen10 | shipped network | 10 | 750 | 145,685 | 37,589 / 70,595 / 37,501 | `makruk.nnue` (shipped, mixed) |
-| gen10+ (round 3) | depth-10 network, fixed search | 10 | 1,600 | 283,679 quiet rows | not shipped (tie/noise, see below) |
+| gen6 | 2.08M network | 8 | 600 | 116,371 | 26,772 / 59,660 / 29,939 | gen6 net (2.19M, superseded) |
+| gen8 | gen6 network | 8 | 2,700 | 512,900 | 137,031 / 239,267 / 136,602 | (did not beat the gen6 net) |
+| gen10 | gen6 network | 10 | 750 | 145,685 | 37,589 / 70,595 / 37,501 | **`makruk.nnue` (shipped: gen1–gen5 + gen10, 2,456,218 positions)** |
+| gen10+ (round 3) | depth-10 network, fixed search | 10 | 1,600 | 283,679 quiet rows | — | not shipped (tie/noise, see below) |
 
-The shipped network was trained on all 2,192,513 positions of the corpora above
+The earlier gen6 network was trained on all 2,192,513 positions of gen1–gen6
 (24 epochs, lr 0.001, batch 64, Adam). The trainer prints the mean squared error of
-`sigmoid(eval / 400)` against the search-score target on a held-out 10% of the corpus: it
+`sigmoid(eval / 400)` against the search-score target on a held-out 10% of the corpus (then
+the last 10% of the file): it
 falls from 0.00061 (piece-square baseline) to 0.00051 (gen1 net), 0.00034 (gen2) and 0.00020
 on the multi-million-position corpora, where the label noise of the depth-7/8 search starts
 to dominate.
 
 Retraining on a bigger *shallow* corpus did not produce a stronger network. A 64-wide net
 fitted to the 2.77M positions (the 2.19M above plus 456k depth-8 positions from gen8) scored
-4 wins, 15 draws, 7 losses against the previous `makruk.nnue` at 60 ms/move, and widening the
+4 wins, 15 draws, 7 losses against the gen6 net at 60 ms/move, and widening the
 hidden layer was neutral or worse (−54 Elo for 128 neurons, −125 Elo for 256, 26 games each)
 while costing 20% of the nodes/s.
 
 Raising the label *depth* did work. gen10 is 145,685 positions of depth-10 self-play (750
-games, 8 threads, ~4.3k positions/min on the Apple M4, teacher = the shipped network). The
+games, 8 threads, ~4.3k positions/min on the Apple M4, teacher = the gen6 network). The
 shipped network is now fitted to the 2,310,533 positions of gen1–gen5 plus the 145,685 gen10
 positions (2,456,218 in total, 4 epochs, lr 0.002). Against the previous network it scored 18
 wins, 24 draws, 10 losses over 52 games at 60 ms/move (+54 Elo), and a controlled run
@@ -233,11 +264,39 @@ tried the data-hygiene ideas one at a time against the shipped depth-10 network 
 So the corpus growth did not convert into Elo yet at 4 epochs / lr 0.002; the shipped network
 is still the 2,456k-position depth-10 net.
 
-A cheaper teacher was also tried: `node scripts/makruk-fsf-label.mjs` relabels a corpus with
+A cheaper teacher was also tried: `node scripts/makruk-fsf-label.mjs --static` relabels a corpus with
 Fairy-Stockfish's static `eval` command (2.66M positions in 41 s with eight shards on the M4).
 A network fitted to that relabelled corpus scored −30 Elo over 80 games against the shipped
 depth-10 network (11 wins, 51 draws, 18 losses at 60 ms/move), so FSF's static evaluation did
 not beat our own depth-10 self-play labels for this architecture.
+
+## How to re-run
+
+Run from the repository root. Put the current network at `net/makruk.nnue` and point
+`FSF_BINARY` at a Fairy-Stockfish build with the `makruk` variant.
+
+```sh
+(cd blood && blood build makruk.main -o ../makruk --opt=3 --lto=full)
+mkdir -p data net
+export FSF_BINARY=/path/to/fairy-stockfish
+
+# Self-play with the quiet filter (always on): 8 threads, depth 10, 0% blunders.
+./makruk --selfplay 1600 0 data/selfplay.txt 8 10 0 12345 net/makruk.nnue
+
+# Relabel with Fairy-Stockfish search (use --nodes 20000 for a node limit).
+node scripts/makruk-fsf-label.mjs data/selfplay.txt data/fsf.txt --depth 10 --workers 8
+
+# Train: WDL blend 0.2, quiet filter on, shuffle on, split seed 1.
+./makruk --train-nnue data/fsf.txt 4 0.002 net/candidate.nnue 0.2 1 1 1
+
+# SPRT: candidate vs the previous network.
+node scripts/makruk-match.mjs --a "./makruk --net net/candidate.nnue" --b "./makruk --net net/makruk.nnue" \
+  --book fixed --games 2000 --movetime 60 --concurrency 4 --sprt --elo0 0 --elo1 10
+
+# SPRT: candidate vs Fairy-Stockfish. Set the bounds around the expected gap.
+node scripts/makruk-match.mjs --a "./makruk --net net/candidate.nnue" --b "$FSF_BINARY" --variant makruk \
+  --book fixed --games 400 --movetime 100 --concurrency 4 --sprt --elo0 -300 --elo1 -250
+```
 
 ## Using it with thaichess.dev
 
@@ -249,8 +308,11 @@ FAIRY_STOCKFISH_BINARY_PATH=./bin/makruk-engine
 
 Notes before flipping production over:
 
-- `MultiPV` and `Threads` options are accepted but ignored (single-PVAR, single-threaded).
-- `Hash` is fixed at the size the searcher is created with.
+- `go nodes N`, `go depth N` and `go movetime N` are supported.
+- Supported `setoption`s: `Hash` (1–768 MB), `Clear Hash` and `MultiPV` (1–64). Other
+  options, including `Threads`, are not advertised and get an `info string` reply.
+- The search is blocking: `stop` is not handled mid-search and `info` lines are printed
+  only when the search ends.
 - The network is loaded from `MAKRUK_NET` or from `net/makruk.nnue`; without it the engine
   runs on the piece-square table.
 - A WebAssembly build for the browser worker is not done yet; `blood build --target wasm32…`
