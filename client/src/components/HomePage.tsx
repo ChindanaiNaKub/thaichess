@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getDailyPuzzleNumber } from '@shared/dailyPuzzle';
 import { toLocalDayKey } from '@shared/dailyStreak';
 import { captureProductEvent } from '../lib/analytics';
@@ -27,6 +27,7 @@ const TIME_PRESETS = [
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
   const { prefetchGames, prefetchLeaderboard } = usePrefetchQueries();
   const dailyStreak = useDailyStreak();
@@ -252,6 +253,16 @@ export default function HomePage() {
     setPrivatePanel('create');
     setJoinError(null);
   };
+
+  useEffect(() => {
+    if (searchParams.get('private') !== 'create') return;
+    openCreatePanel();
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('private');
+      return next;
+    }, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const openJoinPanel = () => {
     setPrivateExpanded(true);

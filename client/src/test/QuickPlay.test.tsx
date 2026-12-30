@@ -284,12 +284,16 @@ describe('QuickPlay', () => {
     });
 
     expect(screen.getByTestId('lobby-online-status')).toHaveTextContent(
-      'No one else online yet — start a game',
+      'No one else is online right now',
     );
     expect(screen.queryByText('2 waiting')).not.toBeInTheDocument();
+    expect(screen.getByTestId('quick-play-alternatives')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /play bot now/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /challenge a friend by link/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /try the daily puzzle/i })).toBeInTheDocument();
   });
 
-  it('offers an honest bot fallback after 5 seconds of searching', () => {
+  it('offers an honest bot fallback after 25 seconds of searching', () => {
     socketMock.connected = true;
 
     render(<QuickPlay />, { wrapper });
@@ -304,7 +308,7 @@ describe('QuickPlay', () => {
     expect(screen.queryByRole('button', { name: /play bot now/i })).not.toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(4_000);
+      vi.advanceTimersByTime(24_000);
     });
     expect(screen.queryByRole('button', { name: /play bot now/i })).not.toBeInTheDocument();
 
@@ -313,8 +317,10 @@ describe('QuickPlay', () => {
     });
 
     expect(screen.getByText('No opponent yet')).toBeInTheDocument();
-    expect(screen.getByText('Play a bot now, or keep searching for a human game.')).toBeInTheDocument();
+    expect(screen.getByText('No opponent yet. Play a bot, challenge a friend, try the daily puzzle, or keep searching.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /play bot now/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /challenge a friend by link/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /try the daily puzzle/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /keep searching/i })).toBeInTheDocument();
   });
 
@@ -331,7 +337,7 @@ describe('QuickPlay', () => {
     });
 
     act(() => {
-      vi.advanceTimersByTime(12_000);
+      vi.advanceTimersByTime(25_000);
     });
 
     fireEvent.click(screen.getByRole('button', { name: /play bot now/i }));
@@ -354,7 +360,7 @@ describe('QuickPlay', () => {
     socketMock.emit.mockClear();
 
     act(() => {
-      vi.advanceTimersByTime(12_000);
+      vi.advanceTimersByTime(25_000);
     });
 
     fireEvent.click(screen.getByRole('button', { name: /keep searching/i }));
@@ -366,7 +372,7 @@ describe('QuickPlay', () => {
       vi.advanceTimersByTime(2_000);
     });
 
-    expect(screen.getByText('Searching for 14s')).toBeInTheDocument();
+    expect(screen.getByText('Searching for 27s')).toBeInTheDocument();
   });
 
   it('uses measured Makruk copy that does not promise instant human pairing', () => {

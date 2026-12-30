@@ -3,6 +3,7 @@ import { makeMove } from '@shared/engine';
 import { PUZZLES, type Puzzle } from '@shared/puzzlesRuntime';
 import { createGameStateFromPuzzle } from '@shared/puzzleSolver';
 import { findKingInCheckSquare } from '../lib/boardSession';
+import { translateGeneratedPuzzleText } from '../lib/puzzleCopy';
 
 export type PuzzleStatus = 'playing' | 'success' | 'failed';
 export type PuzzleListFilter = 'all' | 'beginner' | 'intermediate' | 'advanced';
@@ -182,6 +183,9 @@ export function translatePuzzleContent(
   if (lowerText.includes('editorial-review')) {
     return text.replace(/editorial-review/i, t('puzzleContent.editorial-review'));
   }
+
+  const generated = translateGeneratedPuzzleText(text, t);
+  if (generated) return generated;
 
   return text;
 }

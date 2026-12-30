@@ -152,6 +152,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       writeCachedUser(nextUser);
       setAuthError(null);
       void maybeCaptureSignup(nextUser);
+      void import('./dailyStreak').then(({ loadDailyStreak, resetDailyStreakCache }) => {
+        if (nextUser) void loadDailyStreak(true);
+        else resetDailyStreakCache();
+      });
     } catch (error) {
       setAuthError('session_check_failed');
       throw error;
@@ -209,6 +213,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setAuthError(null);
     writeCachedUser(null);
+    void import('./dailyStreak').then(({ resetDailyStreakCache }) => {
+      resetDailyStreakCache();
+    });
   }, []);
 
   const updateProfile = useCallback(async (username: string) => {

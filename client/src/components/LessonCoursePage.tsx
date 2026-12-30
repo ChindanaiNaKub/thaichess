@@ -5,7 +5,12 @@ import { LESSON_MODULES, MAKRUK_LESSONS } from '../lib/lessons';
 import { useLessonProgress, useLessonProgressSummary } from '../lib/lessonProgress';
 import { isLessonUnlocked } from '../lib/lessonUnlock';
 import { useTranslation } from '../lib/i18n';
-import { getLocalizedLessonObjective, getLocalizedLessonTitle } from '../lib/lessonCopy';
+import {
+  getLocalizedLessonObjective,
+  getLocalizedLessonTitle,
+  getLocalizedModuleDescription,
+  getLocalizedModuleTitle,
+} from '../lib/lessonCopy';
 import Header from './Header';
 import { CoursePreviewBoard } from './LessonsShared';
 import { shouldLogLessonDebug } from '../lib/lessonSharedUtils';
@@ -70,10 +75,10 @@ export default function LessonCoursePage() {
           <section className="ui-card mt-8 grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.2fr)_280px] lg:items-center">
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-text-bright">
-                {nextLesson.title}
+                {getLocalizedLessonTitle(nextLesson, lang)}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-text-dim">
-                {nextLesson.objective}
+                {getLocalizedLessonObjective(nextLesson, lang)}
               </p>
               <p className="mt-3 text-sm text-text-dim">
                 {t(`puzzle.${nextLesson.level}`)}
@@ -118,8 +123,8 @@ export default function LessonCoursePage() {
               <section key={module.id}>
                 <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <h2 className="text-xl font-bold tracking-tight text-text-bright">{module.title}</h2>
-                    <p className="mt-1 max-w-3xl text-sm text-text-dim">{module.description}</p>
+                    <h2 className="text-xl font-bold tracking-tight text-text-bright">{getLocalizedModuleTitle(module, lang)}</h2>
+                    <p className="mt-1 max-w-3xl text-sm text-text-dim">{getLocalizedModuleDescription(module, lang)}</p>
                   </div>
                   <p className="text-sm text-text-dim">
                     {t('lessons.course.module_progress', {

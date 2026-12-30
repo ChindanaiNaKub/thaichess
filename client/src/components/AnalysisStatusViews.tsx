@@ -8,7 +8,7 @@ type AnalysisLoadingViewProps = {
 export function AnalysisLoadingView({ t }: AnalysisLoadingViewProps) {
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      <Header />
+      <Header active="tools" />
       <div className="flex-1 flex items-center justify-center p-4">
         <div data-testid="analysis-loading" className="text-center" role="status" aria-live="polite">
           <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" aria-hidden="true" />
@@ -28,7 +28,7 @@ type AnalysisErrorViewProps = {
 export function AnalysisErrorView({ t, error, onBackHome }: AnalysisErrorViewProps) {
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      <Header />
+      <Header active="tools" />
       <main id="main-content" className="flex-1 flex items-center justify-center p-4">
         <div data-testid="analysis-error" className="bg-surface-alt border border-border rounded-xl p-6 max-w-md w-full text-center">
           <div className="text-4xl mb-4" aria-hidden="true">⚠️</div>

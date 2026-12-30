@@ -101,6 +101,7 @@ export function AnalysisGameView({
   return (
     <div data-testid="analysis-game-view" className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>
       <Header
+        active="tools"
         subtitle={t('game.show_review')}
         right={onSaveToStudy ? (
           <button type="button" onClick={onSaveToStudy} className="ui-btn-secondary px-2.5 py-1.5 text-xs">

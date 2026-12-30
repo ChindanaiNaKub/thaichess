@@ -3,6 +3,7 @@ import type { LobbyStatus } from '@shared/types';
 import type { AuthUser } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
 import BrandLogo from './BrandLogo';
+import QuickPlayAlternatives from './QuickPlayAlternatives';
 import {
   getTimePaceGroup,
   groupTimePresetsByPace,
@@ -24,6 +25,9 @@ type QuickPlayLobbyPanelProps = {
   onToggleAllTimes: () => void;
   onFindGame: () => void;
   onBackHome: () => void;
+  onPlayBot: () => void;
+  onChallengeFriend: () => void;
+  onDailyPuzzle: () => void;
 };
 
 function TimePresetButton({
@@ -74,6 +78,9 @@ export default function QuickPlayLobbyPanel({
   onToggleAllTimes,
   onFindGame,
   onBackHome,
+  onPlayBot,
+  onChallengeFriend,
+  onDailyPuzzle,
 }: QuickPlayLobbyPanelProps) {
   const { t } = useTranslation();
   const paceGroups = useMemo(
@@ -223,6 +230,16 @@ export default function QuickPlayLobbyPanel({
       >
         {requestPending ? t('common.sending') : t('quick.find')}
       </button>
+
+      {lobbyStatus && lobbyStatus.onlinePlayers <= 1 ? (
+        <QuickPlayAlternatives
+          title={t('quick.empty_title')}
+          description={t('quick.empty_desc')}
+          onPlayBot={onPlayBot}
+          onChallengeFriend={onChallengeFriend}
+          onDailyPuzzle={onDailyPuzzle}
+        />
+      ) : null}
 
       {error && (
         <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">

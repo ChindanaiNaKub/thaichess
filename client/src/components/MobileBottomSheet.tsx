@@ -108,7 +108,7 @@ export default function MobileBottomSheet({
             />
             <div className="min-w-0 flex-1">
               <h3 className="text-xl font-bold text-text-bright">{bot.name}</h3>
-              <p className="truncate text-sm text-text-dim">{getBotTranslation(t, bot.id, 'title') || bot.title}</p>
+              <p className="text-sm leading-5 text-text-dim">{getBotTranslation(t, bot.id, 'title') || bot.title}</p>
               <div className="mt-1">
                 <span className="ui-chip">{levelLabel}</span>
               </div>

@@ -38,7 +38,23 @@ export function resetDailyStreakCache(): void {
   inFlightLoad = null;
 }
 
+const AUTH_CACHE_KEY = 'thaichess-auth-user';
+
+function hasSignedInCache(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return Boolean(window.sessionStorage.getItem(AUTH_CACHE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 export async function loadDailyStreak(force = false): Promise<DailyStreakSummary | null> {
+  if (!hasSignedInCache()) {
+    publishDailyStreak(null);
+    return null;
+  }
+
   const day = toLocalDayKey();
   if (!force && loadedForDay === day && cachedSummary) return cachedSummary;
   if (inFlightLoad) return inFlightLoad;

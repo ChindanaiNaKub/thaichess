@@ -328,7 +328,7 @@ export function BotGameSetupView({
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      <Header subtitle={t('bot.title')} />
+      <Header active="play" subtitle={t('bot.title')} />
 
       <main id="main-content" className="flex-1 flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-6xl animate-slideUp">

@@ -207,13 +207,34 @@ export default function QuickPlay() {
     setFallbackDismissed(false);
   };
 
-  const handlePlayBotFallback = () => {
+  const leaveQueue = () => {
     findGameSentRef.current = false;
-    socket.emit('cancel_matchmaking');
+    if (searchingRef.current || requestPendingRef.current) {
+      socket.emit('cancel_matchmaking');
+    }
     setSearching(false);
     setRequestPending(false);
     setFallbackDismissed(false);
+  };
+
+  const handlePlayBotFallback = () => {
+    leaveQueue();
     void navigate(`${routes.bot}?source=matchmaking_fallback&start=1&initial=${selectedTime.initial}&increment=${selectedTime.increment}`);
+  };
+
+  const handlePlayBotNow = () => {
+    leaveQueue();
+    void navigate(routes.bot);
+  };
+
+  const handleChallengeFriend = () => {
+    leaveQueue();
+    void navigate(`${routes.home}?private=create`);
+  };
+
+  const handleDailyPuzzle = () => {
+    leaveQueue();
+    void navigate(routes.dailyPuzzle);
   };
 
   const ratedEligible = user?.fair_play_status === 'clear';
@@ -231,7 +252,7 @@ export default function QuickPlay() {
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      <Header subtitle={t('quick.title')} />
+      <Header active="play" subtitle={t('quick.title')} />
 
       <main id="main-content" className="flex-1 flex items-center justify-center px-4 py-8">
         {searching ? (
@@ -243,6 +264,8 @@ export default function QuickPlay() {
             onPlayBot={handlePlayBotFallback}
             onKeepSearching={() => setFallbackDismissed(true)}
             onCancel={handleCancel}
+            onChallengeFriend={handleChallengeFriend}
+            onDailyPuzzle={handleDailyPuzzle}
           />
         ) : (
           <QuickPlayLobbyPanel
@@ -259,6 +282,9 @@ export default function QuickPlay() {
             onToggleAllTimes={() => setShowAllTimes((open) => !open)}
             onFindGame={handleFindGame}
             onBackHome={() => navigate(routes.home)}
+            onPlayBot={handlePlayBotNow}
+            onChallengeFriend={handleChallengeFriend}
+            onDailyPuzzle={handleDailyPuzzle}
           />
         )}
       </main>
