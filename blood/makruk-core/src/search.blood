@@ -629,7 +629,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
 }
 
 @overflow(wrap)
-pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) -> SearchResult {
+fn begin_search(mut s: Searcher, b: Board, limits: SearchLimits) -> u64 {
     s.nodes = 0
     s.stopped = false
     s.max_nodes = limits.max_nodes
@@ -663,6 +663,13 @@ pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) ->
         s.deadline_ns = start + (budget - 2) * 1_000_000
         s.has_deadline = true
     }
+
+    start
+}
+
+@overflow(wrap)
+pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) -> SearchResult {
+    let start = begin_search(mut s, b, limits)
 
     let root_list = MoveList.new()
     gen_pseudo(b, t, mut root_list)
@@ -879,6 +886,101 @@ pub fn root_scores(mut s: Searcher, mut b: Board, t: Tables, depth: i32) -> Vec<
         let sc = -alpha_beta(mut s, mut b, t, depth - 1, mut a, mut beta, 1)
         unmake_move(mut b, t.zobrist)
         out.push(RootScore { mv, score: sc })
+    }
+    out
+}
+
+/// Search the `count` best root moves. Each line excludes the moves already
+/// chosen at that depth; the result holds the last fully completed depth.
+@overflow(wrap)
+pub fn search_multipv(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits, count: u64) -> Vec<SearchResult> {
+    let start = begin_search(mut s, b, limits)
+    let legal = MoveList.new()
+    gen_legal(mut b, t, mut legal)
+    let n = legal.count
+    let lines = if count < n { count } else { n }
+    let out: Vec<SearchResult> = Vec.with_capacity(lines)
+    if n == 0 {
+        return out
+    }
+    if s.use_nnue {
+        NnueStack.ensure(mut s.nnue, s.net, b, 0)
+    }
+    let order: Vec<u32> = Vec.with_capacity(n)
+    for i in 0..n {
+        order.push(legal.moves[i])
+    }
+    let scores: Vec<i32> = Vec.filled<i32>(lines, 0)
+    let done_moves: Vec<u32> = Vec.filled<u32>(lines, MOVE_NONE)
+    let done_scores: Vec<i32> = Vec.filled<i32>(lines, 0)
+    for k in 0..lines {
+        done_moves[k] = order[k]
+    }
+    let completed: u32 = 0
+    let d: i32 = 1
+    while d <= limits.max_depth.to_i32() && !s.stopped {
+        for k in 0..lines {
+            let lo: i32 = -SCORE_INF
+            let pick = k
+            for j in k..n {
+                if !make_move(mut b, t.zobrist, order[j]) {
+                    continue
+                }
+                let sc: i32 = 0
+                if j == k {
+                    let a: i32 = -SCORE_INF
+                    let z: i32 = SCORE_INF
+                    sc = -alpha_beta(mut s, mut b, t, d - 1, mut a, mut z, 1)
+                } else {
+                    let za: i32 = 0 - lo - 1
+                    let zb: i32 = 0 - lo
+                    sc = -alpha_beta(mut s, mut b, t, d - 1, mut za, mut zb, 1)
+                    if sc > lo && !s.stopped {
+                        let a: i32 = -SCORE_INF
+                        let z: i32 = 0 - lo
+                        sc = -alpha_beta(mut s, mut b, t, d - 1, mut a, mut z, 1)
+                    }
+                }
+                unmake_move(mut b, t.zobrist)
+                if s.stopped {
+                    break
+                }
+                if j == k || sc > lo {
+                    lo = sc
+                    pick = j
+                }
+            }
+            if s.stopped {
+                break
+            }
+            let chosen = order[pick]
+            let m = pick
+            while m > k {
+                order[m] = order[m - 1]
+                m -= 1
+            }
+            order[k] = chosen
+            scores[k] = lo
+        }
+        if s.stopped {
+            break
+        }
+        for k in 0..lines {
+            let at = k
+            while at > 0 && done_scores[at - 1] < scores[k] {
+                done_scores[at] = done_scores[at - 1]
+                done_moves[at] = done_moves[at - 1]
+                at -= 1
+            }
+            done_scores[at] = scores[k]
+            done_moves[at] = order[k]
+        }
+        completed = d.to_u32()
+        d += 1
+    }
+    let elapsed = (std.perf.now_ns() - start) / 1_000_000
+    for k in 0..lines {
+        out.push(SearchResult { best_move: done_moves[k], score: done_scores[k], depth: completed, nodes: s.nodes, elapsed_ms: elapsed })
     }
     out
 }
