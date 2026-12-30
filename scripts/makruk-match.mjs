@@ -209,6 +209,12 @@ class Engine {
     await this.waitFor((line) => line === 'readyok');
   }
 
+  async newGame() {
+    this.send('ucinewgame');
+    this.send('isready');
+    await this.waitFor((line) => line === 'readyok');
+  }
+
   async go(fen, moves, limits) {
     this.send(`position fen ${fen}${moves.length ? ` moves ${moves.join(' ')}` : ''}`);
     this.send(limits);
@@ -229,6 +235,8 @@ class Engine {
 async function playGame(a, b, { fen, movetime, aIsWhite }) {
   const white = aIsWhite ? a : b;
   const black = aIsWhite ? b : a;
+  await a.newGame();
+  await b.newGame();
   let pos = parseFen(fen);
   const moves = [];
   const history = new Map();
