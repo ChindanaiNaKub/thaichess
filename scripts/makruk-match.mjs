@@ -3,11 +3,12 @@
 //
 // Usage:
 //   node scripts/makruk-match.mjs --a "blood/makruk-engine/makruk" --b "node scripts/uci-stub.mjs" \
-//        --games 20 --movetime 200 --opening startpos
+//        --games 20 --movetime 200 --book fixed --concurrency 4
 //
 // A small Makruk referee decides legality, checkmate, stalemate, threefold
-// repetition and the 64-move counting draw, so results do not depend on the
-// engine under test noticing game end by itself.
+// repetition, bare kings and the Makruk counting draws, so results do not
+// depend on the engine under test noticing game end by itself. A 400-ply cap
+// remains as a backstop for games the counting rules do not cover.
 
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -174,6 +175,57 @@ function outcome(pos) {
   return null;
 }
 
+// Counting rules follow shared/makrukRules.ts and shared/engine.ts. Board
+// honour is optional on the site; here the weaker side starts it at once.
+const MATERIAL = { r: 500, n: 300, s: 250, m: 200, k: 0 };
+
+function pieceHonorLimit(types) {
+  const n = (t) => types.filter((x) => x === t).length;
+  if (n('r') >= 2) return 8;
+  if (n('r') === 1) return 16;
+  if (n('s') >= 2) return 22;
+  if (n('n') >= 2) return 32;
+  if (n('s') === 1) return 44;
+  return 64;
+}
+
+function freshCount(pos) {
+  const pieces = pos.board.filter(Boolean);
+  if (pieces.some((p) => p.type === 'p')) return null;
+  const side = (c) => pieces.filter((p) => p.color === c && p.type !== 'k').map((p) => p.type);
+  const w = side('w');
+  const b = side('b');
+  if (!w.length && !b.length) return null;
+  if (!w.length || !b.length) {
+    const strong = w.length ? 'w' : 'b';
+    return { type: 'pieces', strong, weak: strong === 'w' ? 'b' : 'w', count: pieces.length, total: pieces.length, limit: pieceHonorLimit(w.length ? w : b), finalAttack: false };
+  }
+  const score = (t) => t.reduce((sum, x) => sum + MATERIAL[x], 0);
+  const diff = score(w) - score(b);
+  if (diff === 0) return null;
+  return { type: 'board', strong: diff > 0 ? 'w' : 'b', weak: diff > 0 ? 'b' : 'w', count: 0, limit: 64, finalAttack: false };
+}
+
+// Advance the count after `mover` has moved to `pos`. Returns the new state
+// and whether the game is drawn.
+function stepCount(prev, pos, mover) {
+  let c = freshCount(pos);
+  if (!c) return { c, drawn: false };
+  const fresh = c;
+  if (prev && prev.type === c.type && prev.strong === c.strong) {
+    c = { ...c, count: prev.count, limit: c.type === 'pieces' ? prev.limit : c.limit, finalAttack: prev.finalAttack };
+  }
+  if (c.type === 'pieces' && fresh.total + 1 > fresh.limit) return { c, drawn: true };
+  if (mover === c.weak) {
+    c.count += 1;
+    if (c.count > c.limit) return { c, drawn: true };
+    if (c.type === 'pieces' && c.count === c.limit) c.finalAttack = true;
+  } else if (c.type === 'pieces' && c.finalAttack) {
+    return { c, drawn: true };
+  }
+  return { c, drawn: false };
+}
+
 // ---------------------------------------------------------------- engine io
 
 class EngineError extends Error {
@@ -305,12 +357,16 @@ async function playGame(a, b, { fen, movetime, timeout, aIsWhite }) {
   const moves = [];
   const history = new Map();
   let plies = 0;
+  let count = freshCount(pos);
+  let countDrawn = false;
   for (;;) {
     const status = outcome(pos);
     if (status) {
       if (status.winner) return { winner: status.winner, reason: 'mate', plies, moves };
       return { draw: true, reason: status.reason, plies, moves };
     }
+    if (pos.board.filter(Boolean).length === 2) return { draw: true, reason: 'bare-kings', plies, moves };
+    if (countDrawn) return { draw: true, reason: `${count.type}-count`, plies, moves };
     if (plies >= 400) return { draw: true, reason: 'move-limit', plies, moves };
     const key = JSON.stringify(pos.board.map((p) => (p ? p.color + p.type : '.'))) + pos.side;
     history.set(key, (history.get(key) ?? 0) + 1);
@@ -336,7 +392,9 @@ async function playGame(a, b, { fen, movetime, timeout, aIsWhite }) {
     if (!match) {
       return forfeit(engine, aIsWhite, `illegal ${uci}`, plies, moves);
     }
+    const mover = pos.side;
     pos = applyMove(pos, match[0], match[1]);
+    ({ c: count, drawn: countDrawn } = stepCount(count, pos, mover));
     moves.push(uci);
     plies += 1;
   }
