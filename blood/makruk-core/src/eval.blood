@@ -187,6 +187,12 @@ pub fn see_value(p: u8) -> i32 {
     m[pt.to_u64()]
 }
 
+/// Value gained when a pawn of `color` captures onto `to` and promotes.
+@inline(always)
+fn see_promo_gain(pt: u8, color: u8, to: u8) -> i32 {
+    if pt == PT_PAWN && sq_rank(to) == promotion_rank(color) { 80 } else { 0 }
+}
+
 /// Static exchange evaluation of a capture: material balance after the
 /// capture and every sensible recapture.
 @overflow(wrap)
@@ -200,9 +206,11 @@ pub fn see(b: Board, t: Tables, mv: u32) -> i32 {
     // chain[0] = value of the piece captured first; chain[1] = value of the
     // capturing piece; chain[2..] = the alternating least valuable attackers.
     let chain: [i32; 34] = [0; 34]
-    chain[0] = see_value(victim)
     let mover = b.mailbox[from]
-    chain[1] = see_value(mover)
+    let gain0 = see_promo_gain(piece_type(mover), piece_color(mover), to)
+    chain[0] = see_value(victim) + gain0
+    chain[1] = see_value(mover) + gain0
+    let promo: [i32; 34] = [0; 34]
     let occ = b.occ[2] ^ sq_bb(from)
     let side = flip_color(piece_color(mover))
     let used: u64 = sq_bb(from)
@@ -211,6 +219,7 @@ pub fn see(b: Board, t: Tables, mv: u32) -> i32 {
     while frame != 0 && d < 30 {
         let best_sq: u8 = NO_SQ
         let best_val: i32 = 1_000_000
+        let best_pt: u8 = 0
         let pt: u8 = 0
         while pt < 6 {
             let cand = frame & b.pieces[side.to_u64() * 6 + pt.to_u64()]
@@ -218,6 +227,7 @@ pub fn see(b: Board, t: Tables, mv: u32) -> i32 {
                 let val = see_value(make_piece(side, pt))
                 if val < best_val {
                     best_val = val
+                    best_pt = pt
                     best_sq = cand.trailing_zeros().to_u8()
                 }
             }
@@ -227,7 +237,8 @@ pub fn see(b: Board, t: Tables, mv: u32) -> i32 {
             break
         }
         d += 1
-        chain[d + 1] = best_val
+        promo[d] = see_promo_gain(best_pt, side, to)
+        chain[d + 1] = best_val + promo[d]
         used |= sq_bb(best_sq)
         occ ^= sq_bb(best_sq)
         side = flip_color(side)
@@ -237,7 +248,7 @@ pub fn see(b: Board, t: Tables, mv: u32) -> i32 {
     let f: i32 = 0
     let k: u64 = d + 1
     while k >= 2 {
-        let cand = chain[k - 1] - f
+        let cand = chain[k - 1] + promo[k - 1] - f
         f = if cand > 0 { cand } else { 0 }
         k -= 1
     }
@@ -254,6 +265,7 @@ priv fn see_swap(b: Board, t: Tables, sq: u8, by: u8, occ: u64, used: u64, topv:
     }
     let best_sq: u8 = NO_SQ
     let best_val: i32 = 1_000_000
+    let best_pt: u8 = 0
     let pt: u8 = 0
     while pt < 6 {
         let cand = frame & b.pieces[by.to_u64() * 6 + pt.to_u64()]
@@ -261,6 +273,7 @@ priv fn see_swap(b: Board, t: Tables, sq: u8, by: u8, occ: u64, used: u64, topv:
             let val = see_value(make_piece(by, pt))
             if val < best_val {
                 best_val = val
+                best_pt = pt
                 best_sq = cand.trailing_zeros().to_u8()
             }
         }
@@ -269,8 +282,9 @@ priv fn see_swap(b: Board, t: Tables, sq: u8, by: u8, occ: u64, used: u64, topv:
     if best_sq == NO_SQ {
         return 0
     }
-    let opp = see_swap(b, t, sq, flip_color(by), occ ^ sq_bb(best_sq), used | sq_bb(best_sq), best_val)
-    let gain = topv - opp
+    let bonus = see_promo_gain(best_pt, by, sq)
+    let opp = see_swap(b, t, sq, flip_color(by), occ ^ sq_bb(best_sq), used | sq_bb(best_sq), best_val + bonus)
+    let gain = topv + bonus - opp
     if gain > 0 { gain } else { 0 }
 }
 
@@ -283,18 +297,54 @@ pub fn see_ref(b: Board, t: Tables, mv: u32) -> i32 {
         return 0
     }
     let mover = b.mailbox[from]
-    let pv = see_value(mover)
+    let bonus = see_promo_gain(piece_type(mover), piece_color(mover), to)
+    let pv = see_value(mover) + bonus
     let occ = (b.occ[2] ^ sq_bb(from))
     let opp = see_swap(b, t, to, flip_color(piece_color(mover)), occ, sq_bb(from), pv)
-    see_value(victim) - opp
+    see_value(victim) + bonus - opp
 }
 
-/// Check `see` against the reference minimax over random positions.
+/// Compare `see` (and the reference) on one hand-built capture with a known value.
+priv fn see_case(t: Tables, fen: str, uci: str, expected: i32) -> u64 {
+    let b = try { Board.from_fen(fen, t.zobrist)? } catch { _ => return 1 }
+    let raw = parse_uci(uci) ?? MOVE_NONE
+    let mv = with_promo_flag(b, raw)
+    if see(b, t, mv) == expected && see_ref(b, t, mv) == expected { 0 } else { 1 }
+}
+
+/// Fixed expectations the random comparison cannot catch, since both evaluators
+/// share the same attack model.
+pub fn see_fixed_cases(t: Tables) -> u64 {
+    let bad: u64 = 0
+    // King recaptures an undefended rook: 330 - 560.
+    bad += see_case(t, "8/8/4k3/4n3/8/8/8/K3R3 w - - 0 1", "e1e5", -230)
+    // A second rook defends e5, so the king may not recapture.
+    bad += see_case(t, "8/8/4k3/4n3/8/8/4R3/K3R3 w - - 0 1", "e2e5", 330)
+    // Promotion capture: knight plus the 80-point promotion gain.
+    bad += see_case(t, "7k/8/4n3/3P4/8/8/8/K7 w - - 0 1", "d5e6", 410)
+    // The promoted piece is lost as a Met: 330 + 80 - 180.
+    bad += see_case(t, "4r2k/8/4n3/3P4/8/8/8/K7 w - - 0 1", "d5e6", 230)
+    // Black promotion capture.
+    bad += see_case(t, "7k/8/8/8/3p4/4N3/8/K7 b - - 0 1", "d4e3", 410)
+    // Black pawn recaptures with promotion: 330 - (560 + 80).
+    bad += see_case(t, "7k/8/8/8/3p4/2R1n3/8/K7 w - - 0 1", "c3e3", -310)
+    // X-ray through the capturing rook.
+    bad += see_case(t, "4r2k/8/8/4n3/8/8/4R3/K3R3 w - - 0 1", "e2e5", 330)
+    // Without the rear rook the same capture loses material.
+    bad += see_case(t, "4r2k/8/8/4n3/8/8/4R3/K7 w - - 0 1", "e2e5", -230)
+    // X-ray through the defending rook.
+    bad += see_case(t, "4r2k/4r3/8/4n3/8/8/4R3/K3R3 w - - 0 1", "e2e5", -230)
+    // X-ray along a rank.
+    bad += see_case(t, "7k/8/8/RR2n2r/8/8/8/K7 w - - 0 1", "b5e5", 330)
+    bad
+}
+
+/// Check `see` against fixed cases and the reference minimax over random positions.
 @overflow(wrap)
 pub fn see_selftest(t: Tables, seed: u64, positions: u64) -> u64 {
     let b = Board.startpos(t.zobrist)
     let rng = Rng.new(seed)
-    let bad: u64 = 0
+    let bad: u64 = see_fixed_cases(t)
     let p: u64 = 0
     while p < positions {
         let list = MoveList.new()
