@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 const PIECE_CHARS = 'pmsnrk';
 const START_FEN = 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1';
 
-const NUMERIC_ARGS = new Set(['games', 'movetime', 'elo0', 'elo1', 'alpha', 'beta']);
+const NUMERIC_ARGS = new Set(['games', 'movetime', 'timeout', 'elo0', 'elo1', 'alpha', 'beta']);
 
 function parseArgs(argv) {
   const args = { games: 10, movetime: 200, opening: START_FEN, elo0: 0, elo1: 5, alpha: 0.05, beta: 0.05 };
@@ -166,14 +166,32 @@ function outcome(pos) {
 
 // ---------------------------------------------------------------- engine io
 
+class EngineError extends Error {
+  constructor(engine, reason) {
+    super(`${engine.name}: ${reason}`);
+    this.engine = engine;
+    this.reason = reason;
+  }
+}
+
 class Engine {
-  constructor(command, name) {
-    const [bin, ...rest] = command.split(' ');
+  constructor(command, name, variant) {
+    this.command = command;
     this.name = name;
-    this.proc = spawn(bin, rest, { stdio: ['pipe', 'pipe', 'pipe'] });
+    this.variant = variant;
+    this.spawn();
+  }
+
+  spawn() {
+    const [bin, ...rest] = this.command.split(' ');
+    const proc = spawn(bin, rest, { stdio: ['pipe', 'pipe', 'pipe'] });
+    this.proc = proc;
     this.lines = [];
     this.buffer = '';
-    this.proc.stdout.on('data', (chunk) => {
+    this.dead = false;
+    this.wake = null;
+    proc.stdout.on('data', (chunk) => {
+      if (this.proc !== proc) return;
       this.buffer += chunk.toString();
       let idx = this.buffer.indexOf('\n');
       while (idx >= 0) {
@@ -183,25 +201,50 @@ class Engine {
         this.buffer = this.buffer.slice(idx + 1);
         idx = this.buffer.indexOf('\n');
       }
+      this.wake?.();
     });
-    this.proc.stderr.on('data', () => {});
+    proc.stderr.on('data', () => {});
+    const die = () => {
+      if (this.proc !== proc) return;
+      this.dead = true;
+      this.wake?.();
+    };
+    proc.on('error', die);
+    proc.stdin.on('error', die);
+    proc.on('close', die);
   }
 
   send(line) {
-    this.proc.stdin.write(`${line}\n`);
+    if (!this.dead) this.proc.stdin.write(`${line}\n`);
   }
 
   async waitFor(predicate, timeoutMs = 30000) {
     const deadline = Date.now() + timeoutMs;
     for (;;) {
       const idx = this.lines.findIndex(predicate);
-      if (idx >= 0) return this.lines.splice(idx, 1)[0];
-      if (Date.now() > deadline) throw new Error(`${this.name}: timeout waiting for engine`);
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      if (idx >= 0) return this.lines.splice(0, idx + 1)[idx];
+      if (this.dead) throw new EngineError(this, 'crash');
+      const left = deadline - Date.now();
+      if (left <= 0) throw new EngineError(this, 'timeout');
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, left);
+        this.wake = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+      });
+      this.wake = null;
     }
   }
 
-  async init(variant) {
+  async restart() {
+    this.close();
+    this.spawn();
+    await this.init();
+  }
+
+  async init() {
+    const { variant } = this;
     this.send('uci');
     await this.waitFor((line) => line.startsWith('uciok'));
     if (variant) this.send(`setoption name UCI_Variant value ${variant}`);
@@ -215,10 +258,10 @@ class Engine {
     await this.waitFor((line) => line === 'readyok');
   }
 
-  async go(fen, moves, limits) {
+  async go(fen, moves, limits, timeoutMs) {
     this.send(`position fen ${fen}${moves.length ? ` moves ${moves.join(' ')}` : ''}`);
     this.send(limits);
-    const line = await this.waitFor((l) => l.startsWith('bestmove'));
+    const line = await this.waitFor((l) => l.startsWith('bestmove'), timeoutMs);
     return line.split(' ')[1];
   }
 
@@ -232,11 +275,22 @@ class Engine {
 
 // ---------------------------------------------------------------- match
 
-async function playGame(a, b, { fen, movetime, aIsWhite }) {
+// Any forfeit is a loss for the offending engine.
+function forfeit(offender, aIsWhite, reason, plies, moves) {
+  const offenderIsWhite = (offender.name === 'A') === aIsWhite;
+  return { winner: offenderIsWhite ? 'b' : 'w', reason, plies, moves, forfeit: offender };
+}
+
+async function playGame(a, b, { fen, movetime, timeout, aIsWhite }) {
   const white = aIsWhite ? a : b;
   const black = aIsWhite ? b : a;
-  await a.newGame();
-  await b.newGame();
+  try {
+    await a.newGame();
+    await b.newGame();
+  } catch (err) {
+    if (err instanceof EngineError) return forfeit(err.engine, aIsWhite, err.reason, 0, []);
+    throw err;
+  }
   let pos = parseFen(fen);
   const moves = [];
   const history = new Map();
@@ -254,17 +308,23 @@ async function playGame(a, b, { fen, movetime, aIsWhite }) {
 
     const engine = pos.side === 'w' ? white : black;
     const legal = legalMoves(pos);
-    const uci = await engine.go(fen, moves, `go movetime ${movetime}`);
+    let uci;
+    try {
+      uci = await engine.go(fen, moves, `go movetime ${movetime}`, timeout ?? movetime + 10000);
+    } catch (err) {
+      if (err instanceof EngineError) return forfeit(engine, aIsWhite, err.reason, plies, moves);
+      throw err;
+    }
     if (process.env.MAKRUK_MATCH_DEBUG) {
       console.error(`ply ${plies} ${engine.name} plays ${uci}; legal: ${legal.map(moveToUci).join(' ')}`);
       console.error(`   fen ${fen} moves ${moves.join(' ')}`);
     }
-    if (!uci || uci === '0000') {
-      return { draw: true, reason: 'no-move', plies, moves, forfeit: engine.name };
+    if (!uci || uci === '0000' || uci === '(none)') {
+      return forfeit(engine, aIsWhite, 'no-move', plies, moves);
     }
     const match = legal.find((m) => moveToUci(m) === uci.slice(0, 4));
     if (!match) {
-      return { draw: true, reason: `illegal ${uci}`, plies, moves, forfeit: engine.name };
+      return forfeit(engine, aIsWhite, `illegal ${uci}`, plies, moves);
     }
     pos = applyMove(pos, match[0], match[1]);
     moves.push(uci);
@@ -282,10 +342,10 @@ async function main() {
     ? readFileSync(args.openings, 'utf8').split('\n').filter(Boolean)
     : [args.opening ?? START_FEN];
 
-  const a = new Engine(args.a, 'A');
-  const b = new Engine(args.b, 'B');
-  await a.init(args.variant);
-  await b.init(args.variant);
+  const a = new Engine(args.a, 'A', args.variant);
+  const b = new Engine(args.b, 'B', args.variant);
+  await a.init();
+  await b.init();
 
   const stats = { aWins: 0, bWins: 0, draws: 0, details: [] };
   const llrBoundLo = Math.log(args.beta / (1 - args.alpha));
@@ -297,20 +357,25 @@ async function main() {
     // comparison paired regardless of the number of games.
     const fen = openings[Math.floor(g / 2) % openings.length];
     const aIsWhite = g % 2 === 0;
-    const result = await playGame(a, b, { fen, movetime: args.movetime, aIsWhite });
+    const result = await playGame(a, b, { fen, movetime: args.movetime, timeout: args.timeout, aIsWhite });
+    if (result.forfeit && result.reason !== 'no-move' && !result.reason.startsWith('illegal')) {
+      await result.forfeit.restart();
+    }
     let verdict;
+    let x;
     if (result.winner) {
       const aWon = (result.winner === 'w') === aIsWhite;
-      verdict = aWon ? 'A' : 'B';
+      verdict = (aWon ? 'A' : 'B') + (result.forfeit ? '(foul)' : '');
+      x = aWon ? 1 : 0;
       if (aWon) stats.aWins += 1;
       else stats.bWins += 1;
     } else {
       stats.draws += 1;
-      verdict = result.forfeit ? (result.forfeit === 'A' ? 'B(foul)' : 'A(foul)') : 'draw';
+      verdict = 'draw';
+      x = 0.5;
     }
     stats.details.push({ game: g + 1, verdict, reason: result.reason, plies: result.plies });
     if (args.sprt) {
-      const x = verdict === 'A' ? 1 : verdict === 'B' ? 0 : 0.5;
       llr += sprtLn(x, args.elo0, args.elo1);
       if (llr >= llrBoundHi) decision = 'accept H1';
       else if (llr <= llrBoundLo) decision = 'accept H0';
