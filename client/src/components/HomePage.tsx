@@ -6,6 +6,7 @@ import { captureProductEvent } from '../lib/analytics';
 import { useDailyStreak } from '../lib/dailyStreak';
 import { isValidGameCode, liveGameRoute, routes } from '../lib/routes';
 import { useTranslation } from '../lib/i18n';
+import { useHomeDeferredContent } from '../hooks/useHomeDeferredContent';
 import { usePublicLiveGames } from '../hooks/usePublicLiveGames';
 import { usePrefetchQueries } from '../hooks/usePrefetchQueries';
 import { scheduleIdlePrimaryNavPrefetch } from '../lib/routePrefetch';
@@ -43,15 +44,13 @@ export default function HomePage() {
   const [joinError, setJoinError] = useState<string | null>(null);
   const [privatePanel, setPrivatePanel] = useState<'create' | 'join'>('create');
   const [privateExpanded, setPrivateExpanded] = useState(false);
-  const [deferredContentReady, setDeferredContentReady] = useState(import.meta.env.MODE === 'test');
-  const [showDeferredContent, setShowDeferredContent] = useState(false);
+  const { deferredContentRef, showDeferredContent } = useHomeDeferredContent();
   const { games: liveGames, loading: liveGamesLoading } = usePublicLiveGames({ status: 'live', limit: 4, enabled: showDeferredContent });
   
   const gameCreatedHandlerRef = useRef<((payload: { gameId: string }) => void) | null>(null);
   const connectHandlerRef = useRef<(() => void) | null>(null);
   const errorHandlerRef = useRef<((payload: { message: string }) => void) | null>(null);
   const socketRef = useRef<typeof import('../lib/socket')['socket'] | null>(null);
-  const deferredContentRef = useRef<HTMLDivElement | null>(null);
   const latestTRef = useRef(t);
 
   useEffect(() => {
@@ -186,46 +185,6 @@ export default function HomePage() {
   }, [prefetchGames, prefetchLeaderboard]);
 
   useEffect(() => scheduleIdlePrimaryNavPrefetch(), []);
-
-  useEffect(() => {
-    if (deferredContentReady || typeof window === 'undefined') return;
-
-    const markReady = () => setDeferredContentReady(true);
-
-    if (document.readyState === 'complete') {
-      markReady();
-      return;
-    }
-
-    window.addEventListener('load', markReady, { once: true });
-    return () => window.removeEventListener('load', markReady);
-  }, [deferredContentReady]);
-
-  useEffect(() => {
-    if (showDeferredContent || !deferredContentReady) return;
-
-    if (import.meta.env.MODE === 'test') {
-      setShowDeferredContent(true);
-      return;
-    }
-
-    const target = deferredContentRef.current;
-    if (!target) return;
-
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      setShowDeferredContent(true);
-      observer.disconnect();
-    }, {
-      rootMargin: '120px 0px',
-    });
-
-    observer.observe(target);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [deferredContentReady, showDeferredContent]);
 
   const handleCreateGame = () => {
     setCreateError(null);
