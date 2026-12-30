@@ -48,6 +48,12 @@ pub struct Searcher {
     pub has_deadline: bool,
     pub stopped: bool,
     pub excluded: u32,
+    pub nnue_check: bool,
+    pub nnue_fresh: NnueStack,
+    pub nnue_mismatches: u64,
+    pub nnue_checked: u64,
+    pub nnue_evasions: u64,
+    pub nnue_nulls: u64,
 }
 
 pub fn Searcher.new(size_mb: u64) -> Searcher {
@@ -73,6 +79,12 @@ pub fn Searcher.new(size_mb: u64) -> Searcher {
         has_deadline: false,
         stopped: false,
         excluded: MOVE_NONE,
+        nnue_check: false,
+        nnue_fresh: NnueStack.new(),
+        nnue_mismatches: 0,
+        nnue_checked: 0,
+        nnue_evasions: 0,
+        nnue_nulls: 0,
     }
 }
 
@@ -146,6 +158,26 @@ pub fn eval_node(mut s: Searcher, b: Board, t: Tables, ply: u64) -> i32 {
     }
 }
 
+/// Self-test hook: compare the incremental accumulator at `ply` with a full refresh.
+@inline(never)
+@overflow(wrap)
+fn check_nnue_node(mut s: Searcher, b: Board, ply: u64) {
+    NnueStack.ensure(mut s.nnue_fresh, s.net, b, 0)
+    let slot = slot_of(ply)
+    let bad = eval_nnue(s.net, s.nnue, b, ply) != eval_nnue(s.net, s.nnue_fresh, b, 0)
+    for persp in 0..2 {
+        for i in 0..NNUE_NL {
+            if s.nnue.acc[slot * 2 + persp].v[i] != s.nnue_fresh.acc[persp].v[i] {
+                bad = true
+            }
+        }
+    }
+    s.nnue_checked += 1
+    if bad {
+        s.nnue_mismatches += 1
+    }
+}
+
 @inline(always)
 fn check_stop(mut s: Searcher) {
     if s.has_deadline && std.perf.now_ns() > s.deadline_ns {
@@ -184,8 +216,12 @@ pub fn quiesce(mut s: Searcher, mut b: Board, t: Tables, mut alpha: i32, beta: i
     }
     let us = b.side
     let in_check = b.in_check(t, us)
-    if s.use_nnue && !in_check {
+    // Children build on this slot, so it must be current even in check.
+    if s.use_nnue {
         NnueStack.ensure(mut s.nnue, s.net, b, ply)
+        if s.nnue_check {
+            check_nnue_node(mut s, b, ply)
+        }
     }
     let stand: i32 = if in_check { -SCORE_INF } else if s.use_nnue { eval_nnue(s.net, s.nnue, b, ply) } else { evaluate(b, t) }
     if !in_check {
@@ -263,6 +299,9 @@ pub fn quiesce(mut s: Searcher, mut b: Board, t: Tables, mut alpha: i32, beta: i
         legal += 1
         let q_alpha: i32 = 0 - beta
         let q_beta: i32 = 0 - alpha
+        if s.nnue_check && in_check {
+            s.nnue_evasions += 1
+        }
         let sc = -quiesce(mut s, mut b, t, mut q_alpha, q_beta, ply + 1)
         unmake_move(mut b, t.zobrist)
         if s.stopped {
@@ -367,6 +406,9 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
 
     if s.use_nnue {
         NnueStack.ensure(mut s.nnue, s.net, b, ply)
+        if s.nnue_check {
+            check_nnue_node(mut s, b, ply)
+        }
     }
     let static_eval = if s.use_nnue { eval_nnue(s.net, s.nnue, b, ply) } else { evaluate(b, t) }
     let pv_node = (beta - alpha) > 1
@@ -399,6 +441,9 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
             b.hash ^= t.zobrist.side
             if s.use_nnue {
                 NnueStack.copy_to_next(mut s.nnue, ply, b.hash)
+                if s.nnue_check {
+                    s.nnue_nulls += 1
+                }
             }
             let r = if improving { 3 + depth / 4 } else { 4 + depth / 3 }
             let nm_alpha: i32 = 0 - beta
@@ -736,6 +781,44 @@ pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) ->
         nodes: s.nodes,
         elapsed_ms: elapsed,
     }
+}
+
+pub struct NnueSearchCheck {
+    pub mismatches: u64
+    pub checked: u64
+    pub evasions: u64
+    pub nulls: u64
+}
+
+/// Run real searches from seeded random positions and check every accumulator
+/// the search materialises against a full refresh.
+@overflow(wrap)
+pub fn nnue_search_selftest(t: Tables, move net: NnueNet, seed: u64, games: u64) -> NnueSearchCheck {
+    let s = Searcher.new(8)
+    Searcher.set_net(mut s, move net)
+    s.nnue_check = true
+    let rng = Rng.new(seed)
+    let limits = LIMITS_DEFAULT
+    limits.max_depth = 6
+    let g: u64 = 0
+    while g < games || (g < games + 40 && (s.nnue_evasions == 0 || s.nnue_nulls == 0)) {
+        let b = Board.startpos(t.zobrist)
+        let plies = 10 + (rng.next() >> 32) % 50
+        for _ in 0..plies {
+            let legal = MoveList.new()
+            gen_legal(mut b, t, mut legal)
+            if legal.count == 0 {
+                break
+            }
+            let mv = legal.moves[(rng.next() >> 32) % legal.count]
+            if !make_move(mut b, t.zobrist, mv) {
+                break
+            }
+        }
+        let _ = search(mut s, mut b, t, limits)
+        g += 1
+    }
+    NnueSearchCheck { mismatches: s.nnue_mismatches, checked: s.nnue_checked, evasions: s.nnue_evasions, nulls: s.nnue_nulls }
 }
 
 pub struct RootScore {

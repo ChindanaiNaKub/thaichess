@@ -108,10 +108,19 @@ pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Env, std.sys.Clock, std.sys.F
         let plies: u64 = try { std.num.parse_u64(args[3])? } catch { _ => 200 }
         let loaded = makruk.core.load_nnue_file(args[1])
         if loaded is .Some(net) {
-            let bad = makruk.core.nnue_selftest(t, net, seed, plies)
-            let out = std.bytes.Bytes.with_capacity(64)
+            let walk_bad = makruk.core.nnue_selftest(t, net, seed, plies)
+            let chk = makruk.core.nnue_search_selftest(t, move net, seed, 12)
+            let covered = chk.checked > 0 && chk.evasions > 0 && chk.nulls > 0
+            let bad = walk_bad + chk.mismatches + (if covered { 0u64 } else { 1u64 })
+            let out = std.bytes.Bytes.with_capacity(128)
             out.push_str("nnue mismatches=")
             out.push_u64(bad)
+            out.push_str(" search_nodes_checked=")
+            out.push_u64(chk.checked)
+            out.push_str(" qsearch_evasions=")
+            out.push_u64(chk.evasions)
+            out.push_str(" null_moves=")
+            out.push_u64(chk.nulls)
             out.push_byte('\n')
             let _ = write_stdout(out)
             return if bad == 0 { 0 } else { 1 }
