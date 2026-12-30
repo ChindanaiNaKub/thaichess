@@ -11,14 +11,18 @@
 
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const PIECE_CHARS = 'pmsnrk';
 const START_FEN = 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1';
 
+// One fixed book keeps results from different matches comparable.
+const BOOKS = { fixed: fileURLToPath(new URL('./makruk-book.epd', import.meta.url)) };
+
 const NUMERIC_ARGS = new Set(['games', 'movetime', 'timeout', 'concurrency', 'elo0', 'elo1', 'alpha', 'beta']);
 
 function parseArgs(argv) {
-  const args = { games: 10, movetime: 200, concurrency: 1, opening: START_FEN, elo0: 0, elo1: 5, alpha: 0.05, beta: 0.05 };
+  const args = { games: 10, movetime: 200, concurrency: 1, elo0: 0, elo1: 5, alpha: 0.05, beta: 0.05 };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i].replace(/^--/, '');
     if (key === 'sprt') {
@@ -341,12 +345,24 @@ async function playGame(a, b, { fen, movetime, timeout, aIsWhite }) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.a || !args.b) {
-    console.error('usage: node scripts/makruk-match.mjs --a <cmd> --b <cmd> [--games N] [--movetime MS] [--opening FEN] [--openings FILE] [--concurrency N] [--timeout MS] [--sprt --elo0 X --elo1 Y]');
+    console.error('usage: node scripts/makruk-match.mjs --a <cmd> --b <cmd> [--games N] [--movetime MS] [--book fixed|startpos|FILE] [--opening FEN] [--concurrency N] [--timeout MS] [--sprt --elo0 X --elo1 Y]');
     process.exit(1);
   }
-  const openings = args.openings
-    ? readFileSync(args.openings, 'utf8').split('\n').filter(Boolean)
-    : [args.opening ?? START_FEN];
+  const bookName = args.book ?? (args.openings ?? (args.opening ? 'single' : 'fixed'));
+  let openings;
+  if (bookName === 'single') {
+    openings = [!args.opening || args.opening === 'startpos' ? START_FEN : args.opening];
+  } else if (bookName === 'startpos') {
+    openings = [START_FEN];
+  } else {
+    openings = readFileSync(BOOKS[bookName] ?? bookName, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+  }
+  if (openings.length === 0) {
+    console.error(`opening book ${bookName} is empty`);
+    process.exit(1);
+  }
+  if (args.variant === undefined && /stockfish|fsf/i.test(`${args.a} ${args.b}`)) args.variant = 'makruk';
+  console.log(`book: ${bookName} (${openings.length} positions)`);
 
   // Games are scheduled in colour-reversed pairs per opening.
   const total = args.games + (args.games % 2);
