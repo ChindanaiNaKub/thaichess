@@ -62,6 +62,7 @@ priv fn play_game(t: Tables, cfg: SelfPlayConfig, gid: u64, net: NnueNet) -> str
     let result: f32 = 0.5
     let finished: bool = false
     let random_ply: u64 = 3 + (gid % 5)
+    let prev_capture: bool = false
 
     while !finished {
         let us = b.side
@@ -96,6 +97,7 @@ priv fn play_game(t: Tables, cfg: SelfPlayConfig, gid: u64, net: NnueNet) -> str
 
         let mv: u32 = MOVE_NONE
         let score: i32 = 0
+        let quiet_pos = !prev_capture && !b.in_check(t, us)
         if ply < random_ply || ply < cfg.random_ply {
             let idx = (rng.next() >> 32) % legal.count
             mv = legal.moves[idx]
@@ -116,7 +118,7 @@ priv fn play_game(t: Tables, cfg: SelfPlayConfig, gid: u64, net: NnueNet) -> str
                 mv = legal.moves[idx]
             }
         }
-        if ply >= cfg.skip_plies && score != 0 {
+        if ply >= cfg.skip_plies && score != 0 && quiet_pos {
             fens.push(Board.to_fen(b))
             scores.push(score)
         }
@@ -124,9 +126,11 @@ priv fn play_game(t: Tables, cfg: SelfPlayConfig, gid: u64, net: NnueNet) -> str
             let idx = (rng.next() >> 32) % legal.count
             mv = legal.moves[idx]
         }
+        let captured_before = b.mailbox[move_to(mv)] != EMPTY
         if !make_move(mut b, t.zobrist, mv) {
             break
         }
+        prev_capture = captured_before
         ply += 1
     }
 

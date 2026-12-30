@@ -3,6 +3,10 @@ namespace makruk.core
 // NNUE trainer: fits the king-bucket network on `fen|score|wdl` self-play data
 // with Adam and the same quantisation the engine uses at inference time.
 
+/// Share of the training target taken from the game result; the rest comes
+/// from the search score.
+pub const NNUE_WDL_BLEND: f32 = 0.3
+
 @derive(Copy, Eq)
 pub struct NnueCfg {
     pub epochs: u64
@@ -37,8 +41,13 @@ pub fn parse_nnue_samples(t: Tables, text: str, k: f32) -> Vec<NnueSample> {
             _ => .None,
         }
         if parsed is .Some(b) {
+            if b.in_check(t, b.side) {
+                continue
+            }
             let score_stm = try { std.num.parse_f64(parts[1])?.to_i32() } catch { _ => 0 }
-            let target = sigmoid(score_stm.to_f32() / k)
+            let wdl_white = try { std.num.parse_f64(parts[2])?.to_f32() } catch { _ => 0.5 }
+            let wdl_stm = if b.side == WHITE { wdl_white } else { 1.0 - wdl_white }
+            let target = sigmoid(score_stm.to_f32() / k) * (1.0 - NNUE_WDL_BLEND) + wdl_stm * NNUE_WDL_BLEND
             let feats: [i16; 64] = [0; 64]
             let ksq0 = b.king_sq[0]
             let ksq1 = b.king_sq[1]
@@ -179,10 +188,25 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
     let b2: f32 = 0.999
     let eps: f32 = 1e-8
     let t: f32 = 0.0
+    let perm: Vec<u64> = Vec.with_capacity(split)
+    for i in 0..split {
+        perm.push(i)
+    }
 
     for e in 0..cfg.epochs {
         let frac = e.to_f32() / cfg.epochs.to_f32()
         let lr = cfg.lr * (1.0 - frac * 0.9)
+        // Fisher-Yates shuffle of the training order for this epoch.
+        let shuffle_state: u64 = 0x9E37_79B9_7F4A_7C15 ^ ((e + 1) * 0xBF58_476D_1CE4_E5B9)
+        let si2 = split
+        while si2 > 1 {
+            si2 -= 1
+            shuffle_state = shuffle_state * 6364136223846793005u64 + 1442695040888963407u64
+            let j = (shuffle_state >> 33) % (si2 + 1)
+            let tmp = perm[si2]
+            perm[si2] = perm[j]
+            perm[j] = tmp
+        }
         let start: u64 = 0
         while start < split {
             let end = if start + batch < split { start + batch } else { split }
@@ -196,7 +220,7 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
                 g_outb[i] = 0.0
             }
             for si in start..end {
-                let sm = samples[si]
+                let sm = samples[perm[si]]
                 let us = sm.us.to_u64()
                 let them = 1 - us
                 for i in 0..NNUE_NL {
