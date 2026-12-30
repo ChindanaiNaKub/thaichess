@@ -3,9 +3,10 @@ namespace makruk.core
 // NNUE trainer: fits the king-bucket network on `fen|score|wdl` self-play data
 // with Adam and the same quantisation the engine uses at inference time.
 
-/// Share of the training target taken from the game result; the rest comes
-/// from the search score.
-pub const NNUE_WDL_BLEND: f32 = 0.3
+/// Default share of the training target taken from the game result; the rest
+/// comes from the search score. Measured on the 2.5M corpus: a 0.3 blend cost
+/// ~200 Elo at 40 games, so the default is score-only and the CLI can opt in.
+pub const NNUE_WDL_BLEND: f32 = 0.0
 
 @derive(Copy, Eq)
 pub struct NnueCfg {
@@ -14,6 +15,7 @@ pub struct NnueCfg {
     pub batch: u64
     pub k: f32
     pub wd: f32
+    pub shuffle: bool
 }
 
 pub struct NnueSample {
@@ -25,7 +27,7 @@ pub struct NnueSample {
 }
 
 @overflow(wrap)
-pub fn parse_nnue_samples(t: Tables, text: str, k: f32) -> Vec<NnueSample> {
+pub fn parse_nnue_samples(t: Tables, text: str, k: f32, blend: f32, quiet_only: bool) -> Vec<NnueSample> {
     let out: Vec<NnueSample> = Vec.with_capacity(4096)
     let lines = text.split("\n")
     for i in 0..lines.len() {
@@ -41,13 +43,13 @@ pub fn parse_nnue_samples(t: Tables, text: str, k: f32) -> Vec<NnueSample> {
             _ => .None,
         }
         if parsed is .Some(b) {
-            if b.in_check(t, b.side) {
+            if quiet_only && b.in_check(t, b.side) {
                 continue
             }
             let score_stm = try { std.num.parse_f64(parts[1])?.to_i32() } catch { _ => 0 }
             let wdl_white = try { std.num.parse_f64(parts[2])?.to_f32() } catch { _ => 0.5 }
             let wdl_stm = if b.side == WHITE { wdl_white } else { 1.0 - wdl_white }
-            let target = sigmoid(score_stm.to_f32() / k) * (1.0 - NNUE_WDL_BLEND) + wdl_stm * NNUE_WDL_BLEND
+            let target = sigmoid(score_stm.to_f32() / k) * (1.0 - blend) + wdl_stm * blend
             let feats: [i16; 64] = [0; 64]
             let ksq0 = b.king_sq[0]
             let ksq1 = b.king_sq[1]
@@ -198,7 +200,7 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
         let lr = cfg.lr * (1.0 - frac * 0.9)
         // Fisher-Yates shuffle of the training order for this epoch.
         let shuffle_state: u64 = 0x9E37_79B9_7F4A_7C15 ^ ((e + 1) * 0xBF58_476D_1CE4_E5B9)
-        let si2 = split
+        let si2 = if cfg.shuffle { split } else { 0 }
         while si2 > 1 {
             si2 -= 1
             shuffle_state = shuffle_state * 6364136223846793005u64 + 1442695040888963407u64

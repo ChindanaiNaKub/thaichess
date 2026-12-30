@@ -289,10 +289,13 @@ pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Env, std.sys.Clock, std.sys.F
         }
         let t = makruk.core.Tables.new()
         let k: f32 = 400.0
-        let samples = makruk.core.parse_nnue_samples(t, text, k)
+        let blend: f32 = if args.len() >= 6 { try { std.num.parse_f64(args[5])?.to_f32() } catch { _ => makruk.core.NNUE_WDL_BLEND } } else { makruk.core.NNUE_WDL_BLEND }
+        let quiet_only: bool = if args.len() >= 7 { try { std.num.parse_u64(args[6])? == 1 } catch { _ => true } } else { true }
+        let shuffle: bool = if args.len() >= 8 { try { std.num.parse_u64(args[7])? == 1 } catch { _ => true } } else { true }
+        let samples = makruk.core.parse_nnue_samples(t, text, k, blend, quiet_only)
         let n = samples.len()
         let split = n - n / 10
-        let cfg = makruk.core.NnueCfg { epochs, lr, batch: 64, k, wd: 0.0 }
+        let cfg = makruk.core.NnueCfg { epochs, lr, batch: 64, k, wd: 0.0, shuffle }
         let started = std.perf.now_ns()
         let nf = makruk.core.train_nnue_float(samples, cfg)
         let base_w = Vec.filled<f32>(makruk.core.NNUE_FT_COUNT, 0.0)
