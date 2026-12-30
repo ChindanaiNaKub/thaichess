@@ -292,6 +292,37 @@ pub fn drop_prefix(mut b: std.bytes.Bytes, count: u64) {
     b.push_bytes(rest.view_of())
 }
 
+/// Handle `setoption name <name> [value <value>]`.
+pub fn set_option(mut e: Engine, line: str) needs { std.sys.Stdio } {
+    let tokens = line.split(" ")
+    if tokens.len() < 3 || tokens[1] != "name" {
+        return
+    }
+    let name_buf = std.bytes.Bytes.with_capacity(32)
+    let i: u64 = 2
+    while i < tokens.len() && tokens[i] != "value" {
+        if i > 2 {
+            name_buf.push_byte(' ')
+        }
+        name_buf.push_str(tokens[i])
+        i += 1
+    }
+    let name = std.bytes.Bytes.into_str(move name_buf) ?? ""
+    let value = if i + 1 < tokens.len() { tokens[i + 1] } else { "" }
+    if name == "Hash" {
+        let mb: u64 = try { std.num.parse_u64(value)? } catch { _ => e.hash_mb }
+        let size = if mb < 1 { 1 } else if mb > 768 { 768 } else { mb }
+        e.hash_mb = size
+        e.searcher.tt = makruk.core.Tt.new(size)
+    } else if name == "Clear Hash" {
+        e.searcher.tt.clear()
+    } else {
+        write_out_str("info string unsupported option: ")
+        write_out_str(name)
+        let _ = write_out_str("\n")
+    }
+}
+
 @overflow(wrap)
 pub fn handle_command(mut e: Engine, line: str) -> bool needs { std.sys.Stdio } {
     if line.is_empty() {
@@ -302,7 +333,8 @@ pub fn handle_command(mut e: Engine, line: str) -> bool needs { std.sys.Stdio } 
     if cmd == "uci" {
         write_out_str("id name Makruk-Blood 0.1\n")
         write_out_str("id author thaichess.dev\n")
-        write_out_str("option name Hash type spin default 64 min 1 max 4096\n")
+        write_out_str("option name Hash type spin default 64 min 1 max 768\n")
+        write_out_str("option name Clear Hash type button\n")
         write_out_str("uciok\n")
         return false
     }
@@ -316,6 +348,10 @@ pub fn handle_command(mut e: Engine, line: str) -> bool needs { std.sys.Stdio } 
     }
     if cmd == "quit" {
         return true
+    }
+    if cmd == "setoption" {
+        set_option(mut e, line)
+        return false
     }
     if cmd == "position" {
         set_position(mut e, line)
