@@ -102,6 +102,35 @@ pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Env, std.sys.Clock, std.sys.F
         let _ = write_stdout(out)
         return if bad == 0 { 0 } else { 1 }
     }
+    if args.len() >= 4 && args[0] == "--selftest-nnue" {
+        let t = makruk.core.Tables.new()
+        let seed: u64 = try { std.num.parse_u64(args[2])? } catch { _ => 1 }
+        let plies: u64 = try { std.num.parse_u64(args[3])? } catch { _ => 200 }
+        let loaded = makruk.core.load_nnue_file(args[1])
+        if loaded is .Some(net) {
+            let bad = makruk.core.nnue_selftest(t, net, seed, plies)
+            let out = std.bytes.Bytes.with_capacity(64)
+            out.push_str("nnue mismatches=")
+            out.push_u64(bad)
+            out.push_byte('\n')
+            let _ = write_stdout(out)
+            return if bad == 0 { 0 } else { 1 }
+        }
+        std.sys.Stdio.eprintln("error: cannot load network $args[1]")
+        return 2
+    }
+    if args.len() >= 3 && args[0] == "--selftest-see" {
+        let t = makruk.core.Tables.new()
+        let seed: u64 = try { std.num.parse_u64(args[1])? } catch { _ => 1 }
+        let positions: u64 = try { std.num.parse_u64(args[2])? } catch { _ => 100 }
+        let bad = makruk.core.see_selftest(t, seed, positions)
+        let out = std.bytes.Bytes.with_capacity(64)
+        out.push_str("see mismatches=")
+        out.push_u64(bad)
+        out.push_byte('\n')
+        let _ = write_stdout(out)
+        return if bad == 0 { 0 } else { 1 }
+    }
     if args.len() >= 1 && args[0] == "--moves" {
         let t = makruk.core.Tables.new()
         let b = makruk.core.Board.startpos(t.zobrist)
@@ -414,7 +443,7 @@ pub fn run_selfplay_cli(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, st
         let out_path = args[3]
         let threads: u64 = if args.len() >= 5 { try { std.num.parse_u64(args[4])? } catch { _ => 8 } } else { 8 }
         let depth: u32 = if args.len() >= 6 { try { std.num.parse_u64(args[5])?.to_u32() } catch { _ => 8 } } else { 8 }
-        let blunder: u64 = if args.len() >= 7 { try { std.num.parse_u64(args[6])? } catch { _ => 4 } } else { 4 }
+        let blunder: u64 = if args.len() >= 7 { try { std.num.parse_u64(args[6])? } catch { _ => 0 } } else { 0 }
         let seed: u64 = if args.len() >= 8 { try { std.num.parse_u64(args[7])? } catch { _ => 0x1234_5678_9ABC_DEF0 } } else { 0x1234_5678_9ABC_DEF0 }
         let t = makruk.core.Tables.new()
         let cfg = makruk.core.SelfPlayConfig {

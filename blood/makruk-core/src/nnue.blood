@@ -89,6 +89,7 @@ pub struct NnueStack {
     pub acc: Vec<AccBlock>,
     pub valid: Vec<u8>,
     pub precomputed: u64,
+    pub precomputed_hash: u64,
 }
 
 pub fn NnueStack.new() -> NnueStack {
@@ -100,6 +101,7 @@ pub fn NnueStack.new() -> NnueStack {
         acc,
         valid: Vec.filled<u8>(NNUE_SLOTS, 0),
         precomputed: 9999,
+        precomputed_hash: 0,
     }
 }
 
@@ -188,13 +190,16 @@ priv fn refresh_slot(mut st: NnueStack, net: NnueNet, b: Board, slot: u64) {
 @overflow(wrap)
 pub fn NnueStack.ensure(mut st: NnueStack, net: NnueNet, b: Board, ply: u64) {
     let slot = slot_of(ply)
-    if st.precomputed == slot {
+    if st.precomputed == slot && st.precomputed_hash == b.hash {
         st.precomputed = 9999
         st.valid[slot] = 1
         return
     }
-    if slot == 0 {
-        refresh_slot(mut st, net, b, 0)
+    if st.precomputed == slot {
+        st.precomputed = 9999
+    }
+    if slot == 0 || ply >= NNUE_SLOTS {
+        refresh_slot(mut st, net, b, slot)
         return
     }
     if st.valid[slot - 1] == 0 {
@@ -234,9 +239,80 @@ pub fn NnueStack.ensure(mut st: NnueStack, net: NnueNet, b: Board, ply: u64) {
     }
 }
 
-/// Copy `ply`'s accumulators into `ply + 1` (used for null moves, where no piece changed).
+/// Walk a random legal game and check the incremental accumulator matches a
+/// full refresh at every ply. Returns the number of mismatches.
 @overflow(wrap)
-pub fn NnueStack.copy_to_next(mut st: NnueStack, ply: u64) {
+pub fn nnue_selftest(t: Tables, net: NnueNet, seed: u64, plies: u64) -> u64 {
+    let b = Board.startpos(t.zobrist)
+    let rng = Rng.new(seed)
+    let st = NnueStack.new()
+    let fresh = NnueStack.new()
+    let bad: u64 = 0
+    let p: u64 = 0
+    while p < plies {
+        NnueStack.ensure(mut st, net, b, p)
+        NnueStack.ensure(mut fresh, net, b, 0)
+        let sl = slot_of(p)
+        for persp in 0..2 {
+            for i in 0..NNUE_NL {
+                if st.acc[sl * 2 + persp].v[i] != fresh.acc[persp].v[i] {
+                    bad += 1
+                }
+            }
+        }
+        if eval_nnue(net, st, b, p) != eval_nnue(net, fresh, b, 0) {
+            bad += 1_000_000
+        }
+        let legal = MoveList.new()
+        gen_legal(mut b, t, mut legal)
+        if legal.count == 0 {
+            break
+        }
+        let idx = (rng.next() >> 32) % legal.count
+        let next_mv = legal.moves[idx]
+        // Null-move copy path: the child position's accumulator must match a refresh.
+        let nb = b.clone()
+        nb.side = flip_color(nb.side)
+        nb.hash ^= t.zobrist.side
+        let nullst = NnueStack.new()
+        NnueStack.ensure(mut nullst, net, b, 0)
+        NnueStack.copy_to_next(mut nullst, 0, nb.hash)
+        NnueStack.ensure(mut nullst, net, nb, 1)
+        NnueStack.ensure(mut fresh, net, nb, 0)
+        let sl1 = slot_of(1)
+        for persp in 0..2 {
+            for i in 0..NNUE_NL {
+                if nullst.acc[sl1 * 2 + persp].v[i] != fresh.acc[persp].v[i] {
+                    bad += 1_000_000
+                }
+            }
+        }
+        // A leaked null-move precomputation must not poison the next real child.
+        let leak = NnueStack.new()
+        NnueStack.ensure(mut leak, net, b, 0)
+        NnueStack.copy_to_next(mut leak, 0, nb.hash)
+        if !make_move(mut b, t.zobrist, next_mv) {
+            break
+        }
+        NnueStack.ensure(mut leak, net, b, 1)
+        NnueStack.ensure(mut fresh, net, b, 0)
+        for persp in 0..2 {
+            for i in 0..NNUE_NL {
+                if leak.acc[sl1 * 2 + persp].v[i] != fresh.acc[persp].v[i] {
+                    bad += 1_000_000
+                }
+            }
+        }
+        p += 1
+    }
+    bad
+}
+
+/// Copy `ply`'s accumulators into `ply + 1` (used for null moves, where no piece changed).
+/// The child position's hash is recorded so a later sibling that lands on the
+/// same slot but a different board cannot reuse this accumulator.
+@overflow(wrap)
+pub fn NnueStack.copy_to_next(mut st: NnueStack, ply: u64, hash: u64) {
     let slot = slot_of(ply)
     let next = slot_of(ply + 1)
     for persp in 0..2 {
@@ -244,6 +320,7 @@ pub fn NnueStack.copy_to_next(mut st: NnueStack, ply: u64) {
     }
     st.valid[next] = 1
     st.precomputed = next
+    st.precomputed_hash = hash
 }
 
 @inline(always)

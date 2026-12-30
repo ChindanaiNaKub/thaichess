@@ -398,12 +398,13 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
             b.side = flip_color(saved_side)
             b.hash ^= t.zobrist.side
             if s.use_nnue {
-                NnueStack.copy_to_next(mut s.nnue, ply)
+                NnueStack.copy_to_next(mut s.nnue, ply, b.hash)
             }
             let r = if improving { 3 + depth / 4 } else { 4 + depth / 3 }
             let nm_alpha: i32 = 0 - beta
             let nm_beta: i32 = 0 - beta + 1
             let sc = -alpha_beta(mut s, mut b, t, depth - r, mut nm_alpha, mut nm_beta, ply + 1)
+            s.nnue.precomputed = 9999
             b.side = saved_side
             b.hash = saved_hash
             if s.stopped {
@@ -640,6 +641,7 @@ pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) ->
             let used = MoveList.new()
             let count = root_moves.len()
             let searched_root: u64 = 0
+            let lo: i32 = alpha
 
             for _ in 0..count {
                 let pick: u64 = 0
@@ -661,19 +663,19 @@ pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) ->
                 let sc: i32 = 0
                 if searched_root == 0 {
                     let r_alpha: i32 = 0 - beta
-                    let r_beta: i32 = 0 - alpha
+                    let r_beta: i32 = 0 - lo
                     sc = -alpha_beta(mut s, mut b, t, d - 1, mut r_alpha, mut r_beta, 1)
                 } else {
-                    let z_alpha: i32 = 0 - alpha - 1
-                    let z_beta: i32 = 0 - alpha
+                    let z_alpha: i32 = 0 - lo - 1
+                    let z_beta: i32 = 0 - lo
                     sc = -alpha_beta(mut s, mut b, t, d - 1, mut z_alpha, mut z_beta, 1)
-                    if sc > alpha && sc < beta {
+                    if sc > lo && sc < beta {
                         let r_alpha: i32 = 0 - beta
-                        let r_beta: i32 = 0 - alpha
+                        let r_beta: i32 = 0 - lo
                         sc = -alpha_beta(mut s, mut b, t, d - 1, mut r_alpha, mut r_beta, 1)
                     } else if sc >= beta {
                         let r_alpha: i32 = 0 - beta
-                        let r_beta: i32 = 0 - alpha
+                        let r_beta: i32 = 0 - lo
                         sc = -alpha_beta(mut s, mut b, t, d - 1, mut r_alpha, mut r_beta, 1)
                     }
                 }
@@ -686,6 +688,9 @@ pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) ->
                 if sc > iter_score {
                     iter_score = sc
                     iter_best = mv
+                    if sc > lo {
+                        lo = sc
+                    }
                 }
             }
             if s.stopped {

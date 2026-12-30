@@ -193,21 +193,24 @@ pub fn see_value(p: u8) -> i32 {
 pub fn see(b: Board, t: Tables, mv: u32) -> i32 {
     let from = move_from(mv)
     let to = move_to(mv)
-    if b.mailbox[to] == EMPTY {
+    let victim = b.mailbox[to]
+    if victim == EMPTY {
         return 0
     }
-    let gain: [i32; 32] = [0; 32]
-    gain[0] = see_value(b.mailbox[to])
+    // chain[0] = value of the piece captured first; chain[1] = value of the
+    // capturing piece; chain[2..] = the alternating least valuable attackers.
+    let chain: [i32; 34] = [0; 34]
+    chain[0] = see_value(victim)
     let mover = b.mailbox[from]
+    chain[1] = see_value(mover)
     let occ = b.occ[2] ^ sq_bb(from)
     let side = flip_color(piece_color(mover))
-    let used: u64 = 0
+    let used: u64 = sq_bb(from)
     let d: u64 = 0
     let frame: u64 = attackers_bb(b, t, to, occ, side)
     while frame != 0 && d < 30 {
-        // weight of the least valuable attacker available
         let best_sq: u8 = NO_SQ
-        let best_val: i32 = 100000
+        let best_val: i32 = 1_000_000
         let pt: u8 = 0
         while pt < 6 {
             let cand = frame & b.pieces[side.to_u64() * 6 + pt.to_u64()]
@@ -224,21 +227,96 @@ pub fn see(b: Board, t: Tables, mv: u32) -> i32 {
             break
         }
         d += 1
-        gain[d] = best_val - gain[d - 1]
-        if gain[d] < 0 && gain[d - 1] < 0 {
-            break
-        }
+        chain[d + 1] = best_val
         used |= sq_bb(best_sq)
         occ ^= sq_bb(best_sq)
         side = flip_color(side)
         frame = attackers_bb(b, t, to, occ, side) & ~used
     }
-    // negamax back-propagation of the exchange sequence
-    while d > 0 {
-        if gain[d] > -gain[d - 1] {
-            gain[d - 1] = 0 - gain[d]
-        }
-        d -= 1
+    // Backward induction: each side captures only when it wins material.
+    let f: i32 = 0
+    let k: u64 = d + 1
+    while k >= 2 {
+        let cand = chain[k - 1] - f
+        f = if cand > 0 { cand } else { 0 }
+        k -= 1
     }
-    gain[0]
+    chain[0] - f
+}
+
+/// Reference exchange evaluator: recursive minimax over the square, choosing the
+/// least valuable attacker each time.
+@overflow(wrap)
+priv fn see_swap(b: Board, t: Tables, sq: u8, by: u8, occ: u64, used: u64, topv: i32) -> i32 {
+    let frame = attackers_bb(b, t, sq, occ, by) & ~used & ~sq_bb(sq)
+    if frame == 0 {
+        return 0
+    }
+    let best_sq: u8 = NO_SQ
+    let best_val: i32 = 1_000_000
+    let pt: u8 = 0
+    while pt < 6 {
+        let cand = frame & b.pieces[by.to_u64() * 6 + pt.to_u64()]
+        if cand != 0 {
+            let val = see_value(make_piece(by, pt))
+            if val < best_val {
+                best_val = val
+                best_sq = cand.trailing_zeros().to_u8()
+            }
+        }
+        pt += 1
+    }
+    if best_sq == NO_SQ {
+        return 0
+    }
+    let opp = see_swap(b, t, sq, flip_color(by), occ ^ sq_bb(best_sq), used | sq_bb(best_sq), best_val)
+    let gain = topv - opp
+    if gain > 0 { gain } else { 0 }
+}
+
+@overflow(wrap)
+pub fn see_ref(b: Board, t: Tables, mv: u32) -> i32 {
+    let from = move_from(mv)
+    let to = move_to(mv)
+    let victim = b.mailbox[to]
+    if victim == EMPTY {
+        return 0
+    }
+    let mover = b.mailbox[from]
+    let pv = see_value(mover)
+    let occ = (b.occ[2] ^ sq_bb(from))
+    let opp = see_swap(b, t, to, flip_color(piece_color(mover)), occ, sq_bb(from), pv)
+    see_value(victim) - opp
+}
+
+/// Check `see` against the reference minimax over random positions.
+@overflow(wrap)
+pub fn see_selftest(t: Tables, seed: u64, positions: u64) -> u64 {
+    let b = Board.startpos(t.zobrist)
+    let rng = Rng.new(seed)
+    let bad: u64 = 0
+    let p: u64 = 0
+    while p < positions {
+        let list = MoveList.new()
+        gen_pseudo(b, t, mut list)
+        for i in 0..list.count {
+            let mv = list.moves[i]
+            if b.mailbox[move_to(mv)] != EMPTY {
+                if see(b, t, mv) != see_ref(b, t, mv) {
+                    bad += 1
+                }
+            }
+        }
+        let legal = MoveList.new()
+        gen_legal(mut b, t, mut legal)
+        if legal.count == 0 {
+            break
+        }
+        let idx = (rng.next() >> 32) % legal.count
+        if !make_move(mut b, t.zobrist, legal.moves[idx]) {
+            break
+        }
+        p += 1
+    }
+    bad
 }
