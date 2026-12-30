@@ -73,8 +73,11 @@ pub fn parse_nnue_samples(t: Tables, text: str, k: f32, blend: f32, quiet_only: 
                 let mix = Rng.new(legacy_game)
                 game = mix.next()
             }
-            if quiet_only && b.in_check(t, b.side) {
-                continue
+            if quiet_only {
+                let best: u32 = if parts.len() >= 5 { with_promo_flag(b, parse_uci(parts[4]) ?? MOVE_NONE) } else { MOVE_NONE }
+                if !is_quiet_sample(b, t, score_stm, best) {
+                    continue
+                }
             }
             let wdl_stm = if b.side == WHITE { wdl_white } else { 1.0 - wdl_white }
             let target = sigmoid(score_stm.to_f32() / k) * (1.0 - blend) + wdl_stm * blend
