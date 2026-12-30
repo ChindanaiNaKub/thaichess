@@ -15,10 +15,10 @@ import { readFileSync } from 'node:fs';
 const PIECE_CHARS = 'pmsnrk';
 const START_FEN = 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1';
 
-const NUMERIC_ARGS = new Set(['games', 'movetime', 'timeout', 'elo0', 'elo1', 'alpha', 'beta']);
+const NUMERIC_ARGS = new Set(['games', 'movetime', 'timeout', 'concurrency', 'elo0', 'elo1', 'alpha', 'beta']);
 
 function parseArgs(argv) {
-  const args = { games: 10, movetime: 200, opening: START_FEN, elo0: 0, elo1: 5, alpha: 0.05, beta: 0.05 };
+  const args = { games: 10, movetime: 200, concurrency: 1, opening: START_FEN, elo0: 0, elo1: 5, alpha: 0.05, beta: 0.05 };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i].replace(/^--/, '');
     if (key === 'sprt') {
@@ -341,32 +341,26 @@ async function playGame(a, b, { fen, movetime, timeout, aIsWhite }) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.a || !args.b) {
-    console.error('usage: node scripts/makruk-match.mjs --a <cmd> --b <cmd> [--games N] [--movetime MS] [--opening FEN]');
+    console.error('usage: node scripts/makruk-match.mjs --a <cmd> --b <cmd> [--games N] [--movetime MS] [--opening FEN] [--openings FILE] [--concurrency N] [--timeout MS] [--sprt --elo0 X --elo1 Y]');
     process.exit(1);
   }
   const openings = args.openings
     ? readFileSync(args.openings, 'utf8').split('\n').filter(Boolean)
     : [args.opening ?? START_FEN];
 
-  const a = new Engine(args.a, 'A', args.variant);
-  const b = new Engine(args.b, 'B', args.variant);
-  await a.init();
-  await b.init();
+  // Games are scheduled in colour-reversed pairs per opening.
+  const total = args.games + (args.games % 2);
+  if (total !== args.games) console.log(`rounding --games up to ${total} to complete the last pair`);
+  const workers = Math.max(1, Math.min(args.concurrency, total / 2));
 
   const stats = { aWins: 0, bWins: 0, draws: 0, details: [] };
   const llrBoundLo = Math.log(args.beta / (1 - args.alpha));
   const llrBoundHi = Math.log((1 - args.beta) / args.alpha);
   let llr = 0;
   let decision = null;
-  for (let g = 0; g < args.games && !decision; g += 1) {
-    // Each opening is played twice, once with each colour, to keep the
-    // comparison paired regardless of the number of games.
-    const fen = openings[Math.floor(g / 2) % openings.length];
-    const aIsWhite = g % 2 === 0;
-    const result = await playGame(a, b, { fen, movetime: args.movetime, timeout: args.timeout, aIsWhite });
-    if (result.forfeit && result.reason !== 'no-move' && !result.reason.startsWith('illegal')) {
-      await result.forfeit.restart();
-    }
+  let nextGame = 0;
+
+  const record = (g, aIsWhite, result) => {
     let verdict;
     if (result.winner) {
       const aWon = (result.winner === 'w') === aIsWhite;
@@ -378,20 +372,45 @@ async function main() {
       verdict = 'draw';
     }
     stats.details.push({ game: g + 1, verdict, reason: result.reason, plies: result.plies });
-    if (args.sprt) {
-      llr = sprtLlr(stats.aWins, stats.draws, stats.bWins, args.elo0, args.elo1);
-      if (llr >= llrBoundHi) decision = 'accept H1';
-      else if (llr <= llrBoundLo) decision = 'accept H0';
-    }
-    const played = g + 1;
+    if (args.sprt) llr = sprtLlr(stats.aWins, stats.draws, stats.bWins, args.elo0, args.elo1);
+    const played = stats.details.length;
     const scoreNow = (stats.aWins + stats.draws / 2) / played;
     const eloNow = scoreNow > 0 && scoreNow < 1 ? -400 * Math.log10(1 / scoreNow - 1) : NaN;
-    console.log(`game ${played}: ${verdict} (${result.reason}, ${result.plies} plies)${args.sprt ? ` llr ${llr.toFixed(2)} elo ${Number.isFinite(eloNow) ? eloNow.toFixed(0) : 'n/a'}` : ''}`);
-  }
-  if (decision) console.log(`SPRT: ${decision} (bounds ${llrBoundLo.toFixed(2)}..${llrBoundHi.toFixed(2)}, llr ${llr.toFixed(2)})`);
+    console.log(`game ${g + 1}: ${verdict} (${result.reason}, ${result.plies} plies)${args.sprt ? ` llr ${llr.toFixed(2)} elo ${Number.isFinite(eloNow) ? eloNow.toFixed(0) : 'n/a'}` : ''}`);
+  };
 
-  a.close();
-  b.close();
+  const worker = async () => {
+    const a = new Engine(args.a, 'A', args.variant);
+    const b = new Engine(args.b, 'B', args.variant);
+    try {
+      await Promise.all([a.init(), b.init()]);
+      while (nextGame < total && !decision) {
+        const first = nextGame;
+        nextGame += 2;
+        const fen = openings[(first / 2) % openings.length];
+        for (const g of [first, first + 1]) {
+          const aIsWhite = g % 2 === 0;
+          const result = await playGame(a, b, { fen, movetime: args.movetime, timeout: args.timeout, aIsWhite });
+          record(g, aIsWhite, result);
+          if (result.forfeit && (result.reason === 'crash' || result.reason === 'timeout')) {
+            await result.forfeit.restart();
+          }
+        }
+        if (args.sprt && !decision) {
+          if (llr >= llrBoundHi) decision = 'accept H1';
+          else if (llr <= llrBoundLo) decision = 'accept H0';
+        }
+      }
+    } catch (err) {
+      nextGame = total;
+      throw err;
+    } finally {
+      a.close();
+      b.close();
+    }
+  };
+  await Promise.all(Array.from({ length: workers }, worker));
+  if (decision) console.log(`SPRT: ${decision} (bounds ${llrBoundLo.toFixed(2)}..${llrBoundHi.toFixed(2)}, llr ${llr.toFixed(2)})`);
 
   const n = stats.aWins + stats.bWins + stats.draws;
   const scoreA = (stats.aWins + stats.draws / 2) / n;
