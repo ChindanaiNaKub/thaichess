@@ -235,9 +235,9 @@ is still the 2,456k-position depth-10 net.
 
 A cheaper teacher was also tried: `node scripts/makruk-fsf-label.mjs` relabels a corpus with
 Fairy-Stockfish's static `eval` command (2.66M positions in 41 s with eight shards on the M4).
-A network fitted to that relabelled corpus scored −36 Elo over 78 games against the shipped
-depth-10 network (SPRT at 60 ms/move), so FSF's static evaluation did not beat our own
-depth-10 self-play labels for this architecture.
+A network fitted to that relabelled corpus scored −30 Elo over 80 games against the shipped
+depth-10 network (11 wins, 51 draws, 18 losses at 60 ms/move), so FSF's static evaluation did
+not beat our own depth-10 self-play labels for this architecture.
 
 ## Using it with thaichess.dev
 
