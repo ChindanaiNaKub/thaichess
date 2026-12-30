@@ -161,7 +161,7 @@ Everything below runs on the machine, no Python and no GPU.
 
 ```sh
 # 1. self-play corpus. 8 threads, 800 games ≈ 8 minutes at depth 7 (~180k positions)
-./makruk --net net/makruk.nnue --selfplay 800 0 data/gen.txt 8 7 8 12345 net/makruk.nnue
+./makruk --net net/makruk.nnue --selfplay 800 0 data/gen.txt 8 7 0 12345 net/makruk.nnue
 
 # 2. fit the network (24 epochs over the corpus, ~40 s per million positions)
 ./makruk --train-nnue data/gen.txt 24 0.001 net/makruk.nnue

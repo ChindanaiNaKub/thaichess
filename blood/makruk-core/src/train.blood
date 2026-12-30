@@ -44,6 +44,19 @@ pub fn Rng.next(mut r: Rng) -> u64 {
     z3 ^ (z3 >> 31)
 }
 
+/// Shared quiet filter for self-play and the trainer: the side to move is not
+/// in check, the score is not a mate score and the best move (when known) is
+/// neither a capture nor a promotion.
+pub fn is_quiet_sample(b: Board, t: Tables, score: i32, best: u32) -> bool {
+    if score > SCORE_MATE_BOUND || score < -SCORE_MATE_BOUND {
+        return false
+    }
+    if best != MOVE_NONE && (b.mailbox[move_to(best)] != EMPTY || move_is_promo(best)) {
+        return false
+    }
+    !b.in_check(t, b.side)
+}
+
 /// Play one self-play game and return its `fen|score|wdl` rows.
 @overflow(wrap)
 priv fn play_game(t: Tables, cfg: SelfPlayConfig, gid: u64, net: NnueNet) -> str {
@@ -62,7 +75,6 @@ priv fn play_game(t: Tables, cfg: SelfPlayConfig, gid: u64, net: NnueNet) -> str
     let result: f32 = 0.5
     let finished: bool = false
     let random_ply: u64 = 3 + (gid % 5)
-    let prev_capture: bool = false
 
     while !finished {
         let us = b.side
@@ -97,7 +109,7 @@ priv fn play_game(t: Tables, cfg: SelfPlayConfig, gid: u64, net: NnueNet) -> str
 
         let mv: u32 = MOVE_NONE
         let score: i32 = 0
-        let quiet_pos = !prev_capture && !b.in_check(t, us)
+        let quiet_pos: bool = false
         if ply < random_ply || ply < cfg.random_ply {
             let idx = (rng.next() >> 32) % legal.count
             mv = legal.moves[idx]
@@ -112,13 +124,14 @@ priv fn play_game(t: Tables, cfg: SelfPlayConfig, gid: u64, net: NnueNet) -> str
             let res = search(mut s, mut b, t, limits)
             mv = res.best_move
             score = res.score
+            quiet_pos = res.depth > 0 && is_quiet_sample(b, t, score, res.best_move)
             let roll = (rng.next() >> 32) % 100
             if roll < cfg.blunder_pct {
                 let idx = (rng.next() >> 32) % legal.count
                 mv = legal.moves[idx]
             }
         }
-        if ply >= cfg.skip_plies && score != 0 && quiet_pos {
+        if ply >= cfg.skip_plies && quiet_pos {
             fens.push(Board.to_fen(b))
             scores.push(score)
         }
@@ -126,11 +139,9 @@ priv fn play_game(t: Tables, cfg: SelfPlayConfig, gid: u64, net: NnueNet) -> str
             let idx = (rng.next() >> 32) % legal.count
             mv = legal.moves[idx]
         }
-        let captured_before = b.mailbox[move_to(mv)] != EMPTY
         if !make_move(mut b, t.zobrist, mv) {
             break
         }
-        prev_capture = captured_before
         ply += 1
     }
 
