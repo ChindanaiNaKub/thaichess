@@ -182,7 +182,7 @@ export function BotGameActiveView({
             botAvatar={selectedBot.avatar}
             detail={botClockSubtitle}
             capturedPieces={botCaptureSummary.pieces}
-            materialDelta={botCaptureSummary.material}
+            advantage={botCaptureSummary.advantage}
           />
         }
         board={
@@ -216,7 +216,7 @@ export function BotGameActiveView({
             avatarUrl={user?.image ?? null}
             avatarSeed={playerAvatarSeed}
             capturedPieces={playerCaptureSummary.pieces}
-            materialDelta={playerCaptureSummary.material}
+            advantage={playerCaptureSummary.advantage}
           />
         }
         statusText={statusText}

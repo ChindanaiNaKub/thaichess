@@ -646,8 +646,9 @@ export function useGamePageScreen() {
   );
   const moveCount = reviewActive ? review.currentMoveHistory.length : gameState.moveHistory.length;
   const visibleMoves = reviewActive ? review.currentMoveHistory : getVisibleMoves();
-  const playerCaptureSummary = getCapturedSummary(visibleMoves, playerColor || 'white');
-  const opponentCaptureSummary = getCapturedSummary(visibleMoves, opponentColor);
+  const captureBoard = reviewActive ? review.currentState.board : getDisplayBoard();
+  const playerCaptureSummary = getCapturedSummary(visibleMoves, playerColor || 'white', captureBoard);
+  const opponentCaptureSummary = getCapturedSummary(visibleMoves, opponentColor, captureBoard);
   const statusText = reviewActive
     ? reviewMode === 'analysis'
       ? reviewT('review.analysis_status')

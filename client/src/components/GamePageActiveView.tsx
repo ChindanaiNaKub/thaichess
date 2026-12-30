@@ -488,7 +488,7 @@ export function GamePageActiveView({
             latencyMs={opponentLatency}
             subtitle={opponentSubtitle}
             capturedPieces={opponentCaptureSummary.pieces}
-            materialDelta={opponentCaptureSummary.material}
+            advantage={opponentCaptureSummary.advantage}
           />
         }
         board={
@@ -525,7 +525,7 @@ export function GamePageActiveView({
             latencyMs={playerLatency}
             subtitle={playerSubtitle}
             capturedPieces={playerCaptureSummary.pieces}
-            materialDelta={playerCaptureSummary.material}
+            advantage={playerCaptureSummary.advantage}
           />
         }
         statusText={statusText}

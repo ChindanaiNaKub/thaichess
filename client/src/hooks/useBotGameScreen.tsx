@@ -747,8 +747,9 @@ export function useBotGameScreen() {
   const canStopBotCounting = Boolean(gameState.counting && !gameState.gameOver && gameState.counting.active && isPlayerTurn && playerColor === gameState.counting.countingColor);
   const moveCount = reviewActive ? review.currentMoveHistory.length : gameState.moveHistory.length;
   const visibleMoves = reviewActive ? review.currentMoveHistory : getVisibleMoves();
-  const playerCaptureSummary = getCapturedSummary(visibleMoves, playerColor);
-  const botCaptureSummary = getCapturedSummary(visibleMoves, botColor);
+  const captureBoard = reviewActive ? review.currentState.board : getDisplayBoard();
+  const playerCaptureSummary = getCapturedSummary(visibleMoves, playerColor, captureBoard);
+  const botCaptureSummary = getCapturedSummary(visibleMoves, botColor, captureBoard);
   const statusText = reviewActive
     ? reviewMode === 'analysis'
       ? reviewT('review.analysis_status')
