@@ -401,6 +401,13 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, split: u64, cfg: NnueCfg) -> N
     NnueFloat { ft_w, ft_b, out_w, out_b }
 }
 
+/// Round to nearest and saturate at `limit`.
+fn quantize(x: f32, limit: i64) -> i64 {
+    let bound = limit.to_f32()
+    let c = if x > bound { bound } else if x < -bound { -bound } else { x }
+    c.round().to_i64()
+}
+
 /// Quantise the float network into the i16 tables the engine loads.
 @overflow(wrap)
 pub fn quantize_nnue(nf: NnueFloat) -> NnueNet {
@@ -408,20 +415,16 @@ pub fn quantize_nnue(nf: NnueFloat) -> NnueNet {
     let qa = NNUE_QA.to_f32()
     let qb = NNUE_QB.to_f32()
     for i in 0..NNUE_FT_COUNT {
-        let v = (nf.ft_w[i] * qa).to_i64()
-        let c = if v > 32000 { 32000 } else if v < -32000 { -32000 } else { v }
-        net.ft_w[i] = c.to_i16()
+        net.ft_w[i] = quantize(nf.ft_w[i] * qa, 32000).to_i16()
     }
     for i in 0..NNUE_NL {
-        net.ft_b[i] = (nf.ft_b[i] * qa).to_i64().to_i16()
+        net.ft_b[i] = quantize(nf.ft_b[i] * qa, 32000).to_i16()
     }
     for i in 0..NNUE_OUT_COUNT {
-        let v = (nf.out_w[i] * qb).to_i64()
-        let c = if v > 32000 { 32000 } else if v < -32000 { -32000 } else { v }
-        net.out_w[i] = c.to_i16()
+        net.out_w[i] = quantize(nf.out_w[i] * qb, 32000).to_i16()
     }
     for i in 0..NNUE_OUT_BUCKETS {
-        net.out_b[i] = (nf.out_b[i] * qa * qb).to_i64().to_i32()
+        net.out_b[i] = quantize(nf.out_b[i] * qa * qb, 1_000_000_000).to_i32()
     }
     net.loaded = true
     net
