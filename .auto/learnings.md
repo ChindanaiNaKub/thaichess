@@ -11,3 +11,5 @@
 - #7 [strength] **discard**: history gravity malus for fail-low quiet moves. SPRT accepted H0 (llr -2.88). (elo=-22.8 llr=-2.88 games=366 wins=42 draws=258 losses=66 sprt_h1=0 sprt_h0=1 forfeits=0 over_budget=0)
 - (before #8) history gravity malus for fail-low quiets lost 23 elo at 30ms
 - #8 [strength] **discard**: stronger LMR slope 0.90. SPRT inconclusive after 1000 games (llr -1.4). (elo=0.7 llr=-1.4 games=1000 wins=128 draws=746 losses=126 sprt_h1=0 sprt_h0=0 forfeits=0 over_budget=0)
+- (before #9) LMR slope 0.90 was inconclusive at 1000 games (elo +0.7)
+- #9 [strength] **discard**: razoring at depth <= 2. SPRT inconclusive after 1000 games (llr -1.69). (elo=-0.7 llr=-1.69 games=1000 wins=138 draws=722 losses=140 sprt_h1=0 sprt_h0=0 forfeits=0 over_budget=0)
