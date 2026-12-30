@@ -1,0 +1,56 @@
+ThaiChess board sounds
+======================
+
+These short clips are redistributed from Kenney asset packs. Kenney released
+both packs under Creative Commons Zero (CC0 1.0). Attribution is optional.
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Lichess (lila) sounds were not used. lila COPYING.md lists the default
+`public/sound/standard` set as non-free, and the AGPL/CC BY-NC-SA sets are
+not compatible with this MIT repository.
+
+Files
+-----
+
+move.mp3
+  Source: Kenney Impact Sounds, impactWood_light_000
+  Pack: https://kenney.nl/assets/impact-sounds
+  License: CC0 1.0
+
+capture.mp3
+  Source: Kenney Impact Sounds, impactWood_medium_001
+  Pack: https://kenney.nl/assets/impact-sounds
+  License: CC0 1.0
+
+check.mp3
+  Source: Kenney Interface Sounds, glass_002
+  Pack: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0
+
+promote.mp3
+  Source: Kenney Interface Sounds, confirmation_001
+  Pack: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0
+
+start.mp3
+  Source: Kenney Interface Sounds, confirmation_002
+  Pack: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0
+
+end.mp3
+  Source: Kenney Interface Sounds, close_001
+  Pack: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0
+
+lowtime.mp3
+  Source: Kenney Interface Sounds, tick_001
+  Pack: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0
+
+illegal.mp3
+  Source: Kenney Interface Sounds, error_004
+  Pack: https://kenney.nl/assets/interface-sounds
+  License: CC0 1.0
+
+Credit (optional): Kenney (kenney.nl)

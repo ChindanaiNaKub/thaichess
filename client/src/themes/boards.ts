@@ -539,10 +539,10 @@ function tuneBoardSurface(rawBase: string, rawGrid: string) {
 function buildBoardTheme(theme: RawBoardTheme): BoardThemeConfig {
   const tuned = tuneBoardSurface(theme.baseColor, theme.gridColor);
   const hoverBackground = `linear-gradient(180deg, rgba(255,255,255,0.1), transparent 45%), ${mix(tuned.base, '#fff6df', 0.12)}`;
-  const selectedBackground = `linear-gradient(180deg, rgba(255,255,255,0.12), transparent 45%), ${mix(tuned.base, theme.accent, 0.24)}`;
-  const lastMoveBackground = `linear-gradient(180deg, rgba(255,255,255,0.08), transparent 42%), ${mix(tuned.base, '#d8b777', 0.18)}`;
-  const premoveBackground = `linear-gradient(180deg, rgba(255,255,255,0.08), transparent 42%), ${mix(tuned.base, '#93a276', 0.16)}`;
-  const legalColor = relativeLuminance(tuned.base) > 0.52 ? 'rgba(41, 31, 21, 0.34)' : 'rgba(250, 243, 230, 0.44)';
+  const selectedBackground = `linear-gradient(180deg, rgba(255,255,255,0.16), transparent 45%), ${mix(tuned.base, '#e8b020', 0.52)}`;
+  const lastMoveBackground = `linear-gradient(180deg, rgba(255,255,255,0.1), transparent 42%), ${mix(tuned.base, '#e0b03a', 0.58)}`;
+  const premoveBackground = `linear-gradient(180deg, rgba(255,255,255,0.08), transparent 42%), ${mix(tuned.base, '#93a276', 0.28)}`;
+  const legalColor = relativeLuminance(tuned.base) > 0.52 ? 'rgba(28, 20, 12, 0.68)' : 'rgba(255, 244, 220, 0.78)';
   const coordinateColor = getCoordinateColor(tuned.base, tuned.grid);
   const coordinateContrast = contrastRatio(tuned.base, coordinateColor);
 

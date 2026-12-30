@@ -57,37 +57,49 @@ const parsedTraditionalAssets: Record<PieceType, TraditionalAsset> = {
   PM: parseTraditionalAsset(biangaiBlackSvg),
 };
 
-function colorizeTraditionalMarkup(markup: string, palette: TraditionalPiecePalette, fillId: string) {
+function colorizeTraditionalMarkup(
+  markup: string,
+  palette: TraditionalPiecePalette,
+  fillId: string,
+  strokeWidth: number,
+) {
   return markup
     .replace(/fill="(#000000|#14110F|black|#F5F1E8|#F7F2E8|#F2EADB)"/gi, `fill="url(#${fillId})"`)
     .replace(
       /stroke="none"/gi,
-      `stroke="${palette.stroke}" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.92" paint-order="stroke fill"`
+      `stroke="${palette.stroke}" stroke-width="${strokeWidth}" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.96" paint-order="stroke fill"`
     )
     .replace(/stroke="(#000000|#14110F|black|#333333|#2B2B2B|#111111|#5F5245)"/gi, `stroke="${palette.stroke}"`);
 }
 
-function buildTraditionalPawnMarkup(palette: TraditionalPiecePalette, fillId: string) {
+function buildTraditionalPawnMarkup(palette: TraditionalPiecePalette, fillId: string, ringWidth: number) {
   return `
     <circle cx="180" cy="180" r="112" fill="url(#${fillId})" />
-    <circle cx="180" cy="180" r="100" fill="none" stroke="${palette.stroke}" stroke-width="16" stroke-opacity="0.88" />
-    <circle cx="180" cy="180" r="60" fill="none" stroke="${palette.stroke}" stroke-width="16" stroke-opacity="0.88" />
+    <circle cx="180" cy="180" r="100" fill="none" stroke="${palette.stroke}" stroke-width="${ringWidth}" stroke-opacity="0.94" />
+    <circle cx="180" cy="180" r="60" fill="none" stroke="${palette.stroke}" stroke-width="${ringWidth}" stroke-opacity="0.94" />
     <circle cx="180" cy="180" r="20" fill="${palette.stroke}" />
   `;
 }
 
-function getTraditionalAsset(type: PieceType, palette: TraditionalPiecePalette, fillId: string): TraditionalAsset {
+function getTraditionalAsset(
+  type: PieceType,
+  palette: TraditionalPiecePalette,
+  fillId: string,
+  color: PieceColor,
+): TraditionalAsset {
+  const strokeWidth = color === 'white' ? 8.5 : 6.5;
+  const ringWidth = color === 'white' ? 20 : 16;
   if (type === 'P') {
     return {
       viewBox: parsedTraditionalAssets.P.viewBox,
-      markup: buildTraditionalPawnMarkup(palette, fillId),
+      markup: buildTraditionalPawnMarkup(palette, fillId, ringWidth),
     };
   }
 
   const asset = parsedTraditionalAssets[type];
   return {
     viewBox: asset.viewBox,
-    markup: colorizeTraditionalMarkup(asset.markup, palette, fillId),
+    markup: colorizeTraditionalMarkup(asset.markup, palette, fillId, strokeWidth),
   };
 }
 
@@ -124,10 +136,12 @@ function sanitizeSvgMarkup(markup: string): string {
   return root.innerHTML;
 }
 
-function renderTraditional(type: PieceType, uid: string, palette: TraditionalPiecePalette) {
+function renderTraditional(type: PieceType, uid: string, palette: TraditionalPiecePalette, color: PieceColor) {
   const fillId = `traditional-fill-${uid}`;
   const filterId = `traditional-shadow-${uid}`;
-  const asset = getTraditionalAsset(type, palette, fillId);
+  const asset = getTraditionalAsset(type, palette, fillId, color);
+  const shadowDy = color === 'white' ? 4.2 : 3.5;
+  const shadowBlur = color === 'white' ? 3.4 : 2.8;
 
   return {
     viewBox: asset.viewBox,
@@ -140,7 +154,7 @@ function renderTraditional(type: PieceType, uid: string, palette: TraditionalPie
           <stop offset="100%" stopColor={palette.fillBottom} />
         </linearGradient>
         <filter id={filterId} x="-8%" y="-8%" width="116%" height="122%">
-          <feDropShadow dx="0" dy="3.5" stdDeviation="2.8" floodColor={palette.shadow} />
+          <feDropShadow dx="0" dy={shadowDy} stdDeviation={shadowBlur} floodColor={palette.shadow} />
         </filter>
       </defs>
     ),
@@ -175,7 +189,7 @@ const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThe
     );
   }
 
-  const traditionalAsset = renderTraditional(type, traditionalId, pieceTheme.colors![color]);
+  const traditionalAsset = renderTraditional(type, traditionalId, pieceTheme.colors![color], color);
   const content = traditionalAsset.content;
 
   return (

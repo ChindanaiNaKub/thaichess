@@ -12,10 +12,16 @@ interface AppearanceCustomizePanelProps {
   customPieceColors: CustomPieceColors;
   showCoordinates: boolean;
   pieceScale: number;
+  pieceAnimation: boolean;
+  soundEnabled: boolean;
+  soundVolume: number;
   onBoardColorChange: (key: keyof CustomBoardColors, value: string) => void;
   onPieceColorChange: (key: keyof CustomPieceColors, value: string) => void;
   onShowCoordinatesChange: (show: boolean) => void;
   onPieceScaleChange: (scale: number) => void;
+  onPieceAnimationChange: (enabled: boolean) => void;
+  onSoundEnabledChange: (enabled: boolean) => void;
+  onSoundVolumeChange: (volume: number) => void;
 }
 
 export default function AppearanceCustomizePanel({
@@ -26,10 +32,16 @@ export default function AppearanceCustomizePanel({
   customPieceColors,
   showCoordinates,
   pieceScale,
+  pieceAnimation,
+  soundEnabled,
+  soundVolume,
   onBoardColorChange,
   onPieceColorChange,
   onShowCoordinatesChange,
   onPieceScaleChange,
+  onPieceAnimationChange,
+  onSoundEnabledChange,
+  onSoundVolumeChange,
 }: AppearanceCustomizePanelProps) {
   const { t } = useTranslation();
 
@@ -112,6 +124,59 @@ export default function AppearanceCustomizePanel({
                 className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${showCoordinates ? 'translate-x-6' : 'translate-x-1'}`}
               />
             </button>
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
+            <div>
+              <div className="text-sm font-medium text-text-bright">{t('appearance.piece_animation')}</div>
+              <div className="mt-0.5 text-xs text-text-dim">{t('appearance.piece_animation_desc')}</div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={pieceAnimation}
+              aria-label={t('appearance.piece_animation')}
+              onClick={() => onPieceAnimationChange(!pieceAnimation)}
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${pieceAnimation ? 'bg-primary' : 'bg-surface-hover'}`}
+            >
+              <span
+                className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${pieceAnimation ? 'translate-x-6' : 'translate-x-1'}`}
+              />
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
+            <div>
+              <div className="text-sm font-medium text-text-bright">{t('appearance.sound_enabled')}</div>
+              <div className="mt-0.5 text-xs text-text-dim">{t('appearance.sound_enabled_desc')}</div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={soundEnabled}
+              aria-label={t('appearance.sound_enabled')}
+              onClick={() => onSoundEnabledChange(!soundEnabled)}
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${soundEnabled ? 'bg-primary' : 'bg-surface-hover'}`}
+            >
+              <span
+                className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${soundEnabled ? 'translate-x-6' : 'translate-x-1'}`}
+              />
+            </button>
+          </div>
+          <div className="rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-sm font-medium text-text-bright">{t('appearance.sound_volume')}</div>
+              <span className="font-mono text-xs text-text-dim">{Math.round(soundVolume * 100)}%</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(soundVolume * 100)}
+              onChange={(event) => onSoundVolumeChange(Number(event.target.value) / 100)}
+              aria-label={t('appearance.sound_volume')}
+              className="mt-3 w-full accent-[var(--color-primary,#55943f)]"
+            />
+            <div className="mt-1 text-xs text-text-dim">{t('appearance.sound_volume_desc')}</div>
           </div>
           <div className="rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
             <div className="flex items-center justify-between gap-3">

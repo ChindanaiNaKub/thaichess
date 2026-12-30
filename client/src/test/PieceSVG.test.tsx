@@ -43,19 +43,19 @@ describe('PieceSVG', () => {
     pieceStyleState.pieceThemeId = 'classic-ivory-ink';
 
     const cases: Array<{ type: PieceType; color: PieceColor; fill: string; stroke: string }> = [
-      { type: 'K', color: 'white', fill: '#f2eadb', stroke: '#5f5245' },
+      { type: 'K', color: 'white', fill: '#f2eadb', stroke: '#3b3026' },
       { type: 'K', color: 'black', fill: '#22252a', stroke: '#111111' },
-      { type: 'M', color: 'white', fill: '#f2eadb', stroke: '#5f5245' },
+      { type: 'M', color: 'white', fill: '#f2eadb', stroke: '#3b3026' },
       { type: 'M', color: 'black', fill: '#22252a', stroke: '#111111' },
-      { type: 'S', color: 'white', fill: '#f2eadb', stroke: '#5f5245' },
+      { type: 'S', color: 'white', fill: '#f2eadb', stroke: '#3b3026' },
       { type: 'S', color: 'black', fill: '#22252a', stroke: '#111111' },
-      { type: 'R', color: 'white', fill: '#f2eadb', stroke: '#5f5245' },
+      { type: 'R', color: 'white', fill: '#f2eadb', stroke: '#3b3026' },
       { type: 'R', color: 'black', fill: '#22252a', stroke: '#111111' },
-      { type: 'N', color: 'white', fill: '#f2eadb', stroke: '#5f5245' },
+      { type: 'N', color: 'white', fill: '#f2eadb', stroke: '#3b3026' },
       { type: 'N', color: 'black', fill: '#22252a', stroke: '#111111' },
-      { type: 'P', color: 'white', fill: '#f2eadb', stroke: '#5f5245' },
+      { type: 'P', color: 'white', fill: '#f2eadb', stroke: '#3b3026' },
       { type: 'P', color: 'black', fill: '#22252a', stroke: '#111111' },
-      { type: 'PM', color: 'white', fill: '#f2eadb', stroke: '#5f5245' },
+      { type: 'PM', color: 'white', fill: '#f2eadb', stroke: '#3b3026' },
       { type: 'PM', color: 'black', fill: '#22252a', stroke: '#111111' },
     ];
 

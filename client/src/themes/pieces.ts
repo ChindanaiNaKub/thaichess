@@ -203,7 +203,7 @@ function vectorPalette(
   black: [string, string, string, string],
 ): Record<PieceColor, TraditionalPiecePalette> {
   return {
-    white: buildSidePalette(white[0], white[1], white[2], white[3], 'rgba(79, 61, 41, 0.16)', '#cc3333'),
+    white: buildSidePalette(white[0], white[1], white[2], white[3], 'rgba(36, 24, 14, 0.38)', '#cc3333'),
     black: buildSidePalette(black[0], black[1], black[2], black[3], 'rgba(0, 0, 0, 0.18)', '#cc6666'),
   };
 }
@@ -215,7 +215,7 @@ export const PIECE_THEMES: PieceThemeConfig[] = [
     description: 'The clearest traditional Makruk look with warm ivory against charcoal ink.',
     rendering: 'vector',
     colors: vectorPalette(
-      ['#faf2e4', '#f2eadb', '#ddccb1', '#5f5245'],
+      ['#faf2e4', '#f2eadb', '#ddccb1', '#3b3026'],
       ['#393d45', '#22252a', '#191b20', '#111111'],
     ),
   },
@@ -225,7 +225,7 @@ export const PIECE_THEMES: PieceThemeConfig[] = [
     description: 'Warm parchment pieces paired with deep carved walnut.',
     rendering: 'vector',
     colors: vectorPalette(
-      ['#fbf3e2', '#f0e1c2', '#dcc49a', '#6b4b2c'],
+      ['#fbf3e2', '#f0e1c2', '#dcc49a', '#4a321c'],
       ['#5c4632', '#402f22', '#2b1f16', '#1a120c'],
     ),
   },
@@ -368,7 +368,7 @@ function buildCustomSidePalette(base: string, side: PieceColor): TraditionalPiec
     fillBase: base,
     fillBottom: lowerBase,
     stroke: side === 'white' ? mixHex(base, '#3b2c1c', 0.62) : mixHex(base, '#000000', 0.55),
-    shadow: side === 'white' ? 'rgba(79, 61, 41, 0.16)' : 'rgba(0, 0, 0, 0.18)',
+    shadow: side === 'white' ? 'rgba(36, 24, 14, 0.38)' : 'rgba(0, 0, 0, 0.18)',
     promotedDot: side === 'white' ? '#cc3333' : '#cc6666',
   };
 }

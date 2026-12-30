@@ -1,10 +1,12 @@
-import { useState, useCallback, useRef, memo, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
+import { useState, useCallback, useRef, useEffect, useLayoutEffect, memo, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
 import type { Board as BoardType, Position, PieceColor, Move, Piece } from '@shared/types';
 import { getBoardFileLabel, getBoardRankLabel } from '../lib/boardNotation';
 import { getPieceColorKey, getPieceNameKey } from '../lib/pieceLabels';
 import { translate, type Language } from '../lib/i18nRuntime';
 import { useCurrentLanguage } from '../lib/i18n';
 import { useBoardAppearance } from '../lib/pieceStyle';
+import { PIECE_SLIDE_MS, moveKey, planPieceSlide, prefersReducedMotion, type SlidePlan } from '../lib/boardAnimation';
+import { playIllegalSound } from '../lib/sounds';
 import PieceSVG from './PieceSVG';
 
 import type { Arrow, SquareHighlight } from '../lib/boardTypes';
@@ -83,7 +85,7 @@ const BoardSquare = memo(function BoardSquare({
   }
 
   const hasCapture = legal && piece !== null;
-  const animationClass = animationState ? `piece-${animationState}ing` : '';
+  const animationClass = animationState === 'lift' ? 'piece-lift' : animationState === 'settle' ? 'piece-landed' : '';
   const coordinateLabel = `${getBoardFileLabel(boardCol, lang)}${getBoardRankLabel(boardRow)}`;
   const squareLabel = piece
     ? `${coordinateLabel}, ${translate(getPieceNameKey(piece.type), undefined, lang)}, ${translate(getPieceColorKey(piece.color), undefined, lang)}`
@@ -247,7 +249,7 @@ export default memo(function Board({
   coordinatesOnEverySquare = false,
   clickOnly = false,
 }: BoardProps) {
-  const { boardTheme, showCoordinates: appearanceShowCoordinates = true, pieceScale = 100 } = useBoardAppearance();
+  const { boardTheme, showCoordinates: appearanceShowCoordinates = true, pieceScale = 100, pieceAnimation = true } = useBoardAppearance();
   const showCoordinates = showCoordinatesProp ?? appearanceShowCoordinates;
   const lang = useCurrentLanguage();
   const [dragPiece, setDragPiece] = useState<Position | null>(null);
@@ -256,7 +258,13 @@ export default memo(function Board({
   const [rightClickStart, setRightClickStart] = useState<Position | null>(null);
   const [rightDragPos, setRightDragPos] = useState<{ x: number; y: number } | null>(null);
   const [pieceAnimations, setPieceAnimations] = useState<Map<string, 'lift' | 'settle'>>(new Map());
+  const [slide, setSlide] = useState<SlidePlan | null>(null);
+  const [slideAtOrigin, setSlideAtOrigin] = useState(true);
   const boardRef = useRef<HTMLDivElement>(null);
+  const previousBoardRef = useRef<BoardType | null>(null);
+  const skipDragSlideRef = useRef(false);
+  const slideTimerRef = useRef<number | null>(null);
+  const lastAnimatedMoveKeyRef = useRef<string | null>(null);
 
   const arrows = externalArrows ?? internalArrows;
   const draggableColor = draggableColorProp ?? playerColor;
@@ -411,6 +419,12 @@ export default memo(function Board({
       const targetCol = getBoardCol(displayCol);
 
       if (targetRow !== dragPiece.row || targetCol !== dragPiece.col) {
+        const legalDrop = legalMoves.length === 0 || legalMoves.some((move) => move.row === targetRow && move.col === targetCol);
+        if (!legalDrop) {
+          playIllegalSound();
+        } else {
+          skipDragSlideRef.current = true;
+        }
         onPieceDrop(dragPiece, { row: targetRow, col: targetCol });
         setPieceAnimations(prev => new Map(prev).set(`${targetRow}-${targetCol}`, 'settle'));
         setTimeout(() => setPieceAnimations(prev => {
@@ -477,6 +491,12 @@ export default memo(function Board({
       const targetRow = getBoardRow(displayRow);
       const targetCol = getBoardCol(displayCol);
       if (targetRow !== dragPiece.row || targetCol !== dragPiece.col) {
+        const legalDrop = legalMoves.length === 0 || legalMoves.some((move) => move.row === targetRow && move.col === targetCol);
+        if (!legalDrop) {
+          playIllegalSound();
+        } else {
+          skipDragSlideRef.current = true;
+        }
         onPieceDrop(dragPiece, { row: targetRow, col: targetCol });
       }
     }
@@ -580,13 +600,72 @@ export default memo(function Board({
     );
   };
 
+  useEffect(() => {
+    const previousBoard = previousBoardRef.current;
+    previousBoardRef.current = board;
+    const skipBecauseDrag = skipDragSlideRef.current;
+    skipDragSlideRef.current = false;
+    const nextMoveKey = moveKey(lastMove);
+
+    if (nextMoveKey === lastAnimatedMoveKeyRef.current && !skipBecauseDrag) {
+      return;
+    }
+    lastAnimatedMoveKeyRef.current = nextMoveKey;
+
+    const { plan } = planPieceSlide({
+      lastMove,
+      previousBoard,
+      currentBoard: board,
+      isFlipped,
+      skipBecauseDrag,
+      animationEnabled: pieceAnimation,
+      reducedMotion: prefersReducedMotion(),
+    });
+
+    if (slideTimerRef.current !== null) {
+      window.clearTimeout(slideTimerRef.current);
+      slideTimerRef.current = null;
+    }
+
+    if (!plan) {
+      setSlide(null);
+      return;
+    }
+
+    setSlide(plan);
+    setSlideAtOrigin(true);
+    slideTimerRef.current = window.setTimeout(() => {
+      setSlide(null);
+      slideTimerRef.current = null;
+    }, PIECE_SLIDE_MS);
+  }, [board, lastMove, isFlipped, pieceAnimation]);
+
+  useLayoutEffect(() => {
+    if (!slide) return;
+    const frame = window.requestAnimationFrame(() => {
+      setSlideAtOrigin(false);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [slide]);
+
+  useEffect(() => {
+    return () => {
+      if (slideTimerRef.current !== null) {
+        window.clearTimeout(slideTimerRef.current);
+      }
+    };
+  }, []);
+
   const renderSquares = () => {
     const squares = [];
     for (let displayRow = 0; displayRow < 8; displayRow++) {
       for (let displayCol = 0; displayCol < 8; displayCol++) {
         const boardRow = getBoardRow(displayRow);
         const boardCol = getBoardCol(displayCol);
-        const piece = board[boardRow][boardCol];
+        const slidingHere = Boolean(slide && slide.to.row === boardRow && slide.to.col === boardCol);
+        const piece = slidingHere
+          ? (slide?.captured ?? null)
+          : board[boardRow][boardCol];
         const isDragging = dragPiece?.row === boardRow && dragPiece?.col === boardCol;
         const legal = isLegalMove(boardRow, boardCol);
         const lastMoveRole = getLastMoveRole(boardRow, boardCol);
@@ -642,6 +721,24 @@ export default memo(function Board({
       tabIndex={-1}
     >
       {renderSquares()}
+
+      {slide && (
+        <div
+          className="piece-slide-overlay"
+          data-testid="board-piece-slide"
+          style={{
+            left: `${getDisplayCol(slide.to.col) * 12.5}%`,
+            top: `${getDisplayRow(slide.to.row) * 12.5}%`,
+            transform: slideAtOrigin
+              ? `translate(${slide.dx * 100}%, ${slide.dy * 100}%)`
+              : 'translate(0, 0)',
+          }}
+        >
+          <div className="absolute board-piece z-[2] flex items-center justify-center piece">
+            <PieceSVG type={slide.piece.type} color={slide.piece.color} className="w-full h-full" />
+          </div>
+        </div>
+      )}
 
       {renderArrowSvg()}
 

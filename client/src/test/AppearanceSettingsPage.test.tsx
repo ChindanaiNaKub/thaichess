@@ -99,6 +99,16 @@ describe('AppearanceSettingsPage', () => {
       expect(localStorage.getItem('thaichess-board-coordinates')).toBe('false');
     });
 
+    fireEvent.click(screen.getByRole('switch', { name: 'Game sounds' }));
+    await waitFor(() => {
+      expect(localStorage.getItem('thaichess-sound-enabled')).toBe('false');
+    });
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Piece animation' }));
+    await waitFor(() => {
+      expect(localStorage.getItem('thaichess-piece-animation')).toBe('false');
+    });
+
     fireEvent.change(screen.getByLabelText('Piece size'), { target: { value: '110' } });
     await waitFor(() => {
       expect(localStorage.getItem('thaichess-piece-scale')).toBe('110');
@@ -110,6 +120,8 @@ describe('AppearanceSettingsPage', () => {
       expect(localStorage.getItem('thaichess-piece-theme')).toBe('classic-ivory-ink');
       expect(localStorage.getItem('thaichess-board-coordinates')).toBe('true');
       expect(localStorage.getItem('thaichess-piece-scale')).toBe('100');
+      expect(localStorage.getItem('thaichess-sound-enabled')).toBe('true');
+      expect(localStorage.getItem('thaichess-piece-animation')).toBe('true');
     });
   }, 10000);
 

@@ -31,6 +31,12 @@ export default function AppearanceSettingsPage() {
     setShowCoordinates,
     pieceScale,
     setPieceScale,
+    pieceAnimation,
+    setPieceAnimation,
+    soundEnabled,
+    setSoundEnabled,
+    soundVolume,
+    setSoundVolume,
     resetAppearance,
     corePieceShapeLabel,
   } = useBoardAppearance();
@@ -186,10 +192,16 @@ export default function AppearanceSettingsPage() {
                 customPieceColors={customPieceColors}
                 showCoordinates={showCoordinates}
                 pieceScale={pieceScale}
+                pieceAnimation={pieceAnimation}
+                soundEnabled={soundEnabled}
+                soundVolume={soundVolume}
                 onBoardColorChange={applyBoardColor}
                 onPieceColorChange={applyPieceColor}
                 onShowCoordinatesChange={setShowCoordinates}
                 onPieceScaleChange={setPieceScale}
+                onPieceAnimationChange={setPieceAnimation}
+                onSoundEnabledChange={setSoundEnabled}
+                onSoundVolumeChange={setSoundVolume}
               />
             )}
 
