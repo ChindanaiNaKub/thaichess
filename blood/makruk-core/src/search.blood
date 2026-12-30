@@ -47,7 +47,7 @@ pub struct Searcher {
     pub deadline_ns: u64,
     pub has_deadline: bool,
     pub stopped: bool,
-    pub excluded: u32,
+    pub excluded_move: Vec<u32>,
     pub nnue_check: bool,
     pub nnue_fresh: NnueStack,
     pub nnue_mismatches: u64,
@@ -78,7 +78,7 @@ pub fn Searcher.new(size_mb: u64) -> Searcher {
         deadline_ns: 0,
         has_deadline: false,
         stopped: false,
-        excluded: MOVE_NONE,
+        excluded_move: Vec.filled<u32>(MAX_PLY, MOVE_NONE),
         nnue_check: false,
         nnue_fresh: NnueStack.new(),
         nnue_mismatches: 0,
@@ -361,13 +361,15 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
         depth += 1
     }
 
+    let excluded = if ply < MAX_PLY { s.excluded_move[ply] } else { MOVE_NONE }
+    let verifying = excluded != MOVE_NONE
     let tt_mv: u32 = MOVE_NONE
     let te = s.tt.probe(b.hash)
     if te is .Some(entry) {
         if entry.mv != MOVE_NONE {
             tt_mv = entry.mv
         }
-        if ply > 0 && entry.depth.to_i32() >= depth && entry.flag != TT_EMPTY {
+        if ply > 0 && !verifying && entry.depth.to_i32() >= depth && entry.flag != TT_EMPTY {
             let sc = score_from_tt(entry.score.to_i32(), ply)
             if entry.flag == TT_EXACT {
                 return sc
@@ -384,16 +386,16 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
     // Singular extension: when the transposition move is clearly better than
     // every alternative, extend its search by one ply.
     let extension: i32 = 0
-    if ply > 0 && depth >= 6 && tt_mv != MOVE_NONE && s.excluded == MOVE_NONE {
+    if ply > 0 && ply < MAX_PLY && depth >= 6 && tt_mv != MOVE_NONE && !verifying {
         if te is .Some(entry) {
             let ttsc = score_from_tt(entry.score.to_i32(), ply)
             if entry.depth.to_i32() >= depth - 3 && entry.flag != TT_UPPER
                 && ttsc > -SCORE_MATE_BOUND + 100 && ttsc < SCORE_MATE_BOUND - 100 {
                 let se_beta = ttsc - depth
                 let se_alpha = se_beta - 1
-                s.excluded = tt_mv
+                s.excluded_move[ply] = tt_mv
                 let se_sc = alpha_beta(mut s, mut b, t, depth / 2, mut se_alpha, mut se_beta, ply)
-                s.excluded = MOVE_NONE
+                s.excluded_move[ply] = MOVE_NONE
                 if s.stopped {
                     return 0
                 }
@@ -422,7 +424,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
     }
 
     // Reverse futility pruning.
-    if !pv_node && !in_check && depth <= 7 && beta < SCORE_MATE_BOUND && beta > -SCORE_MATE_BOUND {
+    if !verifying && !pv_node && !in_check && depth <= 7 && beta < SCORE_MATE_BOUND && beta > -SCORE_MATE_BOUND {
         let margin = if improving { 70 * depth } else { 95 * depth }
         if static_eval - margin >= beta {
             return static_eval
@@ -430,7 +432,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
     }
 
     // Null move pruning.
-    if !pv_node && !in_check && depth >= 3 && ply > 0 && ply < 90 && static_eval >= beta && beta < SCORE_MATE_BOUND {
+    if !verifying && !pv_node && !in_check && depth >= 3 && ply > 0 && ply < 90 && static_eval >= beta && beta < SCORE_MATE_BOUND {
         let non_pawn = b.occ[us.to_u64()]
             & ~b.pieces[us.to_u64() * 6 + PT_KING.to_u64()]
             & ~b.pieces[us.to_u64() * 6 + PT_PAWN.to_u64()]
@@ -507,7 +509,7 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
         let i = pick_next(list, used, 0)
         used.moves[i] = 1
         let mv = list.moves[i]
-        if mv == s.excluded && s.excluded != MOVE_NONE {
+        if verifying && mv == excluded {
             continue
         }
         let victim = b.mailbox[move_to(mv)]
@@ -593,7 +595,9 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
                         let hv = s.history[idx] + bonus
                         s.history[idx] = if hv > 16_000 { 16_000 } else { hv }
                     }
-                    s.tt.store(b.hash, mv, score_to_tt(sc, ply), depth, TT_LOWER)
+                    if !verifying {
+                        s.tt.store(b.hash, mv, score_to_tt(sc, ply), depth, TT_LOWER)
+                    }
                     return sc
                 }
             }
@@ -601,13 +605,18 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
     }
 
     if searched == 0 {
+        if verifying {
+            return alpha
+        }
         if in_check {
             return -SCORE_MATE + ply.to_i32()
         }
         return 0
     }
     let flag = if best_score >= beta { TT_LOWER } else if best_score <= alpha { TT_UPPER } else { TT_EXACT }
-    s.tt.store(b.hash, best_move, score_to_tt(best_score, ply), depth, flag)
+    if !verifying {
+        s.tt.store(b.hash, best_move, score_to_tt(best_score, ply), depth, flag)
+    }
     best_score
 }
 
@@ -615,7 +624,9 @@ pub fn alpha_beta(mut s: Searcher, mut b: Board, t: Tables, depth_in: i32, mut a
 pub fn search(mut s: Searcher, mut b: Board, t: Tables, limits: SearchLimits) -> SearchResult {
     s.nodes = 0
     s.stopped = false
-    s.excluded = MOVE_NONE
+    for i in 0..s.excluded_move.len() {
+        s.excluded_move[i] = MOVE_NONE
+    }
     for i in 0..s.killers.len() {
         s.killers[i] = MOVE_NONE
     }
