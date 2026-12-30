@@ -40,8 +40,8 @@ function expectedScore(elo) {
 // Trinomial GSPRT log-likelihood ratio (normal approximation, as in fastchess)
 // over the accumulated win/draw/loss counts.
 function sprtLlr(wins, draws, losses, elo0, elo1) {
-  // A tiny prior keeps the variance positive when every result is identical.
-  const counts = [losses, draws, wins].map((c) => (c === 0 ? 1e-3 : c));
+  // Half a pseudo-game per outcome keeps the variance positive early on.
+  const counts = [losses, draws, wins].map((c) => c + 0.5);
   const n = counts.reduce((sum, c) => sum + c, 0);
   const probs = counts.map((c) => c / n);
   const mean = probs[1] / 2 + probs[2];
