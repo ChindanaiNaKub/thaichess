@@ -15,16 +15,34 @@ import { readFileSync } from 'node:fs';
 const PIECE_CHARS = 'pmsnrk';
 const START_FEN = 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1';
 
+const NUMERIC_ARGS = new Set(['games', 'movetime', 'elo0', 'elo1', 'alpha', 'beta']);
+
 function parseArgs(argv) {
-  const args = { games: 10, movetime: 200, opening: START_FEN };
+  const args = { games: 10, movetime: 200, opening: START_FEN, elo0: 0, elo1: 5, alpha: 0.05, beta: 0.05 };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i].replace(/^--/, '');
+    if (key === 'sprt') {
+      args.sprt = true;
+      continue;
+    }
     const value = argv[i + 1];
-    if (key === 'games' || key === 'movetime') args[key] = Number(value);
+    if (NUMERIC_ARGS.has(key)) args[key] = Number(value);
     else args[key] = value;
     i += 1;
   }
   return args;
+}
+
+function expectedScore(elo) {
+  return 1 / (1 + 10 ** (-elo / 400));
+}
+
+// Trinomial log-likelihood ratio of one game result (1, 0.5 or 0).
+function sprtLn(x, elo0, elo1) {
+  const p0 = expectedScore(elo0);
+  const p1 = expectedScore(elo1);
+  const L = (p) => (x === 1 ? Math.log(p) : x === 0 ? Math.log(1 - p) : Math.log(2 * Math.sqrt(p * (1 - p))));
+  return L(p1) - L(p0);
 }
 
 // ---------------------------------------------------------------- referee
@@ -262,7 +280,11 @@ async function main() {
   await b.init(args.variant);
 
   const stats = { aWins: 0, bWins: 0, draws: 0, details: [] };
-  for (let g = 0; g < args.games; g += 1) {
+  const llrBoundLo = Math.log(args.beta / (1 - args.alpha));
+  const llrBoundHi = Math.log((1 - args.beta) / args.alpha);
+  let llr = 0;
+  let decision = null;
+  for (let g = 0; g < args.games && !decision; g += 1) {
     // Each opening is played twice, once with each colour, to keep the
     // comparison paired regardless of the number of games.
     const fen = openings[Math.floor(g / 2) % openings.length];
@@ -279,8 +301,18 @@ async function main() {
       verdict = result.forfeit ? (result.forfeit === 'A' ? 'B(foul)' : 'A(foul)') : 'draw';
     }
     stats.details.push({ game: g + 1, verdict, reason: result.reason, plies: result.plies });
-    console.log(`game ${g + 1}: ${verdict} (${result.reason}, ${result.plies} plies)`);
+    if (args.sprt) {
+      const x = verdict === 'A' ? 1 : verdict === 'B' ? 0 : 0.5;
+      llr += sprtLn(x, args.elo0, args.elo1);
+      if (llr >= llrBoundHi) decision = 'accept H1';
+      else if (llr <= llrBoundLo) decision = 'accept H0';
+    }
+    const played = g + 1;
+    const scoreNow = (stats.aWins + stats.draws / 2) / played;
+    const eloNow = scoreNow > 0 && scoreNow < 1 ? -400 * Math.log10(1 / scoreNow - 1) : NaN;
+    console.log(`game ${played}: ${verdict} (${result.reason}, ${result.plies} plies)${args.sprt ? ` llr ${llr.toFixed(2)} elo ${Number.isFinite(eloNow) ? eloNow.toFixed(0) : 'n/a'}` : ''}`);
   }
+  if (decision) console.log(`SPRT: ${decision} (bounds ${llrBoundLo.toFixed(2)}..${llrBoundHi.toFixed(2)}, llr ${llr.toFixed(2)})`);
 
   a.close();
   b.close();
