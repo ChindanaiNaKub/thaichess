@@ -126,7 +126,9 @@ Matches are run with `node scripts/makruk-match.mjs`, which referees legality, c
 stalemate, threefold repetition and the 64-move counting draw in JavaScript. Games are played
 from a shared opening book (`--openings`), each opening twice with colours reversed.
 A 26-game match has roughly ±100 Elo of noise, so the small differences below are trends, not
-precise measurements.
+precise measurements. Pass `--sprt --elo0 0 --elo1 5` (with `--alpha`/`--beta`) to stop a
+match as soon as the trinomial SPRT decision is reached; the referee prints the running LLR
+and Elo after every game.
 
 | Stage | Opponent | Time control | Result |
 | --- | --- | --- | --- |
@@ -146,6 +148,8 @@ precise measurements.
 | shipped engine + depth-10 network | previous network | 60 ms/move | 18 wins, 24 draws, 10 losses (52 games, +54 Elo) |
 | shipped engine + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | 6 wins, 5 draws, 15 losses (26 games, −125 Elo, old book) |
 | shipped engine + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | 1 win, 4 draws, 21 losses (26 games, −354 Elo, mid-game book) |
+| **fixed engine** (SEE/NNUE/root-alpha fixes) + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | **2 wins, 5 draws, 19 losses (26 games, −272 Elo, mid-game book)** |
+| fixed engine + depth-10 network | pre-fix engine, same network | 60 ms/move | +134 Elo after 38 games (SPRT running, llr 0.20) |
 
 Fairy-Stockfish's Makruk build with its own makruk NNUE is a 3,000+ Elo-class engine; the
 Blood engine is a 6,144 → 64 → 8 network trained from scratch on this machine and does not
@@ -190,6 +194,7 @@ Generated corpora (all on the Apple M4, 8 threads):
 | gen6 | 2.08M network | 8 | 600 | 116,371 | 26,772 / 59,660 / 29,939 | `makruk.nnue` (shipped) |
 | gen8 | shipped network | 8 | 2,700 | 512,900 | 137,031 / 239,267 / 136,602 | (did not beat `makruk.nnue`) |
 | gen10 | shipped network | 10 | 750 | 145,685 | 37,589 / 70,595 / 37,501 | `makruk.nnue` (shipped, mixed) |
+| gen10+ (round 3) | depth-10 network, fixed search | 10 | 1,600 | 283,679 quiet rows | not shipped (tie/noise, see below) |
 
 The shipped network was trained on all 2,192,513 positions of the corpora above
 (24 epochs, lr 0.001, batch 64, Adam). The trainer prints the mean squared error of
@@ -214,6 +219,25 @@ draws, 4 losses) — so the gain is the depth-10 labels, not the retraining. A n
 to the 146k depth-10 positions *alone* overfits and loses badly (0 wins, 2 draws, 24
 losses); deep labels only pay off when mixed into the large corpus, so more of them should
 keep paying (+54 Elo came from 6% of the positions being depth 10).
+
+Round 3 generated 283,679 clean depth-10 positions (quiet rows only, no random moves) and
+tried the data-hygiene ideas one at a time against the shipped depth-10 network at 60 ms/move
+(mid-game book, SPRT referee):
+
+| Experiment | Result |
+| --- | --- |
+| same corpus, target blends 30% WDL with the search score | −203 Elo (40 games) — the game-result labels are too noisy at this scale; blend defaults to 0 |
+| same corpus, quiet-only filter + per-epoch shuffle | −35 Elo (40 games) — neutral within noise |
+| gen1–gen5 + 484k depth-10 rows (17% deep), blend 0 | ≈−70 Elo (40 games) — not shipped; the shipped depth-10 net stays |
+
+So the corpus growth did not convert into Elo yet at 4 epochs / lr 0.002; the shipped network
+is still the 2,456k-position depth-10 net.
+
+A cheaper teacher was also tried: `node scripts/makruk-fsf-label.mjs` relabels a corpus with
+Fairy-Stockfish's static `eval` command (2.66M positions in 41 s with eight shards on the M4).
+A network fitted to that relabelled corpus scored −36 Elo over 78 games against the shipped
+depth-10 network (SPRT at 60 ms/move), so FSF's static evaluation did not beat our own
+depth-10 self-play labels for this architecture.
 
 ## Using it with thaichess.dev
 
