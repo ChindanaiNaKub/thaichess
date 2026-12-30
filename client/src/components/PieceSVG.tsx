@@ -17,6 +17,18 @@ interface PieceSVGProps {
   size?: number;
   className?: string;
   pieceThemeId?: PieceThemeId;
+  crop?: boolean;
+}
+
+function cropViewBox(viewBox: string, insetRatio = 0.1): string {
+  const parts = viewBox.trim().split(/[\s,]+/).map(Number);
+  if (parts.length !== 4 || parts.some((value) => Number.isNaN(value))) {
+    return viewBox;
+  }
+  const [x, y, width, height] = parts;
+  const dx = width * insetRatio;
+  const dy = height * insetRatio;
+  return `${x + dx} ${y + dy} ${width - dx * 2} ${height - dy * 2}`;
 }
 
 type TraditionalAsset = {
@@ -162,7 +174,7 @@ function renderTraditional(type: PieceType, uid: string, palette: TraditionalPie
   };
 }
 
-const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThemeId }: PieceSVGProps) {
+const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThemeId, crop = false }: PieceSVGProps) {
   const { pieceThemeId: activeThemeFromContext, pieceTheme: contextPieceTheme } = useBoardAppearance();
   const traditionalId = useId().replace(/[:]/g, '');
   const activePieceTheme = pieceThemeId ?? activeThemeFromContext;
@@ -173,7 +185,7 @@ const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThe
   if (pieceTheme.rendering === 'sprite' && pieceTheme.sprites) {
     const spriteSrc = pieceTheme.sprites[color][type];
 
-    return (
+    const image = (
       <img
         src={spriteSrc}
         alt=""
@@ -187,16 +199,28 @@ const PieceSVG = memo(function PieceSVG({ type, color, size, className, pieceThe
         )}
       />
     );
+
+    if (!crop) return image;
+
+    return (
+      <span className={`piece-svg-crop${className ? ` ${className}` : ''}`} data-piece-svg={type} data-piece-color={color}>
+        {image}
+      </span>
+    );
   }
 
   const traditionalAsset = renderTraditional(type, traditionalId, pieceTheme.colors![color], color);
   const content = traditionalAsset.content;
+  const viewBox = crop
+    ? cropViewBox(traditionalAsset?.viewBox ?? '0 0 80 80')
+    : (traditionalAsset?.viewBox ?? '0 0 80 80');
 
   return (
     <svg
-      viewBox={traditionalAsset?.viewBox ?? '0 0 80 80'}
+      viewBox={viewBox}
       data-piece-svg={type}
       data-piece-color={color}
+      data-piece-crop={crop ? 'true' : undefined}
       {...(className
         ? { className }
         : { width: size ?? 80, height: size ?? 80 }

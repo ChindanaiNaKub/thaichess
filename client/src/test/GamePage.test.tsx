@@ -245,10 +245,6 @@ vi.mock('../components/Header', () => ({
   default: () => <div data-testid="header" />,
 }));
 
-vi.mock('../components/CapturedPiecesPanel', () => ({
-  default: () => null,
-}));
-
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: {

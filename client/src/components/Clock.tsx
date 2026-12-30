@@ -30,7 +30,7 @@ interface ClockProps {
   subtitle?: string | null;
   detail?: string | null;
   capturedPieces?: Array<{ type: PieceType; count: number; capturedColor: PieceColor }>;
-  materialDelta?: number | null;
+  advantage?: number | null;
   showTimer?: boolean;
 }
 
@@ -74,7 +74,7 @@ export default function Clock({
   subtitle = null,
   detail = null,
   capturedPieces = EMPTY_CAPTURED_PIECES,
-  materialDelta = null,
+  advantage = null,
   showTimer = true,
 }: ClockProps) {
   const { t } = useTranslation();
@@ -215,11 +215,12 @@ export default function Clock({
               <div className="min-w-0 truncate text-sm font-semibold text-text-bright">
                 {displayName}
               </div>
-              <InlineCapturedSummary
-                capturedPieces={capturedPieces}
-                materialDelta={materialDelta}
-              />
             </div>
+            <InlineCapturedSummary
+              capturedPieces={capturedPieces}
+              advantage={advantage}
+              playerName={displayName}
+            />
             {detail && (
               <div className="mt-0.5 truncate text-eyebrow font-medium text-text-dim lg:text-[0.68rem]" data-testid="clock-detail">
                 {detail}

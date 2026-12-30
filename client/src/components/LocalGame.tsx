@@ -399,8 +399,9 @@ function useLocalGameScreen() {
   const canStopLocalCounting = Boolean(gameState.counting && !gameState.gameOver && gameState.counting.active && gameState.turn === gameState.counting.countingColor);
   const moveCount = reviewActive ? reviewMoveHistory.length : gameState.moveHistory.length;
   const visibleMoves = reviewActive ? reviewMoveHistory : getVisibleMoves();
-  const topCaptureSummary = getCapturedSummary(visibleMoves, topColor);
-  const bottomCaptureSummary = getCapturedSummary(visibleMoves, viewAs);
+  const captureBoard = reviewActive ? review.currentState.board : getDisplayBoard();
+  const topCaptureSummary = getCapturedSummary(visibleMoves, topColor, captureBoard);
+  const bottomCaptureSummary = getCapturedSummary(visibleMoves, viewAs, captureBoard);
   const statusText = reviewActive
     ? reviewMode === 'analysis'
       ? reviewT('review.analysis_status')
@@ -443,7 +444,7 @@ function useLocalGameScreen() {
             playerName={topColor === 'white' ? t('common.white') : t('common.black')}
             subtitle={topColor === 'white' ? t('common.white') : t('common.black')}
             capturedPieces={topCaptureSummary.pieces}
-            materialDelta={topCaptureSummary.material}
+            advantage={topCaptureSummary.advantage}
           />
         }
         board={
@@ -474,7 +475,7 @@ function useLocalGameScreen() {
             playerName={viewAs === 'white' ? t('common.white') : t('common.black')}
             subtitle={viewAs === 'white' ? t('common.white') : t('common.black')}
             capturedPieces={bottomCaptureSummary.pieces}
-            materialDelta={bottomCaptureSummary.material}
+            advantage={bottomCaptureSummary.advantage}
           />
         }
         statusText={statusText}

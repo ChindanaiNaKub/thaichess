@@ -109,6 +109,16 @@ describe('PieceSVG', () => {
     }
   });
 
+  it('crops traditional pieces to a tighter viewBox when asked', () => {
+    pieceStyleState.pieceThemeId = 'classic-ivory-ink';
+
+    const { container } = render(<PieceSVG type="R" color="black" crop />);
+    const svg = container.querySelector('svg');
+
+    expect(svg).toHaveAttribute('data-piece-crop', 'true');
+    expect(svg?.getAttribute('viewBox')).toBe('48 48 384 384');
+  });
+
   it('renders non-default theme ids as distinct sprite-backed image assets', () => {
     for (const themeId of ['gold-ebony', 'temple-lacquer'] as const) {
       pieceStyleState.pieceThemeId = themeId;

@@ -66,8 +66,9 @@ export function SpectatorActiveView({
   const bottomRating = bottomColor === 'white' ? gameState.whiteRating : gameState.blackRating;
   const topStatus = gameState.status === 'playing' && gameState.turn === topColor ? 'active' : 'online';
   const bottomStatus = gameState.status === 'playing' && gameState.turn === bottomColor ? 'active' : 'online';
-  const topCaptureSummary = getCapturedSummary(visibleMoves, topColor);
-  const bottomCaptureSummary = getCapturedSummary(visibleMoves, bottomColor);
+  const captureBoard = getDisplayBoard();
+  const topCaptureSummary = getCapturedSummary(visibleMoves, topColor, captureBoard);
+  const bottomCaptureSummary = getCapturedSummary(visibleMoves, bottomColor, captureBoard);
   const statusText = gameState.status === 'waiting'
     ? t('game.waiting_title')
     : gameState.gameOver
@@ -129,7 +130,7 @@ export function SpectatorActiveView({
             status={topStatus}
             subtitle={t(topColor === 'white' ? 'common.white' : 'common.black')}
             capturedPieces={topCaptureSummary.pieces}
-            materialDelta={topCaptureSummary.material}
+            advantage={topCaptureSummary.advantage}
           />
         }
         board={
@@ -162,7 +163,7 @@ export function SpectatorActiveView({
             status={bottomStatus}
             subtitle={t(bottomColor === 'white' ? 'common.white' : 'common.black')}
             capturedPieces={bottomCaptureSummary.pieces}
-            materialDelta={bottomCaptureSummary.material}
+            advantage={bottomCaptureSummary.advantage}
           />
         }
         statusText={statusText}

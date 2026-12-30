@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import InlineCapturedSummary from '../components/InlineCapturedSummary';
 
@@ -6,46 +6,116 @@ vi.mock('../components/PieceSVG', () => ({
   default: ({
     type,
     color,
-    size,
+    crop,
     className,
   }: {
     type: string;
     color: string;
-    size?: number;
+    crop?: boolean;
     className?: string;
   }) => (
     <div
       data-testid={`piece-${type}`}
       data-color={color}
-      data-size={size}
+      data-crop={crop ? 'true' : 'false'}
       data-class={className ?? ''}
     />
   ),
 }));
 
+vi.mock('../lib/i18n', () => ({
+  useTranslation: () => ({
+    t: (key: string, params?: Record<string, string | number>) => {
+      switch (key) {
+        case 'captured.captured_by':
+          return `Pieces ${params?.name} captured`;
+        case 'captured.advantage':
+          return `+${params?.n} pts`;
+        case 'captured.ahead':
+          return `Ahead by ${params?.n} pts`;
+        case 'captured.values':
+          return 'Bia 1, Met 2, Bia Ngai 2, Khon 2.5, Ma 3, Rua 5';
+        case 'captured.type_count':
+          return `${params?.piece} ×${params?.count}`;
+        case 'guide.pawn':
+          return 'Bia (Pawn)';
+        case 'guide.queen':
+          return 'Met (Queen)';
+        case 'guide.promoted':
+          return 'Bia Ngai (Promoted)';
+        case 'guide.bishop':
+          return 'Khon (Bishop)';
+        case 'guide.knight':
+          return 'Ma (Knight)';
+        case 'guide.rook':
+          return 'Rua (Rook)';
+        default:
+          return key;
+      }
+    },
+  }),
+}));
+
 describe('InlineCapturedSummary', () => {
-  it('shows captured pawns and the net material inline', () => {
+  it('shows every captured type and the leader advantage', () => {
     render(
       <InlineCapturedSummary
+        playerName="Panya"
         capturedPieces={[
-          { type: 'N', count: 1, capturedColor: 'black' },
           { type: 'P', count: 3, capturedColor: 'black' },
+          { type: 'N', count: 1, capturedColor: 'black' },
         ]}
-        materialDelta={6}
+        advantage={6}
       />
     );
 
     expect(screen.getByTestId('inline-captured-summary')).toBeInTheDocument();
-    expect(screen.getByTestId('piece-P')).toBeInTheDocument();
-    expect(screen.getByText('x3')).toBeInTheDocument();
-    expect(screen.getByTestId('inline-material-delta')).toHaveTextContent('+6');
+    expect(screen.getAllByTestId('piece-P').length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('piece-N').length).toBeGreaterThan(0);
+    expect(screen.getByText('×3')).toBeInTheDocument();
+    expect(screen.getByTestId('inline-material-advantage')).toHaveTextContent('+6 pts');
+    expect(screen.getByRole('button')).toHaveAttribute(
+      'aria-label',
+      expect.stringContaining('Pieces Panya captured'),
+    );
   });
 
-  it('returns nothing when there is no captured material to summarize', () => {
-    const { container } = render(
-      <InlineCapturedSummary capturedPieces={[]} materialDelta={null} />
+  it('hides the advantage when the sides are equal', () => {
+    render(
+      <InlineCapturedSummary
+        playerName="Panya"
+        capturedPieces={[{ type: 'P', count: 1, capturedColor: 'white' }]}
+        advantage={null}
+      />
     );
 
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByTestId('inline-material-advantage')).not.toBeInTheDocument();
+  });
+
+  it('reserves the row when there is nothing to summarize', () => {
+    render(
+      <InlineCapturedSummary capturedPieces={[]} advantage={null} playerName="Panya" />
+    );
+
+    expect(screen.getByTestId('inline-captured-summary')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('opens a tooltip with counts, advantage, and piece values', () => {
+    render(
+      <InlineCapturedSummary
+        playerName="Panya"
+        capturedPieces={[{ type: 'S', count: 1, capturedColor: 'black' }]}
+        advantage={2.5}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button'));
+
+    const popover = screen.getByTestId('captured-summary-popover');
+    expect(popover).toHaveTextContent('Pieces Panya captured');
+    expect(popover).toHaveTextContent('Khon (Bishop) ×1');
+    expect(popover).toHaveTextContent('Ahead by 2.5 pts');
+    expect(popover).toHaveTextContent('Bia 1, Met 2, Bia Ngai 2, Khon 2.5, Ma 3, Rua 5');
   });
 });
