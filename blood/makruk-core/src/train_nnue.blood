@@ -24,12 +24,27 @@ pub struct NnueSample {
     pub us: u8,
     pub ob: u8,
     pub target: f32,
+    pub game: u64,
+}
+
+@overflow(wrap)
+priv fn hash_id(id: str) -> u64 {
+    let h: u64 = 0xCBF2_9CE4_8422_2325
+    for i in 0..id.len() {
+        h = (h ^ id.byte(i).to_u64()) * 0x0000_0100_0000_01B3
+    }
+    h
 }
 
 @overflow(wrap)
 pub fn parse_nnue_samples(t: Tables, text: str, k: f32, blend: f32, quiet_only: bool) -> Vec<NnueSample> {
     let out: Vec<NnueSample> = Vec.with_capacity(4096)
     let lines = text.split("\n")
+    // Legacy rows carry no game id: infer a boundary when the move number goes
+    // backwards or the result changes.
+    let legacy_game: u64 = 0
+    let prev_ply: u64 = 0
+    let prev_wdl: f32 = -1.0
     for i in 0..lines.len() {
         let line = lines[i]
         if line.len() < 10 {
@@ -43,11 +58,24 @@ pub fn parse_nnue_samples(t: Tables, text: str, k: f32, blend: f32, quiet_only: 
             _ => .None,
         }
         if parsed is .Some(b) {
+            let score_stm = try { std.num.parse_f64(parts[1])?.to_i32() } catch { _ => 0 }
+            let wdl_white = try { std.num.parse_f64(parts[2])?.to_f32() } catch { _ => 0.5 }
+            let game: u64 = 0
+            if parts.len() >= 4 && parts[3].len() > 0 {
+                game = hash_id(parts[3])
+            } else {
+                let game_ply = b.fullmove.to_u64() * 2 + b.side.to_u64()
+                if game_ply < prev_ply || wdl_white != prev_wdl {
+                    legacy_game += 1
+                }
+                prev_ply = game_ply
+                prev_wdl = wdl_white
+                let mix = Rng.new(legacy_game)
+                game = mix.next()
+            }
             if quiet_only && b.in_check(t, b.side) {
                 continue
             }
-            let score_stm = try { std.num.parse_f64(parts[1])?.to_i32() } catch { _ => 0 }
-            let wdl_white = try { std.num.parse_f64(parts[2])?.to_f32() } catch { _ => 0.5 }
             let wdl_stm = if b.side == WHITE { wdl_white } else { 1.0 - wdl_white }
             let target = sigmoid(score_stm.to_f32() / k) * (1.0 - blend) + wdl_stm * blend
             let feats: [i16; 64] = [0; 64]
@@ -68,10 +96,56 @@ pub fn parse_nnue_samples(t: Tables, text: str, k: f32, blend: f32, quiet_only: 
                 }
             }
             let n = if np > 32 { 32 } else { np }
-            out.push(NnueSample { feats, np: n, us: b.side, ob: output_bucket_of(b).to_u8(), target })
+            out.push(NnueSample { feats, np: n, us: b.side, ob: output_bucket_of(b).to_u8(), target, game })
         }
     }
     out
+}
+
+/// Move roughly 10% of games, chosen at random from `seed`, to the end of
+/// `samples` and return the index where that validation slice starts.
+@overflow(wrap)
+pub fn split_by_game(mut samples: Vec<NnueSample>, seed: u64) -> u64 {
+    let n = samples.len()
+    let is_val: Vec<bool> = Vec.with_capacity(n)
+    let held: u64 = 0
+    for i in 0..n {
+        let r = Rng.new(samples[i].game ^ (seed * 0xD1B5_4A32_D192_ED03))
+        let v = (r.next() >> 32) % 10 == 0
+        if v {
+            held += 1
+        }
+        is_val.push(v)
+    }
+    // Too few games for a random draw: hold out the first game seen.
+    if n > 0 && (held == 0 || held == n) {
+        held = 0
+        let first = samples[0].game
+        for i in 0..n {
+            is_val[i] = samples[i].game == first
+            if is_val[i] {
+                held += 1
+            }
+        }
+        if held == n {
+            return n
+        }
+    }
+    let split = n - held
+    let hi = split
+    for lo in 0..split {
+        if is_val[lo] {
+            while is_val[hi] {
+                hi += 1
+            }
+            let tmp = samples[lo].clone()
+            samples[lo] = samples[hi].clone()
+            samples[hi] = tmp
+            is_val[lo] = false
+            is_val[hi] = true
+        }
+    }
+    split
 }
 
 @inline(always)
@@ -139,7 +213,7 @@ pub fn rand_f32(mut state: u64) -> f32 {
 }
 
 @overflow(wrap)
-pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
+pub fn train_nnue_float(samples: Vec<NnueSample>, split: u64, cfg: NnueCfg) -> NnueFloat {
     let ft_w: Vec<f32> = Vec.filled<f32>(NNUE_FT_COUNT, 0.0)
     let ft_b: Vec<f32> = Vec.filled<f32>(NNUE_NL, 0.0)
     let out_w: Vec<f32> = Vec.filled<f32>(NNUE_OUT_COUNT, 0.0)
@@ -183,8 +257,6 @@ pub fn train_nnue_float(samples: Vec<NnueSample>, cfg: NnueCfg) -> NnueFloat {
     let g_us: [f32; 64] = [0.0; 64]
     let g_them: [f32; 64] = [0.0; 64]
 
-    let n = samples.len()
-    let split = n - n / 10
     let batch = if cfg.batch < 1 { 1 } else { cfg.batch }
     let b1: f32 = 0.9
     let b2: f32 = 0.999
