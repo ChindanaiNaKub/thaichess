@@ -290,7 +290,7 @@ function useStructuredLessonPlayerScreen() {
               >
                 <div
                   data-testid="lesson-board-frame"
-                  className="aspect-square w-full max-w-[min(100%,max(180px,calc(100dvh-16rem)))]"
+                  className="aspect-square w-full max-w-[min(100%,max(200px,calc(100dvh-16rem)))]"
                   style={{ aspectRatio: '1 / 1' }}
                 >
                   {gameState && activeScene && (

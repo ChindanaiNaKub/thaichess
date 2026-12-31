@@ -183,7 +183,7 @@ describe('LessonsPage', () => {
     expect(layout.className).toContain('[@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-2');
 
     const frame = screen.getByTestId('lesson-board-frame');
-    expect(frame.className).toContain('max-w-[min(100%,max(180px,calc(100dvh-16rem)))]');
+    expect(frame.className).toContain('max-w-[min(100%,max(200px,calc(100dvh-16rem)))]');
 
     const copyPanel = screen.getByTestId('lesson-copy-panel');
     expect(copyPanel.className).not.toMatch(/(^|\s)overflow-hidden(\s|$)/);
