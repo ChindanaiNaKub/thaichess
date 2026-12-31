@@ -154,6 +154,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'home.daily_desc': 'One board a day, the same puzzle for everyone. Takes under a minute — no signup, no waiting for an opponent.',
   'home.daily_cta': "Start today's puzzle",
   'home.daily_issue': 'Daily puzzle #{number}',
+  'home.daily_secondary': 'Today\'s puzzle · #{number}',
   'home.daily_streak_kept': '{count}-day streak · done today',
   'home.daily_streak_waiting': '{count}-day streak · solve today to keep it',
   'home.play_makruk': 'Play Makruk',
