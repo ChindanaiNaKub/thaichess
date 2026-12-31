@@ -21,6 +21,7 @@ import {
   type StudyMoveNode,
 } from '@shared/study';
 import { useTranslation } from '../lib/i18n';
+import { localizeMoveNotation } from '../lib/boardNotation';
 import {
   routes,
   studyChapterEditRoute,
@@ -245,7 +246,7 @@ function EditorMovesPanel({
   startingTurn: PieceColor;
   onSelectNode: (nodeId: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   return (
     <div className="ui-card p-3">
       <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-dim">{t('studies.moves')}</h2>
@@ -266,7 +267,7 @@ function EditorMovesPanel({
                     : 'text-text-bright hover:bg-surface-hover'
                 }`}
               >
-                {entry.isWhiteMove ? `${moveNumber}. ` : `${moveNumber}... `}{entry.node.san}
+                {entry.isWhiteMove ? `${moveNumber}. ` : `${moveNumber}... `}{localizeMoveNotation(entry.node.san, lang)}
               </button>
             </li>
           );

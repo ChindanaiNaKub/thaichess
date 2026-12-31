@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { PieceColor } from '@shared/types';
 import { posToAlgebraic } from '@shared/engine';
+import { useCurrentLanguage } from '../../lib/i18n';
+import { localizeMoveNotation } from '../../lib/boardNotation';
 import {
   type AnalyzedMove,
   type AnalysisProgress,
@@ -47,13 +49,14 @@ export function CompactEnginePanel({
   t: (key: string, params?: Record<string, string | number>) => string;
   reviewT: (key: 'analysis.current_position' | 'analysis.position_before_start' | 'analysis.position_after_move' | 'analysis.turn_to_move' | 'analysis.win_chances' | 'analysis.best_continuation' | 'analysis.eval_swing' | 'analysis.expected_score' | 'review.engine_loading' | 'review.engine_error' | 'review.engine' | 'review.analysis_branch', params?: Record<string, string | number>) => string;
 }) {
+  const lang = useCurrentLanguage();
   const [expanded, setExpanded] = useState(false);
   const classification = currentAnalyzedMove?.classification ?? null;
   const classificationColor = classification ? getClassificationColor(classification) : null;
   const swing = currentAnalyzedMove ? currentAnalyzedMove.evalAfter - currentAnalyzedMove.evalBefore : null;
   const swingLabel = swing === null ? null : `${swing >= 0 ? '+' : ''}${formatEval(swing)}`;
   const currentMoveText = currentAnalyzedMove
-    ? `${posToAlgebraic(currentAnalyzedMove.move.from)}${currentAnalyzedMove.move.captured ? 'x' : '-'}${posToAlgebraic(currentAnalyzedMove.move.to)}`
+    ? localizeMoveNotation(`${posToAlgebraic(currentAnalyzedMove.move.from)}${currentAnalyzedMove.move.captured ? 'x' : '-'}${posToAlgebraic(currentAnalyzedMove.move.to)}`, lang)
     : null;
   const pvText = principalVariation.join(' ');
   const pvPreview = principalVariation.slice(0, 5).join(' ');

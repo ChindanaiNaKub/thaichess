@@ -18,5 +18,6 @@ describe('lessonSharedUtils', () => {
 
   it('formats move labels with algebraic squares', () => {
     expect(formatMoveLabel({ from: { row: 0, col: 0 }, to: { row: 7, col: 7 } })).toBe('a1-h8');
+    expect(formatMoveLabel({ from: { row: 0, col: 0 }, to: { row: 7, col: 7 } }, 'th')).toBe('ก1-ญ8');
   });
 });

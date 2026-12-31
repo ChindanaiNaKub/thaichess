@@ -8,7 +8,8 @@ import {
 } from '@shared/analysis';
 import { formatPlayedMove, posToAlgebraic } from '@shared/engine';
 import type { PieceColor } from '@shared/types';
-import { useTranslation } from '../lib/i18n';
+import { useCurrentLanguage, useTranslation } from '../lib/i18n';
+import { localizeMoveNotation } from '../lib/boardNotation';
 import {
   formatMoveLabel,
   getAccuracyBand,
@@ -369,6 +370,7 @@ function SelectedMoveInsight({
   blackPlayerName: string;
 }) {
   const { t } = useTranslation();
+  const lang = useCurrentLanguage();
   const delta = getWinChanceDelta(move);
   const bestMove = move.bestMove
     ? `${posToAlgebraic(move.bestMove.from)}-${posToAlgebraic(move.bestMove.to)}`
@@ -404,7 +406,7 @@ function SelectedMoveInsight({
                 {formatMoveLabel(move.moveIndex)}{' '}
                 {sideLabel(move.color, whitePlayerName, blackPlayerName)}
                 <span className="ml-1.5 font-mono text-[12px] font-medium text-text">
-                  {formatPlayedMove(move.move)}
+                  {localizeMoveNotation(formatPlayedMove(move.move), lang)}
                 </span>
               </div>
             </div>

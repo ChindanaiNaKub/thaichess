@@ -6,6 +6,7 @@ import { formatEval } from '@shared/analysis';
 import type { PositionAnalysisResult } from '@shared/engineAdapter';
 import { useGameAnalysis } from '../hooks/useGameAnalysis';
 import { useTranslation } from '../lib/i18n';
+import { localizeMoveNotation } from '../lib/boardNotation';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { MakrukChromeIcon } from './MakrukChromeIcon';
 const GameReviewReport = lazy(() => import('./GameReviewReport'));
@@ -96,11 +97,11 @@ export default function PostGameReviewPanel({
   blackPlayerName,
   onJumpToMainLine,
 }: PostGameReviewPanelProps) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const reviewT = useReviewCopy();
   const branchAnchor = formatBranchAnchor(analysisRootMoveIndex, reviewT);
   const bestMoveText = engineAnalysis?.bestMove
-    ? `${posToAlgebraic(engineAnalysis.bestMove.from)}-${posToAlgebraic(engineAnalysis.bestMove.to)}`
+    ? localizeMoveNotation(`${posToAlgebraic(engineAnalysis.bestMove.from)}-${posToAlgebraic(engineAnalysis.bestMove.to)}`, lang)
     : reviewT('review.no_best_move');
   const { analysis, analyzing, progress, error } = useGameAnalysis({
     enabled: moves.length > 0,
@@ -229,7 +230,7 @@ export default function PostGameReviewPanel({
             {reviewT('review.current_variation')}
           </div>
           <div className="mt-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text">
-            {analysisLine.length > 0 ? analysisLine.map(formatMove).join(' ') : reviewT('review.variation_empty')}
+            {analysisLine.length > 0 ? analysisLine.map((move) => localizeMoveNotation(formatMove(move), lang)).join(' ') : reviewT('review.variation_empty')}
           </div>
         </>
       )}

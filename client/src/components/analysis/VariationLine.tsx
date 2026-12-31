@@ -1,6 +1,8 @@
 import { forwardRef } from 'react';
 import type { Move } from '@shared/types';
 import { formatPlayedMove as formatReviewMove } from '@shared/engine';
+import { useCurrentLanguage } from '../../lib/i18n';
+import { localizeMoveNotation } from '../../lib/boardNotation';
 
 interface VariationToken {
   label: string;
@@ -9,7 +11,7 @@ interface VariationToken {
   isSelected: boolean;
 }
 
-function buildVariationTokens(rootMoveIndex: number | null, analysisLine: Move[], selectedMoveIndex: number): VariationToken[] {
+function buildVariationTokens(rootMoveIndex: number | null, analysisLine: Move[], selectedMoveIndex: number, lang: string): VariationToken[] {
   if (rootMoveIndex === null) return [];
 
   let ply = rootMoveIndex + 1;
@@ -21,7 +23,7 @@ function buildVariationTokens(rootMoveIndex: number | null, analysisLine: Move[]
 
     return {
       label,
-      moveText: formatReviewMove(move),
+      moveText: localizeMoveNotation(formatReviewMove(move), lang),
       moveIndex: index,
       isSelected: index === selectedMoveIndex,
     };
@@ -35,7 +37,8 @@ export const VariationLine = forwardRef<HTMLDivElement, {
   onSelectMove: (moveIndex: number) => void;
   t: (key: string, params?: Record<string, string | number>) => string;
 }>(({ rootMoveIndex, analysisLine, selectedMoveIndex, onSelectMove, t }, ref) => {
-  const tokens = buildVariationTokens(rootMoveIndex, analysisLine, selectedMoveIndex);
+  const lang = useCurrentLanguage();
+  const tokens = buildVariationTokens(rootMoveIndex, analysisLine, selectedMoveIndex, lang);
 
   return (
     <div
