@@ -36,7 +36,7 @@ function MobileMenuSection({
 
   const mobileNavItem = (key: NavKey, path: string, label: string) => (
     <button type="button"
-      key={key}
+      key={`${key}:${path}`}
       onClick={() => onNavigate(path)}
       {...routePrefetchHandlers(path)}
       aria-current={active === key ? 'page' : undefined}
@@ -53,10 +53,10 @@ function MobileMenuSection({
   );
 
   return (
-    <div id="mobile-site-menu" className="border-t border-border bg-surface-alt/95 sm:hidden">
+    <div id="mobile-site-menu" className="border-t border-border bg-surface-alt/95 lg:hidden">
       <div className="ui-page flex flex-col gap-3 py-4">
         {active !== undefined && (
-          <nav className="flex flex-col gap-2" aria-label={t('header.menu')}>
+          <nav className="flex flex-col gap-3" aria-label={t('header.menu')}>
             <button
               type="button"
               onClick={() => onNavigate(`${routes.quickPlay}?autostart=1`)}
@@ -67,52 +67,62 @@ function MobileMenuSection({
             </button>
 
             <div className="grid grid-cols-2 gap-2">
+              <button type="button"
+                onClick={() => onNavigate(routes.bot)}
+                {...routePrefetchHandlers(routes.bot)}
+                className="ui-btn-secondary min-h-11 px-3 py-2 text-left text-sm"
+              >
+                {t('nav.bot')}
+              </button>
               {mobileNavItem('lessons', routes.lessons, t('nav.lessons'))}
-              {mobileNavItem('puzzles', routes.puzzles, t('nav.puzzles'))}
-              {mobileNavItem('studies', routes.studies, t('nav.studies'))}
             </div>
 
-            <button type="button"
-              onClick={() => onNavigate(routes.bot)}
-              {...routePrefetchHandlers(routes.bot)}
-              className="ui-btn-secondary px-3 py-2 text-left text-sm"
-            >
-              {t('nav.bot')}
-            </button>
+            <div>
+              <p className="ui-eyebrow text-text-dim">{t('nav.group_practice')}</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {mobileNavItem('puzzles', routes.puzzles, t('nav.puzzles'))}
+                {mobileNavItem('puzzles', routes.dailyPuzzle, t('nav.puzzles_daily'))}
+                {mobileNavItem('puzzles', routes.puzzleStreak, t('nav.puzzles_streak'))}
+                {mobileNavItem('puzzles', routes.coordinateTraining, t('nav.coordinate'))}
+              </div>
+            </div>
 
-            <div className="overflow-hidden rounded-lg border border-border">
-              <button
-                type="button"
-                onClick={() => setMobileMoreOpen((open) => !open)}
-                aria-expanded={mobileMoreOpen}
-                className="flex w-full items-center justify-between bg-surface px-3 py-2 text-left text-sm text-text-bright"
-              >
-                <span>{t('nav.more')}</span>
-                <span className="text-xs text-text-dim" aria-hidden>
-                  {mobileMoreOpen ? '−' : '+'}
-                </span>
-              </button>
-              {mobileMoreOpen && (
-                <div className="grid gap-1 border-t border-border bg-surface-alt p-2">
-                  {mobileNavItem('puzzles', routes.puzzleRandom, t('nav.puzzles_random'))}
-                  {mobileNavItem('puzzles', routes.puzzleStreak, t('nav.puzzles_streak'))}
-                  {mobileNavItem('puzzles', routes.coordinateTraining, t('nav.coordinate'))}
-                  {mobileNavItem('watch', routes.watch, t('nav.watch'))}
-                  {mobileNavItem('tools', editorPath, t('nav.tools_editor'))}
-                  {mobileNavItem('tools', routes.analysisRoot, t('nav.tools_analysis'))}
-                  {mobileNavItem('tools', routes.gameDatabase, t('nav.database'))}
-                  {mobileNavItem('tools', routes.openingExplorer, t('nav.openings'))}
-                  {mobileNavItem('games', routes.games, t('nav.games'))}
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(routes.about)}
-                    {...routePrefetchHandlers(routes.about)}
-                    className="ui-btn-secondary px-3 py-2 text-left text-sm"
-                  >
-                    {t('nav.about')}
-                  </button>
-                </div>
-              )}
+            <div>
+              <p className="ui-eyebrow text-text-dim">{t('nav.group_watch_tools')}</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {mobileNavItem('watch', routes.watch, t('nav.watch'))}
+                {mobileNavItem('tools', routes.analysisRoot, t('nav.tools_analysis'))}
+              </div>
+              <div className="mt-2 overflow-hidden rounded-lg border border-border">
+                <button
+                  type="button"
+                  onClick={() => setMobileMoreOpen((open) => !open)}
+                  aria-expanded={mobileMoreOpen}
+                  className="flex w-full items-center justify-between bg-surface px-3 py-2 text-left text-sm text-text-bright"
+                >
+                  <span>{t('nav.group_more_tools')}</span>
+                  <span className="text-xs text-text-dim" aria-hidden>
+                    {mobileMoreOpen ? '−' : '+'}
+                  </span>
+                </button>
+                {mobileMoreOpen && (
+                  <div className="grid grid-cols-2 gap-2 border-t border-border bg-surface-alt p-2">
+                    {mobileNavItem('tools', editorPath, t('nav.tools_editor'))}
+                    {mobileNavItem('tools', routes.gameDatabase, t('nav.database'))}
+                    {mobileNavItem('tools', routes.openingExplorer, t('nav.openings'))}
+                    {mobileNavItem('games', routes.games, t('nav.games'))}
+                    {mobileNavItem('studies', routes.studies, t('nav.studies'))}
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(routes.about)}
+                      {...routePrefetchHandlers(routes.about)}
+                      className="ui-btn-secondary min-h-11 px-3 py-2 text-left text-sm"
+                    >
+                      {t('nav.about')}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </nav>
         )}
@@ -274,7 +284,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
             </span>
           </button>
           {subtitle && (
-            <span className="text-text-dim text-sm hidden sm:inline border-l border-border pl-3 ml-1">
+            <span className="text-text-dim text-sm hidden lg:inline border-l border-border pl-3 ml-1">
               {subtitle}
             </span>
           )}
@@ -282,7 +292,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
 
         <div className="flex items-center gap-2 sm:gap-5">
           {active !== undefined && (
-            <nav className="hidden sm:flex items-center gap-4 lg:gap-5">
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-5">
               {navItem('play', routes.home, t('nav.play'), prefetchLeaderboard)}
               {navItem('lessons', routes.lessons, t('nav.lessons'))}
               {navItem('studies', routes.studies, t('nav.studies'))}
@@ -331,11 +341,11 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
             </nav>
           )}
 
-          <div className="hidden sm:block">
+          <div className="hidden lg:block">
             {right}
           </div>
 
-          <div className="hidden sm:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             {!loading && (
               user ? (
                 <>
@@ -379,7 +389,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 sm:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             {right}
             <button
               type="button"
