@@ -12,5 +12,12 @@
     "bytes": 497460207,
     "about": "6.14M positions, self-play + FSF depth-10 labels, 218 chunks",
     "registeredAt": "2026-12-31T03:53:37.955Z"
+  },
+  "fsf8m": {
+    "sha256": "db5a82e2b7d08bd533a7762e55dc3612933f8c98fc810c7dba4dd6d379f082b4",
+    "rows": 8422501,
+    "bytes": 682711568,
+    "about": "300 chunks FSF depth-10,  8422501 rows",
+    "registeredAt": "2026-12-31T07:55:49.348Z"
   }
 }
