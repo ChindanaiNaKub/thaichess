@@ -61,6 +61,27 @@ describe('Makruk rule system', () => {
     expect(resolveMakrukTimeoutOutcome(drawingBoard, 'black')).toEqual({ winner: null, isDraw: true });
   });
 
+  it('uses promotion-square color for the three-Bia timeout rule', () => {
+    const mixedBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+    mixedBoard[0][0] = { type: 'K', color: 'white' };
+    mixedBoard[3][0] = { type: 'P', color: 'white' };
+    mixedBoard[3][2] = { type: 'P', color: 'white' };
+    mixedBoard[3][3] = { type: 'P', color: 'white' };
+    mixedBoard[6][7] = { type: 'K', color: 'black' };
+
+    const sameColorBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+    sameColorBoard[0][0] = { type: 'K', color: 'white' };
+    sameColorBoard[3][0] = { type: 'P', color: 'white' };
+    sameColorBoard[3][2] = { type: 'P', color: 'white' };
+    sameColorBoard[3][4] = { type: 'P', color: 'white' };
+    sameColorBoard[6][7] = { type: 'K', color: 'black' };
+
+    expect(hasMakrukTimeoutWinningMaterial(mixedBoard, 'white')).toBe(true);
+    expect(resolveMakrukTimeoutOutcome(mixedBoard, 'black')).toEqual({ winner: 'white', isDraw: false });
+    expect(hasMakrukTimeoutWinningMaterial(sameColorBoard, 'white')).toBe(false);
+    expect(resolveMakrukTimeoutOutcome(sameColorBoard, 'black')).toEqual({ winner: null, isDraw: true });
+  });
+
   it('ships a rule-native puzzle system with counting goals and a legal counted win example', () => {
     expect(MAKRUK_RULE_PUZZLE_SYSTEM.supportedGoals).toContain('evaluate-counting-outcome');
     expect(MAKRUK_RULE_PUZZLE_SYSTEM.supportedGoals).toContain('choose-counting-action');
