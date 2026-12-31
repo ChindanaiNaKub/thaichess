@@ -545,8 +545,8 @@ function usePuzzlePlayerScreen() {
       />
 
       <main id="main-content" className="flex-1 min-h-0 px-4 py-4 lg:overflow-hidden">
-        <div className="mx-auto flex h-full min-h-0 w-full max-w-[1280px] flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-stretch">
-          <div className="flex min-h-0 flex-col items-center justify-center gap-3 lg:overflow-hidden">
+        <div className="puzzle-player-grid mx-auto flex h-full min-h-0 w-full max-w-[1280px] flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-stretch">
+          <div className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-3 lg:overflow-hidden">
             {countingLabel && (
               <div
                 data-testid="puzzle-counting-badge"
@@ -558,7 +558,7 @@ function usePuzzlePlayerScreen() {
             {activeGameState && (
               <div
                 data-testid="puzzle-board-frame"
-                className="relative w-full lg:w-[min(100%,calc(100dvh-9.5rem))]"
+                className="puzzle-player-board-frame relative w-full max-w-[min(100%,calc(100dvh-9.5rem))]"
               >
                 <BoardErrorBoundary onRetry={handleRetry}>
                   <Board
@@ -626,7 +626,7 @@ function usePuzzlePlayerScreen() {
           </div>
 
           <aside
-            className="flex min-h-0 flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1"
+            className="puzzle-player-aside flex min-h-0 min-w-0 flex-col gap-3 md:sticky md:top-4 md:max-h-[calc(100dvh-6rem)] md:overflow-y-auto md:pr-1"
             style={{ overflowAnchor: 'none' }}
           >
             <div className="ui-card p-5">

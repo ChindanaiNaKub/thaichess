@@ -46,7 +46,7 @@ function TimePresetButton({
       }`}
     >
       <div className="font-bold">{preset.label}</div>
-      <div className="text-xs opacity-70">{label}</div>
+      <div className="quick-play-preset-label text-xs opacity-70">{label}</div>
       {waitingCount > 0 && (
         <div className="mt-1 text-micro font-semibold text-success">
           {t('quick.waiting_count', { count: waitingCount })}
@@ -88,12 +88,12 @@ export default function QuickPlayLobbyPanel({
   return (
     <div
       data-testid="quick-play-lobby"
-      className="w-full max-w-lg animate-slideUp overflow-hidden rounded-card border border-border bg-surface-alt/90 p-5 sm:p-6"
+      className="quick-play-lobby w-full max-w-lg animate-slideUp overflow-hidden rounded-card border border-border bg-surface-alt/90 p-5 sm:p-6"
     >
-      <div className="mb-4 flex flex-col items-center text-center">
+      <div className="quick-play-intro mb-4 flex flex-col items-center text-center">
         <div
           data-testid="quick-play-makruk-mark"
-          className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface/70 text-text-bright"
+          className="quick-play-mark mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface/70 text-text-bright"
           aria-hidden
         >
           <BrandLogo size={28} />
@@ -101,7 +101,7 @@ export default function QuickPlayLobbyPanel({
         <h1 className="font-display text-2xl font-bold tracking-tight text-text-bright sm:text-3xl">
           {t('quick.title')}
         </h1>
-        <p className="mt-2 max-w-sm text-sm leading-6 text-text-dim">
+        <p className="quick-play-desc mt-2 max-w-sm text-sm leading-6 text-text-dim">
           {nobodyOnline ? t('quick.lobby_alone_desc') : t('quick.desc')}
         </p>
         {lobbyKnown && !nobodyOnline && (
@@ -116,7 +116,7 @@ export default function QuickPlayLobbyPanel({
         )}
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-text-dim">
+      <div className="quick-play-legend mb-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-text-dim">
         <span
           className={`rounded-full border px-2.5 py-0.5 font-semibold uppercase tracking-eyebrow ${
             user && ratedEligible
@@ -151,9 +151,9 @@ export default function QuickPlayLobbyPanel({
         )}
       </div>
 
-      <fieldset className="mb-5 min-w-0 border-0 p-0">
-        <legend className="mb-2 block text-sm text-text-dim">{t('home.time_control')}</legend>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5" data-testid="quick-play-time-grid">
+      <fieldset className="quick-play-time mb-5 min-w-0 border-0 p-0">
+        <legend className="quick-play-time-legend mb-2 block text-sm text-text-dim">{t('home.time_control')}</legend>
+        <div className="quick-play-time-grid grid grid-cols-3 gap-2 sm:grid-cols-5" data-testid="quick-play-time-grid">
           {presets.map((preset) => (
             <TimePresetButton
               key={preset.label}
@@ -171,12 +171,12 @@ export default function QuickPlayLobbyPanel({
         type="button"
         onClick={onFindGame}
         disabled={requestPending}
-        className="button-accent-contrast w-full px-6 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70"
+        className="quick-play-primary button-accent-contrast w-full px-6 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70"
       >
         {primaryLabel}
       </button>
 
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="quick-play-secondary mt-2 grid grid-cols-2 gap-2">
         {!nobodyOnline && (
           <button
             type="button"
@@ -213,7 +213,7 @@ export default function QuickPlayLobbyPanel({
       <button
         type="button"
         onClick={onBackHome}
-        className="mt-3 w-full rounded-lg px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/50 hover:text-text-bright"
+        className="quick-play-back mt-3 w-full rounded-lg px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/50 hover:text-text-bright"
       >
         {t('common.back_home')}
       </button>

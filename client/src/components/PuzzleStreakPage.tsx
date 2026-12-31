@@ -518,7 +518,7 @@ function usePuzzleStreakPageScreen() {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold text-text-bright">{streakTitle}</h2>
-          <p className="mt-1 text-sm text-text-dim">
+          <p className="streak-prompt-meta mt-1 text-sm text-text-dim">
             {t('puzzle.streak_puzzle_label', { number: currentPuzzle?.id ?? solvedCount + 1 })}
             {' · '}
             {feedbackTitle}
@@ -528,12 +528,12 @@ function usePuzzleStreakPageScreen() {
         </div>
       </div>
       {streakIdentityBadges.length > 0 && (
-        <p className="mt-2 text-xs text-text-dim">
+        <p className="streak-prompt-badges mt-2 text-xs text-text-dim">
           {streakIdentityBadges.join(' · ')}
         </p>
       )}
-      <div className="mt-3 border-t border-border pt-3">
-        <p className="text-sm leading-relaxed text-text-dim">{streakMessage}</p>
+      <div className="streak-prompt-body mt-3 border-t border-border pt-3">
+        <p className="streak-prompt-message text-sm leading-relaxed text-text-dim">{streakMessage}</p>
 
         {streakSubMessage && (
           <p className="mt-3 text-xs leading-relaxed text-text-dim">
@@ -556,18 +556,18 @@ function usePuzzleStreakPageScreen() {
 
       <main id="main-content" className="flex-1 min-h-0 px-4 py-3 sm:py-4 lg:overflow-hidden">
         <div className="mx-auto flex h-full min-h-0 w-full max-w-[1360px] flex-col gap-2.5">
-          <div className="flex min-h-0 flex-1 flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_352px] lg:grid-rows-[auto_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_376px]">
+          <div className="streak-grid flex min-h-0 flex-1 flex-col gap-2.5 md:grid md:grid-cols-[minmax(0,1fr)_300px] md:grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_352px] xl:grid-cols-[minmax(0,1fr)_376px]">
             <div
               data-testid="streak-prompt"
-              className={`ui-card p-4 lg:col-start-2 lg:row-start-1 ${getFeedbackClasses(feedback.tone)}`}
+              className={`streak-prompt ui-card p-4 md:col-start-2 md:row-start-1 lg:col-start-2 lg:row-start-1 ${getFeedbackClasses(feedback.tone)}`}
             >
               {streakPrompt}
             </div>
-            <div className={`flex min-h-0 flex-1 flex-col items-center justify-center transition-opacity duration-200 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:overflow-hidden ${isTransitioning ? 'opacity-70' : 'opacity-100'}`}>
+            <div className={`streak-board-column flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center transition-opacity duration-200 md:col-start-1 md:row-start-1 md:row-span-2 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:overflow-hidden ${isTransitioning ? 'opacity-70' : 'opacity-100'}`}>
               {currentPuzzle && gameState && (
                 <div
                   data-testid="puzzle-board-frame"
-                  className="relative w-full lg:w-[min(100%,calc(100dvh-10rem))] xl:w-[min(100%,calc(100dvh-9.25rem))]"
+                  className="streak-board-frame relative w-full max-w-[min(100%,calc(100dvh-10rem))] xl:max-w-[min(100%,calc(100dvh-9.25rem))]"
                 >
                   <BoardErrorBoundary onRetry={handleRestartStreak}>
                     <Board
@@ -596,12 +596,12 @@ function usePuzzleStreakPageScreen() {
             </div>
 
             <aside
-              className="flex w-full max-w-[720px] min-h-0 flex-col gap-2.5 lg:col-start-2 lg:row-start-2 lg:h-full lg:max-h-full lg:max-w-none lg:overflow-y-auto lg:pr-1"
+              className="streak-aside flex w-full max-w-[720px] min-h-0 min-w-0 flex-col gap-2.5 md:col-start-2 md:row-start-2 lg:col-start-2 lg:row-start-2 lg:h-full lg:max-h-full lg:max-w-none lg:overflow-y-auto lg:pr-1"
               style={{ overflowAnchor: 'none' }}
             >
               <section
                 data-testid="streak-sidebar-summary"
-                className="ui-card p-4"
+                className="streak-summary ui-card p-4"
               >
                 <h1 className="text-lg font-bold tracking-tight text-text-bright">{t('puzzle.streak_title')}</h1>
 
@@ -642,7 +642,7 @@ function usePuzzleStreakPageScreen() {
                 </div>
               </section>
 
-                <div className="ui-card p-4">
+                <div className="streak-controls ui-card p-4">
                   <div className="flex flex-wrap gap-2">
                     <button type="button"
                       onClick={handleStreakHint}

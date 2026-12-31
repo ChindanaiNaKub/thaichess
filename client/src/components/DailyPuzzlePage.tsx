@@ -144,12 +144,12 @@ export default function DailyPuzzlePage() {
       <Header active="puzzles" subtitle={t('daily.nav')} />
 
       <main id="main-content" className="flex-1 px-4 py-4 sm:py-6">
-        <div className="mx-auto grid w-full max-w-[1200px] gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-          <section className="flex min-h-0 flex-col items-center">
+        <div className="daily-puzzle-grid mx-auto grid w-full max-w-[1200px] gap-5 md:grid-cols-[minmax(0,1fr)_320px] md:items-start lg:grid-cols-[minmax(0,1fr)_380px]">
+          <section className="flex min-h-0 min-w-0 flex-col items-center">
             <DailyPuzzleBoardSection puzzle={puzzle} game={game} />
           </section>
 
-          <aside className="flex w-full flex-col gap-4">
+          <aside className="daily-puzzle-aside flex w-full min-w-0 flex-col gap-4">
             <DailyPuzzleSummaryPanel
               day={day}
               puzzleNumber={puzzleNumber}

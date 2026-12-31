@@ -102,15 +102,15 @@ export function AnalysisQuickView({
         ) : undefined}
       />
 
-      <main id="main-content" className="flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
-        <div className="grid w-full max-w-[1240px] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,28rem)] lg:items-start">
-          <div className="flex gap-2 w-full max-w-[760px] lg:max-w-[calc(100vh-6rem)] lg:sticky lg:top-4 lg:self-start">
+      <main id="main-content" className="analysis-quick-main flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
+        <div className="analysis-quick-grid grid w-full max-w-[1240px] grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_20rem] md:items-start lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_minmax(22rem,28rem)]">
+          <div className="analysis-quick-board-col flex gap-2 w-full min-w-0 max-w-[min(100%,40rem,calc(100dvh-6rem))] md:sticky md:top-4 md:self-start">
             <EvalBar eval={currentEval} mate={currentMate} />
 
             <div className="flex flex-col items-center gap-2 flex-1 min-w-0">
-              <div className="flex items-center gap-2 text-sm w-full justify-between rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="text-text-dim text-xs">{t('local.view_as')}</span>
+              <div className="analysis-view-as-row flex flex-wrap items-center gap-2 text-sm w-full justify-between rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5">
+                <div className="analysis-view-as-group flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="analysis-view-as-label text-text-dim text-xs">{t('local.view_as')}</span>
                   <button type="button"
                     onClick={() => onViewAsChange('white')}
                     className={`px-3 py-1 rounded text-xs ${viewAs === 'white' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
@@ -124,7 +124,7 @@ export function AnalysisQuickView({
                     {t('common.black')}
                   </button>
                 </div>
-                <div className="text-text-dim text-xs">
+                <div className="analysis-view-as-eval text-text-dim text-xs">
                   {formatEval(currentEval, currentMate)}
                 </div>
               </div>
@@ -148,7 +148,7 @@ export function AnalysisQuickView({
                 />
               </BoardErrorBoundary>
 
-              <div className="flex items-center justify-center gap-1 rounded-lg border border-border bg-surface-alt/80 px-2 py-1.5">
+              <div className="analysis-nav-row flex flex-wrap items-center justify-center gap-1 rounded-lg border border-border bg-surface-alt/80 px-2 py-1.5">
                 <button type="button"
                   onClick={onNavigateToStart}
                   className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
@@ -181,14 +181,14 @@ export function AnalysisQuickView({
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-3 w-full max-w-[760px] lg:self-start lg:sticky lg:top-4">
+          <div className="analysis-quick-aside flex min-w-0 flex-col gap-3 w-full max-w-[760px] lg:self-start lg:sticky lg:top-4">
             <div className="ui-card p-4">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <h2 className="text-lg font-bold tracking-tight text-text-bright">{t('analysis.quick.title')}</h2>
                 <button
                   type="button"
                   onClick={onOpenEditor}
-                  className="shrink-0 text-sm font-medium text-text-dim underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
+                  className="min-w-0 text-left text-sm font-medium text-text-dim underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
                 >
                   {t('analysis.quick.open_editor')} ↗
                 </button>

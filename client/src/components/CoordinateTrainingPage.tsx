@@ -83,7 +83,7 @@ function CoordinateBoardPanel({
   onSquareClick: (pos: Position) => void;
 }) {
   return (
-    <section className="relative mx-auto w-full max-w-[560px]">
+    <section className="coordinate-board-frame relative mx-auto w-full min-w-0 max-w-[min(100%,35rem,calc(100dvh-12rem))]">
       <Board
         board={board}
         playerColor={orientation}
@@ -595,7 +595,7 @@ export default function CoordinateTrainingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <Header active="puzzles" subtitle={screen.t('coordinate.title')} />
-      <main id="main-content" className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-6 lg:flex-row">
+      <main id="main-content" className="coordinate-grid mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 items-start gap-5 px-4 py-6 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_24rem]">
         <CoordinateBoardPanel
           board={screen.board}
           orientation={screen.orientation}
@@ -607,7 +607,7 @@ export default function CoordinateTrainingPage() {
           elapsedRatio={screen.elapsedRatio}
           onSquareClick={screen.onSquareClick}
         />
-        <aside className="flex w-full flex-col gap-4 lg:max-w-sm">
+        <aside className="coordinate-aside flex w-full min-w-0 flex-col gap-4">
           <CoordinateScorePanel
             t={screen.t}
             score={screen.score}
