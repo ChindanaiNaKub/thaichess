@@ -936,6 +936,8 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'quick.rated_signed_in': 'จะเป็นเกมจัดอันดับเมื่อเจอคู่แข่งที่เข้าสู่ระบบเช่นกัน',
   'quick.rated_restricted': 'บัญชีนี้ยังเล่นควิกเพลย์แบบทั่วไปได้ แต่ปิดการจับคู่แบบจัดอันดับไว้',
   'quick.rated_sign_in': 'เข้าสู่ระบบเพื่อปลดล็อกเกมจัดอันดับ',
+  'quick.lobby_alone_desc': 'ตอนนี้ยังไม่มีผู้เล่นคนอื่นออนไลน์ — เริ่มเล่นกับบอทได้ทันที',
+  'quick.play_bot_with_time': 'เล่นกับบอท · {time}',
 
   // Game Page
   'game.waiting_title': 'รอคู่แข่ง',

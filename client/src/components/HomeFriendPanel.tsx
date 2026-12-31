@@ -1,9 +1,7 @@
 import type { PrivateGameColorPreference } from '@shared/types';
 import type { TimePreset } from './quickPlayTimePresets';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from '../lib/i18n';
-
-const FEATURED_TIME_LABELS = new Set(['3+0', '5+0', '10+0', '15+10']);
 
 export interface HomeFriendPanelProps {
   selectedTime: TimePreset;
@@ -45,7 +43,6 @@ export function HomeFriendPanel({
   const { t } = useTranslation();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const [showAllTimes, setShowAllTimes] = useState(false);
 
   useEffect(() => {
     const node = panelRef.current;
@@ -65,16 +62,6 @@ export function HomeFriendPanel({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [closePrivatePanel]);
-
-  const visiblePresets = useMemo(() => {
-    if (showAllTimes) return timePresets;
-    return timePresets.filter(
-      (preset) =>
-        FEATURED_TIME_LABELS.has(preset.label) || preset.label === selectedTime.label,
-    );
-  }, [selectedTime.label, showAllTimes, timePresets]);
-
-  const hasHiddenPresets = timePresets.length > visiblePresets.length || showAllTimes;
 
   return (
     <div
@@ -131,8 +118,8 @@ export function HomeFriendPanel({
             <legend className="mb-2 block text-sm text-text-dim">
               {t('home.time_control')}
             </legend>
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-              {visiblePresets.map((preset) => (
+            <div className="grid grid-cols-3 gap-1.5">
+              {timePresets.map((preset) => (
                 <button
                   type="button"
                   key={preset.label}
@@ -148,15 +135,6 @@ export function HomeFriendPanel({
                 </button>
               ))}
             </div>
-            {hasHiddenPresets && (
-              <button
-                type="button"
-                onClick={() => setShowAllTimes((open) => !open)}
-                className="mt-2 text-xs font-semibold text-text-dim underline-offset-4 hover:text-text-bright hover:underline"
-              >
-                {showAllTimes ? t('home.fewer_times') : t('home.more_times')}
-              </button>
-            )}
           </fieldset>
 
           <fieldset className="min-w-0 border-0 p-0">

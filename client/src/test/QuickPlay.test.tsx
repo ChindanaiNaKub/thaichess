@@ -283,12 +283,11 @@ describe('QuickPlay', () => {
       lobbyStatusHandler({ onlinePlayers: 1, waiting: [] });
     });
 
-    expect(screen.getByTestId('lobby-online-status')).toHaveTextContent(
-      'No one else is online right now',
-    );
-    expect(screen.queryByText('2 waiting')).not.toBeInTheDocument();
-    expect(screen.getByTestId('quick-play-alternatives')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /play bot now/i })).toBeInTheDocument();
+    expect(screen.queryByTestId('lobby-online-status')).not.toBeInTheDocument();
+    expect(screen.getByText('Nobody else is online right now — a bot starts instantly.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /play a bot · 5\+0/i })).toBeInTheDocument();
+    expect(screen.queryByTestId('quick-play-alternatives')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /play bot now/i })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /challenge a friend by link/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /try the daily puzzle/i })).toBeInTheDocument();
   });
@@ -425,9 +424,6 @@ describe('QuickPlay', () => {
 
     render(<QuickPlay />, { wrapper });
 
-    fireEvent.click(screen.getByRole('button', { name: /more times/i }));
-    expect(screen.getByRole('button', { name: /fewer times/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: /^Rapid/i }));
     fireEvent.click(screen.getByRole('button', { name: /10\+5/i }));
     fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
 
@@ -460,26 +456,14 @@ describe('QuickPlay', () => {
     expect(screen.getByText('Sign in to unlock rated games.')).toBeInTheDocument();
   });
 
-  it('expands more times as pace chips plus one pace of clocks', () => {
+  it('shows every time preset in one flat grid without pace tabs', () => {
     render(<QuickPlay />, { wrapper });
 
-    fireEvent.click(screen.getByRole('button', { name: 'More times' }));
-
-    const blitzTab = screen.getByRole('tab', { name: /^Blitz/i });
-    expect(blitzTab).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('5+0')).toBeInTheDocument();
-    expect(screen.getByText('3+2')).toBeInTheDocument();
-    expect(screen.queryByText('1+0')).not.toBeInTheDocument();
-    expect(screen.queryByText('30+0')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('tab', { name: /^Classical/i }));
-
-    expect(screen.getByRole('tab', { name: /^Classical/i })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: /^Blitz/i })).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByText('30+0')).toBeInTheDocument();
-    expect(screen.getByText('15+10')).toBeInTheDocument();
-    expect(screen.queryByText('5+0')).not.toBeInTheDocument();
-    expect(screen.queryByText('1+0')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /more times/i })).not.toBeInTheDocument();
+    for (const label of ['1+0', '3+0', '3+2', '5+0', '5+3', '10+0', '10+5', '15+10', '30+0']) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
   });
 
   it('lands in a bot game on the first tap when nobody else is online', () => {
@@ -492,7 +476,8 @@ describe('QuickPlay', () => {
       lobbyStatusHandler({ onlinePlayers: 1, waiting: [] });
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
+    expect(screen.queryByRole('button', { name: /find opponent/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /play a bot · 5\+0/i }));
 
     expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback&start=1&initial=300&increment=0');
     expect(socketMock.emit).not.toHaveBeenCalledWith('find_game', expect.anything());

@@ -1,30 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
 import type { LobbyStatus } from '@shared/types';
 import type { AuthUser } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
 import BrandLogo from './BrandLogo';
-import QuickPlayAlternatives from './QuickPlayAlternatives';
-import {
-  getTimePaceGroup,
-  groupTimePresetsByPace,
-  type QuickPlayTimePreset,
-  type TimePaceGroup,
-} from './quickPlayTimePresets';
+import type { QuickPlayTimePreset } from './quickPlayTimePresets';
 
 type QuickPlayLobbyPanelProps = {
   user: AuthUser | null;
   ratedEligible: boolean;
   selectedTime: QuickPlayTimePreset;
   lobbyStatus: LobbyStatus | null;
-  visiblePresets: QuickPlayTimePreset[];
-  hasHiddenPresets: boolean;
-  showAllTimes: boolean;
+  presets: readonly QuickPlayTimePreset[];
   requestPending: boolean;
   error: string | null;
   onSelectTime: (preset: QuickPlayTimePreset) => void;
-  onToggleAllTimes: () => void;
   onFindGame: () => void;
   onBackHome: () => void;
+  onSignIn: () => void;
   onPlayBot: () => void;
   onChallengeFriend: () => void;
   onDailyPuzzle: () => void;
@@ -50,7 +41,7 @@ function TimePresetButton({
       type="button"
       onClick={() => onSelect(preset)}
       aria-pressed={selected}
-      className={`ui-choice rounded-lg px-3 py-2 text-sm font-medium ${
+      className={`ui-choice rounded-lg px-2 py-2 text-center text-sm font-medium ${
         selected ? 'ui-choice-selected' : ''
       }`}
     >
@@ -70,43 +61,36 @@ export default function QuickPlayLobbyPanel({
   ratedEligible,
   selectedTime,
   lobbyStatus,
-  visiblePresets,
-  hasHiddenPresets,
-  showAllTimes,
+  presets,
   requestPending,
   error,
   onSelectTime,
-  onToggleAllTimes,
   onFindGame,
   onBackHome,
+  onSignIn,
   onPlayBot,
   onChallengeFriend,
   onDailyPuzzle,
 }: QuickPlayLobbyPanelProps) {
   const { t } = useTranslation();
-  const paceGroups = useMemo(
-    () => (showAllTimes ? groupTimePresetsByPace(visiblePresets) : []),
-    [showAllTimes, visiblePresets],
-  );
-  const [openPace, setOpenPace] = useState<TimePaceGroup>(() => getTimePaceGroup(selectedTime));
-  const selectedPace = getTimePaceGroup(selectedTime);
-
-  useEffect(() => {
-    if (!showAllTimes) return;
-    setOpenPace(selectedPace);
-  }, [showAllTimes, selectedPace]);
-
   const waitingCountFor = (preset: QuickPlayTimePreset) =>
     lobbyStatus?.waiting.find(
       (entry) => entry.initial === preset.initial && entry.increment === preset.increment,
     )?.count ?? 0;
+  const lobbyKnown = lobbyStatus !== null;
+  const nobodyOnline = lobbyKnown && lobbyStatus.onlinePlayers <= 1;
+  const primaryLabel = nobodyOnline
+    ? t('quick.play_bot_with_time', { time: selectedTime.label })
+    : requestPending
+      ? t('common.sending')
+      : t('quick.find');
 
   return (
     <div
       data-testid="quick-play-lobby"
       className="w-full max-w-lg animate-slideUp overflow-hidden rounded-card border border-border bg-surface-alt/90 p-5 sm:p-6"
     >
-      <div className="mb-5 flex flex-col items-center text-center">
+      <div className="mb-4 flex flex-col items-center text-center">
         <div
           data-testid="quick-play-makruk-mark"
           className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface/70 text-text-bright"
@@ -117,110 +101,70 @@ export default function QuickPlayLobbyPanel({
         <h1 className="font-display text-2xl font-bold tracking-tight text-text-bright sm:text-3xl">
           {t('quick.title')}
         </h1>
-        <p className="mt-2 max-w-sm text-sm leading-6 text-text-dim">{t('quick.desc')}</p>
-        {lobbyStatus && (
+        <p className="mt-2 max-w-sm text-sm leading-6 text-text-dim">
+          {nobodyOnline ? t('quick.lobby_alone_desc') : t('quick.desc')}
+        </p>
+        {lobbyKnown && !nobodyOnline && (
           <div
             data-testid="lobby-online-status"
             role="status"
             className="mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-3 py-1 text-xs font-medium text-text-dim"
           >
-            <span
-              className={`h-2 w-2 rounded-full ${lobbyStatus.onlinePlayers > 1 ? 'bg-success' : 'bg-text-dim/40'}`}
-              aria-hidden
-            />
-            {lobbyStatus.onlinePlayers > 1
-              ? t('quick.online_count', { count: lobbyStatus.onlinePlayers })
-              : t('quick.online_alone')}
+            <span className="h-2 w-2 rounded-full bg-success" aria-hidden />
+            {t('quick.online_count', { count: lobbyStatus.onlinePlayers })}
           </div>
         )}
       </div>
 
-      <div className="mb-6 rounded-xl border border-border bg-surface/55 px-4 py-3 text-center">
-        <div className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-eyebrow ${
-          user && ratedEligible
-            ? 'border border-border bg-surface-hover text-text-bright'
-            : user
-              ? 'border border-danger/30 bg-danger/10 text-danger'
-              : 'border border-border bg-surface-hover text-text-dim'
-        }`}>
+      <div className="mb-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-text-dim">
+        <span
+          className={`rounded-full border px-2.5 py-0.5 font-semibold uppercase tracking-eyebrow ${
+            user && ratedEligible
+              ? 'border-border bg-surface-hover text-text-bright'
+              : user
+                ? 'border-danger/30 bg-danger/10 text-danger'
+                : 'border-border bg-surface-hover text-text-dim'
+          }`}
+        >
           {user
             ? ratedEligible
               ? t('quick.rated_available')
               : t('quick.rated_unavailable')
             : t('quick.casual_only')}
-        </div>
-        <p className="mt-2 text-xs text-text-dim">
-          {user
-            ? ratedEligible
-              ? t('quick.rated_signed_in')
-              : t('quick.rated_restricted')
-            : t('quick.rated_sign_in')}
-        </p>
+        </span>
+        {user ? (
+          <span>
+            {user
+              ? ratedEligible
+                ? t('quick.rated_signed_in')
+                : t('quick.rated_restricted')
+              : ''}
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={onSignIn}
+            className="font-semibold text-accent-text underline-offset-4 hover:underline"
+          >
+            {t('quick.rated_sign_in')}
+          </button>
+        )}
       </div>
 
       <fieldset className="mb-5 min-w-0 border-0 p-0">
         <legend className="mb-2 block text-sm text-text-dim">{t('home.time_control')}</legend>
-        {showAllTimes ? (
-          <div className="space-y-3" data-testid="quick-play-pace-picker">
-            <div
-              className="flex flex-wrap gap-2"
-              role="tablist"
-              aria-label={t('home.time_control')}
-            >
-              {paceGroups.map((group) => {
-                const selected = openPace === group.pace;
-                return (
-                  <button
-                    key={group.pace}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setOpenPace(group.pace)}
-                    className={`ui-choice px-3 py-1.5 text-xs font-semibold ${
-                      selected ? 'ui-choice-selected' : 'bg-surface-alt/85 text-text-dim hover:text-text-bright'
-                    }`}
-                  >
-                    {t(group.nameKey)}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {(paceGroups.find((group) => group.pace === openPace)?.presets ?? []).map((preset) => (
-                <TimePresetButton
-                  key={preset.label}
-                  preset={preset}
-                  selected={selectedTime.label === preset.label}
-                  onSelect={onSelectTime}
-                  label={t(preset.nameKey)}
-                  waitingCount={waitingCountFor(preset)}
-                />
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {visiblePresets.map((preset) => (
-              <TimePresetButton
-                key={preset.label}
-                preset={preset}
-                selected={selectedTime.label === preset.label}
-                onSelect={onSelectTime}
-                label={t(preset.nameKey)}
-                waitingCount={waitingCountFor(preset)}
-              />
-            ))}
-          </div>
-        )}
-        {hasHiddenPresets && (
-          <button
-            type="button"
-            onClick={onToggleAllTimes}
-            className="mt-2 text-xs font-semibold text-text-dim underline-offset-4 hover:text-text-bright hover:underline"
-          >
-            {showAllTimes ? t('home.fewer_times') : t('home.more_times')}
-          </button>
-        )}
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5" data-testid="quick-play-time-grid">
+          {presets.map((preset) => (
+            <TimePresetButton
+              key={preset.label}
+              preset={preset}
+              selected={selectedTime.label === preset.label}
+              onSelect={onSelectTime}
+              label={t(preset.nameKey)}
+              waitingCount={waitingCountFor(preset)}
+            />
+          ))}
+        </div>
       </fieldset>
 
       <button
@@ -229,18 +173,36 @@ export default function QuickPlayLobbyPanel({
         disabled={requestPending}
         className="button-accent-contrast w-full px-6 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {requestPending ? t('common.sending') : t('quick.find')}
+        {primaryLabel}
       </button>
 
-      {lobbyStatus && lobbyStatus.onlinePlayers <= 1 ? (
-        <QuickPlayAlternatives
-          title={t('quick.empty_title')}
-          description={t('quick.empty_desc')}
-          onPlayBot={onPlayBot}
-          onChallengeFriend={onChallengeFriend}
-          onDailyPuzzle={onDailyPuzzle}
-        />
-      ) : null}
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {!nobodyOnline && (
+          <button
+            type="button"
+            onClick={onPlayBot}
+            className="ui-btn-secondary px-3 py-2 text-sm"
+          >
+            {t('quick.play_bot_now')}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onChallengeFriend}
+          className="ui-btn-secondary px-3 py-2 text-sm"
+        >
+          {t('quick.challenge_friend')}
+        </button>
+        {nobodyOnline && (
+          <button
+            type="button"
+            onClick={onDailyPuzzle}
+            className="ui-btn-secondary px-3 py-2 text-sm"
+          >
+            {t('quick.daily_puzzle')}
+          </button>
+        )}
+      </div>
 
       {error && (
         <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
@@ -251,7 +213,7 @@ export default function QuickPlayLobbyPanel({
       <button
         type="button"
         onClick={onBackHome}
-        className="ui-btn-secondary mt-3 w-full px-6 py-2"
+        className="mt-3 w-full rounded-lg px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/50 hover:text-text-bright"
       >
         {t('common.back_home')}
       </button>

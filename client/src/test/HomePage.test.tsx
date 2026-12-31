@@ -285,7 +285,6 @@ describe('HomePage', () => {
     render(<HomePage />, { wrapper: Wrapper });
 
     openCreatePanel();
-    fireEvent.click(screen.getByRole('button', { name: /more times/i }));
     fireEvent.click(screen.getByRole('button', { name: /10\+5/i }));
     fireEvent.click(screen.getByRole('button', { name: /play with a friend/i }));
 
