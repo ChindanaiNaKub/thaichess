@@ -3,6 +3,7 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Position, PieceColor, Move, Board as BoardType } from '@shared/types';
 import { createInitialBoard, createPositionState, posToAlgebraic } from '@shared/engine';
+import { localizeMoveNotation } from '../lib/boardNotation';
 import {
   GameAnalysis, AnalyzedMove,
   centipawnToWinPercent,
@@ -58,7 +59,7 @@ export function useAnalysisPageScreen() {
   const { gameId } = useParams<{ gameId: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const reviewT = useReviewCopy();
   const { user, loading: authLoading } = useAuth();
 
@@ -699,7 +700,7 @@ export function useAnalysisPageScreen() {
     };
   }, [currentEval]);
   const currentBestMoveText = currentPositionAnalysis?.bestMove
-    ? `${posToAlgebraic(currentPositionAnalysis.bestMove.from)}-${posToAlgebraic(currentPositionAnalysis.bestMove.to)}`
+    ? localizeMoveNotation(`${posToAlgebraic(currentPositionAnalysis.bestMove.from)}-${posToAlgebraic(currentPositionAnalysis.bestMove.to)}`, lang)
     : t('analysis.editor.none');
 
   const analysisElapsedSeconds = Math.max(1, Math.floor(analysisElapsedMs / 1000));

@@ -1,4 +1,5 @@
 import { cloneBoard, isInCheck } from '@shared/engine';
+import { formatCoordinateMove } from './boardNotation';
 import type { GameState, Position } from '@shared/types';
 import type { LessonScene } from '../lib/lessons';
 
@@ -29,8 +30,7 @@ export function createLessonGameState(scene: LessonScene): GameState {
   };
 }
 
-export function formatMoveLabel(move: { from: Position; to: Position }): string {
-  const toSquare = (pos: Position) => `${String.fromCharCode(97 + pos.col)}${pos.row + 1}`;
-  return `${toSquare(move.from)}-${toSquare(move.to)}`;
+export function formatMoveLabel(move: { from: Position; to: Position }, lang: string = 'en'): string {
+  return formatCoordinateMove(move, lang);
 }
 

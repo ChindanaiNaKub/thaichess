@@ -14,7 +14,7 @@ import { getRelatedPuzzlesForLesson } from '../lib/lessonPuzzles';
 import { useLessonProgress } from '../lib/lessonProgress';
 import { isLessonUnlocked } from '../lib/lessonUnlock';
 import { useTranslation } from '../lib/i18n';
-import { getLocalizedLessonObjective, getLocalizedLessonTitle } from '../lib/lessonCopy';
+import { getLocalizedLessonObjective, getLocalizedLessonTitle, localizeLesson } from '../lib/lessonCopy';
 import Header from './Header';
 import Board from './Board';
 import { useSquareFitSize } from '../hooks/useSquareFitSize';
@@ -23,7 +23,7 @@ import {
   formatMoveLabel,
   shouldLogLessonDebug,
 } from '../lib/lessonSharedUtils';
-import { getPublicPuzzleTitle } from './PuzzleShared';
+import { getPublicPuzzleTitle, translatePuzzleContent } from './PuzzleShared';
 
 function StructuredLessonPlayer() {
   return useStructuredLessonPlayerScreen();
@@ -32,9 +32,10 @@ function StructuredLessonPlayer() {
 function useStructuredLessonPlayerScreen() {
   const navigate = useNavigate();
   const { id = '' } = useParams();
-  const lesson = getLessonById(id);
+  const rawLesson = getLessonById(id);
   const { completedLessonSet, visitLesson, completeLesson } = useLessonProgress();
   const { t, lang } = useTranslation();
+  const lesson = useMemo(() => (rawLesson ? localizeLesson(rawLesson, lang) : undefined), [rawLesson, lang]);
   const { ref: boardStageRef, size: boardStageSize } = useSquareFitSize<HTMLDivElement>();
   const [phase, setPhase] = useState<'guided' | 'practice'>('guided');
   const [guidedIndex, setGuidedIndex] = useState(0);
@@ -366,7 +367,7 @@ function useStructuredLessonPlayerScreen() {
                       className="py-3"
                     >
                       <p className="text-sm font-semibold text-text-bright">
-                        {formatMoveLabel(candidate.move)}
+                        {formatMoveLabel(candidate.move, lang)}
                         <span className="ml-2 font-medium text-text-dim">
                           {candidate.verdict === 'correct' ? t('lessons.player.best_move') : t('lessons.player.tempting_move')}
                         </span>
@@ -438,9 +439,9 @@ function useStructuredLessonPlayerScreen() {
                             className="flex w-full flex-col gap-1 py-3 text-left transition-colors hover:bg-surface-hover/40"
                           >
                             <span className="font-medium text-text-bright">
-                              #{puzzle.id} · {getPublicPuzzleTitle(puzzle.title)}
+                              #{puzzle.id} · {translatePuzzleContent(getPublicPuzzleTitle(puzzle.title), t)}
                             </span>
-                            <span className="text-sm text-text-dim">{puzzle.description}</span>
+                            <span className="text-sm text-text-dim">{translatePuzzleContent(puzzle.description, t)}</span>
                             <span className="text-xs text-text-dim">{t(`puzzle.${puzzle.difficulty}`)}</span>
                           </button>
                         </li>

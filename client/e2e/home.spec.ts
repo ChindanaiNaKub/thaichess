@@ -11,7 +11,7 @@ test.describe('Homepage', () => {
   test('puts the daily challenge first and every main way to play above the fold', async ({ page }) => {
     await gotoHome(page);
 
-    await expect(page).toHaveTitle(/หมากรุกไทย/);
+    await expect(page).toHaveTitle(/ThaiChess \| Play Makruk/i);
 
     const cta = page.locator('#home-cta');
     await expect(cta.getByRole('button', { name: /^start today's puzzle$/i })).toBeVisible();

@@ -2,6 +2,7 @@ import { useRef, useEffect } from 'react';
 import type { Move, Board } from '@shared/types';
 import { formatPlayedMove as formatMove } from '@shared/engine';
 import { useTranslation } from '../lib/i18n';
+import { localizeMoveNotation } from '../lib/boardNotation';
 
 interface MoveHistoryProps {
   moves: Move[];
@@ -11,7 +12,7 @@ interface MoveHistoryProps {
 }
 
 export default function MoveHistory({ moves, currentMoveIndex, onMoveClick }: MoveHistoryProps) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeMoveRef = useRef<HTMLButtonElement>(null);
 
@@ -25,8 +26,8 @@ export default function MoveHistory({ moves, currentMoveIndex, onMoveClick }: Mo
 
     movePairs.push({
       num: Math.floor(i / 2) + 1,
-      white: formatMove(whiteMove),
-      black: blackMove ? formatMove(blackMove) : undefined,
+      white: localizeMoveNotation(formatMove(whiteMove), lang),
+      black: blackMove ? localizeMoveNotation(formatMove(blackMove), lang) : undefined,
       whiteIdx: i,
       blackIdx: i + 1,
     });

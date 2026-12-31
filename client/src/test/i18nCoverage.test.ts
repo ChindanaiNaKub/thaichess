@@ -6,6 +6,14 @@ import { PUZZLE_THEME_KEYS } from '@shared/puzzleThemes';
 import { EN_TRANSLATIONS } from '../lib/i18n.en';
 import { TH_TRANSLATIONS } from '../lib/i18n.th';
 import { REVIEW_COPY_CATALOGS } from '../lib/reviewCopy';
+import { PUZZLES } from '@shared/puzzlesRuntime';
+import { translatePuzzleContent } from '../components/PuzzleShared';
+import { LESSON_MODULES, MAKRUK_LESSONS } from '../lib/lessons';
+import {
+  getLocalizedModuleDescription,
+  getLocalizedModuleTitle,
+  localizeLesson,
+} from '../lib/lessonCopy';
 
 const CLIENT_ROOT = fs.existsSync(path.resolve(process.cwd(), 'src'))
   ? process.cwd()
@@ -140,5 +148,102 @@ describe('i18n coverage', () => {
 
     expect(thaiKeys.sort()).toEqual(englishKeys.sort());
     expect(thaiKeys.filter((key) => !thaiPattern.test(reviewCopies.th[key as keyof typeof reviewCopies.th]))).toEqual([]);
+  });
+});
+
+const thaiPattern = /[\u0E00-\u0E7F]/;
+
+function translateThai(key: string, vars?: Record<string, string | number>): string {
+  let value = TH_TRANSLATIONS[key] ?? key;
+  if (vars) {
+    for (const [name, replacement] of Object.entries(vars)) {
+      value = value.replaceAll(`{${name}}`, String(replacement));
+    }
+  }
+  return value;
+}
+
+describe('lesson and puzzle content coverage', () => {
+  it('translates every visible lesson field into Thai', () => {
+    const untranslated: string[] = [];
+
+    const check = (scope: string, value: string | undefined) => {
+      if (value && !thaiPattern.test(value)) untranslated.push(`${scope}: ${value}`);
+    };
+
+    for (const module of LESSON_MODULES) {
+      check(`module.${module.id}.title`, getLocalizedModuleTitle(module, 'th'));
+      check(`module.${module.id}.description`, getLocalizedModuleDescription(module, 'th'));
+    }
+
+    for (const lesson of MAKRUK_LESSONS) {
+      const localized = localizeLesson(lesson, 'th');
+      check(`lesson.${localized.id}.title`, localized.title);
+      check(`lesson.${localized.id}.shortTitle`, localized.shortTitle);
+      check(`lesson.${localized.id}.objective`, localized.objective);
+      check(`lesson.${localized.id}.conceptExplanation`, localized.conceptExplanation);
+      check(`lesson.${localized.id}.summary`, localized.summary);
+      check(`lesson.${localized.id}.ruleImpact`, localized.ruleImpact);
+
+      for (const step of localized.guidedSteps) {
+        check(`lesson.${localized.id}.step.${step.id}.title`, step.title);
+        check(`lesson.${localized.id}.step.${step.id}.instruction`, step.instruction);
+        check(`lesson.${localized.id}.step.${step.id}.coachTip`, step.coachTip);
+      }
+
+      for (const task of localized.practiceTasks) {
+        check(`lesson.${localized.id}.task.${task.id}.prompt`, task.prompt);
+        check(`lesson.${localized.id}.task.${task.id}.coachTip`, task.coachTip);
+        check(`lesson.${localized.id}.task.${task.id}.successMessage`, task.successMessage);
+        check(`lesson.${localized.id}.task.${task.id}.wrongMoveMessage`, task.wrongMoveMessage);
+        check(`lesson.${localized.id}.task.${task.id}.problem`, task.teaching.problem);
+        check(`lesson.${localized.id}.task.${task.id}.fix`, task.teaching.fix);
+        check(`lesson.${localized.id}.task.${task.id}.threat`, task.teaching.threat);
+        task.teaching.visibleOutcomes.forEach((outcome, index) => {
+          check(`lesson.${localized.id}.task.${task.id}.outcome.${index}`, outcome);
+        });
+        task.candidateMoves.forEach((candidate, index) => {
+          check(`lesson.${localized.id}.task.${task.id}.candidate.${index}`, candidate.explanation);
+        });
+      }
+    }
+
+    expect(untranslated).toEqual([]);
+  });
+
+  it('translates every visible puzzle streak hint and explanation into Thai', () => {
+    const fields = [
+      'title',
+      'description',
+      'explanation',
+      'objective',
+      'whyPositionMatters',
+      'hint1',
+      'hint2',
+      'keyIdea',
+      'wrongMoveExplanation',
+      'takeaway',
+    ] as const;
+    const untranslated: string[] = [];
+
+    for (const puzzle of PUZZLES) {
+      for (const field of fields) {
+        const raw = puzzle[field];
+        if (!raw) continue;
+        const translated = translatePuzzleContent(raw, translateThai);
+        if (!thaiPattern.test(translated)) untranslated.push(`puzzle.${puzzle.id}.${field}: ${raw}`);
+      }
+    }
+
+    expect(untranslated).toEqual([]);
+  });
+
+  it('keeps every localised document title and meta description translated', () => {
+    const keys = Object.keys(EN_TRANSLATIONS).filter((key) => key.startsWith('seo.title.') || key.startsWith('seo.description.'));
+    expect(keys.length).toBeGreaterThan(0);
+    const untranslated = keys
+      .filter((key) => !thaiPattern.test(TH_TRANSLATIONS[key] ?? ''))
+      .map((key) => `${key}: ${TH_TRANSLATIONS[key] ?? '(missing)'}`);
+    expect(untranslated).toEqual([]);
   });
 });

@@ -96,5 +96,44 @@ export function translateGeneratedPuzzleText(text: string, t: Translate): string
     return t('puzzleCopy.rook_cutoff_objective', { side: sideLabel(rookCutoff[1], t) });
   }
 
+  const checkmateLine = cleaned.match(/^Checkmate (White|Black) in (\d+) moves? with the only forcing line\.$/i);
+  if (checkmateLine) {
+    const n = checkmateLine[2];
+    return t(n === '1' ? 'puzzleCopy.checkmate_in_1_forcing_line' : 'puzzleCopy.checkmate_in_n_forcing_line', {
+      side: sideLabel(checkmateLine[1], t),
+      n,
+    });
+  }
+
+  if (/^Derived from the canonical solution line\.$/i.test(cleaned)) {
+    return t('puzzleCopy.derived_canonical');
+  }
+
+  const blunderMate = cleaned.match(/^The real game blunder ([a-h][1-8])-([a-h][1-8]) left a mating net\. The forcing line starting with ([a-h][1-8])-([a-h][1-8]) checkmates (White|Black)\.$/i);
+  if (blunderMate) {
+    return t('puzzleCopy.real_blunder_mating_net', {
+      blunder: `${blunderMate[1]}-${blunderMate[2]}`,
+      line: `${blunderMate[3]}-${blunderMate[4]}`,
+      side: sideLabel(blunderMate[5], t),
+    });
+  }
+
+  const blunderTactic = cleaned.match(/^The real game blunder ([a-h][1-8])-([a-h][1-8]) left a decisive tactic\. The line starting with ([a-h][1-8])-([a-h][1-8]) wins material for (White|Black)\.$/i);
+  if (blunderTactic) {
+    return t('puzzleCopy.real_blunder_decisive_tactic', {
+      blunder: `${blunderTactic[1]}-${blunderTactic[2]}`,
+      line: `${blunderTactic[3]}-${blunderTactic[4]}`,
+      side: sideLabel(blunderTactic[5], t),
+    });
+  }
+
+  const blunderPromotion = cleaned.match(/^After the real game blunder ([a-h][1-8])-([a-h][1-8]), the line starting with ([a-h][1-8])-([a-h][1-8]) clears the promotion path for the bia\.$/i);
+  if (blunderPromotion) {
+    return t('puzzleCopy.real_blunder_promotion_path', {
+      blunder: `${blunderPromotion[1]}-${blunderPromotion[2]}`,
+      line: `${blunderPromotion[3]}-${blunderPromotion[4]}`,
+    });
+  }
+
   return null;
 }

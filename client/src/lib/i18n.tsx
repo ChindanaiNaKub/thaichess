@@ -20,6 +20,7 @@ interface I18nContextType {
   lang: Language;
   setLang: (lang: Language) => void;
   t: TranslateFn;
+  catalogVersion: number;
 }
 
 const I18nContext = createContext<I18nContextType | null>(null);
@@ -122,7 +123,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     lang,
     setLang,
     t,
-  }), [lang, setLang, t]);
+    catalogVersion,
+  }), [lang, setLang, t, catalogVersion]);
 
   return (
     <I18nContext.Provider value={value}>
@@ -139,4 +141,8 @@ export function useTranslation() {
 
 export function useCurrentLanguage(): Language {
   return useContext(I18nContext)?.lang ?? detectLanguage();
+}
+
+export function useCatalogVersion(): number {
+  return useContext(I18nContext)?.catalogVersion ?? 0;
 }

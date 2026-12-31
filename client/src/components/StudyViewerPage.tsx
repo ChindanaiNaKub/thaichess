@@ -8,6 +8,7 @@ import { canEditStudy } from '@shared/study';
 import { buildQuickAnalysisRoute } from '../lib/analysis';
 import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
+import { localizeMoveNotation } from '../lib/boardNotation';
 import {
   routes,
   studyChapterRoute,
@@ -70,7 +71,7 @@ function MoveList({
   selectedPath: number[];
   onSelectPath: (path: number[]) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const startingTurn = getChapterStartingTurn(chapter.position);
   const flat = useMemo(() => flattenStudyTree(chapter.tree, startingTurn), [chapter.tree, startingTurn]);
 
@@ -83,9 +84,10 @@ function MoveList({
       {flat.map((entry) => {
         const isCurrent = pathsEqual(entry.path, selectedPath);
         const moveNumber = getMoveNumberAtPly(entry.ply, startingTurn);
+        const san = localizeMoveNotation(entry.node.san, lang);
         const label = entry.isWhiteMove
-          ? `${moveNumber}. ${entry.node.san}`
-          : `${moveNumber}... ${entry.node.san}`;
+          ? `${moveNumber}. ${san}`
+          : `${moveNumber}... ${san}`;
         return (
           <li key={entry.node.id} style={{ marginLeft: `${entry.depth * 14}px` }}>
             <button

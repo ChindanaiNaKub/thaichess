@@ -5,6 +5,7 @@ import { findKing, getLegalMoves, makeMove } from '@shared/engine';
 import type { GameState, Position } from '@shared/types';
 import type { StudyChapter, StudyMoveNode, StudySummary } from '@shared/study';
 import { useTranslation } from '../lib/i18n';
+import { localizeMoveNotation } from '../lib/boardNotation';
 import { routes, studyChapterRoute, studyRoute } from '../lib/routes';
 import { studyDetailsQueryOptions } from '../queries/studies';
 import {
@@ -95,7 +96,7 @@ function PracticePromptPanel({
   onShowHint: () => void;
   onReset: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const hasComment = Boolean(lastSolved && (lastSolved.comment || lastSolved.arrows?.length || lastSolved.circles?.length));
   return (
     <>
@@ -128,7 +129,7 @@ function PracticePromptPanel({
       </div>
       {showHintLine && hintSan && (
         <p className="text-xs text-text-dim" data-testid="study-practice-hint">
-          {t('studies.practice_your_move')}: {hintSan}
+          {t('studies.practice_your_move')}: {localizeMoveNotation(hintSan, lang)}
         </p>
       )}
     </>
