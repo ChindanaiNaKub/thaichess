@@ -161,7 +161,7 @@ export default function AppearanceSettingsButton({
           id={panelId}
           aria-label={t('appearance.board_and_pieces')}
           data-testid="appearance-popover"
-          className="absolute right-0 top-full z-40 m-0 mt-1 w-[min(18.5rem,calc(100vw-1.5rem))] max-w-none max-h-none rounded-xl border border-border bg-surface-alt/95 p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+          className="absolute left-auto right-0 top-full z-40 m-0 mt-1 w-[min(18.5rem,calc(100vw-1.5rem))] max-w-[calc(100vw-1rem)] max-h-none rounded-xl border border-border bg-surface-alt/95 p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
           open
         >
           <div className="mb-2 flex gap-1 border-b border-border pb-2" role="tablist" aria-label={t('appearance.board_and_pieces')}>

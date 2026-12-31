@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import Footer from './Footer';
+import Header from './Header';
 
 interface FriendlyErrorScreenProps {
   code?: string;
@@ -7,6 +9,8 @@ interface FriendlyErrorScreenProps {
   detail?: string;
   detailLabel?: string;
   actions: ReactNode;
+  /** Render the site header and footer around the error screen. */
+  chrome?: boolean;
 }
 
 function ErrorMascot() {
@@ -71,9 +75,13 @@ export default function FriendlyErrorScreen({
   detail,
   detailLabel,
   actions,
+  chrome = false,
 }: FriendlyErrorScreenProps) {
-  return (
-    <main id="main-content" className="flex min-h-screen flex-1 flex-col items-center justify-center px-4 py-12">
+  const screen = (
+    <main
+      id="main-content"
+      className={`flex ${chrome ? 'flex-1' : 'min-h-screen'} flex-col items-center justify-center px-4 py-12`}
+    >
       <div className="ui-card w-full max-w-md px-6 py-8 text-center sm:px-8">
         <ErrorMascot />
         {code ? (
@@ -92,5 +100,15 @@ export default function FriendlyErrorScreen({
         ) : null}
       </div>
     </main>
+  );
+
+  if (!chrome) return screen;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-surface">
+      <Header />
+      {screen}
+      <Footer />
+    </div>
   );
 }

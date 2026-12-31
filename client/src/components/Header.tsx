@@ -125,7 +125,7 @@ function MobileMenuSection({
                   <button
                     type="button"
                     onClick={() => onNavigate('/feedback')}
-                    className="ui-btn-secondary inline-flex h-9 items-center justify-center px-3 text-sm"
+                    className="ui-btn-secondary inline-flex min-h-11 items-center justify-center px-3 text-sm"
                   >
                     {t('header.admin')}
                   </button>
@@ -134,7 +134,7 @@ function MobileMenuSection({
                   type="button"
                   onClick={() => onNavigate(routes.account)}
                   {...routePrefetchHandlers(routes.account)}
-                  className="ui-btn-secondary inline-flex h-9 items-center justify-center px-3 text-sm"
+                  className="ui-btn-secondary inline-flex min-h-11 items-center justify-center px-3 text-sm"
                 >
                   {user.username || user.email.split('@')[0]}
                 </button>
@@ -145,7 +145,7 @@ function MobileMenuSection({
                 type="button"
                 onClick={() => onNavigate(routes.login)}
                 {...routePrefetchHandlers(routes.login)}
-                className="ui-btn-secondary inline-flex h-9 items-center justify-center px-3 text-sm font-semibold"
+                className="ui-btn-secondary inline-flex min-h-11 items-center justify-center px-3 text-sm font-semibold"
               >
                 {t('header.sign_in')}
               </button>
@@ -156,7 +156,7 @@ function MobileMenuSection({
 
           <button type="button"
             onClick={() => setLang(lang === 'en' ? 'th' : 'en')}
-            className="ui-btn-secondary inline-flex h-9 items-center justify-center px-3 text-sm"
+            className="ui-btn-secondary inline-flex min-h-11 items-center justify-center px-3 text-sm"
             title={lang === 'en' ? t('header.switch_to_th') : t('header.switch_to_en')}
           >
             {t('lang.switch')}
@@ -384,7 +384,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
             <button
               type="button"
               onClick={toggleMobileMenu}
-              className="ui-btn-secondary inline-flex h-8 items-center px-2.5 text-xs tracking-wide"
+              className="ui-btn-secondary inline-flex min-h-11 items-center px-3 text-xs tracking-wide"
               aria-expanded={menuOpen}
               aria-controls="mobile-site-menu"
             >

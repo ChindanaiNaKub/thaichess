@@ -46,6 +46,8 @@ const TWO_FACTOR_COPY: Record<string, string> = {
   'two_factor.use_backup': 'Use backup code instead',
   'two_factor.use_totp': 'Use authenticator code instead',
   'two_factor.failed': 'Verification failed.',
+  'two_factor.invalid_code': 'That code is not valid. Check your app and try again.',
+  'two_factor.challenge_expired': 'Your sign-in challenge expired. Go back and sign in again.',
 };
 
 vi.mock('../lib/i18n', () => ({
@@ -125,5 +127,23 @@ describe('TwoFactorRoute', () => {
       });
     });
     expect(navigateMock).toHaveBeenCalledWith('/account', { replace: true });
+  });
+
+  it('maps an expired challenge to localized copy instead of the raw server message', async () => {
+    verifyTotpMock.mockResolvedValue({ error: { message: 'Invalid two factor cookie' } });
+
+    render(
+      <MemoryRouter>
+        <TwoFactorRoute />
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByLabelText('Authenticator code'), {
+      target: { value: '123456' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
+
+    expect(await screen.findByText('Your sign-in challenge expired. Go back and sign in again.')).toBeInTheDocument();
+    expect(screen.queryByText(/Invalid two factor cookie/)).not.toBeInTheDocument();
   });
 });

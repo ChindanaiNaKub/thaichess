@@ -149,6 +149,27 @@ describe('shared SEO routes', () => {
     expect(seo.title).toContain('Puzzle 7001');
   });
 
+  it('never renders NaN in the title for non-numeric puzzle ids', () => {
+    const seo = getPublicSeoRoute('/puzzle/not-a-number', 'https://thaichess.dev', seoPuzzleSource);
+
+    expect(seo.title).not.toContain('NaN');
+    expect(seo.title).toContain('Page Not Found');
+    expect(seo.robots).toBe('noindex, follow');
+  });
+
+  it('gives app routes dedicated descriptions', () => {
+    const login = getPublicSeoRoute(routes.login, 'https://thaichess.dev');
+    const donate = getPublicSeoRoute(routes.donate, 'https://thaichess.dev');
+    const feedback = getPublicSeoRoute(routes.feedback, 'https://thaichess.dev');
+    const game = getPublicSeoRoute('/game/abc123', 'https://thaichess.dev');
+
+    expect(login.title).toContain('Sign In');
+    expect(login.description).not.toBe('Play ThaiChess online.');
+    expect(donate.title).toContain('Donate');
+    expect(feedback.title).toContain('Feedback');
+    expect(game.title).toContain('Live Makruk Game');
+  });
+
   it('marks non-public app routes as noindex', () => {
     expect(getPublicSeoRoute(routes.feedback, 'https://thaichess.dev').robots).toBe('noindex, nofollow');
     expect(getPublicSeoRoute(routes.login, 'https://thaichess.dev').robots).toBe('noindex, nofollow');
@@ -168,6 +189,10 @@ describe('shared SEO routes', () => {
       routes.puzzleThemes,
       routes.twoFactor,
       routes.appearanceSettings,
+      routes.login,
+      routes.donate,
+      routes.feedback,
+      '/game/abc123',
     ]) {
       const seo = getPublicSeoRoute(path, 'https://thaichess.dev');
       expect(seo.title, path).not.toContain('Page Not Found');

@@ -1,5 +1,6 @@
 import type { ClientGameState, PieceColor } from '@shared/types';
 import Header from './Header';
+import ShareLinkButton from './ShareLinkButton';
 import type { TranslateFn } from './gamePageHelpers';
 
 export type GamePageWaitingViewProps = {
@@ -53,13 +54,13 @@ export function GamePageWaitingView({
             </div>
           </div>
 
-          <div className="mb-4 flex items-center gap-2 rounded-lg bg-surface p-2">
+          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-surface p-2">
             <input
               type="text"
               readOnly
               aria-label={t('game.share')}
               value={window.location.href}
-              className="flex-1 bg-transparent px-2 font-mono text-sm text-text-bright focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent px-2 font-mono text-sm text-text-bright focus:outline-none"
             />
             <button
               type="button"
@@ -72,6 +73,7 @@ export function GamePageWaitingView({
             >
               {copied ? t('game.copied') : t('game.copy')}
             </button>
+            <ShareLinkButton url={window.location.href} title={t('app.name')} />
           </div>
 
           <a

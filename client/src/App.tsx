@@ -114,7 +114,10 @@ function PerfRouteLogger() {
 
 function PuzzleIdRedirect() {
   const { id } = useParams<{ id: string }>();
-  return <Navigate to={puzzleRoute(id || '')} replace />;
+  if (!id || !Number.isFinite(Number(id))) {
+    return <Navigate to={routes.puzzles} replace />;
+  }
+  return <Navigate to={puzzleRoute(id)} replace />;
 }
 
 function RandomPuzzleRedirect() {

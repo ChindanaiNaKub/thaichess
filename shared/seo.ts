@@ -886,9 +886,13 @@ export function getPublicSeoRoute(
   }
 
   if (cleanPath.startsWith('/puzzle/')) {
-    const id = Number(cleanPath.split('/')[2]);
-    const puzzle = Number.isFinite(id) ? puzzles?.findById(id) : undefined;
-    const indexable = Number.isFinite(id) && Boolean(puzzles?.isIndexable(id));
+    const rawId = cleanPath.split('/')[2] ?? '';
+    const id = Number(rawId);
+    if (!/^\d+$/.test(rawId) || !Number.isFinite(id)) {
+      return getNotFoundSeoRoute(cleanPath);
+    }
+    const puzzle = puzzles?.findById(id);
+    const indexable = Boolean(puzzles?.isIndexable(id));
     const puzzleTitle = puzzle ? getPublicPuzzleSeoTitle(puzzle.title) : `Puzzle ${id}`;
     const puzzleDescription = puzzle?.description ?? 'Interactive ThaiChess puzzle.';
 
@@ -1197,12 +1201,53 @@ export function getPublicSeoRoute(
     };
   }
 
-  if (cleanPath.startsWith('/game/') || cleanPath === '/feedback' || cleanPath === '/login' || cleanPath === '/account' || cleanPath === '/donate') {
+  if (cleanPath.startsWith('/game/')) {
     return {
-      title: 'ThaiChess',
-      description: 'Play ThaiChess online.',
+      title: 'Live Makruk Game | ThaiChess',
+      description: 'Play or watch a live Makruk game on ThaiChess in real time.',
       path: cleanPath,
       robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/feedback') {
+    return {
+      title: 'Feedback | ThaiChess',
+      description: 'Send feedback or report a problem to the ThaiChess team.',
+      path: '/feedback',
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/login') {
+    return {
+      title: 'Sign In | ThaiChess',
+      description: 'Sign in or create a ThaiChess account to track your rating, progress, and game history.',
+      path: '/login',
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/account') {
+    return {
+      title: 'Your Account | ThaiChess',
+      description: 'Manage your ThaiChess account, profile, and gameplay settings.',
+      path: '/account',
+      robots: 'noindex, nofollow',
+      lang: 'en',
+    };
+  }
+
+  if (cleanPath === '/donate') {
+    return {
+      title: 'Support ThaiChess | Donate',
+      description: 'Help keep ThaiChess free and support Makruk online for Thai players.',
+      path: '/donate',
+      robots: 'noindex, nofollow',
+      lang: 'en',
     };
   }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FriendStreakListItem } from '../lib/friendStreaks';
 import { fetchFriendStreakInvite, type FriendStreakInvitePreview } from '../lib/friendStreaks';
 import { useTranslation } from '../lib/i18n';
+import ShareLinkButton from './ShareLinkButton';
 
 function getFriendStreakStateKey(streak: FriendStreakListItem): string {
   if (streak.state === 'active') {
@@ -117,7 +118,7 @@ export function PendingInviteList({ invites, buildInviteLink, onCopy }: PendingI
       {invites.map(invite => (
         <li key={invite.code} className="rounded-lg border border-border bg-surface/60 p-2">
           <p className="text-xs text-text-dim">{t('friends.pending_hint')}</p>
-          <div className="mt-1 flex gap-2">
+          <div className="mt-1 flex flex-wrap gap-2">
             <input
               readOnly
               value={buildInviteLink(invite.code)}
@@ -131,6 +132,7 @@ export function PendingInviteList({ invites, buildInviteLink, onCopy }: PendingI
             >
               {t('friends.copy')}
             </button>
+            <ShareLinkButton url={buildInviteLink(invite.code)} compact />
           </div>
         </li>
       ))}

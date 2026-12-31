@@ -230,6 +230,10 @@ app.use(express.static(clientDist, {
     }
 
     const normalizedPath = filePath.replace(/\\/g, '/');
+    if (normalizedPath.endsWith('/sw.js')) {
+      res.setHeader('Cache-Control', 'no-cache');
+      return;
+    }
     if (normalizedPath.includes('/fonts/') && normalizedPath.endsWith('.woff2')) {
       // Font files live under stable public names, not content hashes, so skip
       // `immutable` and keep a long cache that can still revalidate.

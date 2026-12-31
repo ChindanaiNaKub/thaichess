@@ -9,7 +9,7 @@ import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound, pla
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { useAuth } from '../lib/auth';
-import { getGuestProfile } from '../lib/guestProfile';
+import { getGuestDisplayName } from '../lib/guestProfile';
 import { liveGameRoute, routes, savedGameAnalysisRoute, spectatorGameRoute } from '../lib/routes';
 import {
   getCheckSquareForView,
@@ -20,6 +20,7 @@ import {
 } from '../lib/boardSession';
 import { getCapturedSummary } from '../lib/capturedSummary';
 import { GAME_FULL_SPECTATOR_MESSAGE, mapGameplayErrorMessage } from '../lib/gameplayErrors';
+import { useUnloadWarning } from './useUnloadWarning';
 import { REQUEST_PENDING_TIMEOUT_MS } from '../components/quickPlayTimePresets';
 import { useBoardNavKeyboard } from './useBoardNavKeyboard';
 import { useGameInteraction } from './useGameInteraction';
@@ -88,6 +89,7 @@ export function useGamePageScreen() {
 
   // Keyboard navigation state
   const [viewMoveIndex, setViewMoveIndex] = useState<number | null>(null);
+  useUnloadWarning(gameState?.status === 'playing' && !gameOverInfo);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isMyTurn = gameState?.turn === playerColor && gameState?.status === 'playing';
@@ -516,7 +518,7 @@ export function useGamePageScreen() {
 
   const getVisibleMoves = () => getVisibleMovesForView(gameState?.moveHistory, viewMoveIndex);
 
-  const guestDisplayName = t('common.guest_player', { number: getGuestProfile().number });
+  const guestDisplayName = getGuestDisplayName(t);
   const localPlayerName = user?.username?.trim()
     || (user?.email ? user.email.split('@')[0] : '')
     || guestDisplayName;

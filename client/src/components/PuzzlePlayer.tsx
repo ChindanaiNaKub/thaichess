@@ -16,6 +16,7 @@ import { BoardErrorBoundary } from './BoardErrorBoundary';
 import BoardActionCaption, { type BoardActionCaptionData } from './BoardActionCaption';
 import CountingMovesLeftBadge from './CountingMovesLeftBadge';
 import Header from './Header';
+import FriendlyErrorScreen from './FriendlyErrorScreen';
 import Board from './Board';
 import MoveHistory from './MoveHistory';
 import { PuzzleCoachSection as CoachSection } from './PuzzleCoachSection';
@@ -51,7 +52,8 @@ function usePuzzlePlayerScreen() {
   const navigate = useNavigate();
   const { progressRecords, completedPuzzleSet, recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted } = usePuzzleProgress();
   const { id } = useParams<{ id: string }>();
-  const puzzleId = parseInt(id || '1', 10);
+  const parsedPuzzleId = Number.parseInt(id ?? '', 10);
+  const puzzleId = Number.isFinite(parsedPuzzleId) ? parsedPuzzleId : -1;
   const puzzle = PUZZLES.find(p => p.id === puzzleId) ?? ALL_PUZZLES.find(p => p.id === puzzleId);
   const navigationPool = puzzle?.reviewStatus === 'ship' ? PUZZLES : (puzzle ? [puzzle] : PUZZLES);
   const isRandomMode = new URLSearchParams(location.search).get('mode') === 'random';
@@ -463,17 +465,30 @@ function usePuzzlePlayerScreen() {
 
   if (!puzzle) {
     return (
-      <div className="min-h-screen bg-surface flex items-center justify-center px-4">
-        <div className="text-center">
-          <h2 className="text-xl font-bold text-text-bright mb-4">{t('puzzle.not_found')}</h2>
-          <button type="button"
-            onClick={() => navigate(routes.puzzles)}
-            className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-colors"
-          >
-            {t('puzzle.back_to_puzzles')}
-          </button>
-        </div>
-      </div>
+      <FriendlyErrorScreen
+        chrome
+        code="404"
+        title={t('puzzle.not_found')}
+        description={t('error_page.not_found_desc')}
+        actions={(
+          <>
+            <button
+              type="button"
+              onClick={() => navigate(routes.puzzles)}
+              className="ui-btn-primary w-full px-6 py-3 font-semibold"
+            >
+              {t('puzzle.back_to_puzzles')}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(routes.home)}
+              className="ui-btn-secondary w-full px-6 py-2.5 font-medium"
+            >
+              {t('common.back_home')}
+            </button>
+          </>
+        )}
+      />
     );
   }
 

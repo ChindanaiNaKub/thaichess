@@ -5,6 +5,7 @@ import '@testing-library/jest-dom/vitest';
 // Existing component tests assert English copy. Production first visits default to Thai.
 beforeEach(() => {
   globalThis.localStorage?.setItem('thaichess-lang', 'en');
+  globalThis.sessionStorage?.clear();
 });
 
 // Cleanup after each test
