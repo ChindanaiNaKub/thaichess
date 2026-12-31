@@ -36,7 +36,7 @@ describe('AppearanceSettingsPage', () => {
     await preloadDetectedTranslations();
   });
 
-  it('shows a filterable board gallery with many themes and a live preview', () => {
+  it('shows a board gallery with many themes and a live preview', () => {
     renderPage();
 
     expect(screen.getByRole('tab', { name: 'Boards' })).toHaveAttribute('aria-selected', 'true');
@@ -45,9 +45,6 @@ describe('AppearanceSettingsPage', () => {
     expect(screen.getByRole('button', { name: /midnight ink/i })).toBeInTheDocument();
     expect(screen.getAllByTestId(/piece-svg-/).length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Thai' }));
-    expect(screen.getByRole('button', { name: /golden temple/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /classic wood/i })).not.toBeInTheDocument();
   }, 15000);
 
   it('renders a piece gallery with vector and illustrated sets', () => {
@@ -84,7 +81,7 @@ describe('AppearanceSettingsPage', () => {
   it('applies custom board colors and display options', async () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Customize' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'More' }));
     fireEvent.change(screen.getByLabelText('Board surface'), { target: { value: '#123456' } });
 
     await waitFor(() => {
@@ -128,7 +125,7 @@ describe('AppearanceSettingsPage', () => {
   it('switches the site background theme, custom color and backdrop, pairing the board tone', async () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Background' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'More' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mint' }));
 
     await waitFor(() => {

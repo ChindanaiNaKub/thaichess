@@ -75,6 +75,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'appearance.pieces_filter_all': 'All sets',
   'appearance.pieces_filter_vector': 'Classic vector',
   'appearance.pieces_filter_sprite': 'Illustrated',
+  'appearance.more_tab': 'More',
   'appearance.customize_tab': 'Customize',
   'appearance.customize_title': 'Make it yours',
   'appearance.customize_subtitle': 'Tune exact colors, coordinates, and piece size. Changes apply instantly and stay on this device.',

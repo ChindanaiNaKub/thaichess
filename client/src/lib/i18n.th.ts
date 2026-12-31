@@ -71,6 +71,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'appearance.pieces_filter_all': 'ทุกชุด',
   'appearance.pieces_filter_vector': 'คลาสสิกเวกเตอร์',
   'appearance.pieces_filter_sprite': 'ภาพประกอบ',
+  'appearance.more_tab': 'เพิ่มเติม',
   'appearance.customize_tab': 'ปรับแต่งเอง',
   'appearance.customize_title': 'ปรับให้เป็นของคุณ',
   'appearance.customize_subtitle': 'เลือกสีให้ตรงใจ เปิด/ปิดพิกัด และปรับขนาดตัวหมาก มีผลทันทีและบันทึกไว้ในอุปกรณ์นี้',

@@ -9,7 +9,6 @@ interface AppearancePreviewSidebarProps {
   pieceThemeId: PieceThemeId;
   showCoordinates: boolean;
   pieceScale: number;
-  corePieceShapeLabel: string;
 }
 
 export default function AppearancePreviewSidebar({
@@ -18,7 +17,6 @@ export default function AppearancePreviewSidebar({
   pieceThemeId,
   showCoordinates,
   pieceScale,
-  corePieceShapeLabel,
 }: AppearancePreviewSidebarProps) {
   const { t } = useTranslation();
 
@@ -56,16 +54,11 @@ export default function AppearancePreviewSidebar({
           <div className="mt-1 text-sm font-semibold text-text-bright">{pieceTheme.label}</div>
           <div className="mt-1 text-xs text-text-dim">{pieceTheme.description}</div>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full border border-primary/20 bg-primary/8 px-3 py-1 text-micro font-semibold text-text-dim">
             ✓ {t('appearance.contrast_badge')}
           </span>
-          <span className="ui-chip">
-            {pieceScale}% {t('appearance.piece_size').toLowerCase()}
-          </span>
-          <span className="ui-chip">
-            {t('appearance.core_shape_label')}: {corePieceShapeLabel}
-          </span>
+          <span className="text-xs text-text-dim">{t('appearance.saved_note')}</span>
         </div>
       </div>
     </aside>
