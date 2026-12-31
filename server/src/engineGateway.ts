@@ -501,7 +501,9 @@ function buildLocalPositionAnalysis(
   const best = findBestMove(state, depth);
 
   return {
-    evaluation: evaluatePosition(snapshot.board, 'white'),
+    evaluation: best.move
+      ? normalizeEngineEvaluation(best.eval, state.turn)
+      : evaluatePosition(snapshot.board, 'white'),
     bestMove: best.move ? { from: best.move.from, to: best.move.to } : null,
     principalVariation: best.move ? [moveToUci(best.move)] : [],
     stats: {
