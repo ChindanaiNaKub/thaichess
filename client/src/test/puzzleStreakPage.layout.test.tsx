@@ -70,6 +70,13 @@ describe('PuzzleStreakPage prompt placement', () => {
     expect(prompt.compareDocumentPosition(boardFrame) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('renders a single Hint action and hides the empty move list until a move is made', () => {
+    renderStreakPage();
+
+    expect(screen.getAllByRole('button', { name: /hint/i }).length).toBe(1);
+    expect(screen.queryByText(/no moves yet/i)).not.toBeInTheDocument();
+  });
+
   it('moves the prompt into the sidebar column on large screens instead of hiding a copy', () => {
     renderStreakPage();
 
