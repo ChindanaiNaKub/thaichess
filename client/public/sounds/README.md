@@ -17,10 +17,10 @@ rapid repetition.
 | `move` | A piece is placed on the board | Soft wooden tap: 178→110 Hz body thump, modes at 332/566/905/1280 Hz, short mallet noise | 0.14 s | 329 Hz | 376 Hz | 0.00% | -21.4 dB |
 | `capture` | A piece is captured | Heavier, deeper double knock: 148→84 Hz thump, 198/336/520/795 Hz wood body, settling knock 28 ms later | 0.32 s | 197 Hz | 250 Hz | 0.00% | -21.5 dB |
 | `check` | Check is delivered | Alert but warm rising fifth (D4 → A4) on a soft ranat/khim-style mallet tone | 0.46 s | 439 Hz | 590 Hz | 0.00% | -21.4 dB |
-| `promote` | Pawn promotes | Gentle rising C-major arpeggio (C4-E4-G4-C5) on the same warm mallet voice | 0.66 s | 523 Hz | 646 Hz | 0.03% | -21.4 dB |
+| `promote` | Pawn promotes | Gentle rising C-major arpeggio (C4-E4-G4-C5) on the same warm mallet voice | 0.66 s | 523 Hz | 646 Hz | 0.00% | -21.4 dB |
 | `start` | Game begins | Soft low knock followed by a warm khong-wong-like gong bloom around C3 (131 Hz) with strong 2nd/3rd partials | 0.76 s | 130 Hz | 242 Hz | 0.00% | -21.5 dB |
 | `end` | Game over | Warm resolving cadence G4-E4-C4 over a soft low C3 bloom | 0.78 s | 262 Hz | 360 Hz | 0.00% | -21.4 dB |
-| `lowtime` | Low-time warning | Muted low woodblock tick (642/985/1420 Hz with fast decay), audible without a piercing click | 0.10 s | 642 Hz | 710 Hz | 0.01% | -21.4 dB |
+| `lowtime` | Low-time warning | Muted low woodblock tick (642/985/1420 Hz with fast decay), audible without a piercing click | 0.10 s | 642 Hz | 710 Hz | 0.00% | -21.4 dB |
 | `illegal` | Illegal move rejected | Dull low double knock (186 → 157 Hz with rounded harmonics), a quiet "no" rather than an error beep | 0.20 s | 155 Hz | 352 Hz | 0.00% | -21.5 dB |
 
 All cues are 44.1 kHz mono 64 kbps MP3, peak below -1.5 dBFS (measured decoded
