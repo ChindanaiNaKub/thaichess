@@ -1,5 +1,5 @@
 {
-  "dataset": "v1",
+  "dataset": "fsf6m",
   "lr": 0.002,
   "epochs": 4,
   "wdlBlend": 0,
