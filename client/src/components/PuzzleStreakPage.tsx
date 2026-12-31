@@ -593,16 +593,6 @@ function usePuzzleStreakPageScreen() {
                   <BoardActionCaption caption={boardCaption} />
                 </div>
               )}
-              <div className="mt-2 flex w-full max-w-[520px] flex-wrap gap-2 lg:hidden">
-                <button
-                  type="button"
-                  onClick={handleStreakHint}
-                  disabled={status !== 'playing' || !currentPuzzle}
-                  className="button-accent-contrast px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  {t('puzzle.hint')}
-                </button>
-              </div>
             </div>
 
             <aside
@@ -614,9 +604,8 @@ function usePuzzleStreakPageScreen() {
                 className="ui-card p-4"
               >
                 <h1 className="text-lg font-bold tracking-tight text-text-bright">{t('puzzle.streak_title')}</h1>
-                <p className="mt-1 text-sm leading-relaxed text-text-dim">{t('puzzle.streak_desc')}</p>
 
-                <p className={`relative mt-4 text-sm text-text-dim ${isStreakPulsing ? 'animate-streakPulse' : ''}`}>
+                <p className={`relative mt-2 text-sm text-text-dim ${isStreakPulsing ? 'animate-streakPulse' : ''}`}>
                   <span className="font-semibold text-text-bright">{t('puzzle.streak_score_label')}: {score}</span>
                   {scoreFlash && (
                     <span className="pointer-events-none absolute -top-4 right-0 text-sm font-semibold text-accent animate-scoreFloat">
@@ -678,12 +667,14 @@ function usePuzzleStreakPageScreen() {
                       </button>
                     )}
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-text-dim">
-                    {activeHint ? `${t('puzzle.hint')} ${hintStage}` : t('puzzle.hint_nudge')}
-                  </p>
+                  {activeHint && (
+                    <p className="mt-2 text-xs leading-relaxed text-text-dim">
+                      {`${t('puzzle.hint')} ${hintStage}`}
+                    </p>
+                  )}
                 </div>
 
-              {currentPuzzle && gameState && (
+              {currentPuzzle && gameState && gameState.moveHistory.length > 0 && (
                 <MoveHistory
                   moves={gameState.moveHistory}
                   initialBoard={currentPuzzle.board}

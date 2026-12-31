@@ -453,6 +453,16 @@ vi.mock('../lib/i18n', () => ({
           return 'Learning tracks';
         case 'puzzle.lessons_tracks_desc':
           return 'Beginner, Intermediate, and Advanced stay here as deliberate study paths.';
+        case 'puzzle.more_filters':
+          return 'More filters';
+        case 'puzzle.show_more':
+          return `Show ${params?.count} more`;
+        case 'nav.puzzles_random':
+          return 'Random Puzzle';
+        case 'nav.puzzles_streak':
+          return 'Puzzle Streak';
+        case 'nav.coordinate':
+          return 'Coordinate Training';
         case 'puzzle.play_streak':
           return 'Play Streak';
         case 'puzzle.streak_nav':
@@ -967,7 +977,8 @@ describe('Puzzle surfaces', () => {
     expect(screen.getAllByText('Beginner').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Intermediate').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Advanced').length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button', { name: 'Play Streak' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'Puzzle Streak' }).length).toBe(1);
+    expect(screen.getAllByRole('button', { name: 'Random Puzzle' }).length).toBe(1);
 
     fireEvent.click(screen.getAllByText('Start here')[0]!);
     expect(navigateMock).toHaveBeenCalledWith('/puzzle/78');
