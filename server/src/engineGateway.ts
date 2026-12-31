@@ -277,27 +277,27 @@ export function createHighLevelBotSearchPlan(snapshot: AnalysisPositionSnapshot,
   if (inCheck) {
     return {
       search: { depth: 12 + levelBoost },
-      localValidation: { maxDepth: 7 + Math.min(1, levelBoost), maxNodes: 26000 + levelBoost * 5000, maxMs: 1200 + levelBoost * 180 },
+      localValidation: { maxDepth: 7 + Math.min(1, levelBoost), maxNodes: 2000000 + levelBoost * 500000, maxMs: 1200 + levelBoost * 180 },
     };
   }
 
   if (forcing) {
     return {
       search: { depth: 10 + levelBoost },
-      localValidation: { maxDepth: 6 + Math.min(1, levelBoost), maxNodes: 20000 + levelBoost * 5000, maxMs: 950 + levelBoost * 180 },
+      localValidation: { maxDepth: 6 + Math.min(1, levelBoost), maxNodes: 1500000 + levelBoost * 500000, maxMs: 950 + levelBoost * 180 },
     };
   }
 
   if (endgame) {
     return {
       search: { depth: 10 + levelBoost },
-      localValidation: { maxDepth: 6 + Math.min(1, levelBoost), maxNodes: 18000 + levelBoost * 4000, maxMs: 900 + levelBoost * 150 },
+      localValidation: { maxDepth: 6 + Math.min(1, levelBoost), maxNodes: 1200000 + levelBoost * 400000, maxMs: 900 + levelBoost * 150 },
     };
   }
 
   return {
     search: { movetimeMs: getBotMovetime(normalizedLevel) },
-    localValidation: { maxDepth: 5 + Math.min(1, levelBoost), maxNodes: 12000 + levelBoost * 3000, maxMs: 700 + levelBoost * 140 },
+    localValidation: { maxDepth: 5 + Math.min(1, levelBoost), maxNodes: 1000000 + levelBoost * 400000, maxMs: 700 + levelBoost * 140 },
   };
 }
 

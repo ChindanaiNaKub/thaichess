@@ -17,6 +17,7 @@
     "test:e2e": "npm run test:e2e --workspace=client",
     "test:server": "npm run test --workspace=server",
     "validate:puzzles": "npm run validate:puzzles --workspace=server",
+    "bench:engine": "tsx server/src/scripts/runEngineBenchmark.ts",
     "start": "npm run start --workspace=server",
     "doctor": "npx react-doctor@latest"
   },
