@@ -593,6 +593,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'puzzle.theme_drill_title': 'Theme drills',
   'puzzle.theme_drill_desc': 'Narrow the queue to one tactical idea when you want repetition.',
   'puzzle.theme_drill_count': '{count} themes in this track',
+  'puzzle.more_filters': 'More filters',
+  'puzzle.show_more': 'Show {count} more',
   'puzzle.theme_all': 'All ideas',
   'puzzle.track_progress': '{track} progress',
   'puzzle.track_completed': '{done}/{total} in this track',

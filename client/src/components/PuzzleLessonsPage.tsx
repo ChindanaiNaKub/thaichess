@@ -19,6 +19,8 @@ import {
   type PuzzleListFilter,
 } from './PuzzleShared';
 
+const PAGE_SIZE = 20;
+
 export function PuzzleLessonsPage() {
   return usePuzzleLessonsPageScreen();
 }
@@ -29,6 +31,7 @@ function usePuzzleLessonsPageScreen() {
   const [filter, setFilter] = useState<PuzzleListFilter>('all');
   const [themeFilter, setThemeFilter] = useState<string>('all');
   const [strategyFilter, setStrategyFilter] = useState<PuzzleStrategyId | 'all'>('all');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { completedPuzzleSet } = usePuzzleProgress();
   const puzzleSummary = usePuzzleProgressSummary();
 
@@ -59,6 +62,13 @@ function usePuzzleLessonsPageScreen() {
   const completedInFilter = filteredPuzzles.filter((puzzle) => completedPuzzleSet.has(puzzle.id));
   const unsolvedInFilter = filteredPuzzles.filter((puzzle) => !completedPuzzleSet.has(puzzle.id));
   const sortedFilteredPuzzles = [...unsolvedInFilter, ...completedInFilter];
+  const visiblePuzzles = sortedFilteredPuzzles.slice(0, visibleCount);
+  const remainingPuzzles = sortedFilteredPuzzles.length - visiblePuzzles.length;
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [filter, themeFilter, strategyFilter]);
+
   const recommendedPuzzle = puzzleSummary.nextPuzzle && filteredPuzzles.some((candidate) => candidate.id === puzzleSummary.nextPuzzle?.id)
     ? puzzleSummary.nextPuzzle
     : unsolvedInFilter[0] ?? filteredPuzzles[0] ?? null;
@@ -80,19 +90,7 @@ function usePuzzleLessonsPageScreen() {
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      <Header
-        active="puzzles"
-        subtitle={t('puzzle.lessons_nav')}
-        right={(
-          <button
-            type="button"
-            onClick={() => navigate(routes.puzzleStreak)}
-            className="text-sm text-text-dim transition-colors hover:text-text-bright"
-          >
-            {t('puzzle.play_streak')}
-          </button>
-        )}
-      />
+      <Header active="puzzles" subtitle={t('puzzle.lessons_nav')} />
 
       <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <header className="max-w-2xl">
@@ -102,82 +100,41 @@ function usePuzzleLessonsPageScreen() {
           <p className="mt-3 text-sm leading-relaxed text-text-dim sm:text-base">
             {t('puzzle.lessons_desc')}
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => navigate(routes.puzzleRandom)}
-              className="ui-btn-secondary px-3 py-2 text-sm"
-            >
-              {t('nav.puzzles_random')}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(routes.puzzleStreak)}
-              className="ui-btn-secondary px-3 py-2 text-sm"
-            >
-              {t('nav.puzzles_streak')}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(routes.coordinateTraining)}
-              className="ui-btn-secondary px-3 py-2 text-sm"
-            >
-              {t('nav.coordinate')}
-            </button>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-text-dim">
+            <span>
+              {t('puzzle.track_completed', {
+                done: completedInFilter.length,
+                total: filteredPuzzles.length,
+              })}
+            </span>
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <button
+                type="button"
+                onClick={() => navigate(routes.puzzleRandom)}
+                className="font-medium underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
+              >
+                {t('nav.puzzles_random')}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(routes.puzzleStreak)}
+                className="font-medium underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
+              >
+                {t('nav.puzzles_streak')}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(routes.coordinateTraining)}
+                className="font-medium underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
+              >
+                {t('nav.coordinate')}
+              </button>
+            </span>
           </div>
-          <p className="mt-4 text-sm text-text-dim">
-            {t('puzzle.track_completed', {
-              done: completedInFilter.length,
-              total: filteredPuzzles.length,
-            })}
-          </p>
         </header>
 
-        {strategySummaries.length > 0 && (
-          <section className="mt-8" aria-label={t('puzzle.strategy_title')}>
-            <h2 className="text-xl font-bold tracking-tight text-text-bright">
-              {t('puzzle.strategy_title')}
-            </h2>
-            <p className="mt-2 text-sm text-text-dim">{t('puzzle.strategy_desc')}</p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {strategySummaries.map((summary) => {
-                const active = strategyFilter === summary.id;
-                const percent = summary.count > 0 ? Math.round((summary.solved / summary.count) * 100) : 0;
-
-                return (
-                  <button
-                    key={summary.id}
-                    type="button"
-                    onClick={() => setStrategyFilter(active ? 'all' : summary.id)}
-                    aria-pressed={active}
-                    className={`rounded-2xl border p-4 text-left transition-colors ${
-                      active
-                        ? 'border-accent/50 bg-accent/12'
-                        : 'border-surface-hover bg-surface-alt/70 hover:border-accent/30 hover:bg-surface-hover/40'
-                    }`}
-                  >
-                    <span className="block text-sm font-bold text-text-bright">
-                      {t(`strategy.${summary.id}`)}
-                    </span>
-                    <span className="mt-1 block text-xs leading-relaxed text-text-dim">
-                      {t(`strategy.${summary.id}_desc`)}
-                    </span>
-                    <span className="mt-3 flex items-center justify-between text-xs text-text-dim">
-                      <span>{t('puzzle.strategy_progress', { done: summary.solved, total: summary.count })}</span>
-                      <span>{percent}%</span>
-                    </span>
-                    <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-hover">
-                      <span className="block h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
         {recommendedPuzzle && (
-          <section className="ui-card mt-8 p-5 sm:p-6">
+          <section className="ui-card mt-6 p-5 sm:p-6">
             <h2 className="text-xl font-bold tracking-tight text-text-bright">
               #{recommendedPuzzle.id} · {translatePuzzleContent(getPublicPuzzleTitle(recommendedPuzzle.title), t)}
             </h2>
@@ -208,59 +165,114 @@ function usePuzzleLessonsPageScreen() {
           </section>
         )}
 
-        <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label={t('puzzle.filter_label')}>
-          {PUZZLE_FILTERS.map((f) => (
-            <button
-              type="button"
-              key={f}
-              onClick={() => setFilter(f)}
-              aria-pressed={filter === f}
-              className={`rounded-control px-3 py-2 text-sm font-medium transition-colors ${
-                filter === f
-                  ? 'border border-accent/40 bg-accent/15 text-text-bright'
-                  : 'ui-btn-secondary'
-              }`}
-            >
-              {filterLabels[f]}
-              <span className="ml-2 text-text-dim">{puzzlesForFilter(f).length}</span>
-            </button>
-          ))}
-        </div>
+        {strategySummaries.length > 0 && (
+          <section className="ui-card mt-6 p-4 sm:p-5" aria-label={t('puzzle.strategy_title')}>
+            <h2 className="text-base font-bold tracking-tight text-text-bright">
+              {t('puzzle.strategy_title')}
+            </h2>
+            <p className="mt-1 text-sm text-text-dim">{t('puzzle.strategy_desc')}</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {strategySummaries.map((summary) => {
+                const active = strategyFilter === summary.id;
+                const percent = summary.count > 0 ? Math.round((summary.solved / summary.count) * 100) : 0;
 
-        {availableThemes.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={t('puzzle.theme_drill_title')}>
-            <button
-              type="button"
-              onClick={() => setThemeFilter('all')}
-              aria-pressed={themeFilter === 'all'}
-              className={`rounded-control px-3 py-1.5 text-sm transition-colors ${
-                themeFilter === 'all'
-                  ? 'border border-accent/40 bg-accent/15 text-text-bright'
-                  : 'border border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
-              }`}
-            >
-              {t('puzzle.theme_all')}
-            </button>
-            {availableThemes.map(([theme, count]) => (
+                return (
+                  <button
+                    key={summary.id}
+                    type="button"
+                    onClick={() => setStrategyFilter(active ? 'all' : summary.id)}
+                    aria-pressed={active}
+                    className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                      active
+                        ? 'border-accent/50 bg-accent/12'
+                        : 'border-surface-hover bg-surface-alt/70 hover:border-accent/30 hover:bg-surface-hover/40'
+                    }`}
+                  >
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="text-sm font-semibold text-text-bright">
+                        {t(`strategy.${summary.id}`)}
+                      </span>
+                      <span className="text-xs text-text-dim">
+                        {t('puzzle.strategy_progress', { done: summary.solved, total: summary.count })}
+                        {' · '}
+                        {percent}%
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-text-dim">
+                      {t(`strategy.${summary.id}_desc`)}
+                    </span>
+                    <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-hover">
+                      <span className="block h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <div className="mt-8 flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t('puzzle.filter_label')}>
+            {PUZZLE_FILTERS.map((f) => (
               <button
                 type="button"
-                key={theme}
-                onClick={() => setThemeFilter(theme)}
-                aria-pressed={themeFilter === theme}
-                className={`rounded-control px-3 py-1.5 text-sm transition-colors ${
-                  themeFilter === theme
+                key={f}
+                onClick={() => setFilter(f)}
+                aria-pressed={filter === f}
+                className={`rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+                  filter === f
                     ? 'border border-accent/40 bg-accent/15 text-text-bright'
-                    : 'border border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
+                    : 'ui-btn-secondary'
                 }`}
               >
-                {t(`theme.${theme}`)}
-                <span className="ml-1.5 opacity-70">{count}</span>
+                {filterLabels[f]}
+                <span className="ml-2 text-text-dim">{puzzlesForFilter(f).length}</span>
               </button>
             ))}
           </div>
-        )}
+          {availableThemes.length > 0 && (
+            <details className="relative w-full">
+              <summary className="cursor-pointer list-none px-1 py-1 text-sm font-medium text-text-dim transition-colors hover:text-text-bright">
+                {t('puzzle.more_filters')}
+                {themeFilter !== 'all' && (
+                  <span className="ml-1.5 text-accent">· {t(`theme.${themeFilter}`)}</span>
+                )}
+              </summary>
+              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t('puzzle.theme_drill_title')}>
+                <button
+                  type="button"
+                  onClick={() => setThemeFilter('all')}
+                  aria-pressed={themeFilter === 'all'}
+                  className={`rounded-control px-3 py-1.5 text-sm transition-colors ${
+                    themeFilter === 'all'
+                      ? 'border border-accent/40 bg-accent/15 text-text-bright'
+                      : 'border border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
+                  }`}
+                >
+                  {t('puzzle.theme_all')}
+                </button>
+                {availableThemes.map(([theme, count]) => (
+                  <button
+                    type="button"
+                    key={theme}
+                    onClick={() => setThemeFilter(theme)}
+                    aria-pressed={themeFilter === theme}
+                    className={`rounded-control px-3 py-1.5 text-sm transition-colors ${
+                      themeFilter === theme
+                        ? 'border border-accent/40 bg-accent/15 text-text-bright'
+                        : 'border border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
+                    }`}
+                  >
+                    {t(`theme.${theme}`)}
+                    <span className="ml-1.5 opacity-70">{count}</span>
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
 
-        <section className="mt-10">
+        <section className="mt-8">
           <h2 className="text-xl font-bold tracking-tight text-text-bright">
             {t('puzzle.practice_title')}
           </h2>
@@ -271,8 +283,9 @@ function usePuzzleLessonsPageScreen() {
               <p className="mt-2 text-sm text-text-dim">{emptyDesc}</p>
             </div>
           ) : (
+            <>
             <ul className="mt-4 divide-y divide-surface-hover/70 border-y border-border">
-              {sortedFilteredPuzzles.map((puzzle) => {
+              {visiblePuzzles.map((puzzle) => {
                 const isCompleted = completedPuzzleSet.has(puzzle.id);
                 const isRecommended = recommendedPuzzle?.id === puzzle.id && !isCompleted;
 
@@ -317,6 +330,16 @@ function usePuzzleLessonsPageScreen() {
                 );
               })}
             </ul>
+            {remainingPuzzles > 0 && (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                className="ui-btn-secondary mt-4 w-full px-4 py-2.5 text-sm sm:w-auto"
+              >
+                {t('puzzle.show_more', { count: Math.min(PAGE_SIZE, remainingPuzzles) })}
+              </button>
+            )}
+            </>
           )}
         </section>
       </main>

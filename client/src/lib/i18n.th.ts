@@ -589,6 +589,8 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'puzzle.theme_drill_title': 'ฝึกตามธีม',
   'puzzle.theme_drill_desc': 'เลือกฝึกแนวคิดเดียวซ้ำ ๆ เมื่ออยากซ้อมเฉพาะทาง',
   'puzzle.theme_drill_count': '{count} ธีมในชุดนี้',
+  'puzzle.more_filters': 'ตัวกรองเพิ่มเติม',
+  'puzzle.show_more': 'แสดงอีก {count} ข้อ',
   'puzzle.theme_all': 'ทุกแนวคิด',
   'puzzle.track_progress': 'ความคืบหน้าชุด {track}',
   'puzzle.track_completed': '{done}/{total} ในชุดนี้',
