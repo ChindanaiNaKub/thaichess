@@ -119,7 +119,7 @@ describe('ChessToMakrukGuidePage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
     expect(screen.getByRole('heading', { name: 'The endgame counting rule.' })).toBeInTheDocument();
-    expect(screen.getByText('1 rook')).toBeInTheDocument();
+    expect(screen.getByText('1 Rua')).toBeInTheDocument();
     expect(screen.getByText('16')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Start 16-move countdown' }));

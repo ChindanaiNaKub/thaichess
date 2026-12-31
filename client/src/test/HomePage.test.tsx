@@ -493,7 +493,13 @@ describe('HomePage', () => {
     expect(navigateMock).toHaveBeenCalledWith('/watch');
   });
 
-  it('opens the friend setup from the hero ways grid', () => {
+  it('opens the friend setup from the hero ways grid and brings it into view', () => {
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      value: scrollIntoView,
+      configurable: true,
+      writable: true,
+    });
     const Wrapper = createWrapper();
     render(<HomePage />, { wrapper: Wrapper });
 
@@ -501,5 +507,8 @@ describe('HomePage', () => {
     fireEvent.click(waysQueries.getByRole('button', { name: /play a friend/i }));
 
     expect(screen.getByRole('button', { name: /play with a friend/i })).toBeInTheDocument();
+    const panel = screen.getByRole("region", { name: /play a friend/i });
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(document.activeElement).toBe(panel);
   });
 });

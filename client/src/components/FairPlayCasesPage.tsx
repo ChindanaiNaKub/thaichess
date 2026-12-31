@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import Footer from './Footer';
 import Header from './Header';
 import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
@@ -20,7 +20,6 @@ function getDisplayName(item: FairPlayCase) {
 }
 
 export default function FairPlayCasesPage() {
-  const navigate = useNavigate();
   const { t, lang } = useTranslation();
   const { showToast } = useToast();
   const { user, loading: authLoading } = useAuth();
@@ -35,7 +34,10 @@ export default function FairPlayCasesPage() {
     isLoading,
     isError,
     error: queryError,
-  } = useQuery(fairPlayCasesQueryOptions(page, limit, filter));
+  } = useQuery({
+    ...fairPlayCasesQueryOptions(page, limit, filter),
+    enabled: !authLoading && user?.role === 'admin',
+  });
 
   // TanStack Query mutation for case actions
   const caseActionMutation = useCaseActionMutation();
@@ -45,12 +47,6 @@ export default function FairPlayCasesPage() {
 
   const formatDateTime = (timestamp: number) =>
     new Date(timestamp * 1000).toLocaleString(lang === 'th' ? 'th-TH' : 'en-US');
-
-  useEffect(() => {
-    if (!authLoading && user?.role !== 'admin') {
-      void navigate('/login', { replace: true });
-    }
-  }, [authLoading, navigate, user]);
 
   // Reset page when filter changes
   useEffect(() => {
@@ -94,10 +90,30 @@ export default function FairPlayCasesPage() {
     );
   }
 
-  if (authLoading || user?.role !== 'admin') {
+  if (authLoading) {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center text-text-dim">
         {t('common.loading')}
+      </div>
+    );
+  }
+
+  if (user?.role !== 'admin') {
+    return (
+      <div className="min-h-screen bg-surface flex flex-col">
+        <Header active="about" />
+        <main id="main-content" className="flex-1 px-4 py-8 sm:px-6">
+          <div className="mx-auto max-w-2xl rounded-card border border-border bg-surface-alt p-6 sm:p-8">
+            <h1 className="text-2xl font-bold text-text-bright">{t('fair_play.public_title')}</h1>
+            <p className="mt-3 text-sm leading-7 text-text">{t('fair_play.public_desc')}</p>
+            <p className="mt-4 text-sm leading-7 text-text">
+              <a href="mailto:contact@thaichess.org" className="text-primary underline underline-offset-2 hover:text-primary-light">
+                {t('fair_play.public_contact')}
+              </a>
+            </p>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }

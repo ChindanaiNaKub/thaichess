@@ -52,6 +52,7 @@ vi.mock('../lib/i18n', () => ({
         'auth.back_to_play': 'Back to play',
         'auth.send_code_failed': 'Failed to send code.',
         'auth.sign_in_failed': 'Failed to sign in.',
+        'auth.consent_error': 'You must accept the policy and terms to create an account',
       };
       return translations[key] ?? key;
     },
@@ -84,6 +85,30 @@ describe('LoginPage', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     window.history.pushState({}, '', '/');
+  });
+
+  it('shows the consent error and keeps the email out of the URL', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ user: null }),
+    }) as Response);
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.pushState({}, '', '/login');
+
+    const user = userEvent.setup();
+    renderLoginPage();
+
+    await screen.findByRole('heading', { name: 'Sign in' });
+    await user.click(screen.getByRole('button', { name: 'Use email instead' }));
+    await user.type(screen.getByPlaceholderText('you@example.com'), 'test@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send sign-in code' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'You must accept the policy and terms to create an account',
+    );
+    expect(window.location.search).toBe('');
+    expect(window.location.href).not.toContain('test%40example.com');
+    expect(authClientMock.emailOtp.sendVerificationOtp).not.toHaveBeenCalled();
   });
 
   it('caches the canonical auth user after an OTP sign-in', async () => {

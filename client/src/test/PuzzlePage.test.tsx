@@ -268,7 +268,27 @@ vi.mock('react-router-dom', async () => {
 });
 
 vi.mock('@shared/puzzlesRuntime', () => ({
-  ALL_PUZZLES: [...puzzleListFixtures, quarantinedPuzzleFixture],
+  ALL_PUZZLES: [
+    ...puzzleListFixtures,
+    {
+      ...puzzleListFixtures[0],
+      id: 7900,
+      boardPosition: {
+        ...(puzzleListFixtures[0].boardPosition as Record<string, unknown>),
+        counting: {
+          active: true,
+          type: 'pieces_honor',
+          countingColor: 'black',
+          strongerColor: 'white',
+          currentCount: 15,
+          startCount: 3,
+          limit: 16,
+          finalAttackPending: false,
+        },
+      },
+    },
+    quarantinedPuzzleFixture,
+  ],
   STREAK_SURFACE_PUZZLES: streakSurfaceFixtures,
   PUZZLES: puzzleListFixtures,
   PUZZLE_POOL_DIAGNOSTICS: {
@@ -568,7 +588,7 @@ vi.mock('../lib/i18n', () => ({
         case 'puzzle.back_to_lessons':
           return 'Back to Lessons';
         case 'puzzle.lesson':
-          return 'Lesson';
+          return 'Puzzle';
         case 'puzzle.rating_short':
           return `Rating ${params?.score}`;
         case 'puzzle.success_rate':
@@ -966,7 +986,7 @@ describe('Puzzle surfaces', () => {
     renderLessonPlayer();
 
     expect(recordPuzzleVisitedMock).toHaveBeenCalledWith(77);
-    expect(screen.getByText(/Lesson #77/)).toBeInTheDocument();
+    expect(screen.getByText(/Puzzle #77/)).toBeInTheDocument();
     expect(screen.getByText('Checking Rua')).toBeInTheDocument();
     expect(screen.getByText(/Beginner/)).toBeInTheDocument();
     expect(screen.queryByText('More in this theme')).not.toBeInTheDocument();
@@ -1016,6 +1036,18 @@ describe('Puzzle surfaces', () => {
     expect(screen.getByText('Greedy material wins release the king net and let Black untangle.')).toBeInTheDocument();
     expect(screen.getByText('Takeaway')).toBeInTheDocument();
     expect(screen.getAllByText('Build the net first, then collect what falls.').length).toBeGreaterThan(0);
+  });
+
+  it('shows the counting state badge on counting-rule puzzles', () => {
+    render(
+      <MemoryRouter initialEntries={['/puzzle/7900']}>
+        <Routes>
+          <Route path="/puzzle/:id" element={<PuzzlePlayer />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId('puzzle-counting-badge')).toBeInTheDocument();
   });
 
   it('sends missing puzzle ids back to the puzzle hub', () => {

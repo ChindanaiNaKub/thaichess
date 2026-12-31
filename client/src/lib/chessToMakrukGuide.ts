@@ -125,12 +125,12 @@ export const GUIDE_QUIZ_OPTIONS: Localized[] = [
 export const GUIDE_QUIZ_CORRECT = new Set([0, 1, 2]);
 
 export const GUIDE_COUNTING_LIMITS: Array<{ pieces: Localized; moves: number }> = [
-  { pieces: { en: '2 rooks', th: '2 เรือ' }, moves: 8 },
-  { pieces: { en: '1 rook', th: '1 เรือ' }, moves: 16 },
-  { pieces: { en: '2 Khons', th: '2 โคน' }, moves: 22 },
-  { pieces: { en: '2 Knights', th: '2 ม้า' }, moves: 32 },
+  { pieces: { en: '2 Rua', th: '2 เรือ' }, moves: 8 },
+  { pieces: { en: '1 Rua', th: '1 เรือ' }, moves: 16 },
+  { pieces: { en: '2 Khon', th: '2 โคน' }, moves: 22 },
+  { pieces: { en: '2 Ma', th: '2 ม้า' }, moves: 32 },
   { pieces: { en: '1 Khon', th: '1 โคน' }, moves: 44 },
-  { pieces: { en: '1 Knight or 1 Met', th: '1 ม้า หรือ 1 เม็ด' }, moves: 64 },
+  { pieces: { en: '1 Ma or 1 Met', th: '1 ม้า หรือ 1 เม็ด' }, moves: 64 },
 ];
 
 export const GUIDE_STEPS: GuideStep[] = [
@@ -213,8 +213,8 @@ export const GUIDE_STEPS: GuideStep[] = [
         th: 'โคนยังเดินทแยงและกินแบบบิชอป แต่เดินได้แค่ 1 ช่อง และเพิ่มการเดินหน้าตรงได้ 1 ช่อง โดยกินได้ด้วย',
       },
       {
-        en: 'It can never move backward. That makes it a short-range piece that controls the squares right around it instead of long diagonals.',
-        th: 'โคนถอยหลังไม่ได้ จึงเป็นหมากระยะใกล้ที่คุมช่องรอบตัว แทนที่จะวิ่งไปตามแนวทแยงยาว ๆ',
+        en: 'It can step diagonally in any direction, including backward, or one square straight forward — but never straight backward or sideways. That makes it a short-range piece that controls the squares right around it instead of long diagonals.',
+        th: 'โคนเดินทแยงได้ทุกทิศ รวมถึงถอยหลัง หรือเดินหน้าตรงได้หนึ่งช่อง แต่ถอยหลังตรง ๆ หรือเดินด้านข้างไม่ได้ จึงเป็นหมากระยะใกล้ที่คุมช่องรอบตัว แทนที่จะวิ่งไปตามแนวทแยงยาว ๆ',
       },
     ],
     tip: {
