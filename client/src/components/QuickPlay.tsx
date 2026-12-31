@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { captureProductEvent } from '../lib/analytics';
 import { socket, connectSocket } from '../lib/socket';
@@ -12,7 +12,6 @@ import QuickPlayLobbyPanel from './QuickPlayLobbyPanel';
 import QuickPlaySearchingPanel from './QuickPlaySearchingPanel';
 import {
   BOT_FALLBACK_SECONDS,
-  FEATURED_TIME_LABELS,
   REQUEST_PENDING_TIMEOUT_MS,
   TIME_PRESETS,
 } from './quickPlayTimePresets';
@@ -32,7 +31,6 @@ export default function QuickPlay() {
   const [lobbyStatus, setLobbyStatus] = useState<LobbyStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fallbackDismissed, setFallbackDismissed] = useState(false);
-  const [showAllTimes, setShowAllTimes] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const searchingRef = useRef(false);
   const requestPendingRef = useRef(false);
@@ -262,16 +260,6 @@ export default function QuickPlay() {
   const ratedEligible = user?.fair_play_status === 'clear';
   const showBotFallback = searching && searchTime >= BOT_FALLBACK_SECONDS && !fallbackDismissed;
 
-  const visiblePresets = useMemo(() => {
-    if (showAllTimes) return TIME_PRESETS;
-    return TIME_PRESETS.filter(
-      (preset) =>
-        FEATURED_TIME_LABELS.has(preset.label) || preset.label === selectedTime.label,
-    );
-  }, [selectedTime.label, showAllTimes]);
-
-  const hasHiddenPresets = TIME_PRESETS.length > visiblePresets.length || showAllTimes;
-
   return (
     <div className="min-h-screen bg-surface flex flex-col">
       <Header active="play" subtitle={t('quick.title')} />
@@ -295,15 +283,13 @@ export default function QuickPlay() {
             ratedEligible={Boolean(ratedEligible)}
             selectedTime={selectedTime}
             lobbyStatus={lobbyStatus}
-            visiblePresets={visiblePresets}
-            hasHiddenPresets={hasHiddenPresets}
-            showAllTimes={showAllTimes}
+            presets={TIME_PRESETS}
             requestPending={requestPending}
             error={error}
             onSelectTime={setSelectedTime}
-            onToggleAllTimes={() => setShowAllTimes((open) => !open)}
             onFindGame={handleFindGame}
             onBackHome={() => navigate(routes.home)}
+            onSignIn={() => navigate(routes.login)}
             onPlayBot={handlePlayBotNow}
             onChallengeFriend={handleChallengeFriend}
             onDailyPuzzle={handleDailyPuzzle}

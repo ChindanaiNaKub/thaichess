@@ -937,6 +937,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'quick.rated_signed_in': 'Rated if your opponent is also signed in.',
   'quick.rated_restricted': 'This account can still quick-play casually, but rated pairings are disabled.',
   'quick.rated_sign_in': 'Sign in to unlock rated games.',
+  'quick.lobby_alone_desc': 'Nobody else is online right now — a bot starts instantly.',
+  'quick.play_bot_with_time': 'Play a bot · {time}',
 
   // Game Page
   'game.waiting_title': 'Waiting for opponent',
