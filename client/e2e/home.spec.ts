@@ -101,7 +101,14 @@ test.describe('Homepage', () => {
 
     if (test.info().project.use.isMobile) {
       await page.getByRole('button', { name: /menu/i }).click();
-      await page.locator('#mobile-site-menu').getByRole('button', { name: /^puzzle streak$/i }).click();
+      const menu = page.locator('#mobile-site-menu');
+      const streakButton = menu.getByRole('button', { name: /^puzzle streak$/i });
+      if (await streakButton.count()) {
+        await streakButton.click();
+      } else {
+        await menu.getByRole('button', { name: /^more$/i }).click();
+        await streakButton.click();
+      }
     } else {
       const nav = page.getByRole('navigation');
       await nav.getByRole('button', { name: /^puzzles$/i }).hover();
