@@ -1,6 +1,6 @@
 import { uciToMove, type PositionAnalysisResult } from '@shared/engineAdapter';
 import type { AnalysisProgress, GameAnalysis } from '@shared/analysis';
-import type { Move } from '@shared/types';
+import type { MakrukRulesProfile, Move } from '@shared/types';
 
 export interface BrowserPositionAnalysisMessage {
   type: 'browser-position-analysis';
@@ -12,6 +12,7 @@ export interface BrowserGameAnalysisMessage {
   type: 'browser-game-analysis';
   moves: Move[];
   movetimeMs: number;
+  rulesProfile?: MakrukRulesProfile;
 }
 
 export interface BrowserPositionAnalysisResultMessage {

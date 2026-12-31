@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { GameState, LastMove, Move, Piece, PieceColor, Position, ResultReason } from '@shared/types';
+import type { GameState, LastMove, MakrukRulesProfile, Move, Piece, PieceColor, Position, ResultReason } from '@shared/types';
 import type { ReviewMode } from '../lib/reviewControlTypes';
 import { cloneBoard, createInitialGameState, createPromotedPawn, getLegalMoves, hasAnyLegalMoves, isInCheck, makeMove } from '@shared/engine';
 import {
@@ -39,6 +39,7 @@ interface UsePostGameReviewOptions {
   enabled: boolean;
   mainLine: Move[];
   finalState?: ReviewStateSource | null;
+  rulesProfile?: MakrukRulesProfile;
 }
 
 interface UsePostGameReviewResult {
@@ -89,7 +90,7 @@ function cloneMoves(moves: Move[]): Move[] {
 }
 
 function normalizeState(source: ReviewStateSource): GameState {
-  const fresh = createInitialGameState(source.whiteTime ?? 0, source.blackTime ?? 0);
+  const fresh = createInitialGameState(source.whiteTime ?? 0, source.blackTime ?? 0, source.rulesProfile ?? 'legacy-playok');
   const lastMovePiece: Piece | null = source.lastMove
     ? ('movedPiece' in source.lastMove && source.lastMove.movedPiece
       ? { ...source.lastMove.movedPiece }
@@ -195,8 +196,12 @@ function applyRecordedMove(state: GameState, move: Move): GameState {
   };
 }
 
-function buildMainLineStates(moves: Move[], finalState?: ReviewStateSource | null): GameState[] {
-  const states: GameState[] = [createInitialGameState(0, 0)];
+function buildMainLineStates(
+  moves: Move[],
+  finalState?: ReviewStateSource | null,
+  rulesProfile?: MakrukRulesProfile,
+): GameState[] {
+  const states: GameState[] = [createInitialGameState(0, 0, finalState?.rulesProfile ?? rulesProfile ?? 'legacy-playok')];
 
   for (const move of moves) {
     states.push(applyRecordedMove(states[states.length - 1], move));
@@ -243,7 +248,7 @@ function getPreferredBranchLine(branch: AnalysisBranch | null): AnalysisNode[] {
 }
 
 export function usePostGameReview(options: UsePostGameReviewOptions): UsePostGameReviewResult {
-  const { enabled, mainLine, finalState } = options;
+  const { enabled, mainLine, finalState, rulesProfile } = options;
   const latestMoveIndex = mainLine.length - 1;
   const nodeIdRef = useRef(0);
   const [mode, setMode] = useState<ReviewMode>('mainLine');
@@ -254,8 +259,8 @@ export function usePostGameReview(options: UsePostGameReviewOptions): UsePostGam
   const [legalMoves, setLegalMoves] = useState<Position[]>([]);
 
   const mainLineStates = useMemo(
-    () => buildMainLineStates(mainLine, finalState),
-    [finalState, mainLine],
+    () => buildMainLineStates(mainLine, finalState, rulesProfile),
+    [finalState, mainLine, rulesProfile],
   );
 
   const mainLineState = mainLineStates[selectedMainLineMoveIndex + 1] ?? mainLineStates[mainLineStates.length - 1];

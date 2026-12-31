@@ -138,6 +138,8 @@ export function useAnalysisPageScreen() {
     const inlinePayloadKey = searchParams.get('payload');
     const localResult = searchParams.get('result');
     const localReason = searchParams.get('reason');
+    const localRules = searchParams.get('rules');
+    const localRulesProfile = localRules === 'federation-2569' || localRules === 'legacy-playok' ? localRules : undefined;
     const encodedPosition = searchParams.get('position');
     const encodedCounting = searchParams.get('counting');
 
@@ -167,6 +169,7 @@ export function useAnalysisPageScreen() {
         moves: storedInlinePayload.moves,
         result: storedInlinePayload.result || localResult || 'unknown',
         resultReason: storedInlinePayload.reason || localReason || 'unknown',
+        rulesProfile: storedInlinePayload.rulesProfile ?? localRulesProfile,
         moveCount: storedInlinePayload.moves.length,
       });
       setLoading(false);
@@ -182,6 +185,7 @@ export function useAnalysisPageScreen() {
           moves,
           result: localResult || 'unknown',
           resultReason: localReason || 'unknown',
+          rulesProfile: localRulesProfile,
           moveCount: moves.length,
         });
         setLoading(false);
@@ -239,6 +243,7 @@ export function useAnalysisPageScreen() {
           moves: apiGameData.moves,
           result: apiGameData.result || apiGameData.status || 'unknown',
           resultReason: apiGameData.resultReason || '',
+          rulesProfile: apiGameData.rulesProfile,
           moveCount: apiGameData.moveCount || apiGameData.moves.length,
         });
       } else {
@@ -308,6 +313,7 @@ export function useAnalysisPageScreen() {
       moves: gameData.moves,
       movetimeMs: REVIEW_MOVETIME_MS,
       depth: 2,
+      rulesProfile: gameData.rulesProfile,
     });
 
     return () => {
@@ -349,6 +355,7 @@ export function useAnalysisPageScreen() {
     enabled: (mode === 'game' && Boolean(gameData)) || mode === 'quick',
     mainLine: mode === 'quick' ? QUICK_ANALYSIS_MAIN_LINE : gameData?.moves ?? QUICK_ANALYSIS_MAIN_LINE,
     finalState: mode === 'quick' ? quickInitialState : null,
+    rulesProfile: gameData?.rulesProfile,
   });
 
   useEffect(() => {

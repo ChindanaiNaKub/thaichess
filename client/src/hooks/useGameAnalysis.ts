@@ -21,6 +21,7 @@ export function useGameAnalysis(options: UseGameAnalysisOptions): UseGameAnalysi
     moves,
     movetimeMs = DEFAULT_GAME_ANALYSIS_MOVETIME_MS,
     depth = 2,
+    rulesProfile,
   } = options;
   const workerRef = useRef<Worker | null>(null);
   const runKeyRef = useRef<string | null>(null);
@@ -34,8 +35,9 @@ export function useGameAnalysis(options: UseGameAnalysisOptions): UseGameAnalysi
       analysisId,
       moves,
       movetimeMs,
+      rulesProfile,
     })
-  ), [analysisId, movetimeMs, moves]);
+  ), [analysisId, movetimeMs, moves, rulesProfile]);
   const canUseWorker = typeof Worker !== 'undefined';
 
   useEffect(() => {
@@ -124,13 +126,14 @@ export function useGameAnalysis(options: UseGameAnalysisOptions): UseGameAnalysi
       moves,
       movetimeMs,
       depth,
+      rulesProfile,
     });
 
     return () => {
       worker.terminate();
       if (workerRef.current === worker) workerRef.current = null;
     };
-  }, [analysis, analysisId, cacheKey, canUseWorker, depth, enabled, movetimeMs, moves]);
+  }, [analysis, analysisId, cacheKey, canUseWorker, depth, enabled, movetimeMs, moves, rulesProfile]);
 
   return {
     analysis,

@@ -44,7 +44,7 @@ const VALID_MIGRATION_COLUMNS: Record<string, Set<string>> = {
     'name', 'image', 'email_verified', 'twoFactorEnabled', 'username_updated_at',
   ]),
   games: new Set([
-    'white_user_id', 'black_user_id', 'rated', 'game_mode', 'game_type',
+    'white_user_id', 'black_user_id', 'rated', 'game_mode', 'rules_profile', 'game_type',
     'opponent_type', 'opponent_name', 'bot_level', 'bot_color', 'bot_id',
     'white_rating_before', 'black_rating_before', 'white_rating_after', 'black_rating_after'
   ]),
@@ -247,6 +247,7 @@ async function runSchemaMigration() {
         result_reason TEXT,
         rated INTEGER NOT NULL DEFAULT 0,
         game_mode TEXT NOT NULL DEFAULT 'private',
+        rules_profile TEXT NOT NULL DEFAULT 'legacy-playok',
         white_rating_before INTEGER,
         black_rating_before INTEGER,
         white_rating_after INTEGER,
@@ -654,6 +655,7 @@ async function runSchemaMigration() {
   await ensureColumn('games', 'black_user_id', 'TEXT');
   await ensureColumn('games', 'rated', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('games', 'game_mode', "TEXT NOT NULL DEFAULT 'private'");
+  await ensureColumn('games', 'rules_profile', "TEXT NOT NULL DEFAULT 'legacy-playok'");
   await ensureColumn('games', 'game_type', "TEXT NOT NULL DEFAULT 'human'");
   await ensureColumn('games', 'opponent_type', 'TEXT');
   await ensureColumn('games', 'opponent_name', 'TEXT');

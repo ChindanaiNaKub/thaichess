@@ -160,6 +160,7 @@ export function GamePageSidePanel({
                   </button>
                   <PostGameSharePanel
                     analysisId={gameId}
+                    rulesProfile={gameState.rulesProfile}
                     board={gameState.board}
                     lastMove={gameState.moveHistory[gameState.moveHistory.length - 1] ?? null}
                     moves={gameState.moveHistory}
@@ -208,6 +209,7 @@ export function GamePageSidePanel({
                     engineError={reviewEngine.error}
                     moves={gameState.moveHistory}
                     analysisId={gameId}
+                    rulesProfile={gameState.rulesProfile}
                     playerColor={playerColor}
                     whitePlayerName={whitePlayerName || t('common.white')}
                     blackPlayerName={blackPlayerName || t('common.black')}

@@ -83,6 +83,7 @@ self.onmessage = async (event: MessageEvent<WorkerIncomingMessage>) => {
           source: 'local',
           confidence: 'authoritative',
         },
+        event.data.rulesProfile,
       );
       self.postMessage({ type: 'game-result', analysis } satisfies WorkerResponse);
       return;

@@ -1221,6 +1221,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'games.reason_agreement': 'ตกลง',
   'games.reason_material': 'ตัวหมากไม่พอ',
   'games.reason_counting': 'กฎการนับ',
+  'games.reason_repetition': 'เดินซ้ำสามครั้ง',
   'games.reason_draw': 'เสมอ',
   'games.reason_unknown': 'จบเกม',
   'nav.database': 'ฐานข้อมูล',

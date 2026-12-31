@@ -1,5 +1,5 @@
 import type { GameAnalysis, GameAnalysisRequest } from '@shared/analysis';
-import type { Move } from '@shared/types';
+import type { MakrukRulesProfile, Move } from '@shared/types';
 import {
   serializeAnalysisPosition,
   type AnalysisPositionSnapshot,
@@ -13,6 +13,7 @@ export interface InlineAnalysisPayload {
   moves: Move[];
   result?: string;
   reason?: string;
+  rulesProfile?: MakrukRulesProfile;
 }
 
 const INLINE_ANALYSIS_STORAGE_PREFIX = 'inline-analysis:';
@@ -60,11 +61,11 @@ export function writeInlineAnalysisPayload(payload: InlineAnalysisPayload): stri
   }
 }
 
-export async function requestGameAnalysis({ analysisId, moves, depth, movetimeMs }: GameAnalysisRequest): Promise<GameAnalysis> {
+export async function requestGameAnalysis({ analysisId, moves, depth, movetimeMs, rulesProfile }: GameAnalysisRequest): Promise<GameAnalysis> {
   const response = await fetch('/api/analysis/game', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ analysisId, moves, depth, movetimeMs }),
+    body: JSON.stringify({ analysisId, moves, depth, movetimeMs, rulesProfile }),
   });
 
   if (!response.ok) {
@@ -154,6 +155,7 @@ export function buildInlineAnalysisRoute(payload: InlineAnalysisPayload): string
   params.set('moves', JSON.stringify(payload.moves));
   if (payload.result) params.set('result', payload.result);
   if (payload.reason) params.set('reason', payload.reason);
+  if (payload.rulesProfile) params.set('rules', payload.rulesProfile);
   return `/analysis/${payload.source}?${params.toString()}`;
 }
 

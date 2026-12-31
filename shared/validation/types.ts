@@ -6,6 +6,7 @@ import type {
   GameMode,
   GameState,
   LastMove,
+  MakrukRulesProfile,
   Move,
   Piece,
   PieceColor,
@@ -39,12 +40,15 @@ export const ResultReasonSchema = z.enum([
   'stalemate',
   'insufficient_material',
   'counting_rule',
+  'repetition',
   'draw_agreement',
   'resignation',
   'timeout',
 ]).nullable() satisfies z.ZodType<ResultReason>;
 
 export const CountingRuleTypeSchema = z.enum(['board_honor', 'pieces_honor']) satisfies z.ZodType<CountingRuleType>;
+
+export const MakrukRulesProfileSchema = z.enum(['legacy-playok', 'federation-2569']) satisfies z.ZodType<MakrukRulesProfile>;
 
 export const PieceTypeSchema = z.enum(['K', 'M', 'S', 'R', 'N', 'P', 'PM']) satisfies z.ZodType<PieceType>;
 
@@ -107,6 +111,8 @@ export const GameStateSchema = z.object({
   winner: PieceColorSchema.nullable(),
   resultReason: ResultReasonSchema,
   counting: CountingStateSchema.nullable(),
+  rulesProfile: MakrukRulesProfileSchema.optional(),
+  repetitionKeys: z.array(z.string()).optional(),
   whiteTime: z.number().int().min(0),
   blackTime: z.number().int().min(0),
   lastMoveTime: z.number().int().min(0),

@@ -17,4 +17,16 @@ describe('replaySavedMoves', () => {
     const state = replaySavedMoves([{ from: e3, to: { row: 4, col: 4 } }], { initial: 300, increment: 0 });
     expect(state).toBeNull();
   });
+
+  it('replays with the stored rule profile', () => {
+    const legacy = replaySavedMoves([{ from: e2, to: e3 }], { initial: 300, increment: 0 });
+    const federation = replaySavedMoves(
+      [{ from: e2, to: e3 }],
+      { initial: 300, increment: 0 },
+      'federation-2569',
+    );
+    expect(legacy?.rulesProfile).toBe('legacy-playok');
+    expect(federation?.rulesProfile).toBe('federation-2569');
+    expect(federation?.repetitionKeys?.length).toBe(2);
+  });
 });
