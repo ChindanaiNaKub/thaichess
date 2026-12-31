@@ -30,7 +30,7 @@ export function DailyPuzzleBoardSection({ puzzle, game }: { puzzle: Puzzle | nul
   }
 
   return (
-    <div className="relative w-full max-w-[640px]" data-testid="daily-puzzle-board-frame">
+    <div className="daily-puzzle-board-frame relative w-full max-w-[min(100%,40rem,calc(100dvh-10rem))]" data-testid="daily-puzzle-board-frame">
       <CountingMovesLeftBadge
         counting={gameState.counting}
         className="absolute right-2 top-2 z-10 shadow-sm"

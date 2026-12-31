@@ -264,7 +264,7 @@ export default function QuickPlay() {
     <div className="min-h-screen bg-surface flex flex-col">
       <Header active="play" subtitle={t('quick.title')} />
 
-      <main id="main-content" className="flex-1 flex items-center justify-center px-4 py-8">
+      <main id="main-content" className="quick-play-page flex-1 flex items-center justify-center px-4 py-8">
         {searching ? (
           <QuickPlaySearchingPanel
             selectedTime={selectedTime}

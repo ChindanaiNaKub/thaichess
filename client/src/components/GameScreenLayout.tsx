@@ -50,11 +50,11 @@ export default function GameScreenLayout({
 
   return (
     <main id="main-content" className="flex-1 min-h-0 px-3 py-2 sm:px-4 sm:py-3">
-      <div className="mx-auto grid h-full w-full min-w-0 max-w-[1240px] items-start gap-3 lg:grid-cols-[minmax(0,1fr)_272px] xl:grid-cols-[minmax(0,1fr)_288px]">
+      <div className="mx-auto grid h-full w-full min-w-0 max-w-[1240px] items-start gap-3 md:grid-cols-[minmax(0,1fr)_15rem] lg:grid-cols-[minmax(0,1fr)_272px] xl:grid-cols-[minmax(0,1fr)_288px]">
         <div className="flex min-h-0 min-w-0 flex-col items-center gap-1.5 w-full">
           <div
             data-testid="game-table"
-            className="game-table relative mt-1.5 flex w-full min-w-0 flex-col items-center gap-1.5 rounded-panel p-1.5 sm:p-2"
+            className="game-table game-table-compact relative mt-1.5 flex w-full min-w-0 flex-col items-center gap-1.5 rounded-panel p-1.5 sm:p-2"
           >
             <div
               data-testid="game-table-plaque"
@@ -73,9 +73,9 @@ export default function GameScreenLayout({
               ) : null}
             </div>
 
-            {topPanel}
+            <div data-testid="game-top-panel" className="game-top-panel w-full min-w-0">{topPanel}</div>
 
-            <div className="w-full lg:w-[min(100%,calc(100dvh-16.8rem))] xl:w-[min(100%,calc(100dvh-16.2rem))]">
+            <div className="game-board-column w-full max-w-[min(100%,calc(100dvh-19rem))] lg:max-w-none lg:w-[min(100%,calc(100dvh-16.8rem))] xl:w-[min(100%,calc(100dvh-16.2rem))]">
               {/* One quiet lane: status truncates; meta never wraps into stacked chips. */}
               <div
                 data-testid="game-status-row"
@@ -106,7 +106,7 @@ export default function GameScreenLayout({
               </div>
             </div>
 
-            {bottomPanel}
+            <div data-testid="game-bottom-panel" className="game-bottom-panel w-full min-w-0">{bottomPanel}</div>
           </div>
           {boardActions ? <div className="w-full">{boardActions}</div> : null}
         </div>
