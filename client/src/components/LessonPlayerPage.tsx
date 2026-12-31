@@ -18,7 +18,6 @@ import { useCelebration } from '../lib/celebration';
 import { getLocalizedLessonObjective, getLocalizedLessonTitle, localizeLesson } from '../lib/lessonCopy';
 import Header from './Header';
 import Board from './Board';
-import { useSquareFitSize } from '../hooks/useSquareFitSize';
 import {
   createLessonGameState,
   formatMoveLabel,
@@ -38,7 +37,6 @@ function useStructuredLessonPlayerScreen() {
   const { t, lang } = useTranslation();
   const { celebrate } = useCelebration();
   const lesson = useMemo(() => (rawLesson ? localizeLesson(rawLesson, lang) : undefined), [rawLesson, lang]);
-  const { ref: boardStageRef, size: boardStageSize } = useSquareFitSize<HTMLDivElement>();
   const [phase, setPhase] = useState<'guided' | 'practice'>('guided');
   const [guidedIndex, setGuidedIndex] = useState(0);
   const [practiceIndex, setPracticeIndex] = useState(0);
@@ -114,25 +112,6 @@ function useStructuredLessonPlayerScreen() {
     void navigate(routes.lessons, { replace: true });
   }, [lesson, lessonUnlocked, navigate]);
   const relatedPuzzles = useMemo(() => (lesson ? getRelatedPuzzlesForLesson(lesson) : []), [lesson]);
-
-  useEffect(() => {
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousBodyOverscroll = document.body.style.overscrollBehavior;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-    const previousHtmlOverscroll = document.documentElement.style.overscrollBehavior;
-
-    document.body.style.overflow = 'hidden';
-    document.body.style.overscrollBehavior = 'none';
-    document.documentElement.style.overflow = 'hidden';
-    document.documentElement.style.overscrollBehavior = 'none';
-
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.body.style.overscrollBehavior = previousBodyOverscroll;
-      document.documentElement.style.overflow = previousHtmlOverflow;
-      document.documentElement.style.overscrollBehavior = previousHtmlOverscroll;
-    };
-  }, []);
 
   useEffect(() => {
     if (!activeScene) return;
@@ -257,7 +236,7 @@ function useStructuredLessonPlayerScreen() {
     : t('lessons.player.task_of', { current: practiceIndex + 1, total: lesson.practiceTasks.length });
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-surface">
+    <div data-testid="lesson-player-shell" className="flex min-h-dvh flex-col bg-surface">
       <Header
         active="lessons"
         subtitle={t('lessons.player.header_subtitle', { title: getLocalizedLessonTitle(lesson, lang) })}
@@ -281,15 +260,21 @@ function useStructuredLessonPlayerScreen() {
         )}
       />
 
-      <main id="main-content" className="flex-1 overflow-hidden px-3 py-3 sm:px-4 sm:py-4">
-        <div className="mx-auto grid h-full max-w-[1400px] grid-rows-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-1">
-          <section className="flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-surface-alt/60 p-3 sm:p-4">
-            <header className="shrink-0 border-b border-border pb-3">
+      <main id="main-content" className="flex-1 px-3 py-3 sm:px-4 sm:py-4 [@media(orientation:landscape)_and_(max-height:520px)]:py-2">
+        <div
+          data-testid="lesson-layout"
+          className="mx-auto grid max-w-[1400px] items-start gap-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-2 lg:h-[calc(100dvh-5.625rem)] lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch"
+        >
+          <section
+            data-testid="lesson-board-panel"
+            className="flex min-w-0 flex-col rounded-card border border-border bg-surface-alt/60 p-3 sm:p-4 md:mx-auto md:w-full md:max-w-[32rem] lg:mx-0 lg:min-h-0 lg:max-w-none lg:overflow-hidden"
+          >
+            <header className="shrink-0 border-b border-border pb-3 [@media(orientation:landscape)_and_(max-height:520px)]:pb-2">
               <h1 className="text-xl font-bold tracking-tight text-text-bright sm:text-2xl">
                 {getLocalizedLessonTitle(lesson, lang)}
               </h1>
               <p className="mt-1 max-w-2xl text-sm text-text-dim">{getLocalizedLessonObjective(lesson, lang)}</p>
-              <p className="mt-2 text-sm text-text-dim">
+              <p className="mt-2 text-sm text-text-dim [@media(orientation:landscape)_and_(max-height:520px)]:hidden">
                 {t(`puzzle.${lesson.level}`)}
                 {' · '}
                 {t('lessons.course.lesson_label', { order: lesson.order })}
@@ -298,20 +283,15 @@ function useStructuredLessonPlayerScreen() {
               </p>
             </header>
 
-            <div className="min-h-0 flex-1 pt-3 sm:pt-4">
+            <div className="flex flex-1 items-center justify-center pt-3 sm:pt-4 [@media(orientation:landscape)_and_(max-height:520px)]:pt-2 lg:min-h-0">
               <div
-                ref={boardStageRef}
                 data-testid="lesson-board-stage"
-                className="flex h-full min-h-0 items-center justify-center overflow-hidden"
+                className="flex w-full items-center justify-center"
               >
                 <div
                   data-testid="lesson-board-frame"
-                  className="max-h-full max-w-full shrink-0"
-                  style={{
-                    width: boardStageSize ? `${boardStageSize}px` : '100%',
-                    height: boardStageSize ? `${boardStageSize}px` : undefined,
-                    aspectRatio: '1 / 1',
-                  }}
+                  className="aspect-square w-full max-w-[min(100%,max(200px,calc(100dvh-16rem)))]"
+                  style={{ aspectRatio: '1 / 1' }}
                 >
                   {gameState && activeScene && (
                     <Board
@@ -338,8 +318,11 @@ function useStructuredLessonPlayerScreen() {
             </div>
           </section>
 
-          <aside className="flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-surface-alt/80">
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+          <aside
+            data-testid="lesson-copy-panel"
+            className="flex min-w-0 flex-col rounded-card border border-border bg-surface-alt/80 lg:min-h-0 lg:overflow-hidden"
+          >
+            <div className="px-4 py-4 sm:px-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
               <h2 className="text-xl font-bold tracking-tight text-text-bright">{activePanelTitle}</h2>
               <p className="mt-1 text-sm text-text-dim">{progressLabel}</p>
 
