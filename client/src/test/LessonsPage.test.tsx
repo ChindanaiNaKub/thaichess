@@ -149,6 +149,21 @@ describe('LessonsPage', () => {
     expect(screen.getByText(/sak mak starts automatically at count 3/i)).toBeInTheDocument();
   });
 
+  it('keeps the step action in flow so it never overlays the step copy', () => {
+    render(
+      <MemoryRouter initialEntries={['/lessons/opening-principles']}>
+        <Routes>
+          <Route path="/lessons/:id" element={<LessonPlayerPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const nextButton = screen.getByRole('button', { name: 'Next step' });
+    const actionBar = nextButton.parentElement;
+    expect(actionBar).not.toBeNull();
+    expect(actionBar?.className).not.toMatch(/sticky|bottom-0|z-10/);
+  });
+
   it('redirects locked lesson URLs back to the course', () => {
     lessonProgressState.completedLessonSet = new Set();
 
