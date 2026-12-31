@@ -137,6 +137,7 @@ export function HomeFriendPanel({
                   type="button"
                   key={preset.label}
                   onClick={() => setSelectedTime(preset)}
+                  aria-pressed={selectedTime.label === preset.label}
                   className={`ui-choice min-h-10 rounded-md px-2 py-2 text-xs font-semibold ${
                     selectedTime.label === preset.label
                       ? 'ui-choice-selected'

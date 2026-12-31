@@ -1,5 +1,7 @@
-import { type ReactNode, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { type ReactNode, useEffect, useState } from 'react';
+
+let pendingHeadingFocus = false;
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
 import { routes } from '../lib/routes';
@@ -174,7 +176,23 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const { prefetchLeaderboard, prefetchFeedback } = usePrefetchQueries();
 
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!pendingHeadingFocus) return;
+    pendingHeadingFocus = false;
+    const focusHeading = () => {
+      const heading = document.querySelector<HTMLElement>('main h1, h1');
+      if (!heading) return;
+      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    };
+    focusHeading();
+    window.requestAnimationFrame(focusHeading);
+  }, [location.pathname, location.search]);
+
   const handleNavigate = (path: string) => {
+    pendingHeadingFocus = true;
     setMenuOpen(false);
     setPuzzleMenuOpen(false);
     setToolsMenuOpen(false);

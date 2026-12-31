@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useLayoutEffect, memo, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
+import { useState, useCallback, useRef, useEffect, useLayoutEffect, useId, memo, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
 import type { Board as BoardType, Position, PieceColor, Move, Piece } from '@shared/types';
 import { getBoardFileLabel, getBoardRankLabel } from '../lib/boardNotation';
 import { getPieceColorKey, getPieceNameKey } from '../lib/pieceLabels';
@@ -37,6 +37,8 @@ interface BoardSquareProps {
   selected: boolean;
   check: boolean;
   premove: boolean;
+  cursor: boolean;
+  squareId: string;
   animationState?: 'lift' | 'settle';
   lang: Language;
   showEdgeCoordinates: boolean;
@@ -60,6 +62,8 @@ const BoardSquare = memo(function BoardSquare({
   selected,
   check,
   premove,
+  cursor,
+  squareId,
   animationState,
   lang,
   showEdgeCoordinates,
@@ -84,6 +88,10 @@ const BoardSquare = memo(function BoardSquare({
     classes.push('board-square-check');
   }
 
+  if (cursor) {
+    classes.push('board-square-cursor');
+  }
+
   const hasCapture = legal && piece !== null;
   const animationClass = animationState === 'lift' ? 'piece-lift' : animationState === 'settle' ? 'piece-landed' : '';
   const coordinateLabel = `${getBoardFileLabel(boardCol, lang)}${getBoardRankLabel(boardRow)}`;
@@ -93,8 +101,8 @@ const BoardSquare = memo(function BoardSquare({
 
   return (
     <div
+      id={squareId}
       role="button"
-      tabIndex={0}
       aria-label={squareLabel}
       className={`absolute ${classes.join(' ')} select-none`}
       data-testid={`board-square-${boardRow}-${boardCol}`}
@@ -108,12 +116,6 @@ const BoardSquare = memo(function BoardSquare({
       onMouseDown={(e) => onMouseDown(e, boardRow, boardCol)}
       onTouchStart={(e) => onTouchStart(e, boardRow, boardCol)}
       onClick={() => onClick(boardRow, boardCol)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onClick(boardRow, boardCol);
-        }
-      }}
     >
       {showEdgeCoordinates && displayCol === 0 && (
         <span
@@ -223,6 +225,7 @@ interface BoardProps {
   showCoordinates?: boolean;
   coordinatesOnEverySquare?: boolean;
   clickOnly?: boolean;
+  interactive?: boolean;
 }
 
 export default memo(function Board({
@@ -248,10 +251,12 @@ export default memo(function Board({
   showCoordinates: showCoordinatesProp,
   coordinatesOnEverySquare = false,
   clickOnly = false,
+  interactive = true,
 }: BoardProps) {
   const { boardTheme, showCoordinates: appearanceShowCoordinates = true, pieceScale = 100, pieceAnimation = true } = useBoardAppearance();
   const showCoordinates = showCoordinatesProp ?? appearanceShowCoordinates;
   const lang = useCurrentLanguage();
+  const boardId = useId();
   const [dragPiece, setDragPiece] = useState<Position | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
   const [internalArrows, setInternalArrows] = useState<Arrow[]>([]);
@@ -260,6 +265,7 @@ export default memo(function Board({
   const [pieceAnimations, setPieceAnimations] = useState<Map<string, 'lift' | 'settle'>>(new Map());
   const [slide, setSlide] = useState<SlidePlan | null>(null);
   const [slideAtOrigin, setSlideAtOrigin] = useState(true);
+  const [announcement, setAnnouncement] = useState('');
   const boardRef = useRef<HTMLDivElement>(null);
   const previousBoardRef = useRef<BoardType | null>(null);
   const skipDragSlideRef = useRef(false);
@@ -282,6 +288,60 @@ export default memo(function Board({
   const getBoardCol = (displayCol: number) => isFlipped ? 7 - displayCol : displayCol;
   const getDisplayRow = (row: number) => isFlipped ? row : 7 - row;
   const getDisplayCol = (col: number) => isFlipped ? 7 - col : col;
+  const getSquareId = (row: number, col: number) => `${boardId}-square-${row}-${col}`;
+
+  const [cursor, setCursor] = useState<Position>(() => {
+    if (selectedSquare) return { row: selectedSquare.row, col: selectedSquare.col };
+    if (lastMove) return { row: lastMove.to.row, col: lastMove.to.col };
+    return { row: isFlipped ? 7 : 0, col: 4 };
+  });
+
+  const describeSquare = useCallback((row: number, col: number) => {
+    const piece = board[row][col];
+    const coordinate = `${getBoardFileLabel(col, lang)}${getBoardRankLabel(row)}`;
+    if (!piece) return coordinate;
+    return `${coordinate}, ${translate(getPieceNameKey(piece.type), undefined, lang)}, ${translate(getPieceColorKey(piece.color), undefined, lang)}`;
+  }, [board, lang]);
+
+  const selectedRef = useRef(selectedSquare);
+  useEffect(() => {
+    if (!interactive) {
+      selectedRef.current = selectedSquare;
+      return;
+    }
+    const previous = selectedRef.current;
+    selectedRef.current = selectedSquare;
+    const same = previous?.row === selectedSquare?.row && previous?.col === selectedSquare?.col;
+    if (same) return;
+    if (selectedSquare) {
+      setAnnouncement(
+        `${translate('board.selected', undefined, lang)} ${describeSquare(selectedSquare.row, selectedSquare.col)}`,
+      );
+    } else if (previous) {
+      setAnnouncement(translate('board.deselected', undefined, lang));
+    }
+  }, [selectedSquare, interactive, describeSquare, lang]);
+
+  const lastMoveKeyRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    const nextKey = moveKey(lastMove);
+    const previousKey = lastMoveKeyRef.current;
+    lastMoveKeyRef.current = nextKey;
+    if (previousKey === undefined || previousKey === nextKey) return;
+    if (!interactive || !lastMove) return;
+    setAnnouncement(translate('board.move', {
+      from: `${getBoardFileLabel(lastMove.from.col, lang)}${getBoardRankLabel(lastMove.from.row)}`,
+      to: `${getBoardFileLabel(lastMove.to.col, lang)}${getBoardRankLabel(lastMove.to.row)}`,
+    }, lang));
+  }, [lastMove, interactive, lang]);
+
+  const prevCheckRef = useRef(isCheck);
+  useEffect(() => {
+    const previous = prevCheckRef.current;
+    prevCheckRef.current = isCheck;
+    if (!interactive || previous || !isCheck) return;
+    setAnnouncement(translate('announce.check', undefined, lang));
+  }, [isCheck, interactive, lang]);
 
   const isLegalMove = useCallback((row: number, col: number) => {
     return legalMoves.some(m => m.row === row && m.col === col);
@@ -443,6 +503,33 @@ export default memo(function Board({
     if (disabled) return;
     onSquareClick({ row, col });
   }, [disabled, onSquareClick]);
+
+  const handleBoardKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const deltas: Record<string, [number, number]> = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+    };
+    const delta = deltas[e.key];
+    if (delta) {
+      e.preventDefault();
+      e.stopPropagation();
+      const displayRow = getDisplayRow(cursor.row) + delta[0];
+      const displayCol = getDisplayCol(cursor.col) + delta[1];
+      if (displayRow < 0 || displayRow > 7 || displayCol < 0 || displayCol > 7) return;
+      const next = { row: getBoardRow(displayRow), col: getBoardCol(displayCol) };
+      setCursor(next);
+      setAnnouncement(describeSquare(next.row, next.col));
+      return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+      handleClick(cursor.row, cursor.col);
+    }
+  };
 
   const handleTouchStart = useCallback((e: TouchEvent, row: number, col: number) => {
     if (disabled) return;
@@ -686,6 +773,8 @@ export default memo(function Board({
             selected={isSelected(boardRow, boardCol)}
             check={isCheckSquare(boardRow, boardCol)}
             premove={isPremoveSquare(boardRow, boardCol)}
+            cursor={interactive && cursor.row === boardRow && cursor.col === boardCol}
+            squareId={getSquareId(boardRow, boardCol)}
             animationState={pieceAnimations.get(`${boardRow}-${boardCol}`)}
             lang={lang}
             showEdgeCoordinates={showCoordinates}
@@ -703,9 +792,11 @@ export default memo(function Board({
   return (
     <div
       ref={boardRef}
-      role="application"
-      aria-label={translate('board.aria_label', undefined, lang)}
-      className={`relative aspect-square w-full select-none overflow-hidden rounded-board shadow-xl board-no-select transition-[box-shadow,transform] duration-200 ${className ?? ''}`}
+      role={interactive ? 'application' : undefined}
+      aria-label={interactive ? translate('board.aria_label', undefined, lang) : undefined}
+      aria-hidden={interactive ? undefined : true}
+      aria-activedescendant={interactive ? getSquareId(cursor.row, cursor.col) : undefined}
+      className={`relative aspect-square w-full select-none overflow-hidden rounded-board shadow-xl board-no-select transition-[box-shadow,transform] duration-200 ${interactive ? 'board-keyboard-focus' : ''} ${className ?? ''}`}
       data-testid="board"
       style={boardSurfaceStyle}
       onMouseMove={handleMouseMove}
@@ -718,9 +809,22 @@ export default memo(function Board({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onContextMenu={handleContextMenu}
-      tabIndex={-1}
+      onKeyDown={interactive ? handleBoardKeyDown : undefined}
+      tabIndex={interactive ? 0 : undefined}
     >
       {renderSquares()}
+
+      {interactive && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="board-announcer"
+          className="sr-only"
+        >
+          {announcement}
+        </div>
+      )}
 
       {slide && (
         <div

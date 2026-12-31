@@ -305,6 +305,7 @@ function useStructuredLessonPlayerScreen() {
                       onSquareClick={handleSquareClick}
                       onPieceDrop={handlePieceDrop}
                       disabled={!expectsMove || resolved}
+                      interactive={expectsMove && !resolved}
                       squareHighlights={activeScene.highlights}
                       squareAnnotations={activeScene.annotations}
                       arrows={activeScene.arrows}

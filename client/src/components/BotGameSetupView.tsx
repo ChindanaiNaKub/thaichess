@@ -389,6 +389,7 @@ export function BotGameSetupView({
                       <div className="grid grid-cols-3 gap-2">
                       <button type="button"
                         onClick={() => onSideChange('white')}
+                        aria-pressed={sideChoice === 'white'}
                         className={`rounded-xl border px-2 py-3 font-medium transition-colors flex flex-col items-center gap-1 ${sideButtonClass(sideChoice === 'white')}`}
                       >
                         <PieceSVG type="K" color="white" size={28} />
@@ -396,6 +397,7 @@ export function BotGameSetupView({
                       </button>
                       <button type="button"
                         onClick={() => onSideChange('random')}
+                        aria-pressed={sideChoice === 'random'}
                         className={`rounded-xl border px-2 py-3 font-medium transition-colors flex flex-col items-center gap-1 ${sideButtonClass(sideChoice === 'random')}`}
                       >
                         <span className="text-xl" aria-hidden="true">?</span>
@@ -403,6 +405,7 @@ export function BotGameSetupView({
                       </button>
                       <button type="button"
                         onClick={() => onSideChange('black')}
+                        aria-pressed={sideChoice === 'black'}
                         className={`rounded-xl border px-2 py-3 font-medium transition-colors flex flex-col items-center gap-1 ${sideButtonClass(sideChoice === 'black')}`}
                       >
                         <PieceSVG type="K" color="black" size={28} />

@@ -237,6 +237,20 @@
     inset: var(--piece-inset, 4.5%);
   }
 
+  .board-keyboard-focus:focus-visible {
+    outline: 2px solid var(--board-selected-ring, oklch(0.86 0.12 95 / 0.95));
+    outline-offset: 2px;
+  }
+
+  .board-square-cursor {
+    z-index: 4;
+  }
+
+  .board-keyboard-focus:focus-visible .board-square-cursor {
+    outline: 3px solid var(--board-selected-ring, oklch(0.86 0.12 95 / 0.95));
+    outline-offset: -3px;
+  }
+
   .board-square-neutral:hover {
     background: var(--board-hover-background, rgb(255 255 255 / 0.08));
   }

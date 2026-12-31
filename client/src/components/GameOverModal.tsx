@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import type { PieceColor, RatingChangeSummary } from '@shared/types';
 import { useTranslation } from '../lib/i18n';
 import { GameOverOutcomeMark } from './GameOverOutcomeMark';
@@ -58,6 +58,7 @@ export default function GameOverModal({
 }: GameOverModalProps) {
   const { t } = useTranslation();
   const [moreOpen, setMoreOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const isDraw = !winner;
   const celebratory = isGameOverCelebratory(winner, playerColor);
   const playerRatingDelta = playerColor === 'white'
@@ -72,6 +73,50 @@ export default function GameOverModal({
   const getReasonText = () => getGameOverReasonText(reason, isDraw, t);
 
   const outcome = resolveGameOverOutcome(winner, playerColor);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.focus();
+    return () => {
+      if (previouslyFocused && document.contains(previouslyFocused)) {
+        previouslyFocused.focus();
+      }
+    };
+  }, []);
+
+  const handleDialogKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab') return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const focusable = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => element.tabIndex >= 0 && element.getAttribute('aria-hidden') !== 'true');
+    if (focusable.length === 0) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey) {
+      if (active === first || active === dialog || !dialog.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+      return;
+    }
+    if (active === last) {
+      event.preventDefault();
+      first.focus();
+    } else if (active === dialog) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
 
   useEffect(() => {
     if (!onClose) return;
@@ -94,10 +139,13 @@ export default function GameOverModal({
       data-testid="game-over-modal-scrim"
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="game-over-modal-title"
-        className="relative w-full max-w-sm ui-card rounded-panel p-6 sm:p-8 animate-slideUp shadow-overlay"
+        tabIndex={-1}
+        onKeyDown={handleDialogKeyDown}
+        className="relative w-full max-w-sm ui-card rounded-panel p-6 sm:p-8 animate-slideUp shadow-overlay outline-none"
         onClick={e => e.stopPropagation()}
         data-testid="game-over-modal"
       >

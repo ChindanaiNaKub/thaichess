@@ -156,6 +156,7 @@ export default function ChessToMakrukAside({
             onSquareClick={() => {}}
             onPieceDrop={() => {}}
             disabled
+            interactive={false}
           />
         </div>
         <figcaption className="mt-2 text-center text-xs text-text-dim">{copy.introCaption}</figcaption>

@@ -32,6 +32,23 @@ describe('Offer Draw confirm harden', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it('focuses Cancel in the confirm and restores focus to the trigger', () => {
+    render(
+      <ResignConfirmControls
+        onConfirm={vi.fn()}
+        resignLabelKey="game.resign"
+        confirmMessageKey="game.resign_confirm"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'game.resign' }));
+    const cancel = screen.getByRole('button', { name: 'common.cancel' });
+    expect(cancel).toHaveFocus();
+
+    fireEvent.click(cancel);
+    expect(screen.getByRole('button', { name: 'game.resign' })).toHaveFocus();
+  });
+
   it('uses the same confirm gate in the mobile thumb-zone', () => {
     const onOfferDraw = vi.fn();
     render(
