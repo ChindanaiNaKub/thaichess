@@ -128,4 +128,18 @@ describe('AnalysisQuickView', () => {
     fireEvent.click(screen.getByTestId('analysis-pgn-import-submit'));
     expect(onImportPgn).toHaveBeenCalledWith('1. e4 e5 *');
   });
+
+  it('keeps the position editor as a quiet link and leads the rail with the engine', () => {
+    const { moves } = playTwoMoves();
+    const { review } = buildReview(moves);
+    renderQuickView(review);
+
+    const editorLink = screen.getByRole('button', { name: /open_editor/ });
+    expect(editorLink.className).not.toContain('button-accent-contrast');
+
+    const engine = screen.getByTestId('engine-panel');
+    const moveList = screen.getByTestId('analysis-quick-move-list');
+    expect(engine.compareDocumentPosition(moveList) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId('analysis-quick-import')).toBeInTheDocument();
+  });
 });

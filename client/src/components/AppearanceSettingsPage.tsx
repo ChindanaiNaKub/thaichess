@@ -2,15 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import Header from './Header';
 import { useBoardAppearance } from '../lib/pieceStyle';
 import { useTranslation } from '../lib/i18n';
-import { BOARD_THEME_CATEGORIES, type CustomBoardColors } from '../themes/boards';
+import type { CustomBoardColors } from '../themes/boards';
 import type { CustomPieceColors, PieceThemeId } from '../themes/pieces';
-import AppearanceBoardGallery, { type BoardFilter } from './appearance/AppearanceBoardGallery';
+import AppearanceBoardGallery from './appearance/AppearanceBoardGallery';
 import AppearancePieceGallery, { type PieceFilter } from './appearance/AppearancePieceGallery';
 import AppearanceCustomizePanel from './appearance/AppearanceCustomizePanel';
 import AppearanceBackgroundPanel from './appearance/AppearanceBackgroundPanel';
 import AppearancePreviewSidebar from './appearance/AppearancePreviewSidebar';
 
-type SettingsTab = 'boards' | 'pieces' | 'customize' | 'background';
+type SettingsTab = 'boards' | 'pieces' | 'more';
 
 export default function AppearanceSettingsPage() {
   const { t } = useTranslation();
@@ -41,13 +41,12 @@ export default function AppearanceSettingsPage() {
     corePieceShapeLabel,
   } = useBoardAppearance();
   const [activeTab, setActiveTab] = useState<SettingsTab>('boards');
-  const [boardFilter, setBoardFilter] = useState<BoardFilter>('all');
   const [pieceFilter, setPieceFilter] = useState<PieceFilter>('all');
   const [hoveredBoardThemeId, setHoveredBoardThemeId] = useState<string | null>(null);
   const [hoveredPieceThemeId, setHoveredPieceThemeId] = useState<PieceThemeId | null>(null);
 
   useEffect(() => {
-    if (activeTab !== 'customize') return;
+    if (activeTab !== 'more') return;
     if (boardThemeId !== 'custom') {
       setCustomBoardColors({
         baseColor: boardTheme.baseColor,
@@ -65,18 +64,6 @@ export default function AppearanceSettingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
-  const availableCategories = useMemo(() => {
-    return BOARD_THEME_CATEGORIES.filter((category) =>
-      boardThemes.some((theme) => theme.category === category),
-    );
-  }, [boardThemes]);
-
-  const filteredBoardThemes = useMemo(() => {
-    return boardFilter === 'all'
-      ? boardThemes
-      : boardThemes.filter((theme) => theme.category === boardFilter);
-  }, [boardFilter, boardThemes]);
-
   const filteredPieceThemes = useMemo(() => {
     return pieceFilter === 'all'
       ? pieceThemes
@@ -84,11 +71,11 @@ export default function AppearanceSettingsPage() {
   }, [pieceFilter, pieceThemes]);
 
   const previewBoardTheme = useMemo(() => {
-    if (activeTab === 'customize') return boardTheme;
+    if (activeTab === 'more') return boardTheme;
     return boardThemes.find((theme) => theme.id === hoveredBoardThemeId) ?? boardTheme;
   }, [activeTab, boardTheme, boardThemes, hoveredBoardThemeId]);
 
-  const previewPieceThemeId = activeTab === 'customize'
+  const previewPieceThemeId = activeTab === 'more'
     ? pieceThemeId
     : hoveredPieceThemeId ?? pieceThemeId;
   const previewPieceTheme = pieceThemes.find((theme) => theme.id === previewPieceThemeId) ?? pieceTheme;
@@ -106,8 +93,7 @@ export default function AppearanceSettingsPage() {
   const tabs: Array<{ id: SettingsTab; label: string }> = [
     { id: 'boards', label: t('appearance.boards_tab') },
     { id: 'pieces', label: t('appearance.pieces_tab') },
-    { id: 'customize', label: t('appearance.customize_tab') },
-    { id: 'background', label: t('appearance.background_tab') },
+    { id: 'more', label: t('appearance.more_tab') },
   ];
 
   return (
@@ -124,14 +110,10 @@ export default function AppearanceSettingsPage() {
                 <p className="mt-2 max-w-2xl text-sm text-text-dim sm:text-base">{t('appearance.subtitle')}</p>
               </div>
               <div className="flex items-center gap-2 self-start sm:self-end">
-                <span className="rounded-full border border-primary/20 bg-primary/8 px-3 py-1.5 text-xs font-semibold text-text-dim">
-                  {t('appearance.saved_note')}
-                </span>
                 <button
                   type="button"
                   onClick={() => {
                     resetAppearance();
-                    setBoardFilter('all');
                     setPieceFilter('all');
                   }}
                   className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
@@ -158,13 +140,10 @@ export default function AppearanceSettingsPage() {
 
             {activeTab === 'boards' && (
               <AppearanceBoardGallery
-                themes={filteredBoardThemes}
-                categories={availableCategories}
-                filter={boardFilter}
+                themes={boardThemes}
                 activeThemeId={boardThemeId}
                 pieceThemeId={previewPieceThemeId}
                 pieceScale={pieceScale}
-                onFilterChange={setBoardFilter}
                 onSelect={setBoardThemeId}
                 onHover={setHoveredBoardThemeId}
               />
@@ -183,29 +162,36 @@ export default function AppearanceSettingsPage() {
               />
             )}
 
-            {activeTab === 'customize' && (
-              <AppearanceCustomizePanel
-                boardThemeId={boardThemeId}
-                boardTheme={boardTheme}
-                pieceThemeId={pieceThemeId}
-                customBoardColors={customBoardColors}
-                customPieceColors={customPieceColors}
-                showCoordinates={showCoordinates}
-                pieceScale={pieceScale}
-                pieceAnimation={pieceAnimation}
-                soundEnabled={soundEnabled}
-                soundVolume={soundVolume}
-                onBoardColorChange={applyBoardColor}
-                onPieceColorChange={applyPieceColor}
-                onShowCoordinatesChange={setShowCoordinates}
-                onPieceScaleChange={setPieceScale}
-                onPieceAnimationChange={setPieceAnimation}
-                onSoundEnabledChange={setSoundEnabled}
-                onSoundVolumeChange={setSoundVolume}
-              />
+            {activeTab === 'more' && (
+              <div className="divide-y divide-border">
+                <div className="pb-8">
+                  <h2 className="mt-5 text-lg font-bold text-text-bright">{t('appearance.customize_tab')}</h2>
+                  <AppearanceCustomizePanel
+                    boardThemeId={boardThemeId}
+                    boardTheme={boardTheme}
+                    pieceThemeId={pieceThemeId}
+                    customBoardColors={customBoardColors}
+                    customPieceColors={customPieceColors}
+                    showCoordinates={showCoordinates}
+                    pieceScale={pieceScale}
+                    pieceAnimation={pieceAnimation}
+                    soundEnabled={soundEnabled}
+                    soundVolume={soundVolume}
+                    onBoardColorChange={applyBoardColor}
+                    onPieceColorChange={applyPieceColor}
+                    onShowCoordinatesChange={setShowCoordinates}
+                    onPieceScaleChange={setPieceScale}
+                    onPieceAnimationChange={setPieceAnimation}
+                    onSoundEnabledChange={setSoundEnabled}
+                    onSoundVolumeChange={setSoundVolume}
+                  />
+                </div>
+                <div className="pt-6">
+                  <h2 className="text-lg font-bold text-text-bright">{t('appearance.background_tab')}</h2>
+                  <AppearanceBackgroundPanel />
+                </div>
+              </div>
             )}
-
-            {activeTab === 'background' && <AppearanceBackgroundPanel />}
           </section>
 
           <AppearancePreviewSidebar
@@ -214,7 +200,6 @@ export default function AppearanceSettingsPage() {
             pieceThemeId={previewPieceThemeId}
             showCoordinates={showCoordinates}
             pieceScale={pieceScale}
-            corePieceShapeLabel={corePieceShapeLabel}
           />
         </div>
       </main>

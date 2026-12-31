@@ -183,11 +183,18 @@ export function AnalysisQuickView({
 
           <div className="flex min-w-0 flex-col gap-3 w-full max-w-[760px] lg:self-start lg:sticky lg:top-4">
             <div className="ui-card p-4">
-              <h2 className="text-lg font-bold tracking-tight text-text-bright">{t('analysis.quick.title')}</h2>
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="text-lg font-bold tracking-tight text-text-bright">{t('analysis.quick.title')}</h2>
+                <button
+                  type="button"
+                  onClick={onOpenEditor}
+                  className="shrink-0 text-sm font-medium text-text-dim underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
+                >
+                  {t('analysis.quick.open_editor')} ↗
+                </button>
+              </div>
               <p className="mt-1 text-sm text-text-dim">{t('analysis.quick.desc')}</p>
-              <p className="mt-2 text-xs text-text-dim">{reviewT('review.analysis_branch')}</p>
-
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button"
                   onClick={() => onViewAsChange(viewAs === 'white' ? 'black' : 'white')}
                   className="ui-btn-secondary px-3 py-2 text-sm"
@@ -201,39 +208,32 @@ export function AnalysisQuickView({
                 >
                   {t('analysis.quick.reset')}
                 </button>
-                <button type="button"
-                  onClick={onOpenEditor}
-                  className="button-accent-contrast col-span-2 px-3 py-2 text-sm font-bold"
-                >
-                  {t('analysis.quick.open_editor')}
-                </button>
               </div>
               {quickMoveCount === 0 && (
                 <p className="mt-3 text-xs text-text-dim">{t('analysis.quick.moves_empty_hint')}</p>
               )}
-              <div className="mt-4 border-t border-border pt-3">
-                <label className="block text-xs text-text-dim">
-                  {t('analysis.quick.fen_label')}
-                  <input
-                    readOnly
-                    aria-label={t('analysis.quick.fen_label')}
-                    value={currentFen}
-                    onFocus={(event) => event.currentTarget.select()}
-                    className="ui-input mt-1 w-full font-mono text-xs"
-                  />
-                </label>
-                <button
-                  type="button"
-                  onClick={onCopyFen}
-                  className="ui-btn-secondary mt-2 w-full px-3 py-2 text-sm"
-                >
-                  {copyFeedback === 'fen' ? t('analysis.copied') : t('analysis.copy_fen')}
-                </button>
-                {copyFeedback === 'failed' && (
-                  <p className="mt-1 text-xs text-danger">{t('analysis.copy_failed')}</p>
-                )}
-              </div>
             </div>
+
+            <CompactEnginePanel
+              currentPlyIndex={quickSelectedPlyIndex}
+              moveCount={quickMoveCount}
+              currentEval={currentEval}
+              currentMate={currentMate}
+              winningChances={currentWinningChances}
+              turn={review.currentState.turn}
+              bestMoveText={currentBestMoveText}
+              principalVariation={currentPositionAnalysis?.principalVariation ?? []}
+              analyzing={currentPositionAnalyzing}
+              error={currentEngineError}
+              reviewMode={review.mode}
+              currentAnalyzedMove={null}
+              reviewIsProvisional={false}
+              analyzingGame={false}
+              progress={null}
+              analysisElapsedSeconds={analysisElapsedSeconds}
+              t={t}
+              reviewT={reviewT}
+            />
 
             {quickMoveCount > 0 && (
               <div className="ui-card p-4" data-testid="analysis-quick-move-list">
@@ -278,28 +278,36 @@ export function AnalysisQuickView({
               </div>
             )}
 
-            <AnalysisPgnImport t={t} onImportPgn={onImportPgn} />
-
-            <CompactEnginePanel
-              currentPlyIndex={quickSelectedPlyIndex}
-              moveCount={quickMoveCount}
-              currentEval={currentEval}
-              currentMate={currentMate}
-              winningChances={currentWinningChances}
-              turn={review.currentState.turn}
-              bestMoveText={currentBestMoveText}
-              principalVariation={currentPositionAnalysis?.principalVariation ?? []}
-              analyzing={currentPositionAnalyzing}
-              error={currentEngineError}
-              reviewMode={review.mode}
-              currentAnalyzedMove={null}
-              reviewIsProvisional={false}
-              analyzingGame={false}
-              progress={null}
-              analysisElapsedSeconds={analysisElapsedSeconds}
-              t={t}
-              reviewT={reviewT}
-            />
+            <details className="ui-card p-4" data-testid="analysis-quick-import">
+              <summary className="cursor-pointer text-sm font-semibold text-text-bright">
+                {t('analysis.quick.import_toggle')}
+              </summary>
+              <div className="mt-3">
+                <label className="block text-xs text-text-dim">
+                  {t('analysis.quick.fen_label')}
+                  <input
+                    readOnly
+                    aria-label={t('analysis.quick.fen_label')}
+                    value={currentFen}
+                    onFocus={(event) => event.currentTarget.select()}
+                    className="ui-input mt-1 w-full font-mono text-xs"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={onCopyFen}
+                  className="ui-btn-secondary mt-2 w-full px-3 py-2 text-sm"
+                >
+                  {copyFeedback === 'fen' ? t('analysis.copied') : t('analysis.copy_fen')}
+                </button>
+                {copyFeedback === 'failed' && (
+                  <p className="mt-1 text-xs text-danger">{t('analysis.copy_failed')}</p>
+                )}
+                <div className="mt-3">
+                  <AnalysisPgnImport t={t} onImportPgn={onImportPgn} />
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       </main>
