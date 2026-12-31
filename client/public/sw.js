@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'thaichess-static-v1';
+const CACHE_VERSION = 'thaichess-static-v2';
 const SHELL_URLS = ['/', '/manifest.json', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
