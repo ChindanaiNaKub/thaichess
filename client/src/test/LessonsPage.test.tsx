@@ -164,6 +164,31 @@ describe('LessonsPage', () => {
     expect(actionBar?.className).not.toMatch(/sticky|bottom-0|z-10/);
   });
 
+  it('lets short viewports scroll with a two-column landscape layout instead of a 100dvh split', () => {
+    render(
+      <MemoryRouter initialEntries={['/lessons/opening-principles']}>
+        <Routes>
+          <Route path="/lessons/:id" element={<LessonPlayerPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const shell = screen.getByTestId('lesson-player-shell');
+    expect(shell.className).toContain('min-h-dvh');
+    expect(shell.className).not.toContain('h-[100dvh]');
+    expect(shell.className).not.toMatch(/(^|\s)overflow-hidden(\s|$)/);
+
+    const layout = screen.getByTestId('lesson-layout');
+    expect(layout.className).not.toContain('grid-rows-[minmax(0,1.15fr)');
+    expect(layout.className).toContain('[@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-2');
+
+    const frame = screen.getByTestId('lesson-board-frame');
+    expect(frame.className).toContain('max-w-[min(100%,max(180px,calc(100dvh-16rem)))]');
+
+    const copyPanel = screen.getByTestId('lesson-copy-panel');
+    expect(copyPanel.className).not.toMatch(/(^|\s)overflow-hidden(\s|$)/);
+  });
+
   it('redirects locked lesson URLs back to the course', () => {
     lessonProgressState.completedLessonSet = new Set();
 
