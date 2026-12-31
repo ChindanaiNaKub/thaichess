@@ -101,7 +101,7 @@ export default function AppearanceSettingsPage() {
       <Header subtitle={t('appearance.title')} />
 
       <main id="main-content" className="flex-1 px-4 py-6 sm:px-6 sm:py-8">
-        <div className="mx-auto grid w-full max-w-7xl gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_400px]">
           <section className="ui-card rounded-panel p-5 shadow-panel sm:p-6">
             <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
               <div>

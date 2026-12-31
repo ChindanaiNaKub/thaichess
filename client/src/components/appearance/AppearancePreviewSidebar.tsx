@@ -21,7 +21,7 @@ export default function AppearancePreviewSidebar({
   const { t } = useTranslation();
 
   return (
-    <aside className="h-fit ui-card rounded-panel p-5 shadow-panel sm:p-6 xl:sticky xl:top-6">
+    <aside className="order-first h-fit min-w-0 ui-card rounded-panel p-5 shadow-panel sm:p-6 lg:order-none lg:sticky lg:top-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent">{t('appearance.live_preview')}</p>
         <h2 className="mt-2 text-2xl font-bold text-text-bright">{t('appearance.preview_title')}</h2>

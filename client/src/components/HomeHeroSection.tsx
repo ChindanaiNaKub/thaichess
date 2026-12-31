@@ -159,7 +159,7 @@ export function HomeHeroSection({
           )}
         </div>
 
-        <figure className="home-hero-board mx-auto w-full min-w-0 max-w-[min(100%,25rem,calc(100dvh-10rem))] self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[min(30rem,calc(100dvh-10rem))] lg:justify-self-end">
+        <figure className="home-hero-board mx-auto w-full min-w-0 max-w-[min(100%,25rem,calc(100dvh-10rem))] self-center lg:col-start-2 lg:row-start-1 lg:max-w-[min(30rem,calc(100dvh-10rem))] lg:justify-self-end">
           <div className="home-demo-frame rounded-panel border border-border bg-surface-alt/70 p-2.5 shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.35)] sm:p-3">
             <HomeHeroBoard />
           </div>
@@ -168,7 +168,7 @@ export function HomeHeroSection({
           </figcaption>
         </figure>
 
-        <div id="home-ways" className="min-w-0 lg:col-start-1 lg:row-start-2">
+        <div id="home-ways" className="min-w-0 lg:col-span-2 lg:row-start-2">
           <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-text">
             {t('home.ways_title')}
           </h2>
