@@ -123,6 +123,7 @@ accordingly.
 | perft(5) from start position | ~60M nodes/s |
 | search (bench 8), piece-square eval | ~13.3M nodes/s |
 | search (bench 8), network eval | ~8.9M nodes/s |
+| harness speed bench (12 book positions, depth 10), network eval | 6.79M nodes/s before the autoresearch speed keeps, 8.87M after (+30.7%) |
 
 ## Strength, measured
 
@@ -146,6 +147,7 @@ has roughly ±100 Elo of noise.
 | Stage | Opponent | Time control | Result |
 | --- | --- | --- | --- |
 | shipped engine + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | 6 wins, 5 draws, 15 losses (26 games, −125 Elo) |
+| engine + fsf6m network (autoresearch round) | Fairy-Stockfish full strength | 100 ms/move | 3 wins, 8 draws, 15 losses (26 games, −173 Elo) |
 
 ### Mid-game book (16 positions)
 
@@ -153,6 +155,7 @@ has roughly ±100 Elo of noise.
 | --- | --- | --- | --- |
 | shipped engine + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | 1 win, 4 draws, 21 losses (26 games, −354 Elo) |
 | **fixed engine** (SEE/NNUE/root-alpha fixes) + depth-10 network | Fairy-Stockfish full strength | 100 ms/move | **2 wins, 5 draws, 19 losses (26 games, −272 Elo)** |
+| engine + fsf6m network (autoresearch round) | Fairy-Stockfish full strength | 100 ms/move | 0 wins, 8 draws, 18 losses (26 games, −296 Elo) |
 
 ### Book not recorded
 
@@ -228,6 +231,9 @@ Generated corpora (all on the Apple M4, 8 threads):
 | gen8 | gen6 network | 8 | 2,700 | 512,900 | 137,031 / 239,267 / 136,602 | (did not beat the gen6 net) |
 | gen10 | gen6 network | 10 | 750 | 145,685 | 37,589 / 70,595 / 37,501 | **`makruk.nnue` (shipped: gen1–gen5 + gen10, 2,456,218 positions)** |
 | gen10+ (round 3) | depth-10 network, fixed search | 10 | 1,600 | 283,679 quiet rows | — | not shipped (tie/noise, see below) |
+| fsf6m (autoresearch) | depth-10 network, speed keeps | 10 + FSF d10 labels | 43,600 | 6,139,677 labeled rows | — | **kept, +137 Elo vs shipped network (SPRT H1 at 96 games)** |
+| fsf8m (autoresearch) | same | 10 + FSF d10 labels | 60,000 | 8,422,501 labeled rows | — | discarded (SPRT inconclusive, +0.5 Elo) |
+| fsf11m (autoresearch) | same | 10 + FSF d10 labels | 80,000 | 11,206,731 labeled rows | — | **`makruk.nnue` (kept, +20.6 Elo vs fsf6m net, SPRT H1 at 440 games)** |
 
 The earlier gen6 network was trained on all 2,192,513 positions of gen1–gen6
 (24 epochs, lr 0.001, batch 64, Adam). The trainer prints the mean squared error of
@@ -266,6 +272,16 @@ tried the data-hygiene ideas one at a time against the shipped depth-10 network 
 
 So the corpus growth did not convert into Elo yet at 4 epochs / lr 0.002; the shipped network
 is still the 2,456k-position depth-10 net.
+
+Autoresearch round (PR stack on the makruk engine): a harness (`run_experiment.sh`) applied a fixed
+keep/discard rule while an agent edited the engine and training parameters. Two speed changes were
+kept (dropping a per-node move list, inlining the NNUE accumulator helpers; 6.79M → 8.87M nodes/s
+on the harness bench), five search strength candidates were discarded, and the training track
+produced the two networks above. Training each net is 4 epochs at lr 0.002 on the labeled corpus
+(fsf6m: train_loss 0.00017, val_loss 0.00024); the fsf11m net is the current best. Against
+Fairy-Stockfish full strength the fsf6m net scores 0W 8D 18L at 100 ms on the mid-game book
+(−296 Elo) and 3W 8D 15L on the old book (−173 Elo). The labeled corpus and the network are not
+in git; the corpus is reproducible from the self-play and labeler commands below.
 
 A cheaper teacher was also tried: `node scripts/makruk-fsf-label.mjs --static` relabels a corpus with
 Fairy-Stockfish's static `eval` command (2.66M positions in 41 s with eight shards on the M4).
