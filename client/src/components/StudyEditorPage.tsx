@@ -207,7 +207,7 @@ function ChapterSidebar({
               type="button"
               aria-label={t('studies.editor_move_chapter_up')}
               onClick={() => onReorder(chapter.id, -1)}
-              className="ui-btn-secondary px-1.5 py-0.5 text-[10px]"
+              className="ui-btn-secondary px-1.5 py-0.5 text-[0.625rem]"
             >
               ↑
             </button>
@@ -215,7 +215,7 @@ function ChapterSidebar({
               type="button"
               aria-label={t('studies.editor_move_chapter_down')}
               onClick={() => onReorder(chapter.id, 1)}
-              className="ui-btn-secondary px-1.5 py-0.5 text-[10px]"
+              className="ui-btn-secondary px-1.5 py-0.5 text-[0.625rem]"
             >
               ↓
             </button>
@@ -224,7 +224,7 @@ function ChapterSidebar({
               aria-label={t('studies.editor_delete_chapter')}
               onClick={() => onDelete(chapter)}
               disabled={chapters.length <= 1}
-              className="ui-btn-secondary px-1.5 py-0.5 text-[10px]"
+              className="ui-btn-secondary px-1.5 py-0.5 text-[0.625rem]"
             >
               ✕
             </button>
@@ -318,7 +318,7 @@ function EditorTagsSection({
           type="button"
           onClick={addTag}
           disabled={Object.keys(tags).length >= STUDY_LIMITS.tagsMax}
-          className="ui-btn-secondary px-2 py-0.5 text-[10px]"
+          className="ui-btn-secondary px-2 py-0.5 text-[0.625rem]"
         >
           {t('studies.editor_add_tag')}
         </button>
@@ -344,7 +344,7 @@ function EditorTagsSection({
               type="button"
               aria-label={t('studies.editor_remove_tag')}
               onClick={() => removeTag(key)}
-              className="ui-btn-secondary px-1.5 py-0.5 text-[10px]"
+              className="ui-btn-secondary px-1.5 py-0.5 text-[0.625rem]"
             >
               ✕
             </button>

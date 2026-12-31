@@ -82,7 +82,7 @@ export default function LeaderboardTable({
                     <div className="flex items-center gap-2 min-w-0">
                       <Link to={playerRoute(player.id)} className="font-semibold text-text-bright truncate min-w-0 hover:underline">{player.display_name}</Link>
                       {isCurrentUser && (
-                        <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-eyebrow bg-primary/15 text-primary-light">
+                        <span className="inline-flex rounded-full px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-eyebrow bg-primary/15 text-primary-light">
                           {t('leaderboard.you')}
                         </span>
                       )}

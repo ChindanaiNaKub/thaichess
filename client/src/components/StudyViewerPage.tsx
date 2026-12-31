@@ -120,7 +120,7 @@ function MemberList({ members }: { members: StudyMember[] }) {
       {members.map((member) => (
         <li key={member.userId} className="flex items-center justify-between gap-2">
           <span className="truncate text-text-bright">{member.username}</span>
-          <span className="rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-text-dim">
+          <span className="rounded-full border border-border px-2 py-0.5 text-[0.625rem] uppercase tracking-wide text-text-dim">
             {t(`studies.role_${member.role}`)}
           </span>
         </li>
@@ -277,7 +277,7 @@ function ViewerSidebar({
                     }`}
                   >
                     <span className="truncate">{chapter.title}</span>
-                    {hasMoves && <span className="text-[10px] text-text-dim" aria-hidden="true">●</span>}
+                    {hasMoves && <span className="text-[0.625rem] text-text-dim" aria-hidden="true">●</span>}
                   </button>
                 </li>
               );
@@ -285,12 +285,12 @@ function ViewerSidebar({
           </ol>
           {online.length > 0 && (
             <div className="mt-2 border-t border-border pt-2">
-              <p className="text-[10px] uppercase tracking-wide text-text-dim">{t('studies.online')}</p>
+              <p className="text-[0.625rem] uppercase tracking-wide text-text-dim">{t('studies.online')}</p>
               <div className="mt-1 flex flex-wrap gap-1">
                 {online.map((member) => (
                   <span
                     key={`${member.userId}-${member.isGuest ? 'guest' : 'user'}`}
-                    className="rounded-full border border-border px-2 py-0.5 text-[10px] text-text-bright"
+                    className="rounded-full border border-border px-2 py-0.5 text-[0.625rem] text-text-bright"
                   >
                     {member.username || t('common.guest')}
                   </span>

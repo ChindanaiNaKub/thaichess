@@ -196,7 +196,7 @@ export function SpectatorActiveView({
                   <div className="mt-1 text-lg font-bold text-text-bright">{t('game.watching_live_game')}</div>
                   <p className="mt-1 text-sm text-text-dim">{t('game.spectator_desc')}</p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-eyebrow ${
+                <span className={`rounded-full px-3 py-1 text-[0.625rem] font-semibold uppercase tracking-eyebrow ${
                   gameState.status === 'playing'
                     ? 'border border-danger/25 bg-danger/10 text-danger'
                     : 'border border-border bg-surface text-text-dim'

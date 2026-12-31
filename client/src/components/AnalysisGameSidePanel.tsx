@@ -137,7 +137,7 @@ export function AnalysisGameSidePanel({
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-sm font-semibold text-text-bright">{t('moves.title')}</h3>
               {review.mode === 'analysis' && (
-                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-eyebrow text-primary-light">
+                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-eyebrow text-primary-light">
                   {reviewT('review.analysis_branch')}
                 </span>
               )}

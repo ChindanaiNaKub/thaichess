@@ -137,7 +137,7 @@ export default function AppearanceBackgroundPanel() {
                 <SiteThemeSwatch themeId={theme.id} customColor={customSiteColor} />
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-text-bright">{t(theme.labelKey)}</span>
-                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${isActive ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
+                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] font-bold ${isActive ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
                     {isActive ? '✓' : ''}
                   </span>
                 </div>
@@ -160,7 +160,7 @@ export default function AppearanceBackgroundPanel() {
             <p className="mt-2 max-w-2xl text-sm text-text-dim">{t('appearance.site_theme_custom_desc')}</p>
           </div>
           {siteThemeId === 'custom' ? (
-            <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary-light">
+            <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary-light">
               {t('appearance.site_theme_custom_active')}
             </span>
           ) : null}
@@ -219,7 +219,7 @@ export default function AppearanceBackgroundPanel() {
                 <BackdropEffectPreview effect={effect.id} />
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-text-bright">{t(effect.labelKey)}</span>
-                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${isActive ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
+                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] font-bold ${isActive ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
                     {isActive ? '✓' : ''}
                   </span>
                 </div>

@@ -92,7 +92,7 @@ export default function CookieConsent() {
       role="region"
       aria-label={analyticsConfigured ? t('cookies.title_analytics') : t('cookies.title')}
       className={`
-        fixed bottom-4 left-4 right-4 z-50
+        fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] right-[max(1rem,env(safe-area-inset-right))] z-50
         transform transition-[opacity,transform] duration-300 ease-out
         ${isAnimating ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}
       `}

@@ -65,7 +65,7 @@ export default function ChessToMakrukStepNav({
               <span
                 aria-hidden
                 className={[
-                  'flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold',
+                  'flex h-4 w-4 items-center justify-center rounded-full text-[0.625rem] font-bold',
                   done ? 'bg-emerald-400/20 text-emerald-200' : active ? 'bg-accent text-surface' : 'bg-surface-hover/70 text-text-dim',
                 ].join(' ')}
               >

@@ -129,7 +129,7 @@ function AccuracySide({
         <PlayerCrest name={name} side={side} isPlayer={isPlayer} size={44} />
         <div className={`min-w-0 ${isBlack ? 'text-right' : ''}`}>
           <div className="max-w-[132px] truncate text-xs font-semibold text-text-bright">{name}</div>
-          <div className="mt-0.5 text-[8px] font-semibold uppercase tracking-eyebrow text-text-dim">
+          <div className="mt-0.5 text-[0.5rem] font-semibold uppercase tracking-eyebrow text-text-dim">
             {t(isBlack ? 'common.black' : 'common.white')}
             {isPlayer ? (
               <span className="ml-1.5 text-accent-text">· {t('game.you_label')}</span>
@@ -138,7 +138,7 @@ function AccuracySide({
         </div>
       </div>
 
-      <div className="mt-2.5 text-[8px] font-semibold uppercase tracking-[0.22em] text-text-dim">
+      <div className="mt-2.5 text-[0.5rem] font-semibold uppercase tracking-[0.22em] text-text-dim">
         {t('sharecard.variant_accuracy')}
       </div>
       <div className="mt-0.5 flex items-baseline gap-1">
@@ -154,7 +154,7 @@ function AccuracySide({
       <div className={`mt-1 flex items-center gap-2 ${isBlack ? 'justify-end' : ''}`}>
         <span aria-hidden="true" className="h-px w-4" style={{ backgroundColor: `${accent}88` }} />
         <span
-          className="font-display text-[9px] font-semibold uppercase tracking-[0.17em]"
+          className="font-display text-[0.5625rem] font-semibold uppercase tracking-[0.17em]"
           style={{ color: accent }}
         >
           {band ? t(`review.band_${band}`) : '—'}
@@ -215,11 +215,11 @@ function ReviewHero({
               aria-hidden="true"
               className="h-1.5 w-1.5 rotate-45 border border-gold/80 bg-gold/35"
             />
-            <span className="font-display text-[10px] font-semibold uppercase tracking-[0.26em] text-gold">
+            <span className="font-display text-[0.625rem] font-semibold uppercase tracking-[0.26em] text-gold">
               {t('game.show_review')}
             </span>
           </div>
-          <span className="font-display text-[9px] uppercase tracking-eyebrow text-text-dim">
+          <span className="font-display text-[0.5625rem] uppercase tracking-eyebrow text-text-dim">
             {analysis.moves.length} {t('sharecard.moves')}
           </span>
         </div>
@@ -238,7 +238,7 @@ function ReviewHero({
             <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-gold/30 bg-gold/[0.07] shadow-[0_0_24px_rgba(199,168,91,0.12)]">
               <PieceSVG type="M" color="white" className="h-6 w-6" />
             </span>
-            <span className="font-display text-[8px] font-semibold tracking-[0.22em] text-text-dim">VS</span>
+            <span className="font-display text-[0.5rem] font-semibold tracking-[0.22em] text-text-dim">VS</span>
             <span aria-hidden="true" className="h-5 w-px bg-gradient-to-t from-transparent to-gold/35" />
           </div>
 
@@ -253,7 +253,7 @@ function ReviewHero({
 
         <LotusDivider className="mt-4" />
 
-        <div className="mt-2.5 flex items-center justify-between gap-2 text-[9px] text-text-dim">
+        <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.5625rem] text-text-dim">
           <span className="font-display uppercase tracking-[0.16em]">Makruk · Fairy-Stockfish</span>
           <span>{analysis.engine?.confidence === 'provisional' ? t('analysis.provisional_title') : t('analysis.engine_title')}</span>
         </div>
@@ -327,11 +327,11 @@ function CompactReviewHero({
         <div className="flex items-center justify-between gap-2 px-3.5 pt-2">
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-gold" />
-            <span className="font-display text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">
+            <span className="font-display text-[0.625rem] font-semibold uppercase tracking-[0.22em] text-gold">
               {t('game.show_review')}
             </span>
           </div>
-          <span className="font-display text-[9px] uppercase tracking-[0.16em] text-text/60">
+          <span className="font-display text-[0.5625rem] uppercase tracking-[0.16em] text-text/60">
             {analysis.engine?.confidence === 'provisional' ? t('analysis.provisional_title') : 'Fairy-Stockfish'}
           </span>
         </div>
@@ -399,7 +399,7 @@ function SelectedMoveInsight({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="font-display text-[9px] font-semibold uppercase tracking-[0.22em] text-gold">
+              <div className="font-display text-[0.5625rem] font-semibold uppercase tracking-[0.22em] text-gold">
                 {t('review.coach')}
               </div>
               <div className="mt-0.5 truncate font-display text-base font-semibold text-text-bright sm:text-base">
@@ -411,7 +411,7 @@ function SelectedMoveInsight({
               </div>
             </div>
             <span
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.1em]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-[0.5625rem] font-semibold uppercase tracking-[0.1em]"
               style={{
                 color: classificationColor,
                 backgroundColor: `${classificationColor}14`,
@@ -429,7 +429,7 @@ function SelectedMoveInsight({
         {t(`analysis.desc_${move.classification}`)}
       </p>
 
-      <div className="relative ml-12 mt-2.5 flex flex-wrap gap-x-4 gap-y-1 border-l border-gold/25 pl-3 text-[10px] text-text-dim">
+      <div className="relative ml-12 mt-2.5 flex flex-wrap gap-x-4 gap-y-1 border-l border-gold/25 pl-3 text-[0.625rem] text-text-dim">
         <span>
           {t('analysis.move_accuracy')}{' '}
           <strong className="font-display text-[12px] font-semibold text-text-bright">
@@ -448,7 +448,7 @@ function SelectedMoveInsight({
       </div>
 
       {showBestMove && bestMove ? (
-        <div className="relative ml-12 mt-2.5 flex items-center gap-2 rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5 text-[10px] text-text-dim">
+        <div className="relative ml-12 mt-2.5 flex items-center gap-2 rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5 text-[0.625rem] text-text-dim">
           <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-gold/70" />
           {t('review.best_was', { move: bestMove })}
         </div>
@@ -476,7 +476,7 @@ function SummaryInsight({ summary }: { summary: ReviewSummary }) {
           <PieceSVG type="N" color="white" className="h-6 w-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="font-display text-[9px] font-semibold uppercase tracking-[0.22em] text-gold">
+          <div className="font-display text-[0.5625rem] font-semibold uppercase tracking-[0.22em] text-gold">
             {t('review.coach')}
           </div>
           <div className="mt-0.5 font-display text-[17px] font-semibold leading-snug text-text-bright">
@@ -616,7 +616,7 @@ function MomentumGraph({
       <SectionHeading index="01">{t('review.momentum')}</SectionHeading>
       <div className="relative overflow-hidden rounded-card border border-border bg-surface-alt/55 p-2.5">
         <div className="flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.12em] text-text/65">
+          <div className="flex items-center gap-3 text-[0.625rem] font-medium uppercase tracking-[0.12em] text-text/65">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--color-gold)' }} />
               {t('common.white')}
@@ -626,7 +626,7 @@ function MomentumGraph({
               {t('common.black')}
             </span>
           </div>
-          <span className="font-display text-[9px] uppercase tracking-[0.16em] text-text-dim">
+          <span className="font-display text-[0.5625rem] uppercase tracking-[0.16em] text-text-dim">
             {formatMoveLabel(analysis.moves.length - 1).replace('...', '').replace('.', '')}
           </span>
         </div>
@@ -787,7 +787,7 @@ function MomentumGraph({
         </svg>
 
         {!compact ? (
-          <div className="mt-0.5 px-1 text-[9px] leading-relaxed text-text-dim">
+          <div className="mt-0.5 px-1 text-[0.5625rem] leading-relaxed text-text-dim">
             {t('review.momentum_hint')}
           </div>
         ) : null}
@@ -824,7 +824,7 @@ function KeyMoments({
             type="button"
             data-testid="review-jump-key-moment"
             onClick={() => onSelectMove(focusMoment.moveIndex)}
-            className="inline-flex items-center gap-1 font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-accent-text underline-offset-4 transition-colors hover:text-text-bright hover:underline"
+            className="inline-flex items-center gap-1 font-display text-[0.5625rem] font-semibold uppercase tracking-[0.14em] text-accent-text underline-offset-4 transition-colors hover:text-text-bright hover:underline"
           >
             {t('review.jump_to_moment')}
             <span aria-hidden="true">↗</span>
@@ -870,7 +870,7 @@ function KeyMoments({
                   >
                     {t(`analysis.${moment.classification}`)}
                   </div>
-                  <div className="mt-0.5 truncate text-[10px] text-text/65">
+                  <div className="mt-0.5 truncate text-[0.625rem] text-text/65">
                     {t('review.win_chance', { value: formatSignedPercent(moment.winChanceDelta) })}
                   </div>
                 </button>
@@ -915,7 +915,7 @@ function KeyMoments({
                       <span className="font-display text-[12px] font-semibold text-text-bright">
                         {moment.moveLabel}
                       </span>
-                      <span className="truncate text-[10px] text-text-dim">
+                      <span className="truncate text-[0.625rem] text-text-dim">
                         {sideLabel(moment.side, whitePlayerName, blackPlayerName)}
                       </span>
                       <span
@@ -927,13 +927,13 @@ function KeyMoments({
                     </div>
                     <div className="mt-0.5 flex items-center gap-1.5">
                       <span
-                        className="text-[10px] font-semibold"
+                        className="text-[0.625rem] font-semibold"
                         style={{ color }}
                       >
                         {t(`analysis.${moment.classification}`)}
                       </span>
                       <span aria-hidden="true" className="text-text-dim/40">·</span>
-                      <span className="truncate text-[10px] text-text-dim">
+                      <span className="truncate text-[0.625rem] text-text-dim">
                         {t('review.win_chance', { value: formatSignedPercent(moment.winChanceDelta) })}
                       </span>
                     </div>
@@ -966,7 +966,7 @@ function QualityBreakdown({ analysis }: { analysis: GameAnalysis }) {
       <SectionHeading
         index="03"
         action={
-          <span className="flex items-center gap-2 text-[8px] font-medium uppercase tracking-[0.12em] text-text-dim">
+          <span className="flex items-center gap-2 text-[0.5rem] font-medium uppercase tracking-[0.12em] text-text-dim">
             <span className="inline-flex items-center gap-1">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--color-gold)' }} />
               {t('common.white')}
@@ -995,7 +995,7 @@ function QualityBreakdown({ analysis }: { analysis: GameAnalysis }) {
                 const accent = side === 'white' ? WHITE_ACCENT : BLACK_ACCENT;
                 return (
                   <div key={side} className="grid grid-cols-[32px_minmax(0,1fr)_20px] items-center gap-2">
-                    <span className="text-[8px] font-semibold uppercase tracking-[0.14em] text-text-dim">
+                    <span className="text-[0.5rem] font-semibold uppercase tracking-[0.14em] text-text-dim">
                       {t(side === 'white' ? 'common.white' : 'common.black')}
                     </span>
                     <div className="flex h-[5px] overflow-hidden rounded-full bg-surface-hover/60">
@@ -1014,7 +1014,7 @@ function QualityBreakdown({ analysis }: { analysis: GameAnalysis }) {
                       })}
                     </div>
                     <span
-                      className="text-right font-display text-[10px] font-semibold tabular-nums"
+                      className="text-right font-display text-[0.625rem] font-semibold tabular-nums"
                       style={{ color: accent }}
                     >
                       {total}
@@ -1036,14 +1036,14 @@ function QualityBreakdown({ analysis }: { analysis: GameAnalysis }) {
                   >
                     <QualitySeal classification={row.classification} size="md" />
                     <span
-                      className="mt-1.5 w-full truncate font-display text-[9px] font-semibold uppercase tracking-[0.06em]"
+                      className="mt-1.5 w-full truncate font-display text-[0.5625rem] font-semibold uppercase tracking-[0.06em]"
                       style={{ color }}
                     >
                       {t(`analysis.${row.classification}`)}
                     </span>
                     <span className="mt-0.5 inline-flex items-center gap-1 font-display text-micro font-semibold tabular-nums text-text-bright">
                       <span className="text-[#e4cf9a]">{row.white}</span>
-                      <span aria-hidden="true" className="text-[8px] text-text-dim/60">/</span>
+                      <span aria-hidden="true" className="text-[0.5rem] text-text-dim/60">/</span>
                       <span className="text-[#79b69d]">{row.black}</span>
                     </span>
                   </div>
@@ -1118,7 +1118,7 @@ function ReviewLoading({ progress }: { progress: AnalysisProgress | null }) {
           />
         </div>
         {progress ? (
-          <div className="mt-1.5 flex items-center justify-between text-[10px] text-text-dim">
+          <div className="mt-1.5 flex items-center justify-between text-[0.625rem] text-text-dim">
             <span>{t('analysis.progress', { current: progress.current, total: progress.total })}</span>
             <span className="font-display tabular-nums">{percent}%</span>
           </div>
@@ -1145,7 +1145,7 @@ function ReviewError({ error }: { error: string | null }) {
           </div>
           <div className="mt-1 text-xs leading-relaxed text-text-dim">{t('review.error_body')}</div>
           {error ? (
-            <div className="mt-2 rounded-lg border border-danger/20 bg-surface/70 px-2.5 py-1.5 text-[10px] text-danger">
+            <div className="mt-2 rounded-lg border border-danger/20 bg-surface/70 px-2.5 py-1.5 text-[0.625rem] text-danger">
               {error}
             </div>
           ) : null}

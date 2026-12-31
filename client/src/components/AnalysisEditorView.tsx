@@ -141,10 +141,10 @@ export function AnalysisEditorView({
 
       <main id="main-content" className="flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
         <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4 sm:gap-6 w-full max-w-[1200px]">
-          <div className="flex w-full lg:flex-1 lg:max-w-[calc(100vh-140px)] max-w-[720px] lg:sticky lg:top-4 lg:self-start">
-            <div className="flex flex-col items-center gap-2 flex-1">
-              <div className="flex items-center gap-2 text-sm w-full justify-between">
-                <div className="flex items-center gap-2">
+          <div className="flex w-full min-w-0 lg:flex-1 lg:max-w-[calc(100vh-140px)] max-w-[720px] lg:sticky lg:top-4 lg:self-start">
+            <div className="flex flex-col items-center gap-2 flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-sm w-full justify-between">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <span className="text-text-dim">{t('analysis.editor.label')}</span>
                   <button type="button"
                     onClick={() => onEditorTurnChange('white')}

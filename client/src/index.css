@@ -94,7 +94,7 @@
 
 @layer base {
   html {
-    font-size: 16px;
+    font-size: 100%;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -225,7 +225,7 @@
     z-index: 3;
     pointer-events: none;
     user-select: none;
-    font-size: 10px;
+    font-size: 0.625rem;
     font-weight: 700;
     line-height: 1;
     opacity: 0.68;
@@ -1395,11 +1395,36 @@ html[data-site-tone='light'] ::-webkit-scrollbar-thumb:hover {
   }
 }
 
+/* ─── Viewport height, text zoom & safe areas ─────────────────────── */
+
+/* iOS Safari's 100vh includes the browser chrome; dvh tracks the visible
+   viewport, so every min-h-screen page wrapper gets the dvh fallback. */
+.min-h-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Long labels wrap instead of being clipped by deferred-section paint containment. */
+.home-learn {
+  overflow-wrap: anywhere;
+}
+
+/* Enlarged text: preset names and rated/sign-in copy wrap inside their grid tracks. */
+.quick-play-time-grid button,
+.quick-play-secondary button,
+.quick-play-legend {
+  overflow-wrap: anywhere;
+}
+
+.quick-play-legend > .ui-tap {
+  margin-inline: 0;
+}
+
 /* ─── Responsive ─────────────────────────────────────────────────── */
 
 @media (max-width: 640px) {
   .board-square-light, .board-square-dark {
-    font-size: 8px;
+    font-size: 0.5rem;
   }
 }
 @media (max-height: 700px) {
@@ -1699,7 +1724,7 @@ html[data-site-tone='light'] .site-backdrop-piece {
 }
 
 .captured-summary-count {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1;
   color: #d7cbb8;
@@ -1714,7 +1739,7 @@ html[data-site-tone='light'] .site-backdrop-piece {
 
 .captured-summary-advantage {
   font-family: "Chakra Petch", var(--font-display, sans-serif);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
   color: #e8aa4e;
@@ -1743,7 +1768,7 @@ html[data-site-tone='light'] .site-backdrop-piece {
 
 .captured-summary-popover-title {
   margin-bottom: 0.35rem;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -1751,7 +1776,7 @@ html[data-site-tone='light'] .site-backdrop-piece {
   margin: 0 0 0.4rem;
   padding: 0;
   list-style: none;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.45;
   color: #d7cbb8;
 }
@@ -1759,13 +1784,13 @@ html[data-site-tone='light'] .site-backdrop-piece {
 .captured-summary-popover-ahead {
   margin-bottom: 0.35rem;
   font-family: "Chakra Petch", var(--font-display, sans-serif);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: #e8aa4e;
 }
 
 .captured-summary-popover-values {
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.4;
   color: #b7aa98;
 }

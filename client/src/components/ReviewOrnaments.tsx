@@ -113,7 +113,7 @@ export function SectionHeading({
   return (
     <div className="mb-2.5 flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="font-display text-[10px] font-semibold tracking-[0.2em] text-gold/75">
+        <span className="font-display text-[0.625rem] font-semibold tracking-[0.2em] text-gold/75">
           {index}
         </span>
         <span aria-hidden="true" className="h-px w-5 bg-gold/30" />
@@ -135,7 +135,7 @@ export function QualitySeal({
 }) {
   const color = getClassificationColor(classification);
   const isPremium = classification === 'brilliant' || classification === 'great' || classification === 'best';
-  const sizeClass = size === 'lg' ? 'h-10 w-10 text-base' : size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-8 w-8 text-xs';
+  const sizeClass = size === 'lg' ? 'h-10 w-10 text-base' : size === 'sm' ? 'h-6 w-6 text-[0.625rem]' : 'h-8 w-8 text-xs';
 
   return (
     <span

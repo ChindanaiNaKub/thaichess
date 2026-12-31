@@ -35,7 +35,7 @@ export default function AppearanceThemeCard({
           <div className="flex items-center gap-2">
             <span className="truncate text-sm font-semibold text-text-bright">{label}</span>
             {isActive && (
-              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-primary-light">
+              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-primary-light">
                 {activeLabel}
               </span>
             )}

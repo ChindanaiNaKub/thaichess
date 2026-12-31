@@ -212,14 +212,14 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                           />
                         </div>
 
-                        <div className="flex items-center justify-between text-[10px] text-text-dim">
+                        <div className="flex items-center justify-between text-[0.625rem] text-text-dim">
                           <span className="text-text-bright">
                             {t('openings.win_rate', { rate: winRate, color: t(`common.${currentState.turn}`) })}
                           </span>
                           <span>W:{move.whiteWins} D:{move.draws} B:{move.blackWins}</span>
                         </div>
 
-                        <div className="flex items-center gap-2 text-[10px] text-text-dim mt-0.5">
+                        <div className="flex items-center gap-2 text-[0.625rem] text-text-dim mt-0.5">
                           <span>⚪ {formatRating(move.avgWhiteRating)}</span>
                           <span>⚫ {formatRating(move.avgBlackRating)}</span>
                         </div>
@@ -258,7 +258,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                               {formatResult(game.result)}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 text-[10px] text-text-dim mt-0.5">
+                          <div className="flex items-center gap-2 text-[0.625rem] text-text-dim mt-0.5">
                             <span>{t('games.moves_count', { count: game.move_count })}</span>
                             <span>•</span>
                             <span>{new Date(game.finished_at * 1000).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-US')}</span>

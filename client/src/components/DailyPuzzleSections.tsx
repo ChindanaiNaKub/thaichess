@@ -271,7 +271,7 @@ export function DailyPuzzleCalendarSection({ days, completedDays, today, weekday
               `}
               title={calendarDay}
             >
-              <span className="text-[10px] uppercase tracking-wide">{weekdayFormatter.format(date)}</span>
+              <span className="text-[0.625rem] uppercase tracking-wide">{weekdayFormatter.format(date)}</span>
               <span className="font-semibold">{date.getDate()}</span>
               <span className={`h-1.5 w-1.5 rounded-full ${solved ? 'bg-accent' : 'bg-surface-hover'}`} />
             </li>
