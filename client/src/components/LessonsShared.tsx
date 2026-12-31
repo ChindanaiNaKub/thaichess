@@ -16,6 +16,7 @@ export function CoursePreviewBoard({ scene }: { scene: LessonScene }) {
         onSquareClick={() => {}}
         onPieceDrop={() => {}}
         disabled
+        interactive={false}
         squareHighlights={scene.highlights}
         squareAnnotations={scene.annotations}
         arrows={scene.arrows}

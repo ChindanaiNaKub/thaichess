@@ -193,10 +193,10 @@ function CoordinatePreferencesPanel({
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-text-bright">{t('coordinate.mode')}</legend>
         <div className="flex gap-2">
-          <button type="button" className={`ui-btn-secondary px-3 py-2 text-sm ${preferences.mode === 'findSquare' ? 'ring-2 ring-accent' : ''}`} onClick={() => onMode('findSquare')} title={t('coordinate.find_help')}>
+          <button type="button" aria-pressed={preferences.mode === 'findSquare'} className={`ui-btn-secondary px-3 py-2 text-sm ${preferences.mode === 'findSquare' ? 'ring-2 ring-accent' : ''}`} onClick={() => onMode('findSquare')} title={t('coordinate.find_help')}>
             {t('coordinate.find')}
           </button>
-          <button type="button" className={`ui-btn-secondary px-3 py-2 text-sm ${preferences.mode === 'nameSquare' ? 'ring-2 ring-accent' : ''}`} onClick={() => onMode('nameSquare')} title={t('coordinate.name_help')}>
+          <button type="button" aria-pressed={preferences.mode === 'nameSquare'} className={`ui-btn-secondary px-3 py-2 text-sm ${preferences.mode === 'nameSquare' ? 'ring-2 ring-accent' : ''}`} onClick={() => onMode('nameSquare')} title={t('coordinate.name_help')}>
             {t('coordinate.name')}
           </button>
         </div>
@@ -208,6 +208,7 @@ function CoordinatePreferencesPanel({
             <button
               key={value}
               type="button"
+              aria-pressed={preferences.timeControl === value}
               className={`ui-btn-secondary px-3 py-2 text-sm ${preferences.timeControl === value ? 'ring-2 ring-accent' : ''}`}
               onClick={() => onPreferences((current) => ({ ...current, timeControl: value }))}
             >
@@ -223,6 +224,7 @@ function CoordinatePreferencesPanel({
             <button
               key={value}
               type="button"
+              aria-pressed={preferences.side === value}
               className={`ui-btn-secondary px-3 py-2 text-sm ${preferences.side === value ? 'ring-2 ring-accent' : ''}`}
               onClick={() => onPreferences((current) => ({ ...current, side: value }))}
             >

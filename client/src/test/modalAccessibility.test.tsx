@@ -41,6 +41,35 @@ describe('modal accessibility', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('traps Tab inside the game over dialog', () => {
+    const { getByRole } = render(
+      <I18nProvider>
+        <GameOverModal
+          winner="white"
+          reason="checkmate"
+          playerColor="white"
+          onRematch={vi.fn()}
+          onNewGame={vi.fn()}
+          onClose={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    const dialog = getByRole('dialog');
+    expect(dialog).toHaveFocus();
+
+    const buttons = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
+    expect(buttons.length).toBeGreaterThan(1);
+
+    buttons[buttons.length - 1].focus();
+    fireEvent.keyDown(dialog, { key: 'Tab' });
+    expect(buttons[0]).toHaveFocus();
+
+    buttons[0].focus();
+    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
+    expect(buttons[buttons.length - 1]).toHaveFocus();
+  });
+
   it('does not attach an Escape listener when the game over dialog is not dismissible', () => {
     const { getByRole } = render(
       <I18nProvider>

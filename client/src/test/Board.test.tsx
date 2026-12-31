@@ -340,6 +340,82 @@ describe('Board Component', () => {
     });
   });
 
+  describe('Keyboard model', () => {
+    it('exposes a single tab stop and hides square stops', () => {
+      const { getByTestId, container } = render(<Board {...createProps()} />);
+
+      const board = getByTestId('board');
+      expect(board).toHaveAttribute('tabindex', '0');
+      expect(board).toHaveAttribute('role', 'application');
+
+      const squares = container.querySelectorAll('[data-testid^="board-square-"]');
+      expect(squares.length).toBe(64);
+      for (const square of squares) {
+        expect(square).not.toHaveAttribute('tabindex');
+      }
+    });
+
+    it('moves the square cursor with arrow keys and announces the square', () => {
+      const { getByTestId } = render(<Board {...createProps()} />);
+      const board = getByTestId('board');
+
+      expect(board.getAttribute('aria-activedescendant')).toMatch(/-square-0-4$/);
+
+      fireEvent.keyDown(board, { key: 'ArrowUp' });
+      expect(board.getAttribute('aria-activedescendant')).toMatch(/-square-1-4$/);
+      fireEvent.keyDown(board, { key: 'ArrowUp' });
+      expect(board.getAttribute('aria-activedescendant')).toMatch(/-square-2-4$/);
+
+      expect(getByTestId('board-announcer')).toHaveTextContent('e3');
+    });
+
+    it('selects and moves with Enter and Space', () => {
+      const onSquareClick = vi.fn();
+      const { getByTestId } = render(<Board {...createProps({ onSquareClick })} />);
+      const board = getByTestId('board');
+
+      fireEvent.keyDown(board, { key: 'ArrowUp' });
+      fireEvent.keyDown(board, { key: 'ArrowUp' });
+      fireEvent.keyDown(board, { key: 'Enter' });
+      expect(onSquareClick).toHaveBeenLastCalledWith({ row: 2, col: 4 });
+
+      fireEvent.keyDown(board, { key: ' ' });
+      expect(onSquareClick).toHaveBeenCalledTimes(2);
+    });
+
+    it('announces selection and moves', () => {
+      const { getByTestId, rerender } = render(<Board {...createProps()} />);
+      const announcer = getByTestId('board-announcer');
+
+      rerender(<Board {...createProps({ selectedSquare: { row: 2, col: 4 } })} />);
+      expect(announcer).toHaveTextContent(/Selected/i);
+      expect(announcer).toHaveTextContent('e3');
+
+      rerender(
+        <Board
+          {...createProps({
+            selectedSquare: null,
+            lastMove: { from: { row: 2, col: 4 }, to: { row: 3, col: 4 } },
+          })}
+        />,
+      );
+      expect(announcer).toHaveTextContent(/Move e3 to e4/i);
+    });
+
+    it('removes inert boards from the tab order and accessibility tree', () => {
+      const { getByTestId, queryByTestId, container } = render(
+        <Board {...createProps({ interactive: false })} />,
+      );
+
+      const board = getByTestId('board');
+      expect(board).not.toHaveAttribute('tabindex');
+      expect(board).toHaveAttribute('aria-hidden', 'true');
+      expect(board).not.toHaveAttribute('aria-activedescendant');
+      expect(queryByTestId('board-announcer')).toBeNull();
+      expect(container.querySelector('[data-testid^="board-square-"][tabindex]')).toBeNull();
+    });
+  });
+
   describe('Edge Cases', () => {
     it('should render empty board', () => {
       const emptyBoard: BoardType = Array(8).fill(null).map(() => Array(8).fill(null));

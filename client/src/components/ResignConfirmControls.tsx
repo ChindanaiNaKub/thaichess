@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../lib/i18n';
 
 type ConfirmTone = 'danger' | 'neutral';
@@ -32,10 +32,25 @@ export default function ResignConfirmControls({
 }: ResignConfirmControlsProps) {
   const { t } = useTranslation();
   const [showConfirm, setShowConfirm] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef(false);
+
+  useEffect(() => {
+    if (showConfirm) {
+      cancelRef.current?.focus();
+      return;
+    }
+    if (restoreFocusRef.current) {
+      restoreFocusRef.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [showConfirm]);
 
   if (!showConfirm) {
     return (
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setShowConfirm(true)}
         className={
@@ -66,8 +81,12 @@ export default function ResignConfirmControls({
       <p className={`text-sm font-medium ${messageClass}`}>{t(confirmMessageKey)}</p>
       <div className="flex gap-2">
         <button
+          ref={cancelRef}
           type="button"
-          onClick={() => setShowConfirm(false)}
+          onClick={() => {
+            restoreFocusRef.current = true;
+            setShowConfirm(false);
+          }}
           className="flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60"
         >
           {t('common.cancel')}

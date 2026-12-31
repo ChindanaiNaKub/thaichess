@@ -121,6 +121,7 @@ export default function MobileBottomSheet({
               <button
                 type="button"
                 onClick={() => onSideChange('white')}
+                aria-pressed={sideChoice === 'white'}
                 className={`flex min-h-[80px] flex-col items-center gap-2 rounded-xl border px-2 py-4 font-medium transition-colors ${sideButtonClass(sideChoice === 'white')}`}
               >
                 <PieceSVG type="K" color="white" size={32} />
@@ -129,6 +130,7 @@ export default function MobileBottomSheet({
               <button
                 type="button"
                 onClick={() => onSideChange('random')}
+                aria-pressed={sideChoice === 'random'}
                 className={`flex min-h-[80px] flex-col items-center gap-2 rounded-xl border px-2 py-4 font-medium transition-colors ${sideButtonClass(sideChoice === 'random')}`}
               >
                 <span className="text-2xl" aria-hidden="true">?</span>
@@ -137,6 +139,7 @@ export default function MobileBottomSheet({
               <button
                 type="button"
                 onClick={() => onSideChange('black')}
+                aria-pressed={sideChoice === 'black'}
                 className={`flex min-h-[80px] flex-col items-center gap-2 rounded-xl border px-2 py-4 font-medium transition-colors ${sideButtonClass(sideChoice === 'black')}`}
               >
                 <PieceSVG type="K" color="black" size={32} />
