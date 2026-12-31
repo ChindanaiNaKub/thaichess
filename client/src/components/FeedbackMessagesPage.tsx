@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
@@ -21,6 +21,7 @@ function GuestFeedbackForm() {
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const submittingRef = useRef(false);
 
   const placeholderKey = type === 'bug'
     ? 'feedback.placeholder_bug'
@@ -28,8 +29,10 @@ function GuestFeedbackForm() {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (submittingRef.current) return;
     const trimmed = message.trim();
     if (!trimmed) return;
+    submittingRef.current = true;
     setError('');
     try {
       await submitFeedback.mutateAsync({
@@ -42,6 +45,8 @@ function GuestFeedbackForm() {
       setMessage('');
     } catch {
       setError(t('feedback.error'));
+    } finally {
+      submittingRef.current = false;
     }
   }
 
