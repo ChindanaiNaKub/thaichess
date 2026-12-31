@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../lib/i18n';
+import { getBoardThemeLabel, getPieceThemeLabel } from '../lib/appearanceCopy';
 import { useBoardAppearance } from '../lib/pieceStyle';
 import { routes } from '../lib/routes';
 
@@ -40,7 +41,7 @@ export default function AppearanceSettingsButton({
   mode = 'navigate',
 }: AppearanceSettingsButtonProps) {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const {
     boardThemeId,
     boardThemes,
@@ -207,7 +208,7 @@ export default function AppearanceSettingsButton({
                         <span className="h-full w-1/2" style={{ background: theme.baseColor }} />
                         <span className="h-full w-1/2" style={{ background: theme.gridColor }} />
                       </span>
-                      <span className="min-w-0 flex-1 truncate font-semibold">{theme.label}</span>
+                      <span className="min-w-0 flex-1 truncate font-semibold">{getBoardThemeLabel(theme, lang)}</span>
                       {active ? (
                         <span className="text-[0.7rem] font-bold text-primary-light" aria-hidden>
                           ✓
@@ -241,7 +242,7 @@ export default function AppearanceSettingsButton({
                           style={blackFill ? { background: blackFill } : undefined}
                         />
                       </span>
-                      <span className="min-w-0 flex-1 truncate font-semibold">{theme.label}</span>
+                      <span className="min-w-0 flex-1 truncate font-semibold">{getPieceThemeLabel(theme, lang)}</span>
                       {active ? (
                         <span className="text-[0.7rem] font-bold text-primary-light" aria-hidden>
                           ✓

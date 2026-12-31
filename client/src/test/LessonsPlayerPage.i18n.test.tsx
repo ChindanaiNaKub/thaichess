@@ -87,6 +87,9 @@ describe('LessonPlayerPage i18n', () => {
     expect(screen.getByText(/ปานกลาง · บทเรียน 9/)).toBeInTheDocument();
     expect(screen.getByText('ขั้น 1 จาก 2')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'ขั้นถัดไป' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'ศูนย์กลางมาก่อน' })).toBeInTheDocument();
+    expect(screen.queryByText('The center comes first')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Makruk openings are less about memorized/)).not.toBeInTheDocument();
     expect(screen.getByText('ปริศนาไว้ตอกย้ำบทเรียนนี้')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'บทเรียนก่อนหน้า' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'บทเรียนถัดไป' })).toBeInTheDocument();

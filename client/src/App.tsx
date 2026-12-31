@@ -43,11 +43,13 @@ const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
 const FeedbackWidget = lazy(() => import('./components/FeedbackWidget'));
 
 function RouteFallback() {
+  const { t } = useTranslation();
+
   return (
     <div className="min-h-screen bg-surface flex items-center justify-center">
       <div className="text-center">
         <div className="inline-block w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-text-dim text-sm">Loading...</p>
+        <p className="text-text-dim text-sm">{t('common.loading')}</p>
       </div>
     </div>
   );
