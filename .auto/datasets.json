@@ -5,5 +5,12 @@
     "bytes": 8295894,
     "about": "145k positions, FSF deep10 labels from THAI-19 handoff",
     "registeredAt": "2026-12-30T12:57:43.758Z"
+  },
+  "fsf6m": {
+    "sha256": "1e9124569524ed7cfaf944a93b2bb9e23f61e35d2f73ec60e84e2944bbe1b664",
+    "rows": 6139677,
+    "bytes": 497460207,
+    "about": "6.14M positions, self-play + FSF depth-10 labels, 218 chunks",
+    "registeredAt": "2026-12-31T03:53:37.955Z"
   }
 }
