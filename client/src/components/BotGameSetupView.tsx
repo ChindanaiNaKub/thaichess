@@ -12,6 +12,7 @@ import BotCard from './BotCard';
 import Header from './Header';
 import MobileBotCarousel from './MobileBotCarousel';
 import MobileBottomSheet from './MobileBottomSheet';
+import GuestNameField from './GuestNameField';
 import PieceSVG from './PieceSVG';
 import type { BotRecordStats } from '../queries/games';
 import { BotRecordLine, BotRecordPanel } from './BotRecordSummary';
@@ -383,6 +384,8 @@ export function BotGameSetupView({
 
                   <BotRecordPanel stats={botRecords?.[selectedBot.id]} t={t} />
 
+                  <GuestNameField className="mt-4" />
+
                   <div className="mt-4">
                     <fieldset className="min-w-0 border-0 p-0">
                       <legend className="mb-2 block text-xs font-medium text-text-dim">{t('bot.play_as')}</legend>
@@ -455,6 +458,7 @@ export function BotGameSetupView({
 
             {/* Mobile: bottom sheet owns Start; upper half stages the opponent when roster is closed */}
             <div className={`lg:hidden ${showRoster ? 'pb-[28rem]' : 'pb-[22rem]'}`}>
+              <GuestNameField className="px-4 pt-4" />
               {showRoster ? (
                 <>
                   <div className="flex items-center justify-between gap-3 px-4 pt-4">

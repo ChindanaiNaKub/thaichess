@@ -1,9 +1,14 @@
 export const GUEST_PROFILE_STORAGE_KEY = 'thaichess_guest_profile';
 
+export const GUEST_NAME_MAX_LENGTH = 24;
+
 export interface GuestProfile {
   seed: string;
   number: number;
+  name?: string;
 }
+
+type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
 
 let cachedGuestProfile: GuestProfile | null = null;
 
@@ -27,6 +32,10 @@ function createProfile(): GuestProfile {
   return { seed, number: profileNumber(seed) };
 }
 
+export function sanitizeGuestName(value: string): string {
+  return value.trim().slice(0, GUEST_NAME_MAX_LENGTH);
+}
+
 export function getGuestProfile(): GuestProfile {
   if (cachedGuestProfile) return cachedGuestProfile;
 
@@ -41,8 +50,14 @@ export function getGuestProfile(): GuestProfile {
       const seed = typeof parsed === 'object' && parsed !== null
         ? (parsed as { seed?: unknown }).seed
         : null;
+      const storedName = typeof parsed === 'object' && parsed !== null
+        ? (parsed as { name?: unknown }).name
+        : null;
       if (typeof seed === 'string' && seed.length > 0) {
-        cachedGuestProfile = { seed, number: profileNumber(seed) };
+        const name = typeof storedName === 'string' ? sanitizeGuestName(storedName) : '';
+        cachedGuestProfile = name
+          ? { seed, number: profileNumber(seed), name }
+          : { seed, number: profileNumber(seed) };
         return cachedGuestProfile;
       }
     }
@@ -56,6 +71,31 @@ export function getGuestProfile(): GuestProfile {
     cachedGuestProfile = fallback;
     return fallback;
   }
+}
+
+export function getGuestDisplayName(t: TranslateFn, profile: GuestProfile = getGuestProfile()): string {
+  return profile.name || t('common.guest_player', { number: profile.number });
+}
+
+export function setGuestProfileName(name: string): GuestProfile {
+  const profile = getGuestProfile();
+  const sanitized = sanitizeGuestName(name);
+  const next: GuestProfile = sanitized
+    ? { seed: profile.seed, number: profile.number, name: sanitized }
+    : { seed: profile.seed, number: profile.number };
+  cachedGuestProfile = next;
+
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(GUEST_PROFILE_STORAGE_KEY, JSON.stringify(
+        next.name ? { seed: next.seed, name: next.name } : { seed: next.seed },
+      ));
+    } catch {
+      // Ignore storage access failures in restricted environments.
+    }
+  }
+
+  return next;
 }
 
 export function resetGuestProfileCache() {

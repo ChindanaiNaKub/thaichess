@@ -14,10 +14,12 @@ import { PieceStyleProvider } from './lib/pieceStyle';
 import { ToastProvider } from './lib/toast';
 import { CelebrationProvider } from './lib/celebration';
 import { queryClient } from './lib/queryClient';
+import { registerServiceWorker } from './lib/serviceWorker';
 import './index.css';
 
 initializeGlobalErrorReporting();
 initializeClientPerfDebug();
+registerServiceWorker();
 
 void preloadDetectedTranslations().catch(() => {
   // Keep the app bootable even if a non-default catalog fails to load.

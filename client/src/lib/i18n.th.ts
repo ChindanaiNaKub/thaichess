@@ -28,6 +28,8 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'common.you': 'คุณ',
   'common.guest': 'ผู้เล่นทั่วไป',
   'common.guest_player': 'ผู้เล่นทั่วไป {number}',
+  'guest.name_label': 'ชื่อที่ใช้แสดง (ไม่บังคับ)',
+  'common.share_link': 'แชร์',
   'common.anonymous': 'ไม่ระบุตัวตน',
   'common.cancel': 'ยกเลิก',
   'common.send': 'ส่ง',
@@ -1928,6 +1930,8 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'two_factor.use_backup': 'ใช้รหัสสำรองแทน',
   'two_factor.use_totp': 'ใช้รหัสจากแอปแทน',
   'two_factor.failed': 'ยืนยันไม่สำเร็จ',
+  'two_factor.invalid_code': 'รหัสไม่ถูกต้อง ลองตรวจสอบแอปแล้วกรอกอีกครั้ง',
+  'two_factor.challenge_expired': 'เซสชันยืนยันตัวตนหมดอายุแล้ว กลับไปหน้าเข้าสู่ระบบแล้วลองใหม่อีกครั้ง',
 
   // Footer Links
   'footer.privacy': 'นโยบายความเป็นส่วนตัว',

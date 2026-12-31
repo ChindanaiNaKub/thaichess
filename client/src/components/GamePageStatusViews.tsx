@@ -1,3 +1,4 @@
+import Footer from './Footer';
 import Header from './Header';
 import type { TranslateFn } from './gamePageHelpers';
 
@@ -52,6 +53,7 @@ export function GamePageErrorView({ t, error, onRetry, onBackHome }: GamePageErr
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

@@ -25,6 +25,8 @@ import {
 } from '../lib/boardSession';
 import { requestBrowserEngineBotMove } from '../lib/browserEngineBot';
 import { useBoardNavKeyboard } from '../hooks/useBoardNavKeyboard';
+import { useUnloadWarning } from '../hooks/useUnloadWarning';
+import { clearBotGameSession, loadBotGameSession, saveBotGameSession } from '../lib/botGameSession';
 import { usePostGameReview } from '../hooks/usePostGameReview';
 import { useReviewEngineAnalysis } from '../hooks/useReviewEngineAnalysis';
 import { useBotChatDialogue } from './useBotChatDialogue';
@@ -33,7 +35,7 @@ import { getBotRequestTimeoutMs } from '../lib/botRequestTimeout';
 import { requestLocalBotMove } from '../lib/localBot';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
 import { useAuth } from '../lib/auth';
-import { getGuestProfile } from '../lib/guestProfile';
+import { getGuestDisplayName } from '../lib/guestProfile';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { useToast } from '../lib/toast';
@@ -61,12 +63,13 @@ export function useBotGameScreen() {
   const { t, lang } = useTranslation();
   const reviewT = useReviewCopy();
   const { user } = useAuth();
-  const [gameStarted, setGameStarted] = useState(false);
-  const [selectedBotId, setSelectedBotId] = useState(DEFAULT_BOT_PERSONA_ID);
-  const [playerColor, setPlayerColor] = useState<PieceColor>('white');
-  const [currentGameId, setCurrentGameId] = useState<string | null>(null);
-  const [sideChoice, setSideChoice] = useState<SideChoice>('white');
-  const [gameState, setGameState] = useState<GameState>(() => createInitialGameState(playTimeMs, playTimeMs));
+  const [restoredSession] = useState(() => loadBotGameSession());
+  const [gameStarted, setGameStarted] = useState(() => Boolean(restoredSession));
+  const [selectedBotId, setSelectedBotId] = useState(restoredSession?.botId ?? DEFAULT_BOT_PERSONA_ID);
+  const [playerColor, setPlayerColor] = useState<PieceColor>(restoredSession?.playerColor ?? 'white');
+  const [currentGameId, setCurrentGameId] = useState<string | null>(restoredSession?.gameId ?? null);
+  const [sideChoice, setSideChoice] = useState<SideChoice>(restoredSession?.playerColor ?? 'white');
+  const [gameState, setGameState] = useState<GameState>(() => restoredSession?.gameState ?? createInitialGameState(playTimeMs, playTimeMs));
   const [showDetails, setShowDetails] = useState(false);
   const { data: botStatsData } = useQuery({
     ...botStatsQueryOptions(),
@@ -117,15 +120,31 @@ export function useBotGameScreen() {
   // Pre-move state for bot games
   const [premove, setPremove] = useState<{ from: Position; to: Position } | null>(null);
 
-  const selectedBot = getBotPersonaById(selectedBotId);
+  useUnloadWarning(gameStarted && !gameState.gameOver && !gameOverInfo);
+
+  useEffect(() => {
+    if (!gameStarted || !currentGameId || gameState.gameOver) return;
+    saveBotGameSession({
+      version: 1,
+      gameId: currentGameId,
+      botId: selectedBotId,
+      playerColor,
+      gameState,
+    });
+  }, [currentGameId, gameStarted, gameState, playerColor, selectedBotId]);
+
+  useEffect(() => {
+    if (gameStarted && gameState.gameOver) clearBotGameSession();
+  }, [gameStarted, gameState.gameOver]);
+
+    const selectedBot = getBotPersonaById(selectedBotId);
   const selectedBotTranslation = useBotTranslation(t, selectedBot.id);
   const botLevel = selectedBot.engine.level;
   const botColor: PieceColor = playerColor === 'white' ? 'black' : 'white';
   const isPlayerTurn = gameState.turn === playerColor;
-  const guestProfile = getGuestProfile();
   const playerDisplayName = user?.username?.trim()
     || user?.email.split('@')[0]?.trim()
-    || t('common.guest_player', { number: guestProfile.number });
+    || getGuestDisplayName(t);
   const botName = selectedBot.name;
   const setupIntroPreview = getBotDialoguePack(selectedBot, lang).intro[0] ?? selectedBot.flavorIntroLine;
 
@@ -664,6 +683,7 @@ export function useBotGameScreen() {
 
   const handleReset = () => {
     clearPendingBotRequest();
+    clearBotGameSession();
     resetBotChat();
     setGameStarted(false);
     setGameState(createInitialGameState(playTimeMs, playTimeMs));

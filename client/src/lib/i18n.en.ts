@@ -28,6 +28,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'common.you': 'You',
   'common.guest': 'Guest',
   'common.guest_player': 'Guest {number}',
+  'guest.name_label': 'Display name (optional)',
+  'common.share_link': 'Share',
   'common.anonymous': 'Anonymous',
   'common.cancel': 'Cancel',
   'common.send': 'Send',
@@ -1928,6 +1930,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'two_factor.use_backup': 'Use backup code instead',
   'two_factor.use_totp': 'Use authenticator code instead',
   'two_factor.failed': 'Verification failed.',
+  'two_factor.invalid_code': 'That code is not valid. Check your app and try again.',
+  'two_factor.challenge_expired': 'Your sign-in challenge expired. Go back and sign in again.',
 
   // Language
   'lang.switch': 'TH',

@@ -6,12 +6,18 @@ import { routes } from '../lib/routes';
 
 type VerificationMode = 'totp' | 'backup';
 
-function getErrorMessage(error: unknown) {
-  if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
-    return error.message;
-  }
+function getErrorKey(error: unknown): string {
+  const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
+    ? error.message.toLowerCase()
+    : '';
 
-  return '';
+  if (message.includes('cookie') || message.includes('expired')) {
+    return 'two_factor.challenge_expired';
+  }
+  if (message.includes('code')) {
+    return 'two_factor.invalid_code';
+  }
+  return 'two_factor.failed';
 }
 
 export default function TwoFactorRoute() {
@@ -39,7 +45,7 @@ export default function TwoFactorRoute() {
 
       void navigate(routes.account, { replace: true });
     } catch (nextError) {
-      setError(getErrorMessage(nextError) || t('two_factor.failed'));
+      setError(t(getErrorKey(nextError)));
     } finally {
       setSubmitting(false);
     }
