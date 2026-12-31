@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 let pendingHeadingFocus = false;
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -24,11 +24,13 @@ function MobileMenuSection({
   user,
   loading,
   onNavigate,
+  headerHeight,
 }: {
   active?: HeaderProps['active'];
   user: ReturnType<typeof useAuth>['user'];
   loading: boolean;
   onNavigate: (path: string) => void;
+  headerHeight: number;
 }) {
   const { t, lang, setLang } = useTranslation();
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
@@ -53,7 +55,12 @@ function MobileMenuSection({
   );
 
   return (
-    <div id="mobile-site-menu" className="border-t border-border bg-surface-alt/95 lg:hidden">
+    <div
+      id="mobile-site-menu"
+      data-testid="mobile-menu-panel"
+      className="fixed inset-x-0 z-30 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-border bg-surface-alt/95 shadow-xl lg:hidden"
+      style={{ top: headerHeight, maxHeight: `calc(100dvh - ${headerHeight}px)` }}
+    >
       <div className="ui-page flex flex-col gap-3 py-4">
         {active !== undefined && (
           <nav className="flex flex-col gap-3" aria-label={t('header.menu')}>
@@ -184,9 +191,40 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [puzzleMenuOpen, setPuzzleMenuOpen] = useState(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState(57);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const { prefetchLeaderboard, prefetchFeedback } = usePrefetchQueries();
 
   const location = useLocation();
+
+  useLayoutEffect(() => {
+    const node = headerRef.current;
+    if (!node) return;
+    const measure = () => {
+      const height = Math.round(node.getBoundingClientRect().height);
+      if (height > 0) setHeaderHeight(height);
+    };
+    measure();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    observer?.observe(node);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuToggleRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!pendingHeadingFocus) return;
@@ -270,7 +308,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
   const editorPath = `${routes.analysisRoot}?mode=editor`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface-alt/95 sm:bg-surface-alt/88">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface-alt/95 sm:bg-surface-alt/88">
       <div className="ui-page flex h-14 items-center justify-between">
         <div className="flex items-center gap-3">
           <button type="button"
@@ -393,7 +431,9 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
             {right}
             <button
               type="button"
+              ref={menuToggleRef}
               onClick={toggleMobileMenu}
+              data-testid="mobile-menu-toggle"
               className="ui-btn-secondary inline-flex min-h-11 items-center px-3 text-xs tracking-wide"
               aria-expanded={menuOpen}
               aria-controls="mobile-site-menu"
@@ -410,6 +450,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
           user={user}
           loading={loading}
           onNavigate={handleNavigate}
+          headerHeight={headerHeight}
         />
       )}
     </header>
