@@ -171,6 +171,7 @@ export default function LoginPage() {
   }
 
   async function handleEmailSubmit(e: React.FormEvent) {
+    e.preventDefault();
     if (!consentChecked) {
       setConsentError(true);
       return;
@@ -223,6 +224,11 @@ export default function LoginPage() {
                 </a>
               </span>
             </label>
+            {consentError && (
+              <p role="alert" className="mt-2 text-sm font-medium text-danger">
+                {t('auth.consent_error')}
+              </p>
+            )}
           </div>
 
           {/* Primary Action - Google Sign In */}

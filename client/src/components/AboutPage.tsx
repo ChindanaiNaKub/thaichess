@@ -95,6 +95,7 @@ export default function AboutPage() {
                 <p dangerouslySetInnerHTML={{ __html: t('about.intro1') }} />
                 <p dangerouslySetInnerHTML={{ __html: t('about.intro2') }} />
                 <p dangerouslySetInnerHTML={{ __html: t('about.intro3') }} />
+                <p>{t('about.owner')}</p>
               </div>
             </div>
           </section>

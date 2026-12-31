@@ -1,6 +1,6 @@
 import type { PrivateGameColorPreference } from '@shared/types';
 import type { TimePreset } from './quickPlayTimePresets';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../lib/i18n';
 
 const FEATURED_TIME_LABELS = new Set(['3+0', '5+0', '10+0', '15+10']);
@@ -44,7 +44,17 @@ export function HomeFriendPanel({
 }: HomeFriendPanelProps) {
   const { t } = useTranslation();
   const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
   const [showAllTimes, setShowAllTimes] = useState(false);
+
+  useEffect(() => {
+    const node = panelRef.current;
+    if (!node) return;
+    if (typeof node.scrollIntoView === 'function') {
+      node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    node.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -68,6 +78,8 @@ export function HomeFriendPanel({
 
   return (
     <div
+      ref={panelRef}
+      tabIndex={-1}
       className="mt-6 max-w-md space-y-4 rounded-xl border border-border bg-surface-alt/90 p-4 backdrop-blur-sm"
       role="region"
       aria-labelledby={titleId}

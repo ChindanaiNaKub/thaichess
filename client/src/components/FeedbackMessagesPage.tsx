@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
 import Footer from './Footer';
 import Header from './Header';
-import { feedbackQueryOptions, type FilterType } from '../queries/feedback';
+import { feedbackQueryOptions, useSubmitFeedbackMutation, type FilterType } from '../queries/feedback';
 
 const TYPE_STYLES: Record<string, { bg: string; text: string; icon: string }> = {
   bug: { bg: 'bg-red-500/15', text: 'text-red-400', icon: '🐛' },
@@ -13,13 +12,107 @@ const TYPE_STYLES: Record<string, { bg: string; text: string; icon: string }> = 
   other: { bg: 'bg-amber-500/15', text: 'text-amber-400', icon: '💬' },
 };
 
+type FeedbackType = 'bug' | 'feature' | 'other';
+
+function GuestFeedbackForm() {
+  const { t } = useTranslation();
+  const submitFeedback = useSubmitFeedbackMutation();
+  const [type, setType] = useState<FeedbackType>('bug');
+  const [message, setMessage] = useState('');
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+  const submittingRef = useRef(false);
+
+  const placeholderKey = type === 'bug'
+    ? 'feedback.placeholder_bug'
+    : type === 'feature' ? 'feedback.placeholder_feature' : 'feedback.placeholder_other';
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (submittingRef.current) return;
+    const trimmed = message.trim();
+    if (!trimmed) return;
+    submittingRef.current = true;
+    setError('');
+    try {
+      await submitFeedback.mutateAsync({
+        type,
+        message: trimmed,
+        page: window.location.pathname,
+        userAgent: navigator.userAgent,
+      });
+      setSent(true);
+      setMessage('');
+    } catch {
+      setError(t('feedback.error'));
+    } finally {
+      submittingRef.current = false;
+    }
+  }
+
+  if (sent) {
+    return (
+      <div className="mx-auto max-w-lg rounded-card border border-border bg-surface-alt p-6 text-center">
+        <h1 className="text-2xl font-bold text-text-bright">{t('feedback.thanks')}</h1>
+        <p className="mt-2 text-sm text-text-dim">{t('feedback.thanks_desc')}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-lg">
+      <h1 className="text-2xl font-bold text-text-bright">{t('feedback.title')}</h1>
+      <form onSubmit={handleSubmit} className="mt-5 space-y-4 rounded-card border border-border bg-surface-alt p-5">
+        <div className="flex flex-wrap gap-2">
+          {(['bug', 'feature', 'other'] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setType(option)}
+              aria-pressed={type === option}
+              className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+                type === option
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-border bg-surface text-text-dim hover:text-text-bright'
+              }`}
+            >
+              {t(`feedback.${option}`)}
+            </button>
+          ))}
+        </div>
+        <label className="block">
+          <span className="sr-only">{t('feedback.title')}</span>
+          <textarea
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            required
+            maxLength={2000}
+            rows={5}
+            placeholder={t(placeholderKey)}
+            className="ui-input"
+          />
+        </label>
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        <button
+          type="submit"
+          disabled={submitFeedback.isPending || message.trim().length === 0}
+          className="ui-btn-secondary w-full"
+        >
+          {t('feedback.submit')}
+        </button>
+        <p className="text-xs text-text-dim">{t('feedback.contact')}</p>
+      </form>
+    </div>
+  );
+}
+
 export default function FeedbackMessagesPage() {
-  const navigate = useNavigate();
   const { t, lang } = useTranslation();
   const { user, loading: authLoading } = useAuth();
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState<FilterType>('all');
   const [expanded, setExpanded] = useState<number | null>(null);
+  const isAdmin = user?.role === 'admin';
 
   const limit = 20;
 
@@ -29,7 +122,10 @@ export default function FeedbackMessagesPage() {
     isLoading,
     isError,
     error: queryError,
-  } = useQuery(feedbackQueryOptions(page, limit, filter));
+  } = useQuery({
+    ...feedbackQueryOptions(page, limit, filter),
+    enabled: !authLoading && isAdmin,
+  });
 
   const feedback = data?.feedback ?? [];
   const total = data?.total ?? 0;
@@ -42,12 +138,6 @@ export default function FeedbackMessagesPage() {
     if (seconds < 604800) return t('time.day_ago', { n: Math.floor(seconds / 86400) });
     return new Date(timestamp * 1000).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-US');
   }
-
-  useEffect(() => {
-    if (!authLoading && user?.role !== 'admin') {
-      void navigate('/login', { replace: true });
-    }
-  }, [authLoading, navigate, user]);
 
   // Reset page when filter changes
   useEffect(() => {
@@ -69,10 +159,22 @@ export default function FeedbackMessagesPage() {
     // Note: In a full implementation, we'd use useMutation and invalidate the query
   }
 
-  if (authLoading || user?.role !== 'admin') {
+  if (authLoading) {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center text-text-dim">
         {t('feedback_page.loading')}
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-surface flex flex-col">
+        <Header active="about" />
+        <main id="main-content" className="flex-1 px-4 py-8 sm:px-6">
+          <GuestFeedbackForm />
+        </main>
+        <Footer />
       </div>
     );
   }

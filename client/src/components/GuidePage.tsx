@@ -3,6 +3,7 @@ import type { PieceType } from '@shared/types';
 import { createInitialBoard } from '@shared/engine';
 import { routes } from '../lib/routes';
 import { useTranslation, type Language } from '../lib/i18n';
+import { GUIDE_COUNTING_LIMITS } from '../lib/chessToMakrukGuide';
 import Header from './Header';
 import Footer from './Footer';
 import BoardSnapshot from './BoardSnapshot';
@@ -14,6 +15,7 @@ interface GuideSection {
   title: string;
   paragraphs: string[];
   bullets?: string[];
+  countingTable?: { caption: string; note: string };
 }
 
 interface GuideFaq {
@@ -162,6 +164,10 @@ const GUIDE_CONTENT: Record<Language, Record<GuideSlug, GuideContent>> = {
             'This is the part that confuses most new players. In some late endgames, the stronger side has a limited number of moves to force progress. If that side fails, the game can be drawn.',
             'You do not need to master every detail on day one. Just remember that Makruk cares about technical conversion, not only material advantage.',
           ],
+          countingTable: {
+            caption: 'Counting limits',
+            note: 'Maximum moves for the stronger side before the game is drawn.',
+          },
         },
         {
           title: 'Best way to learn',
@@ -392,6 +398,10 @@ const GUIDE_CONTENT: Record<Language, Record<GuideSlug, GuideContent>> = {
             'นี่คือส่วนที่ผู้เล่นใหม่มักงงที่สุด ในบางเอ็นด์เกม ฝ่ายที่ได้เปรียบจะมีจำนวนตาเดินจำกัดเพื่อบีบให้ชนะ หากทำไม่ได้ เกมอาจเสมอ',
             'วันแรกยังไม่ต้องจำทุกกรณี แค่เข้าใจก่อนว่าหมากรุกไทยให้ความสำคัญกับการเปลี่ยนความได้เปรียบให้สำเร็จ ไม่ใช่แค่มีตัวมากกว่าแล้วจบ',
           ],
+          countingTable: {
+            caption: 'จำนวนตาสูงสุดของการนับ',
+            note: 'ฝ่ายที่ได้เปรียบต้องบังคับผลก่อนครบจำนวนตานี้ ไม่อย่างนั้นเกมจะเสมอ',
+          },
         },
         {
           title: 'วิธีฝึกที่ดีที่สุด',
@@ -578,6 +588,22 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
                   <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
+              {section.countingTable && (
+                <div className="mt-6 overflow-hidden rounded-xl border border-border">
+                  <div className="border-b border-border bg-surface-alt/70 px-4 py-3">
+                    <p className="text-sm font-semibold text-text-bright">{section.countingTable.caption}</p>
+                    <p className="mt-0.5 text-xs text-text-dim">{section.countingTable.note}</p>
+                  </div>
+                  <ul className="grid grid-cols-2 divide-surface-hover/50 sm:grid-cols-3">
+                    {GUIDE_COUNTING_LIMITS.map((entry) => (
+                      <li key={entry.moves} className="flex items-baseline justify-between gap-2 px-4 py-3">
+                        <span className="text-xs leading-5 text-text">{entry.pieces[lang]}</span>
+                        <span className="font-display text-lg font-bold text-text-bright">{entry.moves}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {section.bullets && (
                 <ul className="mt-6 divide-y divide-surface-hover/50 border-y border-border">
                   {section.bullets.map((bullet) => (

@@ -9,6 +9,7 @@ import { useTranslation } from '../lib/i18n';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
 import { getPuzzleStrategyId } from '../lib/puzzleStrategies';
+import { getGameCountingLabel } from './gamePageHelpers';
 import { puzzleRoute, routes } from '../lib/routes';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import BoardActionCaption, { type BoardActionCaptionData } from './BoardActionCaption';
@@ -513,6 +514,9 @@ function usePuzzlePlayerScreen() {
   const verificationLabel = getVerificationLabel(puzzle, t);
   const goalSummary = getPuzzleGoalSummary(puzzle, t);
   const showWrongAttempt = status === 'playing' && wrongAttemptDetail !== null;
+  const countingLabel = !isReviewingPosition && gameState?.counting
+    ? getGameCountingLabel(t, gameState.counting)
+    : null;
 
   return (
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
@@ -524,6 +528,14 @@ function usePuzzlePlayerScreen() {
       <main id="main-content" className="flex-1 min-h-0 px-4 py-4 lg:overflow-hidden">
         <div className="mx-auto flex h-full min-h-0 w-full max-w-[1280px] flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-stretch">
           <div className="flex min-h-0 flex-col items-center justify-center gap-3 lg:overflow-hidden">
+            {countingLabel && (
+              <div
+                data-testid="puzzle-counting-badge"
+                className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent-text"
+              >
+                {countingLabel}
+              </div>
+            )}
             {activeGameState && (
               <div
                 data-testid="puzzle-board-frame"
