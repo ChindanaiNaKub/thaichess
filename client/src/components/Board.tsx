@@ -323,18 +323,12 @@ export default memo(function Board({
   }, [selectedSquare, interactive, describeSquare, lang]);
 
   const lastMoveKeyRef = useRef<string | null | undefined>(undefined);
-  if (lastMoveKeyRef.current === undefined) {
-    lastMoveKeyRef.current = moveKey(lastMove);
-  }
-  const announcementReadyRef = useRef(false);
   useEffect(() => {
-    announcementReadyRef.current = true;
-  }, []);
-  useEffect(() => {
+    const nextKey = moveKey(lastMove);
     const previousKey = lastMoveKeyRef.current;
-    lastMoveKeyRef.current = moveKey(lastMove);
-    if (!interactive || !lastMove || previousKey === lastMoveKeyRef.current) return;
-    if (!announcementReadyRef.current) return;
+    lastMoveKeyRef.current = nextKey;
+    if (previousKey === undefined || previousKey === nextKey) return;
+    if (!interactive || !lastMove) return;
     setAnnouncement(translate('board.move', {
       from: `${getBoardFileLabel(lastMove.from.col, lang)}${getBoardRankLabel(lastMove.from.row)}`,
       to: `${getBoardFileLabel(lastMove.to.col, lang)}${getBoardRankLabel(lastMove.to.row)}`,
