@@ -220,6 +220,32 @@ describe('Header', () => {
     expect(within(desktopNav).queryByRole('button', { name: /^watch$/i })).toBeNull();
   });
 
+  it('renders the mobile menu as a bounded scroll panel below the header', () => {
+    render(<Header active="play" />, { wrapper });
+
+    fireEvent.click(screen.getByRole('button', { name: /menu/i }));
+
+    const menu = document.getElementById('mobile-site-menu') as HTMLElement;
+    expect(menu.className).toMatch(/\bfixed\b/);
+    expect(menu.className).toMatch(/\boverflow-y-auto\b/);
+    expect(menu.className).toMatch(/\boverscroll-contain\b/);
+    expect(menu.className).toMatch(/max-h-\[calc\(100dvh-3\.5rem\)\]/);
+    expect(menu.style.maxHeight).toContain('100dvh');
+  });
+
+  it('closes the mobile menu with Escape and returns focus to the toggle', () => {
+    render(<Header active="play" />, { wrapper });
+    const toggle = screen.getByRole('button', { name: /menu/i });
+
+    fireEvent.click(toggle);
+    expect(document.getElementById('mobile-site-menu')).not.toBeNull();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    expect(document.getElementById('mobile-site-menu')).toBeNull();
+    expect(toggle).toHaveFocus();
+  });
+
   it('localizes the language switch tooltip in Thai mode', async () => {
     window.localStorage.setItem('thaichess-lang', 'th');
     await preloadDetectedTranslations();
