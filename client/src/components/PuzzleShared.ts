@@ -3,6 +3,7 @@ import { makeMove } from '@shared/engine';
 import { PUZZLES, type Puzzle } from '@shared/puzzlesRuntime';
 import { createGameStateFromPuzzle } from '@shared/puzzleSolver';
 import { findKingInCheckSquare } from '../lib/boardSession';
+import { getLocalizedPuzzleCopy } from '../lib/puzzleCopy';
 
 export type PuzzleStatus = 'playing' | 'success' | 'failed';
 export type PuzzleListFilter = 'all' | 'beginner' | 'intermediate' | 'advanced';
@@ -95,12 +96,18 @@ function movesMatch(
     left.to.col === right.to.col;
 }
 
-export function getPuzzleFailureDetail(puzzle: Puzzle, attemptedMove: Pick<Move, 'from' | 'to'> | null): string {
+export function getPuzzleFailureDetail(
+  puzzle: Puzzle,
+  attemptedMove: Pick<Move, 'from' | 'to'> | null,
+  lang: string,
+): string {
+  const copy = getLocalizedPuzzleCopy(puzzle, lang);
+
   if (movesMatch(attemptedMove, puzzle.commonWrongMove)) {
-    return puzzle.wrongMoveExplanation;
+    return copy.wrongMoveExplanation;
   }
 
-  return `${puzzle.wrongMoveExplanation} ${puzzle.takeaway}`;
+  return `${copy.wrongMoveExplanation} ${copy.takeaway}`;
 }
 
 export const PUZZLE_FILTERS: PuzzleListFilter[] = ['all', 'beginner', 'intermediate', 'advanced'];
@@ -275,10 +282,11 @@ function getCountCriticalityLabel(
 export function getPuzzleIdentityBadges(
   puzzle: Puzzle,
   t: (key: string, vars?: Record<string, string | number>) => string,
+  lang: string,
 ): string[] {
   return [
     t(`theme.${puzzle.theme}`),
-    puzzle.motif ? translatePuzzleContent(puzzle.motif, t) : null,
+    puzzle.motif ? getLocalizedPuzzleCopy(puzzle, lang).motif : null,
     getPuzzleSourceLabel(puzzle.source, t),
     getVerificationLabel(puzzle, t),
     getCountCriticalityLabel(puzzle, t),
@@ -288,10 +296,11 @@ export function getPuzzleIdentityBadges(
 export function getCompactPuzzleIdentityBadges(
   puzzle: Puzzle,
   t: (key: string, vars?: Record<string, string | number>) => string,
+  lang: string,
 ): string[] {
   return [
     t(`theme.${puzzle.theme}`),
-    puzzle.motif ? translatePuzzleContent(puzzle.motif, t) : null,
+    puzzle.motif ? getLocalizedPuzzleCopy(puzzle, lang).motif : null,
   ].filter((entry): entry is string => Boolean(entry && entry.trim().length > 0));
 }
 

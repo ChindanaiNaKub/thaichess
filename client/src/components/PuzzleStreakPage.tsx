@@ -13,6 +13,7 @@ import {
 } from '../lib/puzzleStreak';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
 import { useTranslation } from '../lib/i18n';
+import { getLocalizedPuzzleCopy, getLocalizedPuzzleTitle } from '../lib/puzzleCopy';
 import { usePuzzleProgress, usePuzzleProgressSummary } from '../lib/puzzleProgress';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Header from './Header';
@@ -25,7 +26,6 @@ import {
   getPublicPuzzleTitle,
   getPuzzleOriginLabel,
   getPuzzleSourceLabel,
-  translatePuzzleContent,
   type PuzzleStatus,
   type StreakFeedback,
   type StreakMilestoneTone,
@@ -36,7 +36,7 @@ export function PuzzleStreakPage() {
 }
 
 function usePuzzleStreakPageScreen() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted } = usePuzzleProgress();
   const { recommendedDifficultyScore, attemptCount } = usePuzzleProgressSummary();
   const autoReplyTimeoutRef = useRef<number | null>(null);
@@ -207,10 +207,10 @@ function usePuzzleStreakPageScreen() {
     setFeedback({
       tone: 'failed',
       title: t('puzzle.wrong'),
-      detail: getPuzzleFailureDetail(currentPuzzle, attemptedMove),
+      detail: getPuzzleFailureDetail(currentPuzzle, attemptedMove, lang),
     });
     void recordPuzzleFailed(currentPuzzle.id);
-  }, [adaptiveDifficultyScore, clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed, streak, t]);
+  }, [adaptiveDifficultyScore, clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, lang, recordPuzzleFailed, streak, t]);
 
   const registerWrongStreakAttempt = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
     if (!currentPuzzle) return;
@@ -227,10 +227,10 @@ function usePuzzleStreakPageScreen() {
     setFeedback({
       tone: 'failed',
       title: t('puzzle.wrong'),
-      detail: getPuzzleFailureDetail(currentPuzzle, attemptedMove),
+      detail: getPuzzleFailureDetail(currentPuzzle, attemptedMove, lang),
     });
     void recordPuzzleFailed(currentPuzzle.id);
-  }, [clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, recordPuzzleFailed, t]);
+  }, [clearAdvanceTimeout, clearAutoReplyTimeout, clearTransientTimeouts, currentPuzzle, lang, recordPuzzleFailed, t]);
 
   const finishStreakPuzzle = useCallback(() => {
     if (!currentPuzzle) return;
@@ -464,10 +464,11 @@ function usePuzzleStreakPageScreen() {
     ? getForcingMoves(gameState, currentPuzzle)[0]
     : undefined;
   const hintSquare = showHint && hintMove ? hintMove.from : null;
-  const revealedHints = currentPuzzle ? [
-    hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: translatePuzzleContent(currentPuzzle.hint1, t) } : null,
-    hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: translatePuzzleContent(currentPuzzle.hint2, t) } : null,
-    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: translatePuzzleContent(currentPuzzle.keyIdea, t) } : null,
+  const currentCopy = currentPuzzle ? getLocalizedPuzzleCopy(currentPuzzle, lang) : null;
+  const revealedHints = currentPuzzle && currentCopy ? [
+    hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: currentCopy.hint1 } : null,
+    hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: currentCopy.hint2 } : null,
+    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: currentCopy.keyIdea } : null,
   ].filter((entry): entry is { label: string; text: string } => Boolean(entry && (entry.text ?? '').trim().length > 0)) : [];
   const checkpointProgress = ((solvedCount % STREAK_CHECKPOINT_INTERVAL) / STREAK_CHECKPOINT_INTERVAL) * 100;
   const adaptiveProgress = Math.max(10, Math.min(100, ((adaptiveDifficultyScore - 780) / (2200 - 780)) * 100));
@@ -477,16 +478,16 @@ function usePuzzleStreakPageScreen() {
       ? t('puzzle.streak_milestone_improving')
       : null;
   const streakPulseIcon = milestoneTone === 'harder' ? '🔥' : milestoneTone === 'improving' ? '⚡' : null;
-  const streakTitle = currentPuzzle ? getPublicPuzzleTitle(currentPuzzle.title) : feedback.title;
-  const streakIdentityBadges = currentPuzzle ? getCompactPuzzleIdentityBadges(currentPuzzle, t) : [];
-  const streakTask = currentPuzzle?.objective ?? t('puzzle.find_best', { color: currentTurnLabel });
+  const streakTitle = currentPuzzle ? getPublicPuzzleTitle(getLocalizedPuzzleTitle(currentPuzzle, lang)) : feedback.title;
+  const streakIdentityBadges = currentPuzzle ? getCompactPuzzleIdentityBadges(currentPuzzle, t, lang) : [];
+  const streakTask = currentCopy?.objective ?? t('puzzle.find_best', { color: currentTurnLabel });
   const activeHint = revealedHints[revealedHints.length - 1]?.text ?? null;
   const streakMessage = feedback.tone === 'failed'
     ? feedback.detail
     : activeHint ?? streakTask;
   const streakSubMessage = feedback.tone === 'failed'
     ? streakTask
-    : currentPuzzle?.whyPositionMatters ?? null;
+    : currentCopy?.whyPositionMatters ?? null;
   return (
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
       <Header

@@ -3,6 +3,12 @@ import Header from './Header';
 import PieceSVG from './PieceSVG';
 import { useBoardAppearance } from '../lib/pieceStyle';
 import { useTranslation } from '../lib/i18n';
+import {
+  getBoardThemeDescription,
+  getBoardThemeLabel,
+  getPieceThemeDescription,
+  getPieceThemeLabel,
+} from '../lib/appearanceCopy';
 import type { BoardThemeCategory, BoardThemeConfig } from '../themes/boards';
 import type { PieceThemeId } from '../themes/pieces';
 
@@ -160,7 +166,7 @@ function ThemeComparisonPreview({
 }
 
 export default function AppearanceSettingsPage() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const {
     boardTheme,
     boardThemeId,
@@ -250,8 +256,8 @@ export default function AppearanceSettingsPage() {
                             </div>
                             <div className="flex items-start justify-between gap-3">
                               <div>
-                                <div className="text-sm font-semibold text-text-bright">{theme.label}</div>
-                                <div className="mt-1 text-xs text-text-dim">{theme.description}</div>
+                                <div className="text-sm font-semibold text-text-bright">{getBoardThemeLabel(theme, lang)}</div>
+                                <div className="mt-1 text-xs text-text-dim">{getBoardThemeDescription(theme, lang)}</div>
                                 <div className="mt-3 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.16em] text-text-dim">
                                   <span className="rounded-full border border-surface-hover bg-surface-alt/80 px-2 py-1">
                                     {t(`appearance.category_${theme.category}`)}
@@ -302,8 +308,8 @@ export default function AppearanceSettingsPage() {
                       </div>
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <div className="text-sm font-semibold text-text-bright">{theme.label}</div>
-                          <div className="mt-1 text-xs text-text-dim">{theme.description}</div>
+                          <div className="text-sm font-semibold text-text-bright">{getPieceThemeLabel(theme, lang)}</div>
+                          <div className="mt-1 text-xs text-text-dim">{getPieceThemeDescription(theme, lang)}</div>
                         </div>
                         <span className={`mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full border text-[11px] font-bold ${isActive ? 'border-primary bg-primary text-white' : 'border-surface-hover bg-surface text-text-dim group-hover:border-primary/40'}`}>
                           {isActive ? '✓' : ''}
@@ -324,7 +330,7 @@ export default function AppearanceSettingsPage() {
                 <p className="mt-2 text-sm text-text-dim">{t('appearance.preview_subtitle')}</p>
               </div>
               <div className="rounded-full border border-surface-hover bg-surface px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-dim">
-                {activeTab === 'boards' ? previewBoardTheme.label : previewPieceTheme.label}
+                {activeTab === 'boards' ? getBoardThemeLabel(previewBoardTheme, lang) : getPieceThemeLabel(previewPieceTheme, lang)}
               </div>
             </div>
 
@@ -335,8 +341,8 @@ export default function AppearanceSettingsPage() {
             <div className="mt-6 grid gap-3">
               <div className="rounded-2xl border border-surface-hover bg-surface px-4 py-3">
                 <div className="text-xs font-semibold uppercase tracking-[0.18em] text-text-dim">{t('appearance.preview_board')}</div>
-                <div className="mt-1 text-sm font-semibold text-text-bright">{previewBoardTheme.label}</div>
-                <div className="mt-1 text-xs text-text-dim">{previewBoardTheme.description}</div>
+                <div className="mt-1 text-sm font-semibold text-text-bright">{getBoardThemeLabel(previewBoardTheme, lang)}</div>
+                <div className="mt-1 text-xs text-text-dim">{getBoardThemeDescription(previewBoardTheme, lang)}</div>
                 <div className="mt-3 grid gap-2 text-xs text-text-dim sm:grid-cols-2">
                   <div className="rounded-xl border border-surface-hover bg-surface-alt/80 px-3 py-2">
                     <span className="font-semibold text-text-bright">{t('appearance.grid_contrast')}</span>: {previewBoardTheme.validation.gridContrast.toFixed(2)}:1
@@ -365,8 +371,8 @@ export default function AppearanceSettingsPage() {
               </div>
               <div className="rounded-2xl border border-surface-hover bg-surface px-4 py-3">
                 <div className="text-xs font-semibold uppercase tracking-[0.18em] text-text-dim">{t('appearance.preview_piece_theme')}</div>
-                <div className="mt-1 text-sm font-semibold text-text-bright">{previewPieceTheme.label}</div>
-                <div className="mt-1 text-xs text-text-dim">{previewPieceTheme.description}</div>
+                <div className="mt-1 text-sm font-semibold text-text-bright">{getPieceThemeLabel(previewPieceTheme, lang)}</div>
+                <div className="mt-1 text-xs text-text-dim">{getPieceThemeDescription(previewPieceTheme, lang)}</div>
                 <div className="mt-3 rounded-xl border border-surface-hover bg-surface-alt/80 px-3 py-2 text-[11px] uppercase tracking-[0.18em] text-text-dim">
                   {t('appearance.core_shape_label')}: <span className="font-semibold text-text-bright">{corePieceShapeLabel}</span>
                 </div>

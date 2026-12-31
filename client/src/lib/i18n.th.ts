@@ -1494,4 +1494,27 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'footer.privacy': 'นโยบายความเป็นส่วนตัว',
   'footer.terms': 'ข้อกำหนดการใช้งาน',
   'footer.and': 'และ',
+
+  // Not found page
+  'not_found.title': 'ไม่พบหน้านี้',
+  'not_found.description': 'หน้าที่คุณค้นหาไม่มีอยู่บน ThaiChess',
+  'not_found.back_home': 'กลับหน้าหลัก',
+
+  // Board
+  'board.aria_label': 'กระดานหมากรุกไทย',
+
+  // Two-factor verification
+  'two_factor.eyebrow': 'ความปลอดภัยของบัญชี',
+  'two_factor.totp_title': 'ยืนยันตัวตนสองขั้นตอน',
+  'two_factor.backup_title': 'ยืนยันด้วยรหัสสำรอง',
+  'two_factor.totp_label': 'รหัสจากแอปยืนยันตัวตน',
+  'two_factor.backup_label': 'รหัสสำรอง',
+  'two_factor.totp_helper': 'กรอกรหัส 6 หลักจากแอปยืนยันตัวตนเพื่อเข้าสู่ระบบให้เสร็จ',
+  'two_factor.backup_helper': 'ใช้รหัสสำรองที่บันทึกไว้หนึ่งรหัส หากใช้แอปยืนยันตัวตนไม่ได้',
+  'two_factor.trust_device': 'ไว้ใจอุปกรณ์นี้ 30 วัน',
+  'two_factor.verifying': 'กำลังยืนยัน...',
+  'two_factor.verify_and_continue': 'ยืนยันและดำเนินการต่อ',
+  'two_factor.use_backup_code': 'ใช้รหัสสำรองแทน',
+  'two_factor.use_authenticator_code': 'ใช้รหัสจากแอปยืนยันตัวตนแทน',
+  'two_factor.verification_failed': 'ยืนยันไม่สำเร็จ',
 };

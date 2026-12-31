@@ -14,7 +14,8 @@ import { getRelatedPuzzlesForLesson } from '../lib/lessonPuzzles';
 import { useLessonProgress } from '../lib/lessonProgress';
 import { isLessonUnlocked } from '../lib/lessonUnlock';
 import { useTranslation } from '../lib/i18n';
-import { getLocalizedLessonObjective, getLocalizedLessonTitle } from '../lib/lessonCopy';
+import { getLocalizedLesson, getLocalizedLessonObjective, getLocalizedLessonTitle } from '../lib/lessonCopy';
+import { getLocalizedPuzzleDescription, getLocalizedPuzzleTitle } from '../lib/puzzleCopy';
 import Header from './Header';
 import Board from './Board';
 import { useSquareFitSize } from '../hooks/useSquareFitSize';
@@ -32,9 +33,10 @@ function StructuredLessonPlayer() {
 function useStructuredLessonPlayerScreen() {
   const navigate = useNavigate();
   const { id = '' } = useParams();
-  const lesson = getLessonById(id);
   const { completedLessonSet, visitLesson, completeLesson } = useLessonProgress();
   const { t, lang } = useTranslation();
+  const baseLesson = getLessonById(id);
+  const lesson = useMemo(() => (baseLesson ? getLocalizedLesson(baseLesson, lang) : undefined), [baseLesson, lang]);
   const { ref: boardStageRef, size: boardStageSize } = useSquareFitSize<HTMLDivElement>();
   const [phase, setPhase] = useState<'guided' | 'practice'>('guided');
   const [guidedIndex, setGuidedIndex] = useState(0);
@@ -438,9 +440,9 @@ function useStructuredLessonPlayerScreen() {
                             className="flex w-full flex-col gap-1 py-3 text-left transition-colors hover:bg-surface-hover/40"
                           >
                             <span className="font-medium text-text-bright">
-                              #{puzzle.id} · {getPublicPuzzleTitle(puzzle.title)}
+                              #{puzzle.id} · {getPublicPuzzleTitle(getLocalizedPuzzleTitle(puzzle, lang))}
                             </span>
-                            <span className="text-sm text-text-dim">{puzzle.description}</span>
+                            <span className="text-sm text-text-dim">{getLocalizedPuzzleDescription(puzzle, lang)}</span>
                             <span className="text-xs text-text-dim">{t(`puzzle.${puzzle.difficulty}`)}</span>
                           </button>
                         </li>

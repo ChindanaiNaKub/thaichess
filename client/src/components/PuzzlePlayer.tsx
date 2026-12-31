@@ -9,6 +9,7 @@ import { useTranslation } from '../lib/i18n';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
 import { puzzleRoute, routes } from '../lib/routes';
+import { getLocalizedPuzzleCopy, getLocalizedPuzzleTitle } from '../lib/puzzleCopy';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Header from './Header';
 import Board from './Board';
@@ -28,7 +29,6 @@ import {
   getPuzzleSourceLabel,
   getVerificationLabel,
   readRandomResultHistory,
-  translatePuzzleContent,
   writeRandomResultHistory,
   type PuzzleStatus,
   type RandomResultEntry,
@@ -134,9 +134,9 @@ function usePuzzlePlayerScreen() {
 
     resolvedPuzzleIdRef.current = puzzleId;
     void recordPuzzleFailed(puzzleId);
-    setFailureDetail(getPuzzleFailureDetail(puzzle, attemptedMove));
+    setFailureDetail(getPuzzleFailureDetail(puzzle, attemptedMove, lang));
     setStatus('failed');
-  }, [puzzle, puzzleId, recordPuzzleFailed]);
+  }, [lang, puzzle, puzzleId, recordPuzzleFailed]);
 
   const queueOpponentReply = useCallback((stateAfterPlayerMove: GameState) => {
     if (!puzzle) return;
@@ -466,6 +466,7 @@ function usePuzzlePlayerScreen() {
     );
   }
 
+  const copy = getLocalizedPuzzleCopy(puzzle, lang);
   const hintMove = gameState && gameState.turn === puzzle.sideToMove
     ? getForcingMoves(gameState, puzzle)[0]
     : undefined;
@@ -499,11 +500,11 @@ function usePuzzlePlayerScreen() {
     })
     .slice(0, 3);
   const revealedHints = [
-    hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: translatePuzzleContent(puzzle.hint1, t) } : null,
-    hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: translatePuzzleContent(puzzle.hint2, t) } : null,
-    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: translatePuzzleContent(puzzle.keyIdea, t) } : null,
+    hintStage >= 1 ? { label: t('puzzle.hint_label_1'), text: copy.hint1 } : null,
+    hintStage >= 2 ? { label: t('puzzle.hint_label_2'), text: copy.hint2 } : null,
+    hintStage >= 3 ? { label: t('puzzle.key_idea_label'), text: copy.keyIdea } : null,
   ].filter((entry): entry is { label: string; text: string } => Boolean(entry && (entry.text ?? '').trim().length > 0));
-  const lessonIdentityBadges = getPuzzleIdentityBadges(puzzle, t);
+  const lessonIdentityBadges = getPuzzleIdentityBadges(puzzle, t, lang);
   const verificationLabel = getVerificationLabel(puzzle, t);
 
   return (
@@ -582,10 +583,10 @@ function usePuzzlePlayerScreen() {
           >
             <div className="ui-card p-5">
               <h3 className="text-xl font-bold tracking-tight text-text-bright">
-                {translatePuzzleContent(getPublicPuzzleTitle(puzzle.title), t)}
+                {getPublicPuzzleTitle(copy.title)}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-text-dim">
-                {translatePuzzleContent(puzzle.description, t)}
+                {copy.description}
               </p>
               <p className="mt-3 text-sm text-text-dim">
                 {t('puzzle.lesson')} #{puzzle.id}
@@ -637,7 +638,7 @@ function usePuzzlePlayerScreen() {
               {status === 'playing' ? (
                 <p className="text-xs text-text-dim">{t('puzzle.step', { current: currentStep, total: puzzle.solution.length })}</p>
               ) : (
-                <p className="text-sm leading-6 text-text">{translatePuzzleContent(puzzle.takeaway, t)}</p>
+                <p className="text-sm leading-6 text-text">{copy.takeaway}</p>
               )}
             </CoachSection>
 
@@ -716,11 +717,11 @@ function usePuzzlePlayerScreen() {
                 <summary className="cursor-pointer text-sm font-semibold text-text-bright">{t('puzzle.more_details')}</summary>
                 <div className="mt-3 space-y-3">
                   <p className="text-sm font-semibold text-text">{t('puzzle.scene_label')}</p>
-                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.whyPositionMatters, t)}</p>
+                  <p className="text-sm text-text-dim">{copy.whyPositionMatters}</p>
                   <p className="text-sm font-semibold text-text">{t('puzzle.task_label')}</p>
-                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.objective, t)}</p>
+                  <p className="text-sm text-text-dim">{copy.objective}</p>
                   <p className="text-sm font-semibold text-text">{t('puzzle.coach_eye_label')}</p>
-                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.keyIdea, t)}</p>
+                  <p className="text-sm text-text-dim">{copy.keyIdea}</p>
                   {revealedHints.length > 0 && (
                     <div className="space-y-1">
                       {revealedHints.map((entry) => (
@@ -731,11 +732,11 @@ function usePuzzlePlayerScreen() {
                     </div>
                   )}
                   <p className="text-sm font-semibold text-text">{t('puzzle.tempting_mistake_label')}</p>
-                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.wrongMoveExplanation, t)}</p>
+                  <p className="text-sm text-text-dim">{copy.wrongMoveExplanation}</p>
                   <p className="text-sm font-semibold text-text">{t('puzzle.takeaway_label')}</p>
-                  <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.takeaway, t)}</p>
+                  <p className="text-sm text-text-dim">{copy.takeaway}</p>
                   <p className="text-sm font-semibold text-text">{t('puzzle.source_evidence_label')}</p>
-                  <p className="text-sm text-text-dim">{puzzle.ruleImpact}</p>
+                  <p className="text-sm text-text-dim">{copy.ruleImpact}</p>
                   <p className="text-sm text-text-dim">
                     {t('puzzle.activity_status_label')}: {activityStatusLabel}
                     {progressRecord && (
@@ -774,7 +775,7 @@ function usePuzzlePlayerScreen() {
                           className="w-full rounded-xl border border-surface-hover bg-surface px-3 py-2 text-left transition-colors hover:bg-surface-hover"
                         >
                           <div className="text-sm font-medium text-text-bright">
-                            #{relatedPuzzle.id} · {getPublicPuzzleTitle(relatedPuzzle.title)}
+                            #{relatedPuzzle.id} · {getPublicPuzzleTitle(getLocalizedPuzzleTitle(relatedPuzzle, lang))}
                           </div>
                           <div className="mt-1 flex items-center gap-2 text-xs text-text-dim">
                             <span className={getDifficultyTextClasses(relatedPuzzle.difficulty)}>{t(`puzzle.${relatedPuzzle.difficulty}`)}</span>

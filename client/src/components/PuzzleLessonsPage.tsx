@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../lib/i18n';
 import { usePuzzleProgress, usePuzzleProgressSummary } from '../lib/puzzleProgress';
+import { getLocalizedPuzzleDescription, getLocalizedPuzzleTitle } from '../lib/puzzleCopy';
 import { puzzleRoute, routes } from '../lib/routes';
 import Header from './Header';
 import {
@@ -16,7 +17,7 @@ export function PuzzleLessonsPage() {
 }
 
 function usePuzzleLessonsPageScreen() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<PuzzleListFilter>('all');
   const [themeFilter, setThemeFilter] = useState<string>('all');
@@ -119,10 +120,10 @@ function usePuzzleLessonsPageScreen() {
         {recommendedPuzzle && (
           <section className="ui-card mt-8 p-5 sm:p-6">
             <h2 className="text-xl font-bold tracking-tight text-text-bright">
-              #{recommendedPuzzle.id} · {getPublicPuzzleTitle(recommendedPuzzle.title)}
+              #{recommendedPuzzle.id} · {getPublicPuzzleTitle(getLocalizedPuzzleTitle(recommendedPuzzle, lang))}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-text-dim">
-              {recommendedPuzzle.description}
+              {getLocalizedPuzzleDescription(recommendedPuzzle, lang)}
             </p>
             <p className="mt-3 text-sm text-text-dim">
               {t(`puzzle.${recommendedPuzzle.difficulty}`)}
@@ -215,14 +216,14 @@ function usePuzzleLessonsPageScreen() {
                     >
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-text-bright">
-                          #{puzzle.id} · {getPublicPuzzleTitle(puzzle.title)}
+                          #{puzzle.id} · {getPublicPuzzleTitle(getLocalizedPuzzleTitle(puzzle, lang))}
                           {isRecommended && (
                             <span className="ml-2 text-sm font-medium text-accent">
                               {t('puzzle.start_here')}
                             </span>
                           )}
                         </p>
-                        <p className="mt-1 text-sm text-text-dim">{puzzle.description}</p>
+                        <p className="mt-1 text-sm text-text-dim">{getLocalizedPuzzleDescription(puzzle, lang)}</p>
                         <p className="mt-1 text-xs text-text-dim">
                           {t(`puzzle.${puzzle.difficulty}`)}
                           {' · '}
