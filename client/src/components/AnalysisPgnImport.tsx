@@ -39,7 +39,7 @@ export function AnalysisPgnImport({ t, onImportPgn, className = '' }: AnalysisPg
         type="button"
         data-testid="analysis-pgn-import-submit"
         onClick={() => setInvalid(!onImportPgn(draft))}
-        className="mt-2 w-full rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text"
+        className="ui-btn-secondary mt-2 min-h-11 w-full px-3 py-2 text-sm"
       >
         {t('analysis.import_pgn')}
       </button>

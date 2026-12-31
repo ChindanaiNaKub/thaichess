@@ -553,7 +553,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
                     <a
                       key={action.href}
                       href={action.href}
-                      className="text-sm font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
+                      className="ui-tap text-sm font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
                     >
                       {action.label}
                     </a>

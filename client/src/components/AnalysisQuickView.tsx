@@ -96,7 +96,7 @@ export function AnalysisQuickView({
         active="tools"
         subtitle={t('analysis.quick.title')}
         right={onSaveToStudy ? (
-          <button type="button" onClick={onSaveToStudy} className="ui-btn-secondary px-2.5 py-1.5 text-xs">
+          <button type="button" onClick={onSaveToStudy} className="ui-btn-secondary min-h-11 px-2.5 py-1.5 text-xs">
             {t('studies.save_to_study')}
           </button>
         ) : undefined}
@@ -113,13 +113,13 @@ export function AnalysisQuickView({
                   <span className="analysis-view-as-label text-text-dim text-xs">{t('local.view_as')}</span>
                   <button type="button"
                     onClick={() => onViewAsChange('white')}
-                    className={`px-3 py-1 rounded text-xs ${viewAs === 'white' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
+                    className={`inline-flex min-h-11 min-w-11 items-center justify-center px-3 py-1 rounded text-xs ${viewAs === 'white' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
                   >
                     {t('common.white')}
                   </button>
                   <button type="button"
                     onClick={() => onViewAsChange('black')}
-                    className={`px-3 py-1 rounded text-xs ${viewAs === 'black' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
+                    className={`inline-flex min-h-11 min-w-11 items-center justify-center px-3 py-1 rounded text-xs ${viewAs === 'black' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
                   >
                     {t('common.black')}
                   </button>
@@ -151,28 +151,28 @@ export function AnalysisQuickView({
               <div className="analysis-nav-row flex flex-wrap items-center justify-center gap-1 rounded-lg border border-border bg-surface-alt/80 px-2 py-1.5">
                 <button type="button"
                   onClick={onNavigateToStart}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
+                  className="inline-flex h-11 w-11 items-center justify-center text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                   aria-label={t('analysis.quick.to_start')}
                 >
                   ⏮
                 </button>
                 <button type="button"
                   onClick={onNavigateBackward}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
+                  className="inline-flex h-11 w-11 items-center justify-center text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                   aria-label={t('analysis.quick.back')}
                 >
                   ◀
                 </button>
                 <button type="button"
                   onClick={onNavigateForward}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
+                  className="inline-flex h-11 w-11 items-center justify-center text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                   aria-label={t('analysis.quick.forward')}
                 >
                   ▶
                 </button>
                 <button type="button"
                   onClick={onNavigateToEnd}
-                  className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
+                  className="inline-flex h-11 w-11 items-center justify-center text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"
                   aria-label={t('analysis.quick.to_end')}
                 >
                   ⏭
@@ -188,7 +188,7 @@ export function AnalysisQuickView({
                 <button
                   type="button"
                   onClick={onOpenEditor}
-                  className="min-w-0 text-left text-sm font-medium text-text-dim underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
+                  className="ui-tap min-w-0 text-left text-sm font-medium text-text-dim underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
                 >
                   {t('analysis.quick.open_editor')} ↗
                 </button>
@@ -197,14 +197,14 @@ export function AnalysisQuickView({
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button"
                   onClick={() => onViewAsChange(viewAs === 'white' ? 'black' : 'white')}
-                  className="ui-btn-secondary px-3 py-2 text-sm"
+                  className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
                 >
                   {t('analysis.quick.flip_board')}
                 </button>
                 <button type="button"
                   onClick={onResetQuickAnalysis}
                   disabled={!review.canResetAnalysis && review.analysisLine.length === 0}
-                  className="ui-btn-secondary px-3 py-2 text-sm disabled:opacity-50"
+                  className="ui-btn-secondary min-h-11 px-3 py-2 text-sm disabled:opacity-50"
                 >
                   {t('analysis.quick.reset')}
                 </button>
@@ -279,7 +279,7 @@ export function AnalysisQuickView({
             )}
 
             <details className="ui-card p-4" data-testid="analysis-quick-import">
-              <summary className="cursor-pointer text-sm font-semibold text-text-bright">
+              <summary className="ui-tap cursor-pointer text-sm font-semibold text-text-bright">
                 {t('analysis.quick.import_toggle')}
               </summary>
               <div className="mt-3">
@@ -296,7 +296,7 @@ export function AnalysisQuickView({
                 <button
                   type="button"
                   onClick={onCopyFen}
-                  className="ui-btn-secondary mt-2 w-full px-3 py-2 text-sm"
+                  className="ui-btn-secondary mt-2 min-h-11 w-full px-3 py-2 text-sm"
                 >
                   {copyFeedback === 'fen' ? t('analysis.copied') : t('analysis.copy_fen')}
                 </button>

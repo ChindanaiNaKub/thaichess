@@ -48,7 +48,7 @@ export default function LessonCoursePage() {
           <button
             type="button"
             onClick={() => navigate(routes.puzzleStreak)}
-            className="text-sm text-text-dim transition-colors hover:text-text-bright"
+            className="ui-tap text-sm text-text-dim transition-colors hover:text-text-bright"
           >
             {t('puzzle.streak_nav')}
           </button>

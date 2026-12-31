@@ -116,7 +116,7 @@ export default function AppearanceSettingsPage() {
                     resetAppearance();
                     setPieceFilter('all');
                   }}
-                  className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
+                  className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
                 >
                   {t('appearance.reset_defaults')}
                 </button>
@@ -131,7 +131,7 @@ export default function AppearanceSettingsPage() {
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${activeTab === tab.id ? 'bg-primary text-white shadow-sm' : 'border border-border bg-surface text-text-dim hover:text-text-bright'}`}
+                  className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition-colors ${activeTab === tab.id ? 'bg-primary text-white shadow-sm' : 'border border-border bg-surface text-text-dim hover:text-text-bright'}`}
                 >
                   {tab.label}
                 </button>

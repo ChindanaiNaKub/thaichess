@@ -263,7 +263,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowEmailFallback((current) => !current)}
-              className="text-sm text-text-dim hover:text-text transition-colors"
+              className="ui-tap text-sm text-text-dim hover:text-text transition-colors"
               aria-expanded={showEmailFallback}
             >
               {showEmailFallback ? t('auth.hide_email') : t('auth.or_email_fallback')}
@@ -328,7 +328,7 @@ export default function LoginPage() {
                         setCode('');
                         setError('');
                       }}
-                      className="w-full text-sm text-text-dim hover:text-text transition-colors"
+                      className="ui-tap w-full justify-center text-sm text-text-dim hover:text-text transition-colors"
                     >
                       {t('auth.use_another_email')}
                     </button>
@@ -350,7 +350,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => navigate(routes.home)}
-              className="text-sm text-text-dim hover:text-text transition-colors inline-flex items-center gap-2"
+              className="ui-tap text-sm text-text-dim hover:text-text transition-colors gap-2"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 12H5M12 19l-7-7 7-7" />

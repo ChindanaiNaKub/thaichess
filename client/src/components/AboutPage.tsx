@@ -122,7 +122,7 @@ export default function AboutPage() {
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">{t('about.pieces_eyebrow')}</p>
                 <h2 className="mt-2 text-2xl font-bold text-text-bright">{t('about.pieces_title')}</h2>
               </div>
-              <a href={routes.quickPlay} className="text-sm font-semibold text-primary hover:text-primary-light">
+              <a href={routes.quickPlay} className="ui-tap text-sm font-semibold text-primary hover:text-primary-light">
                 {t('about.learn_by_playing')}
               </a>
             </div>

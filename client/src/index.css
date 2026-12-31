@@ -251,8 +251,10 @@
     outline-offset: -3px;
   }
 
-  .board-square-neutral:hover {
-    background: var(--board-hover-background, rgb(255 255 255 / 0.08));
+  @media (hover: hover) and (pointer: fine) {
+    .board-square-neutral:hover {
+      background: var(--board-hover-background, rgb(255 255 255 / 0.08));
+    }
   }
 
   .board-square-selected {
@@ -438,8 +440,10 @@
     transition: background-color 0.1s ease;
   }
 
-  .move-clickable:hover {
-    background-color: var(--color-surface-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .move-clickable:hover {
+      background-color: var(--color-surface-hover);
+    }
   }
 
   /* Animations */
@@ -601,8 +605,10 @@
     color: color-mix(in oklab, var(--color-text-dim) 72%, transparent);
   }
 
-  .ui-input:hover {
-    border-color: var(--color-border-strong);
+  @media (hover: hover) and (pointer: fine) {
+    .ui-input:hover {
+      border-color: var(--color-border-strong);
+    }
   }
 
   .ui-input:focus-visible {
@@ -714,6 +720,7 @@
   .ui-btn-primary,
   .ui-btn-secondary,
   .ui-btn-accent,
+  .ui-btn-solid,
   .ui-btn-danger,
   .button-primary-contrast,
   .button-accent-contrast {
@@ -730,12 +737,25 @@
     line-height: 1.25;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 100ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease-out;
+  }
+
+  :is(.ui-btn-primary, .ui-btn-secondary, .ui-btn-accent, .ui-btn-solid, .ui-btn-danger, .button-primary-contrast, .button-accent-contrast):active:not(:disabled) {
+    transform: scale(0.97);
   }
 
   :is(.ui-btn-primary, .ui-btn-secondary, .ui-btn-accent, .ui-btn-danger, .button-primary-contrast, .button-accent-contrast):disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  /* Text-style button with a 44px touch hit area; keeps the label visually inline. */
+  .ui-tap {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
   }
 
   .ui-btn-primary {
@@ -745,9 +765,11 @@
     font-weight: 700;
   }
 
-  .ui-btn-primary:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--color-primary) 24%, transparent);
-    border-color: color-mix(in oklab, var(--color-primary) 42%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-primary:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--color-primary) 24%, transparent);
+      border-color: color-mix(in oklab, var(--color-primary) 42%, transparent);
+    }
   }
 
   .ui-btn-secondary {
@@ -756,8 +778,10 @@
     color: var(--color-text-bright);
   }
 
-  .ui-btn-secondary:hover:not(:disabled) {
-    background: var(--color-surface-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-secondary:hover:not(:disabled) {
+      background: var(--color-surface-hover);
+    }
   }
 
   /* Primary CTA — action amber, reserved for play/confirm actions */
@@ -768,14 +792,11 @@
     font-weight: 700;
   }
 
-  .ui-btn-accent:hover:not(:disabled),
-  .button-accent-contrast:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--color-accent) 88%, white);
-  }
-
-  .ui-btn-accent:active:not(:disabled),
-  .button-accent-contrast:active:not(:disabled) {
-    transform: scale(0.97);
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-accent:hover:not(:disabled),
+    .button-accent-contrast:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--color-accent) 88%, white);
+    }
   }
 
   .ui-btn-solid,
@@ -785,14 +806,11 @@
     font-weight: 700;
   }
 
-  .ui-btn-solid:hover:not(:disabled),
-  .button-primary-contrast:hover:not(:disabled) {
-    background: var(--color-primary-light);
-  }
-
-  .ui-btn-solid:active:not(:disabled),
-  .button-primary-contrast:active:not(:disabled) {
-    transform: scale(0.97);
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-solid:hover:not(:disabled),
+    .button-primary-contrast:hover:not(:disabled) {
+      background: var(--color-primary-light);
+    }
   }
 
   /* Destructive action — outlined danger, never a filled red slab */
@@ -802,8 +820,10 @@
     color: var(--color-text-bright);
   }
 
-  .ui-btn-danger:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--color-danger) 22%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .ui-btn-danger:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--color-danger) 22%, transparent);
+    }
   }
 
   /* Icon-only control — square, 40px, same border language as secondary */
@@ -819,12 +839,18 @@
     background: var(--color-surface);
     color: var(--color-text-bright);
     cursor: pointer;
-    transition: background-color 160ms ease, border-color 160ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease-out;
   }
 
-  .ui-icon-btn:hover:not(:disabled) {
-    background: var(--color-surface-hover);
-    border-color: var(--color-border-strong);
+  .ui-icon-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ui-icon-btn:hover:not(:disabled) {
+      background: var(--color-surface-hover);
+      border-color: var(--color-border-strong);
+    }
   }
 
   /* Operate choice chips — cloth-lift selection; Play Amber stays on CTAs only */
@@ -833,11 +859,17 @@
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease-out;
   }
 
-  .ui-choice:hover {
-    background: var(--color-surface-hover);
+  .ui-choice:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ui-choice:hover {
+      background: var(--color-surface-hover);
+    }
   }
 
   .ui-choice-selected {
@@ -926,7 +958,12 @@
     animation: jellyBounce 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .group:hover .jelly-bounce-hover,
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover .jelly-bounce-hover {
+      animation: jellyBounce 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
+
   .group:focus-within .jelly-bounce-hover {
     animation: jellyBounce 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
@@ -1103,7 +1140,7 @@ html[data-site-tone='light'] ::-webkit-scrollbar-thumb:hover {
   }
 
   .analysis-quick-board-col {
-    max-width: min(100%, calc(100dvh - 10.5rem));
+    max-width: min(100%, calc(100dvh - 10.75rem));
   }
 
   .analysis-view-as-row {
@@ -1120,7 +1157,18 @@ html[data-site-tone='light'] ::-webkit-scrollbar-thumb:hover {
   }
 
   .analysis-nav-row {
-    padding: 0.25rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.125rem;
+    padding: 0.125rem;
+    flex-wrap: nowrap;
+  }
+
+  .analysis-nav-row button {
+    width: auto;
+    min-width: 0;
+    height: 2.75rem;
   }
 
   .analysis-quick-aside {
@@ -1166,6 +1214,10 @@ html[data-site-tone='light'] ::-webkit-scrollbar-thumb:hover {
     justify-content: flex-start;
   }
 
+  .quick-play-rated-chip {
+    display: none;
+  }
+
   .quick-play-time {
     grid-area: time;
     margin-bottom: 0;
@@ -1192,6 +1244,7 @@ html[data-site-tone='light'] ::-webkit-scrollbar-thumb:hover {
 
   .quick-play-primary {
     grid-area: primary;
+    align-self: center;
     min-height: 2.75rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
@@ -1215,6 +1268,7 @@ html[data-site-tone='light'] ::-webkit-scrollbar-thumb:hover {
   .quick-play-back {
     grid-area: back;
     margin-top: 0;
+    min-height: 2rem;
     padding-top: 0.25rem;
     padding-bottom: 0.25rem;
   }
@@ -1398,9 +1452,11 @@ html[data-site-tone='light'] ::-webkit-scrollbar-thumb:hover {
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.hover-lift:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+  }
 }
 
 /* Hide scrollbar utility for mobile carousel */

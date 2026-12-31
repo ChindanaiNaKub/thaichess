@@ -588,14 +588,14 @@ function usePuzzlePlayerScreen() {
                 type="button"
                 onClick={handleHint}
                 disabled={status !== 'playing' || isReviewingPosition}
-                className="rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent"
+                className="min-h-11 rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent"
               >
                 {t('puzzle.hint')}
               </button>
               <button
                 type="button"
                 onClick={handleRetry}
-                className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text"
+                className="min-h-11 rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text"
               >
                 ↺ {t('common.retry')}
               </button>
@@ -714,20 +714,20 @@ function usePuzzlePlayerScreen() {
                 <button type="button"
                   onClick={handleHint}
                   disabled={status !== 'playing' || isReviewingPosition}
-                  className="rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent transition-colors hover:border-accent/50 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="min-h-11 rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent transition-colors hover:border-accent/50 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {t('puzzle.hint')}
                 </button>
                 <button type="button"
                   onClick={handleRetry}
-                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
+                  className="min-h-11 rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
                 >
                   ↺ {t('common.retry')}
                 </button>
                 {nextPuzzle && (
                   <button type="button"
                     onClick={() => navigate(getPuzzleUrl(nextPuzzle))}
-                    className="button-accent-contrast px-3 py-2 text-sm font-bold"
+                    className="button-accent-contrast min-h-11 px-3 py-2 text-sm font-bold"
                   >
                     {t('puzzle.next')} →
                   </button>
@@ -782,7 +782,7 @@ function usePuzzlePlayerScreen() {
 
             {status !== 'playing' && (
             <details className="ui-card-soft p-4">
-                <summary className="cursor-pointer text-sm font-semibold text-text-bright">{t('puzzle.more_details')}</summary>
+                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-text-bright">{t('puzzle.more_details')}</summary>
                 <div className="mt-3 space-y-3">
                   <p className="text-sm font-semibold text-text">{t('puzzle.scene_label')}</p>
                   <p className="text-sm text-text-dim">{translatePuzzleContent(puzzle.whyPositionMatters, t)}</p>
@@ -864,21 +864,21 @@ function usePuzzlePlayerScreen() {
               {prevPuzzle && (
                 <button type="button"
                   onClick={() => navigate(puzzleRoute(String(prevPuzzle)))}
-                  className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
+                  className="flex min-h-11 flex-1 min-w-0 items-center justify-center py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
                 >
                   ← {t('puzzle.previous')}
                 </button>
               )}
               <button type="button"
                 onClick={() => navigate(routes.lessons)}
-                className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
+                className="flex min-h-11 flex-1 min-w-0 items-center justify-center py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
               >
                 {t('puzzle.all_lessons')}
               </button>
               {nextPuzzle && (
                 <button type="button"
                   onClick={() => navigate(getPuzzleUrl(nextPuzzle))}
-                  className="flex-1 min-w-0 py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
+                  className="flex min-h-11 flex-1 min-w-0 items-center justify-center py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
                 >
                   {t('puzzle.next')} →
                 </button>

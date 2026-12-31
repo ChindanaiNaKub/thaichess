@@ -647,13 +647,13 @@ function usePuzzleStreakPageScreen() {
                     <button type="button"
                       onClick={handleStreakHint}
                       disabled={status !== 'playing' || !currentPuzzle}
-                      className="button-accent-contrast px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
+                      className="button-accent-contrast min-h-11 px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {t('puzzle.hint')}
                     </button>
                     <button type="button"
                       onClick={handleRestartStreak}
-                      className="ui-btn-secondary px-3 py-2 text-sm"
+                      className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
                     >
                       ↺ {t('common.new_game')}
                     </button>
@@ -661,7 +661,7 @@ function usePuzzleStreakPageScreen() {
                       <button
                         type="button"
                         onClick={handleAdvanceStreak}
-                        className="button-accent-contrast px-3 py-2 text-sm font-bold"
+                        className="button-accent-contrast min-h-11 px-3 py-2 text-sm font-bold"
                       >
                         {t('puzzle.next')} →
                       </button>

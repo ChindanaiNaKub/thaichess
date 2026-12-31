@@ -70,7 +70,7 @@ function GuestFeedbackForm() {
               type="button"
               onClick={() => setType(option)}
               aria-pressed={type === option}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors min-h-11 ${
                 type === option
                   ? 'border-primary bg-primary text-white'
                   : 'border-border bg-surface text-text-dim hover:text-text-bright'
@@ -184,7 +184,7 @@ export default function FeedbackMessagesPage() {
       key={type}
       onClick={() => setFilter(type)}
       className={`
-        px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors duration-150
+        px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors duration-150 min-h-11 inline-flex items-center
         ${filter === type
           ? 'bg-primary text-white shadow-sm'
           : 'bg-surface-alt border border-border text-text-dim hover:text-text-bright hover:bg-surface-hover'

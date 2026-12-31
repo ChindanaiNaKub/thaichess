@@ -26,7 +26,7 @@ export default function GuestNameField({
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="text-xs text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
+          className="ui-tap text-xs text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
         >
           {t('guest.playing_as', { name: displayName })} · {t('guest.edit')}
         </button>

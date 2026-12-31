@@ -77,14 +77,14 @@ function DailyPuzzleSolvedSide({ puzzleNumber, copied, isGuest, onShare, onPlayS
         <button
           type="button"
           onClick={onShare}
-          className="button-accent-contrast px-3 py-2 text-sm font-semibold"
+          className="button-accent-contrast min-h-11 px-3 py-2 text-sm font-semibold"
         >
           {copied ? t('daily.share_again') : t('daily.share')}
         </button>
         <button
           type="button"
           onClick={onPlayStreak}
-          className="ui-btn-secondary px-3 py-2 text-sm"
+          className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
         >
           {t('daily.play_streak')}
         </button>
@@ -95,7 +95,7 @@ function DailyPuzzleSolvedSide({ puzzleNumber, copied, isGuest, onShare, onPlayS
           <button
             type="button"
             onClick={() => onSignIn('daily_puzzle_solved')}
-            className="mt-3 block w-full button-accent-contrast px-3 py-2 text-center text-sm font-semibold"
+            className="mt-3 block w-full button-accent-contrast min-h-11 px-3 py-2 text-center text-sm font-semibold"
           >
             {t('daily.signin_cta')}
           </button>
@@ -147,7 +147,7 @@ function DailyPuzzlePlayingSide({
           <button
             type="button"
             onClick={() => onSignIn('daily_puzzle_panel')}
-            className="font-semibold text-primary-light underline-offset-2 hover:underline"
+            className="ui-tap font-semibold text-primary-light underline-offset-2 hover:underline"
           >
             {t('daily.signin_cta')}
           </button>
