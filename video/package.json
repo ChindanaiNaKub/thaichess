@@ -1,0 +1,28 @@
+{
+  "name": "thaichess-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion promo video for thaichess.dev",
+  "scripts": {
+    "studio": "remotion studio",
+    "generate:data": "tsx scripts/generate-data.ts",
+    "render:16x9:en": "remotion render Promo16x9EN out/thaichess-promo-16x9-en.mp4",
+    "render:16x9:th": "remotion render Promo16x9TH out/thaichess-promo-16x9-th.mp4",
+    "render:9x16:en": "remotion render Promo9x16EN out/thaichess-promo-9x16-en.mp4",
+    "render:9x16:th": "remotion render Promo9x16TH out/thaichess-promo-9x16-th.mp4",
+    "render:poster": "remotion still Promo16x9EN out/thaichess-promo-poster.png --frame=430"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.553",
+    "@remotion/fonts": "4.0.553",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.553"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

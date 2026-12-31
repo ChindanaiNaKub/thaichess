@@ -69,6 +69,10 @@ assets/
 client/playwright-report/
 client/test-results/
 client/coverage/
+
+# Remotion promo video (video/ is its own project, not an npm workspace)
+video/node_modules/
+video/out/
 client/public/engines/fairy-stockfish.js
 client/public/engines/manifest.json
 client/public/engines/stockfish.js
