@@ -385,7 +385,7 @@ export function BotGameSetupView({
       <main id="main-content" className="flex-1 flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-6xl animate-slideUp">
           <div className="overflow-hidden rounded-card border border-border bg-surface-alt/90">
-            <div className="hidden border-b border-border px-5 py-5 lg:block sm:px-7">
+            <div className="hidden border-b border-border px-5 py-5 md:block sm:px-7">
               <h1 className="text-3xl font-bold tracking-tight text-text-bright">{t('bot.setup_title')}</h1>
               <p className="mt-2 max-w-xl text-sm leading-6 text-text-dim">
                 {t('bot.setup_desc')}
@@ -393,10 +393,10 @@ export function BotGameSetupView({
             </div>
 
             {/* Desktop: Start path first; roster only when choosing an opponent */}
-            <div className={`hidden lg:grid gap-6 px-5 py-5 sm:px-7 sm:py-6 ${
+            <div data-testid="bot-inline-setup" className={`hidden md:grid gap-6 px-5 py-5 sm:px-7 sm:py-6 ${
               showRoster
-                ? 'lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.85fr)]'
-                : 'lg:grid-cols-1 lg:max-w-md lg:mx-auto'
+                ? 'md:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.85fr)]'
+                : 'md:grid-cols-1 md:max-w-md md:mx-auto'
             }`}>
               {showRoster && (
                 <DesktopRosterPanel
@@ -414,7 +414,7 @@ export function BotGameSetupView({
               )}
 
               {/* Detail Panel - Start path: opponent + side + Start */}
-              <div className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
+              <div className="flex flex-col gap-3 md:sticky md:top-24 md:self-start">
                 <div className="rounded-card border border-border bg-surface/60 p-5">
                   <div className="flex items-center gap-4">
                     <div className="shrink-0">
@@ -511,7 +511,7 @@ export function BotGameSetupView({
             </div>
 
             {/* Mobile: bottom sheet owns Start; upper half stages the opponent when roster is closed */}
-            <div className={`lg:hidden ${showRoster ? 'pb-[18rem]' : 'pb-[13rem]'}`}>
+            <div data-testid="bot-mobile-setup" className={`md:hidden ${showRoster ? 'pb-[18rem]' : 'pb-[13rem]'} [@media(max-height:520px)]:pb-24`}>
               <GuestNameField className="px-4 pt-4" collapsible />
               {showRoster ? (
                 <>
@@ -575,7 +575,7 @@ export function BotGameSetupView({
         </div>
       </main>
 
-      <div className="lg:hidden">
+      <div data-testid="bot-bottom-sheet-container" className="md:hidden">
         <MobileBottomSheet
           sideChoice={sideChoice}
           onSideChange={onSideChange}
