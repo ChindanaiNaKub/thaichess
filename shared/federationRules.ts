@@ -1,7 +1,7 @@
-import type { Board, CountingState, PieceColor } from './types';
+import type { Board, CountingState, MakrukRulesProfile, PieceColor } from './types';
 import { getMakrukPieceHonorLimit, summarizeBoard } from './makrukRules';
 
-export type MakrukRulesProfile = 'legacy-playok' | 'federation-2569';
+export type { MakrukRulesProfile };
 
 export interface FederationCountingStep {
   counting: CountingState | null;

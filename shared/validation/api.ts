@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MoveSchema, TimeControlSchema } from './types';
+import { MakrukRulesProfileSchema, MoveSchema, TimeControlSchema } from './types';
 
 /**
  * API Endpoint Validation Schemas
@@ -105,6 +105,7 @@ export const SaveBotGameSchema = z.object({
     .regex(/^[A-Za-z0-9-]+$/, 'Invalid game ID format'),
   result: z.enum(['white', 'black', 'draw']),
   resultReason: z.string().min(1, 'Result reason is required'),
+  rulesProfile: MakrukRulesProfileSchema.optional(),
   playerColor: z.enum(['white', 'black']),
   level: z.number()
     .int()
@@ -133,6 +134,7 @@ export const SaveLocalGameSchema = z.object({
     .regex(/^[A-Za-z0-9-]+$/, 'Invalid game ID format'),
   result: z.enum(['white', 'black', 'draw']),
   resultReason: z.string().min(1, 'Result reason is required'),
+  rulesProfile: MakrukRulesProfileSchema.optional(),
   whiteName: z.string()
     .max(50, 'White player name too long')
     .optional()
@@ -160,6 +162,7 @@ export const AnalyzeGameSchema = z.object({
     .optional()
     .nullable(),
   moves: z.array(z.any()).min(1, 'Moves are required').max(240, 'Too many moves for one review'),
+  rulesProfile: MakrukRulesProfileSchema.optional(),
   depth: z.number().int().min(1).max(8).optional(),
   movetimeMs: z.number().int().min(100).max(1500).optional(),
 });

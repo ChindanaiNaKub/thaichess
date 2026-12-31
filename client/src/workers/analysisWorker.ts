@@ -67,6 +67,7 @@ async function requestBrowserGameAnalysis(payload: AnalyzeMessage): Promise<Game
       type: 'browser-game-analysis',
       moves: payload.moves,
       movetimeMs,
+      rulesProfile: payload.rulesProfile,
     });
   });
 }
@@ -77,6 +78,7 @@ async function requestGameAnalysisStream(payload: AnalyzeMessage): Promise<GameA
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       analysisId: payload.analysisId,
+      rulesProfile: payload.rulesProfile,
       moves: payload.moves,
       depth: payload.depth,
       movetimeMs: payload.movetimeMs,

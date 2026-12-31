@@ -49,4 +49,10 @@ describe('countingLabel', () => {
     }))).toBe(0);
     expect(getCountingMovesLeft(countingState({ active: false, currentCount: 3, limit: 16 }))).toBe(16);
   });
+
+  it('shows federation board-honor plies as moves', () => {
+    const federation = countingState({ active: true, currentCount: 1, limit: 128 });
+    expect(getCountingMovesLeft(federation)).toBe(64);
+    expect(getCountingLabel(t, federation)).toContain('1,64');
+  });
 });

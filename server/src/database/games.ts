@@ -29,6 +29,7 @@ export interface SavedGame {
   result_reason: string;
   rated: number;
   game_mode: string;
+  rules_profile: 'legacy-playok' | 'federation-2569';
   game_type: 'human' | 'bot';
   opponent_type: string | null;
   opponent_name: string | null;
@@ -68,6 +69,7 @@ function rowToSavedGame(row: Row): SavedGame {
     result_reason: String(row.result_reason ?? ''),
     rated: Number(row.rated ?? 0),
     game_mode: rawGameMode,
+    rules_profile: row.rules_profile === 'federation-2569' ? 'federation-2569' : 'legacy-playok',
     game_type: normalizedGameType,
     opponent_type: rawOpponentType,
     opponent_name: row.opponent_name === null || row.opponent_name === undefined ? null : String(row.opponent_name),
@@ -109,6 +111,7 @@ export async function saveCompletedGame(data: {
   blackUserId?: string | null;
   rated?: boolean;
   gameMode?: string;
+  rulesProfile?: 'legacy-playok' | 'federation-2569';
   gameType?: 'human' | 'bot';
   opponentType?: 'human' | 'bot' | null;
   opponentName?: string | null;
@@ -178,11 +181,11 @@ export async function saveCompletedGame(data: {
       const insertResult = await transaction.execute({
         sql: `
           INSERT INTO games (
-            id, white_name, black_name, white_user_id, black_user_id, result, result_reason, rated, game_mode, game_type,
+            id, white_name, black_name, white_user_id, black_user_id, result, result_reason, rated, game_mode, rules_profile, game_type,
             opponent_type, opponent_name, bot_level, bot_color, bot_id, white_rating_before, black_rating_before,
             white_rating_after, black_rating_after, time_control_initial, time_control_increment, moves, final_board, move_count, finished_at
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, unixepoch())
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, unixepoch())
           ON CONFLICT(id) DO NOTHING
         `,
         args: [
@@ -195,6 +198,7 @@ export async function saveCompletedGame(data: {
           data.resultReason,
           appliedRatedGame ? 1 : 0,
           data.gameMode ?? 'private',
+          data.rulesProfile ?? 'legacy-playok',
           data.gameType ?? 'human',
           data.opponentType ?? null,
           data.opponentName?.trim() || null,
@@ -508,7 +512,7 @@ function getRecentGamesOrderByClause(): string {
 
 const RECENT_GAME_SUMMARY_COLUMNS = `
   id, white_name, black_name, white_user_id, black_user_id, result, result_reason,
-  rated, game_mode, game_type, opponent_type, opponent_name, bot_level, bot_color,
+  rated, game_mode, rules_profile, game_type, opponent_type, opponent_name, bot_level, bot_color,
   white_rating_before, black_rating_before, white_rating_after, black_rating_after,
   time_control_initial, time_control_increment, move_count, created_at, finished_at
 `;

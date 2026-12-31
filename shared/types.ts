@@ -20,12 +20,14 @@ export type ResultReason =
   | 'stalemate'
   | 'insufficient_material'
   | 'counting_rule'
+  | 'repetition'
   | 'draw_agreement'
   | 'resignation'
   | 'timeout'
   | null;
 
 export type CountingRuleType = 'board_honor' | 'pieces_honor';
+export type MakrukRulesProfile = 'legacy-playok' | 'federation-2569';
 
 export type PieceType = 'K' | 'M' | 'S' | 'R' | 'N' | 'P' | 'PM';
 // K = Khun (King), M = Met (Queen), S = Khon (Bishop/Silver)
@@ -81,6 +83,8 @@ export interface GameState {
   winner: PieceColor | null;
   resultReason: ResultReason;
   counting: CountingState | null;
+  rulesProfile?: MakrukRulesProfile;
+  repetitionKeys?: string[];
   whiteTime: number; // milliseconds remaining
   blackTime: number;
   lastMoveTime: number;

@@ -1,11 +1,12 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { Move } from '@shared/types';
+import type { MakrukRulesProfile, Move } from '@shared/types';
 
 export interface GameAnalysisData {
   id: string;
   moves: Move[];
   result: string;
   resultReason: string;
+  rulesProfile?: MakrukRulesProfile;
   moveCount: number;
 }
 
@@ -15,6 +16,7 @@ export interface GameApiResponse {
   result?: string;
   status?: string;
   resultReason?: string;
+  rulesProfile?: MakrukRulesProfile;
   moveCount?: number;
   timeControl?: {
     initial: number;

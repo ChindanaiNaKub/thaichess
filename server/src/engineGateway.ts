@@ -109,6 +109,7 @@ function getGameAnalysisCacheKey(params: {
   moves: Move[];
   movetimeMs: number;
   depth?: number;
+  rulesProfile?: string;
 }): { cacheKey: string; movesHash: string } {
   const movesHash = getMovesHash(params.moves);
   const normalizedId = params.analysisId?.trim() || `moves-${movesHash}`;
@@ -118,6 +119,7 @@ function getGameAnalysisCacheKey(params: {
       'game-analysis',
       GAME_ANALYSIS_CACHE_VERSION,
       normalizedId,
+      params.rulesProfile ?? 'legacy-playok',
       movesHash,
       params.movetimeMs,
       params.depth ?? 'auto',
@@ -624,6 +626,7 @@ export async function analyzeGameWithEngine(
     moves,
     movetimeMs,
     depth: options?.depth,
+    rulesProfile: options?.rulesProfile,
   });
   const cached = await getCachedGameAnalysis(cacheMeta.cacheKey);
   if (cached) {
@@ -691,7 +694,7 @@ async function analyzeGameWithEngineUncached(
   const reviewStartedAt = Date.now();
   const reviewDeadlineMs = reviewStartedAt + getReviewTotalBudgetMs(moves.length);
 
-  let state = createInitialGameState(0, 0);
+  let state = createInitialGameState(0, 0, options.rulesProfile ?? 'legacy-playok');
   let loggedBudgetFallback = false;
   const analyzeReviewPosition = async (
     snapshot: AnalysisPositionSnapshot,

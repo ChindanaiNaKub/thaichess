@@ -35,6 +35,7 @@ interface GameDetail {
   id: string;
   moves: Move[];
   result?: string;
+  rulesProfile?: import('@shared/types').MakrukRulesProfile;
 }
 
 interface EditorStatus {
@@ -135,7 +136,7 @@ async function createChapterFromSource(params: CreateChapterParams): Promise<Cre
       return { ok: false, error: t('studies.error') };
     }
     const game = await response.json() as GameDetail;
-    const startState = createInitialGameState(0, 0);
+    const startState = createInitialGameState(0, 0, game.rulesProfile ?? 'legacy-playok');
     const tree = buildStudyTreeFromMoves(game.moves ?? [], startState);
     const defaults = getInitialStudyPosition();
     const created = await createChapter.mutateAsync({

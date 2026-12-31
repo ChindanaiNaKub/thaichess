@@ -325,6 +325,7 @@ function PeakEndModal({
               </button>
               <PostGameSharePanel
                 analysisId={gameId}
+                rulesProfile={gameState.rulesProfile}
                 promoteShare={isPersonalWin}
                 board={gameState.board}
                 lastMove={gameState.moveHistory[gameState.moveHistory.length - 1] ?? null}

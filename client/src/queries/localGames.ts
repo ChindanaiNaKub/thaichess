@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Board, Move, TimeControl } from '@shared/types';
+import type { Board, MakrukRulesProfile, Move, TimeControl } from '@shared/types';
 import { ensureGuestCredentials, getGuestAuthHeaders } from '../lib/guestCredentials';
 
 export interface LocalGameResult {
@@ -8,6 +8,7 @@ export interface LocalGameResult {
   blackName?: string;
   result: 'white' | 'black' | 'draw';
   resultReason: string;
+  rulesProfile?: MakrukRulesProfile;
   timeControl: TimeControl;
   moves: Move[];
   finalBoard: Board;

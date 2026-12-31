@@ -334,6 +334,7 @@ async function saveGameToDb(room: GameRoom, reason: string) {
     blackUserId: room.blackUserId,
     rated: room.rated,
     gameMode: room.gameMode,
+    rulesProfile: room.gameState.rulesProfile,
     gameType: room.gameMode === 'bot' ? 'bot' : 'human',
     timeControl: room.timeControl,
     moves: room.gameState.moveHistory,

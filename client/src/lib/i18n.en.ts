@@ -1225,6 +1225,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'games.reason_agreement': 'Agreement',
   'games.reason_material': 'Insufficient material',
   'games.reason_counting': 'Counting rule',
+  'games.reason_repetition': 'Threefold repetition',
   'games.reason_draw': 'Draw',
   'games.reason_unknown': 'Finished',
   'nav.database': 'Database',

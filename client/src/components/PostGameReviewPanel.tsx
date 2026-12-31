@@ -36,6 +36,7 @@ interface PostGameReviewPanelProps {
   engineError: string | null;
   moves?: Move[];
   analysisId?: string | null;
+  rulesProfile?: import('@shared/types').MakrukRulesProfile;
   playerColor?: PieceColor | null;
   whitePlayerName?: string;
   blackPlayerName?: string;
@@ -92,6 +93,7 @@ export default function PostGameReviewPanel({
   engineError,
   moves = NO_MOVES,
   analysisId = null,
+  rulesProfile,
   playerColor = null,
   whitePlayerName,
   blackPlayerName,
@@ -107,6 +109,7 @@ export default function PostGameReviewPanel({
     enabled: moves.length > 0,
     analysisId,
     moves,
+    rulesProfile,
   });
   const resolvedWhiteName = whitePlayerName?.trim() || t('common.white');
   const resolvedBlackName = blackPlayerName?.trim() || t('common.black');

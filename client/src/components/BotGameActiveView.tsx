@@ -347,6 +347,7 @@ export function BotGameActiveView({
                 </button>
                 <PostGameSharePanel
                   analysisId={currentGameId}
+                  rulesProfile={gameState.rulesProfile}
                   board={gameState.board}
                   lastMove={gameState.moveHistory[gameState.moveHistory.length - 1] ?? null}
                   moves={gameState.moveHistory}
