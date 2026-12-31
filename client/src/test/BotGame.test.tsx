@@ -284,7 +284,7 @@ describe('BotGame', () => {
     expect(screen.getAllByText('Level 4').length).toBeGreaterThan(0);
     expect(screen.queryByText('Estimated 650-800 ELO')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'bot.sheet_expand_aria' }));
+    fireEvent.click(screen.getAllByRole('button', { name: /bot\.learn_more/i })[0]);
     expect(screen.getByText('Estimated 650-800 ELO')).toBeInTheDocument();
     expect(screen.getByText('Estimated strength based on play behavior, not an official rating.')).toBeInTheDocument();
   });

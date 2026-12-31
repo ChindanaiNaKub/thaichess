@@ -145,6 +145,68 @@ function DesktopRosterPanel({
   );
 }
 
+function BotDetailsBody({
+  t,
+  selectedBot,
+  selectedBotTranslation,
+  difficultyLabel,
+  estimatedEloLabel,
+  setupIntroPreview,
+}: {
+  t: TranslateFn;
+  selectedBot: BotPersona;
+  selectedBotTranslation: BotTranslationFields;
+  difficultyLabel: string;
+  estimatedEloLabel: string;
+  setupIntroPreview: string;
+}) {
+  return (
+    <div className="border-t border-border px-4 pb-4 text-left">
+      <p className="mt-3 text-sm font-medium italic text-text" key={selectedBot.id}>
+        "{selectedBotTranslation.hook || selectedBot.personalityHook}"
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-text-dim">
+        <span className="rounded-full border border-border bg-surface px-2 py-0.5 font-semibold">{difficultyLabel}</span>
+        <span>{estimatedEloLabel}</span>
+      </div>
+      <p className="mt-2 text-xs leading-5 text-text-dim">{t('bot.estimated_elo_note')}</p>
+      <p className="mt-3 text-sm leading-6 text-text">{selectedBotTranslation.backstory || selectedBot.shortBackstory}</p>
+      <div className="mt-4 grid gap-3 text-sm text-text-dim">
+        <div>
+          <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.opening_preference')}</div>
+          <div className="mt-1 text-text">{selectedBotTranslation.opening || selectedBot.openingPreference}</div>
+        </div>
+        <div>
+          <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.signature_style')}</div>
+          <div className="mt-1 text-text">{selectedBotTranslation.signature || selectedBot.signatureStyle}</div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.tactical_bias')}</div>
+            <div className="mt-1 text-text">{selectedBotTranslation.tactical || selectedBot.tacticalBias}</div>
+          </div>
+          <div>
+            <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.strategic_weakness')}</div>
+            <div className="mt-1 text-text">{selectedBotTranslation.weakness || selectedBot.strategicWeakness}</div>
+          </div>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        {selectedBot.personalityTraits.map((trait) => (
+          <span key={trait} className="ui-chip">
+            {t(`bot.trait.${trait}`) || trait}
+          </span>
+        ))}
+      </div>
+      <div className="mt-4 border-t border-border pt-4">
+        <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.dialogue_preview')}</div>
+        <p className="mt-2 text-sm italic text-text">"{setupIntroPreview}"</p>
+        <div className="mt-3 text-xs leading-6 text-text-dim">{selectedBotTranslation.chatStyle || selectedBot.chatStyle}</div>
+      </div>
+    </div>
+  );
+}
+
 function BotDetailsDisclosure({
   t,
   showDetails,
@@ -182,52 +244,14 @@ function BotDetailsDisclosure({
         }`}
       >
         {showDetails ? (
-        <div className="border-t border-border px-4 pb-4">
-          <p className="mt-3 text-sm font-medium italic text-text" key={selectedBot.id}>
-            "{selectedBotTranslation.hook || selectedBot.personalityHook}"
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-text-dim">
-            <span className="rounded-full border border-border bg-surface px-2 py-0.5 font-semibold">{difficultyLabel}</span>
-            <span>{estimatedEloLabel}</span>
-          </div>
-          <p className="mt-2 text-xs leading-5 text-text-dim">{t('bot.estimated_elo_note')}</p>
-          <p className="mt-3 text-sm leading-6 text-text">{selectedBotTranslation.backstory || selectedBot.shortBackstory}</p>
-          <div className="mt-4 grid gap-3 text-sm text-text-dim">
-            <div>
-              <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.opening_preference')}</div>
-              <div className="mt-1 text-text">{selectedBotTranslation.opening || selectedBot.openingPreference}</div>
-            </div>
-            <div>
-              <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.signature_style')}</div>
-              <div className="mt-1 text-text">{selectedBotTranslation.signature || selectedBot.signatureStyle}</div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.tactical_bias')}</div>
-                <div className="mt-1 text-text">{selectedBotTranslation.tactical || selectedBot.tacticalBias}</div>
-              </div>
-              <div>
-                <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.strategic_weakness')}</div>
-                <div className="mt-1 text-text">{selectedBotTranslation.weakness || selectedBot.strategicWeakness}</div>
-              </div>
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {selectedBot.personalityTraits.map((trait) => (
-              <span
-                key={trait}
-                className="ui-chip"
-              >
-                {t(`bot.trait.${trait}`) || trait}
-              </span>
-            ))}
-          </div>
-          <div className="mt-4 border-t border-border pt-4">
-            <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.dialogue_preview')}</div>
-            <p className="mt-2 text-sm italic text-text">"{setupIntroPreview}"</p>
-            <div className="mt-3 text-xs leading-6 text-text-dim">{selectedBotTranslation.chatStyle || selectedBot.chatStyle}</div>
-          </div>
-        </div>
+          <BotDetailsBody
+            t={t}
+            selectedBot={selectedBot}
+            selectedBotTranslation={selectedBotTranslation}
+            difficultyLabel={difficultyLabel}
+            estimatedEloLabel={estimatedEloLabel}
+            setupIntroPreview={setupIntroPreview}
+          />
         ) : null}
       </div>
     </div>
@@ -240,6 +264,8 @@ function MobileOpponentStage({
   selectedBotTranslation,
   levelLabel,
   difficultyLabel,
+  estimatedEloLabel,
+  setupIntroPreview,
   stats,
   onChangeOpponent,
 }: {
@@ -248,9 +274,12 @@ function MobileOpponentStage({
   selectedBotTranslation: BotTranslationFields;
   levelLabel: string;
   difficultyLabel: string;
+  estimatedEloLabel: string;
+  setupIntroPreview: string;
   stats?: BotRecordStats;
   onChangeOpponent: () => void;
 }) {
+  const [showAbout, setShowAbout] = useState(false);
   return (
     <div
       data-testid="bot-mobile-opponent-stage"
@@ -280,13 +309,35 @@ function MobileOpponentStage({
       <div className="mt-2 w-full max-w-xs">
         <BotRecordLine stats={stats} t={t} />
       </div>
-      <button
-        type="button"
-        onClick={onChangeOpponent}
-        className="mt-5 rounded-lg border border-border bg-surface-alt/85 px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
-      >
-        {t('bot.change_opponent')}
-      </button>
+      <div className="mt-4 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onChangeOpponent}
+          className="rounded-lg border border-border bg-surface-alt/85 px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+        >
+          {t('bot.change_opponent')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowAbout((open) => !open)}
+          aria-expanded={showAbout}
+          className="rounded-lg px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/60 hover:text-text-bright"
+        >
+          {t('bot.learn_more')}
+        </button>
+      </div>
+      {showAbout && (
+        <div className="mt-3 w-full max-w-sm">
+          <BotDetailsBody
+            t={t}
+            selectedBot={selectedBot}
+            selectedBotTranslation={selectedBotTranslation}
+            difficultyLabel={difficultyLabel}
+            estimatedEloLabel={estimatedEloLabel}
+            setupIntroPreview={setupIntroPreview}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -369,22 +420,31 @@ export function BotGameSetupView({
                     <div className="shrink-0">
                       <BotAvatar
                         avatar={selectedBot.avatar}
-                        size={72}
+                        size={64}
                         className="ring-2 ring-accent/20"
                       />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h2 className="text-xl font-bold text-text-bright">{selectedBot.name}</h2>
                       <p className="text-xs leading-5 text-text-dim">{getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title}</p>
-                      <div className="mt-2">
+                      <div className="mt-1.5">
                         <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-eyebrow font-semibold text-text-dim">{levelLabel}</span>
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setRosterMode(showRoster ? 'closed' : 'featured')}
+                      className="shrink-0 self-start rounded-lg px-2 py-1 text-xs font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
+                    >
+                      {showRoster ? t('bot.hide_roster') : t('bot.change_opponent')}
+                    </button>
                   </div>
 
-                  <BotRecordPanel stats={botRecords?.[selectedBot.id]} t={t} />
-
-                  <GuestNameField className="mt-4" />
+                  {botRecords?.[selectedBot.id] && (
+                    <div className="mt-4">
+                      <BotRecordPanel stats={botRecords[selectedBot.id]} t={t} />
+                    </div>
+                  )}
 
                   <div className="mt-4">
                     <fieldset className="min-w-0 border-0 p-0">
@@ -427,13 +487,7 @@ export function BotGameSetupView({
                     <span>{t('bot.start')}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setRosterMode(showRoster ? 'closed' : 'featured')}
-                    className="mt-3 w-full rounded-lg px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/60 hover:text-text-bright"
-                  >
-                    {showRoster ? t('bot.hide_roster') : t('bot.change_opponent')}
-                  </button>
+                  <GuestNameField className="mt-3" collapsible />
                 </div>
 
                 <BotDetailsDisclosure
@@ -457,8 +511,8 @@ export function BotGameSetupView({
             </div>
 
             {/* Mobile: bottom sheet owns Start; upper half stages the opponent when roster is closed */}
-            <div className={`lg:hidden ${showRoster ? 'pb-[28rem]' : 'pb-[22rem]'}`}>
-              <GuestNameField className="px-4 pt-4" />
+            <div className={`lg:hidden ${showRoster ? 'pb-[18rem]' : 'pb-[13rem]'}`}>
+              <GuestNameField className="px-4 pt-4" collapsible />
               {showRoster ? (
                 <>
                   <div className="flex items-center justify-between gap-3 px-4 pt-4">
@@ -510,6 +564,8 @@ export function BotGameSetupView({
                   selectedBotTranslation={selectedBotTranslation}
                   levelLabel={levelLabel}
                   difficultyLabel={difficultyLabel}
+                  estimatedEloLabel={estimatedEloLabel}
+                  setupIntroPreview={setupIntroPreview}
                   stats={botRecords?.[selectedBot.id]}
                   onChangeOpponent={() => setRosterMode('featured')}
                 />
@@ -521,17 +577,10 @@ export function BotGameSetupView({
 
       <div className="lg:hidden">
         <MobileBottomSheet
-          bot={selectedBot}
           sideChoice={sideChoice}
           onSideChange={onSideChange}
           onPlay={onStartGame}
-          onBack={onBackHome}
           t={t}
-          botTranslation={selectedBotTranslation}
-          levelLabel={levelLabel}
-          difficultyLabel={difficultyLabel}
-          estimatedEloLabel={estimatedEloLabel}
-          setupIntroPreview={setupIntroPreview}
         />
       </div>
     </div>
