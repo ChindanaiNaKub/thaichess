@@ -193,10 +193,10 @@ function CoordinatePreferencesPanel({
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-text-bright">{t('coordinate.mode')}</legend>
         <div className="flex gap-2">
-          <button type="button" aria-pressed={preferences.mode === 'findSquare'} className={`ui-btn-secondary px-3 py-2 text-sm ${preferences.mode === 'findSquare' ? 'ring-2 ring-accent' : ''}`} onClick={() => onMode('findSquare')} title={t('coordinate.find_help')}>
+          <button type="button" aria-pressed={preferences.mode === 'findSquare'} className={`ui-btn-secondary min-h-11 px-3 py-2 text-sm ${preferences.mode === 'findSquare' ? 'ring-2 ring-accent' : ''}`} onClick={() => onMode('findSquare')} title={t('coordinate.find_help')}>
             {t('coordinate.find')}
           </button>
-          <button type="button" aria-pressed={preferences.mode === 'nameSquare'} className={`ui-btn-secondary px-3 py-2 text-sm ${preferences.mode === 'nameSquare' ? 'ring-2 ring-accent' : ''}`} onClick={() => onMode('nameSquare')} title={t('coordinate.name_help')}>
+          <button type="button" aria-pressed={preferences.mode === 'nameSquare'} className={`ui-btn-secondary min-h-11 px-3 py-2 text-sm ${preferences.mode === 'nameSquare' ? 'ring-2 ring-accent' : ''}`} onClick={() => onMode('nameSquare')} title={t('coordinate.name_help')}>
             {t('coordinate.name')}
           </button>
         </div>
@@ -209,7 +209,7 @@ function CoordinatePreferencesPanel({
               key={value}
               type="button"
               aria-pressed={preferences.timeControl === value}
-              className={`ui-btn-secondary px-3 py-2 text-sm ${preferences.timeControl === value ? 'ring-2 ring-accent' : ''}`}
+              className={`ui-btn-secondary min-h-11 px-3 py-2 text-sm ${preferences.timeControl === value ? 'ring-2 ring-accent' : ''}`}
               onClick={() => onPreferences((current) => ({ ...current, timeControl: value }))}
             >
               {value === 'untimed' ? '∞' : '0:30'}
@@ -225,7 +225,7 @@ function CoordinatePreferencesPanel({
               key={value}
               type="button"
               aria-pressed={preferences.side === value}
-              className={`ui-btn-secondary px-3 py-2 text-sm ${preferences.side === value ? 'ring-2 ring-accent' : ''}`}
+              className={`ui-btn-secondary min-h-11 px-3 py-2 text-sm ${preferences.side === value ? 'ring-2 ring-accent' : ''}`}
               onClick={() => onPreferences((current) => ({ ...current, side: value }))}
             >
               {t(`coordinate.side_${value}`)}
@@ -254,7 +254,7 @@ function CoordinatePreferencesPanel({
               <button
                 key={file}
                 type="button"
-                className={`ui-btn-secondary px-2 py-1 text-sm ${selectedFiles.has(index) ? 'ring-2 ring-accent' : ''}`}
+                className={`ui-btn-secondary min-h-11 px-2 py-1 text-sm ${selectedFiles.has(index) ? 'ring-2 ring-accent' : ''}`}
                 onClick={() => onToggleAxis('files', index)}
               >
                 {file}
@@ -266,7 +266,7 @@ function CoordinatePreferencesPanel({
               <button
                 key={rank}
                 type="button"
-                className={`ui-btn-secondary px-2 py-1 text-sm ${selectedRanks.has(index) ? 'ring-2 ring-accent' : ''}`}
+                className={`ui-btn-secondary min-h-11 px-2 py-1 text-sm ${selectedRanks.has(index) ? 'ring-2 ring-accent' : ''}`}
                 onClick={() => onToggleAxis('ranks', index)}
               >
                 {rank}
@@ -307,7 +307,7 @@ function CoordinatePreferencesPanel({
         />
         {t('coordinate.show_pieces')}
       </label>
-      <button type="button" className="ui-btn-primary px-4 py-2" onClick={onStart} data-testid="coordinate-start">
+      <button type="button" className="ui-btn-primary min-h-11 px-4 py-2" onClick={onStart} data-testid="coordinate-start">
         {t('coordinate.start')}
       </button>
     </div>
@@ -354,14 +354,14 @@ function CoordinateNamePanel({
       />
       <div className="flex flex-wrap gap-1">
         {files.map((file, index) => (
-          <button key={file} type="button" className="ui-btn-secondary px-2 py-1 text-sm" onClick={() => onFileButton(file)}>
+          <button key={file} type="button" className="ui-btn-secondary min-h-11 px-2 py-1 text-sm" onClick={() => onFileButton(file)}>
             {formatFileLabel(index, lang)}
           </button>
         ))}
       </div>
       <div className="flex flex-wrap gap-1">
         {RANKS.map((rank) => (
-          <button key={rank} type="button" className="ui-btn-secondary px-2 py-1 text-sm" onClick={() => onRankButton(rank)}>
+          <button key={rank} type="button" className="ui-btn-secondary min-h-11 px-2 py-1 text-sm" onClick={() => onRankButton(rank)}>
             {rank}
           </button>
         ))}
@@ -644,7 +644,7 @@ export default function CoordinateTrainingPage() {
             />
           )}
           {!screen.idle && screen.preferences.timeControl === 'untimed' && (
-            <button type="button" className="ui-btn-secondary px-4 py-2" onClick={screen.endRound} data-testid="coordinate-back">
+            <button type="button" className="ui-btn-secondary min-h-11 px-4 py-2" onClick={screen.endRound} data-testid="coordinate-back">
               {screen.t('coordinate.back')}
             </button>
           )}

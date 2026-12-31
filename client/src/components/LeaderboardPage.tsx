@@ -77,7 +77,7 @@ export default function LeaderboardPage() {
               <span className="text-text-dim text-xs sm:text-sm">{t('leaderboard.count', { count: total })}</span>
               <button type="button"
                 onClick={() => navigate(routes.games)}
-                className="px-3 py-2 rounded-lg border border-border bg-surface text-text-bright text-sm font-semibold hover:bg-surface-hover transition-colors"
+                className="inline-flex min-h-11 items-center px-3 py-2 rounded-lg border border-border bg-surface text-text-bright text-sm font-semibold hover:bg-surface-hover transition-colors"
               >
                 {t('leaderboard.view_recent')}
               </button>
@@ -131,7 +131,7 @@ export default function LeaderboardPage() {
             type="button"
             aria-pressed={pace === null}
             onClick={() => handlePaceChange(null)}
-            className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
               pace === null
                 ? 'border-primary bg-primary/15 text-primary-light'
                 : 'border-border bg-surface text-text-dim hover:bg-surface-hover'
@@ -145,7 +145,7 @@ export default function LeaderboardPage() {
               type="button"
               aria-pressed={pace === option}
               onClick={() => handlePaceChange(option)}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
+              className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
                 pace === option
                   ? 'border-primary bg-primary/15 text-primary-light'
                   : 'border-border bg-surface text-text-dim hover:bg-surface-hover'

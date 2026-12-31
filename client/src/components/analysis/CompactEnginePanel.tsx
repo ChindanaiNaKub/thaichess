@@ -87,7 +87,7 @@ export function CompactEnginePanel({
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="rounded-lg border border-border bg-surface-alt px-2.5 py-1 text-micro font-semibold text-text transition-colors hover:bg-surface-hover"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface-alt px-2.5 py-1 text-micro font-semibold text-text transition-colors hover:bg-surface-hover"
           >
             {expanded ? t('common.less') : t('common.more')}
           </button>

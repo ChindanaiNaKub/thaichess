@@ -16,13 +16,13 @@ export default function NotFoundPage() {
         <>
           <Link
             to={routes.home}
-            className="ui-btn-primary w-full py-3 px-6 font-semibold"
+            className="ui-btn-primary min-h-11 w-full py-3 px-6 font-semibold"
           >
             {t('common.back_home')}
           </Link>
           <Link
             to={routes.puzzles}
-            className="ui-btn-secondary w-full py-2.5 px-6 font-medium"
+            className="ui-btn-secondary min-h-11 w-full py-2.5 px-6 font-medium"
           >
             {t('error_page.play_puzzle')}
           </Link>

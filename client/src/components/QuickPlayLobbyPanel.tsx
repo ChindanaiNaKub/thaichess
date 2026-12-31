@@ -118,7 +118,7 @@ export default function QuickPlayLobbyPanel({
 
       <div className="quick-play-legend mb-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-text-dim">
         <span
-          className={`rounded-full border px-2.5 py-0.5 font-semibold uppercase tracking-eyebrow ${
+          className={`quick-play-rated-chip rounded-full border px-2.5 py-0.5 font-semibold uppercase tracking-eyebrow ${
             user && ratedEligible
               ? 'border-border bg-surface-hover text-text-bright'
               : user
@@ -144,7 +144,7 @@ export default function QuickPlayLobbyPanel({
           <button
             type="button"
             onClick={onSignIn}
-            className="font-semibold text-accent-text underline-offset-4 hover:underline"
+            className="ui-tap font-semibold text-accent-text underline-offset-4 hover:underline"
           >
             {t('quick.rated_sign_in')}
           </button>
@@ -181,7 +181,7 @@ export default function QuickPlayLobbyPanel({
           <button
             type="button"
             onClick={onPlayBot}
-            className="ui-btn-secondary px-3 py-2 text-sm"
+            className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
           >
             {t('quick.play_bot_now')}
           </button>
@@ -189,7 +189,7 @@ export default function QuickPlayLobbyPanel({
         <button
           type="button"
           onClick={onChallengeFriend}
-          className="ui-btn-secondary px-3 py-2 text-sm"
+          className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
         >
           {t('quick.challenge_friend')}
         </button>
@@ -197,7 +197,7 @@ export default function QuickPlayLobbyPanel({
           <button
             type="button"
             onClick={onDailyPuzzle}
-            className="ui-btn-secondary px-3 py-2 text-sm"
+            className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
           >
             {t('quick.daily_puzzle')}
           </button>
@@ -213,7 +213,7 @@ export default function QuickPlayLobbyPanel({
       <button
         type="button"
         onClick={onBackHome}
-        className="quick-play-back mt-3 w-full rounded-lg px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/50 hover:text-text-bright"
+        className="quick-play-back mt-3 min-h-11 w-full rounded-lg px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/50 hover:text-text-bright"
       >
         {t('common.back_home')}
       </button>

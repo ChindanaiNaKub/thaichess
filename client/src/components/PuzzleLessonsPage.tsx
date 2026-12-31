@@ -111,21 +111,21 @@ function usePuzzleLessonsPageScreen() {
               <button
                 type="button"
                 onClick={() => navigate(routes.puzzleRandom)}
-                className="font-medium underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
+                className="ui-tap font-medium underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
               >
                 {t('nav.puzzles_random')}
               </button>
               <button
                 type="button"
                 onClick={() => navigate(routes.puzzleStreak)}
-                className="font-medium underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
+                className="ui-tap font-medium underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
               >
                 {t('nav.puzzles_streak')}
               </button>
               <button
                 type="button"
                 onClick={() => navigate(routes.coordinateTraining)}
-                className="font-medium underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
+                className="ui-tap font-medium underline decoration-border underline-offset-4 transition-colors hover:text-text-bright hover:decoration-accent"
               >
                 {t('nav.coordinate')}
               </button>
@@ -219,7 +219,7 @@ function usePuzzleLessonsPageScreen() {
                 key={f}
                 onClick={() => setFilter(f)}
                 aria-pressed={filter === f}
-                className={`rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+                className={`min-h-11 rounded-control px-3 py-2 text-sm font-medium transition-colors ${
                   filter === f
                     ? 'border border-accent/40 bg-accent/15 text-text-bright'
                     : 'ui-btn-secondary'
@@ -232,7 +232,7 @@ function usePuzzleLessonsPageScreen() {
           </div>
           {availableThemes.length > 0 && (
             <details className="relative w-full">
-              <summary className="cursor-pointer list-none px-1 py-1 text-sm font-medium text-text-dim transition-colors hover:text-text-bright">
+              <summary className="ui-tap cursor-pointer list-none text-sm font-medium text-text-dim transition-colors hover:text-text-bright">
                 {t('puzzle.more_filters')}
                 {themeFilter !== 'all' && (
                   <span className="ml-1.5 text-accent">· {t(`theme.${themeFilter}`)}</span>
@@ -243,7 +243,7 @@ function usePuzzleLessonsPageScreen() {
                   type="button"
                   onClick={() => setThemeFilter('all')}
                   aria-pressed={themeFilter === 'all'}
-                  className={`rounded-control px-3 py-1.5 text-sm transition-colors ${
+                  className={`min-h-11 rounded-control px-3 py-1.5 text-sm transition-colors ${
                     themeFilter === 'all'
                       ? 'border border-accent/40 bg-accent/15 text-text-bright'
                       : 'border border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
@@ -257,7 +257,7 @@ function usePuzzleLessonsPageScreen() {
                     key={theme}
                     onClick={() => setThemeFilter(theme)}
                     aria-pressed={themeFilter === theme}
-                    className={`rounded-control px-3 py-1.5 text-sm transition-colors ${
+                    className={`min-h-11 rounded-control px-3 py-1.5 text-sm transition-colors ${
                       themeFilter === theme
                         ? 'border border-accent/40 bg-accent/15 text-text-bright'
                         : 'border border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
@@ -334,7 +334,7 @@ function usePuzzleLessonsPageScreen() {
               <button
                 type="button"
                 onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-                className="ui-btn-secondary mt-4 w-full px-4 py-2.5 text-sm sm:w-auto"
+                className="ui-btn-secondary mt-4 min-h-11 w-full px-4 py-2.5 text-sm sm:w-auto"
               >
                 {t('puzzle.show_more', { count: Math.min(PAGE_SIZE, remainingPuzzles) })}
               </button>
