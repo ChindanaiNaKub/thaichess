@@ -7,10 +7,32 @@ import {
   setGuestProfileName,
 } from '../lib/guestProfile';
 
-export default function GuestNameField({ className = '' }: { className?: string }) {
+export default function GuestNameField({
+  className = '',
+  collapsible = false,
+}: {
+  className?: string;
+  collapsible?: boolean;
+}) {
   const { t } = useTranslation();
   const [profile, setProfile] = useState(() => getGuestProfile());
+  const [editing, setEditing] = useState(false);
   const inputId = useId();
+  const displayName = profile.name?.trim() || getGuestDisplayName(t, profile);
+
+  if (collapsible && !editing) {
+    return (
+      <div className={className}>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="text-xs text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
+        >
+          {t('guest.playing_as', { name: displayName })} · {t('guest.edit')}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className={className}>
@@ -25,6 +47,9 @@ export default function GuestNameField({ className = '' }: { className?: string 
         placeholder={getGuestDisplayName(t, profile)}
         onChange={(event) => {
           setProfile(setGuestProfileName(event.target.value));
+        }}
+        onBlur={() => {
+          if (collapsible) setEditing(false);
         }}
         className="ui-input w-full"
         autoComplete="nickname"

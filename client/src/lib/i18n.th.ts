@@ -29,6 +29,8 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'common.guest': 'ผู้เล่นทั่วไป',
   'common.guest_player': 'ผู้เล่นทั่วไป {number}',
   'guest.name_label': 'ชื่อที่ใช้แสดง (ไม่บังคับ)',
+  'guest.playing_as': 'เล่นในชื่อ {name}',
+  'guest.edit': 'แก้ไข',
   'common.share_link': 'แชร์',
   'common.anonymous': 'ไม่ระบุตัวตน',
   'common.cancel': 'ยกเลิก',
