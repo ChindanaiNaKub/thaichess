@@ -88,7 +88,7 @@ function StudyCard({
             {memberInitials.map((initial, index) => (
               <span
                 key={`${study.id}-member-${index}`}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border bg-surface-alt text-[10px] font-semibold text-text-bright"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border bg-surface-alt text-[0.625rem] font-semibold text-text-bright"
                 title={study.memberPreview[index]}
               >
                 {initial}
@@ -96,7 +96,7 @@ function StudyCard({
             ))}
           </span>
         )}
-        <span className="rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-text-dim">
+        <span className="rounded-full border border-border px-2 py-0.5 text-[0.625rem] uppercase tracking-wide text-text-dim">
           {study.visibility}
         </span>
       </div>

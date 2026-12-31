@@ -64,7 +64,7 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
           aria-live="polite"
           data-testid="celebration-toast"
           data-celebration-kind={active.kind}
-          className="fixed bottom-5 left-1/2 z-[60] flex w-[min(92vw,22rem)] -translate-x-1/2 items-start gap-3 rounded-xl border border-accent/40 bg-surface-alt px-4 py-3 text-left shadow-[0_18px_40px_rgba(0,0,0,0.35)] animate-slideUp"
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[60] flex w-[min(92vw,22rem)] -translate-x-1/2 items-start gap-3 rounded-xl border border-accent/40 bg-surface-alt px-4 py-3 text-left shadow-[0_18px_40px_rgba(0,0,0,0.35)] animate-slideUp"
         >
           <span aria-hidden="true" className="text-xl leading-none">✦</span>
           <div className="min-w-0 flex-1">

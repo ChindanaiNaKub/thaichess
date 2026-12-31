@@ -92,8 +92,8 @@ export function HomeHeroSection({
   ];
 
   return (
-    <section className="home-hero relative overflow-hidden border-b border-border">
-      <div className="home-hero-grid mx-auto grid w-full max-w-6xl gap-8 px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-10 lg:pb-14 lg:pt-16">
+    <section className="home-hero relative overflow-x-clip border-b border-border">
+      <div className="home-hero-grid mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-10 lg:pb-14 lg:pt-16">
         <div className="home-hero-copy min-w-0 lg:col-start-1 lg:row-start-1">
           <p className="ui-eyebrow flex items-center gap-2 text-accent-text">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
@@ -159,7 +159,7 @@ export function HomeHeroSection({
           )}
         </div>
 
-        <figure className="home-hero-board mx-auto w-full max-w-[min(100%,25rem,calc(100dvh-10rem))] self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[min(30rem,calc(100dvh-10rem))] lg:justify-self-end">
+        <figure className="home-hero-board mx-auto w-full min-w-0 max-w-[min(100%,25rem,calc(100dvh-10rem))] self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[min(30rem,calc(100dvh-10rem))] lg:justify-self-end">
           <div className="home-demo-frame rounded-panel border border-border bg-surface-alt/70 p-2.5 shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.35)] sm:p-3">
             <HomeHeroBoard />
           </div>
@@ -168,7 +168,7 @@ export function HomeHeroSection({
           </figcaption>
         </figure>
 
-        <div id="home-ways" className="lg:col-start-1 lg:row-start-2">
+        <div id="home-ways" className="min-w-0 lg:col-start-1 lg:row-start-2">
           <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-text">
             {t('home.ways_title')}
           </h2>

@@ -20,9 +20,9 @@ export function HomeLearnSection({ learnCards }: HomeLearnSectionProps) {
   const { t } = useTranslation();
 
   return (
-    <section className="deferred-section">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-12">
-        <div>
+    <section className="deferred-section home-learn">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-12">
+        <div className="min-w-0">
           <p className="ui-eyebrow text-accent-text">{t('home.learn_eyebrow')}</p>
           <h2 className="ui-title mt-2 font-display text-2xl sm:text-3xl">
             {t('home.learn_title')}
@@ -57,12 +57,12 @@ export function HomeLearnSection({ learnCards }: HomeLearnSectionProps) {
           </ol>
         </div>
 
-        <aside className="ui-card p-5 sm:p-6">
+        <aside className="ui-card min-w-0 p-5 sm:p-6">
           <h3 className="ui-title font-display text-lg sm:text-xl">{t('home.glance_title')}</h3>
           <p className="mt-1.5 text-sm leading-6 text-text">{t('home.glance_desc')}</p>
           <ul className="mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2">
             {GLANCE_PIECES.map((piece) => (
-              <li key={piece.type} className="flex items-center gap-3">
+              <li key={piece.type} className="flex min-w-0 items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface">
                   <PieceSVG type={piece.type} color="white" size={30} />
                 </span>
@@ -75,7 +75,7 @@ export function HomeLearnSection({ learnCards }: HomeLearnSectionProps) {
           </ul>
           <a
             href={routes.howToPlayMakruk}
-            className="ui-btn-secondary mt-5 inline-flex items-center justify-center px-4 py-2 text-sm"
+            className="ui-btn-secondary mt-5 inline-flex max-w-full items-center justify-center whitespace-normal px-4 py-2 text-center text-sm"
           >
             {t('home.glance_cta')}
           </a>

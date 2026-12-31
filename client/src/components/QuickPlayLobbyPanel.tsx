@@ -41,7 +41,7 @@ function TimePresetButton({
       type="button"
       onClick={() => onSelect(preset)}
       aria-pressed={selected}
-      className={`ui-choice rounded-lg px-2 py-2 text-center text-sm font-medium ${
+      className={`ui-choice rounded-lg px-1 py-2 text-center text-sm font-medium ${
         selected ? 'ui-choice-selected' : ''
       }`}
     >
@@ -171,7 +171,7 @@ export default function QuickPlayLobbyPanel({
         type="button"
         onClick={onFindGame}
         disabled={requestPending}
-        className="quick-play-primary button-accent-contrast w-full px-6 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70"
+        className="quick-play-primary button-accent-contrast w-full whitespace-normal px-6 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70"
       >
         {primaryLabel}
       </button>
@@ -181,7 +181,7 @@ export default function QuickPlayLobbyPanel({
           <button
             type="button"
             onClick={onPlayBot}
-            className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
+            className="ui-btn-secondary min-h-11 whitespace-normal px-3 py-2 text-sm"
           >
             {t('quick.play_bot_now')}
           </button>
@@ -189,7 +189,7 @@ export default function QuickPlayLobbyPanel({
         <button
           type="button"
           onClick={onChallengeFriend}
-          className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
+          className="ui-btn-secondary min-h-11 whitespace-normal px-3 py-2 text-sm"
         >
           {t('quick.challenge_friend')}
         </button>
@@ -197,7 +197,7 @@ export default function QuickPlayLobbyPanel({
           <button
             type="button"
             onClick={onDailyPuzzle}
-            className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
+            className="ui-btn-secondary min-h-11 whitespace-normal px-3 py-2 text-sm"
           >
             {t('quick.daily_puzzle')}
           </button>

@@ -70,12 +70,12 @@ export function CompactEnginePanel({
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
           <h3 className="text-sm font-semibold text-text-bright">{reviewT('review.engine')}</h3>
           {reviewMode === 'analysis' && (
-            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-eyebrow text-primary-light">
+            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-eyebrow text-primary-light">
               {reviewT('review.analysis_branch')}
             </span>
           )}
           {reviewIsProvisional && (
-            <span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">
+            <span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-amber-200">
               {t('analysis.engine_local')}
             </span>
           )}
@@ -133,9 +133,9 @@ export function CompactEnginePanel({
 
       {!expanded && pvPreview && (
         <div className="mt-2 rounded-lg border border-border bg-surface-hover/60 px-3 py-2">
-          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-eyebrow text-text-dim">
+          <div className="flex items-center gap-2 text-[0.625rem] font-semibold uppercase tracking-eyebrow text-text-dim">
             <span>PV</span>
-            <span className="text-[10px] normal-case tracking-normal text-text-dim">{pvPreview}</span>
+            <span className="text-[0.625rem] normal-case tracking-normal text-text-dim">{pvPreview}</span>
           </div>
         </div>
       )}
@@ -167,7 +167,7 @@ export function CompactEnginePanel({
           </div>
           {pvText && (
             <div className="sm:col-span-2 rounded-lg border border-border bg-surface-hover/60 px-3 py-2">
-              <div className="mb-1 text-[10px] font-semibold uppercase tracking-eyebrow text-text-dim">
+              <div className="mb-1 text-[0.625rem] font-semibold uppercase tracking-eyebrow text-text-dim">
                 PV
               </div>
               <div className="font-mono text-xs leading-5 text-text-bright break-words">{pvText}</div>

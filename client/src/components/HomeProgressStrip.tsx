@@ -60,7 +60,7 @@ export function HomeProgressStrip({ navigate, dailyPuzzleDone, streak }: HomePro
             <span className="block text-sm font-semibold text-text-bright">
               {t('home.progress_start_lesson')}
             </span>
-            <span className="block truncate text-xs text-text-dim">{lessonMeta}</span>
+            <span className="block text-xs leading-5 text-text-dim">{lessonMeta}</span>
           </span>
           <span className="shrink-0 text-text" aria-hidden="true">→</span>
         </button>
@@ -89,7 +89,7 @@ export function HomeProgressStrip({ navigate, dailyPuzzleDone, streak }: HomePro
               ? t('home.progress_continue_lesson')
               : t('home.progress_start_lesson')}
           </span>
-          <span className="truncate text-xs text-text-dim">{lessonMeta}</span>
+          <span className="block text-xs leading-5 text-text-dim">{lessonMeta}</span>
         </button>
 
         <div
@@ -99,7 +99,7 @@ export function HomeProgressStrip({ navigate, dailyPuzzleDone, streak }: HomePro
           <span className="text-sm font-semibold text-text-bright">
             {streakCount > 0 ? t('home.progress_streak', { count: streakCount }) : t('home.progress_streak_none')}
           </span>
-          <span className="truncate text-xs text-text-dim">
+          <span className="block text-xs leading-5 text-text-dim">
             {streakCount > 0
               ? (streak?.qualifiedToday
                 ? t('home.daily_streak_kept', { count: streakCount })

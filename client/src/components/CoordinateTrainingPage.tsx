@@ -192,7 +192,7 @@ function CoordinatePreferencesPanel({
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-alt p-4">
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-text-bright">{t('coordinate.mode')}</legend>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button type="button" aria-pressed={preferences.mode === 'findSquare'} className={`ui-btn-secondary min-h-11 px-3 py-2 text-sm ${preferences.mode === 'findSquare' ? 'ring-2 ring-accent' : ''}`} onClick={() => onMode('findSquare')} title={t('coordinate.find_help')}>
             {t('coordinate.find')}
           </button>
@@ -203,7 +203,7 @@ function CoordinatePreferencesPanel({
       </fieldset>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-text-bright">{t('coordinate.time')}</legend>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {(['untimed', 'thirtySeconds'] as CoordinateTrainingTimeControl[]).map((value) => (
             <button
               key={value}

@@ -117,16 +117,16 @@ export function AnalysisGameView({
       />
 
       <main id="main-content" className="flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
-        <div className="grid w-full max-w-[1400px] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(30rem,36rem)] xl:grid-cols-[minmax(0,1fr)_38rem] lg:items-start">
+        <div className="grid w-full max-w-[1400px] grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(30rem,36rem)] xl:grid-cols-[minmax(0,1fr)_38rem] lg:items-start">
           {/* Board + Eval Bar (sticky on desktop) */}
-          <div className="flex gap-2 w-full max-w-[760px] lg:max-w-[calc(100vh-6rem)] lg:sticky lg:top-4 lg:self-start">
+          <div className="flex gap-2 w-full min-w-0 max-w-[760px] lg:max-w-[calc(100vh-6rem)] lg:sticky lg:top-4 lg:self-start">
             {/* Eval Bar */}
             <EvalBar eval={currentEval} mate={currentMate} />
 
             <div className="flex flex-col items-center gap-2 flex-1 min-w-0">
               {/* View controls */}
-              <div className="flex items-center gap-2 text-sm w-full justify-between rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-sm w-full justify-between rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <span className="text-text-dim text-xs">{t('local.view_as')}</span>
                   <button type="button"
                     onClick={() => onViewAsChange('white')}
