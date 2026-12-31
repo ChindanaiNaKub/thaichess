@@ -23,3 +23,5 @@
 - #14 [train] **discard**: retrain net on 6.1M FSF depth-10 corpus. SPRT inconclusive after 78 games (llr 2.7). (elo=162.3 llr=2.7 games=78 wins=35 draws=42 losses=1 sprt_h1=1 sprt_h0=0 forfeits=0 over_budget=0 train_samples=6139677 train_loss=0.00017 val_loss=0.00024)
 - (before #15) first run SPRT accepted H1 at 78 games but the concurrent summary printed a lower llr; retried with concurrency 1
 - #15 [train] **keep**: retrain net on 6.1M FSF depth-10 corpus. SPRT accepted H1 (llr 3.05). (elo=137 llr=3.05 games=96 wins=37 draws=58 losses=1 sprt_h1=1 sprt_h0=0 forfeits=0 over_budget=0 train_samples=6139677 train_loss=0.00017 val_loss=0.00024)
+- (before #16) 6.1M retrain accepted H1 at 96 games (llr 3.05)
+- #16 [train] **discard**: retrain net on fsf8m corpus (300 chunks). SPRT accepted H0 (llr -3.02). (elo=0.5 llr=-3.02 games=1996 wins=153 draws=1693 losses=150 sprt_h1=0 sprt_h0=1 forfeits=0 over_budget=0 train_samples=8422501 train_loss=0.00017 val_loss=0.00023)
