@@ -19,6 +19,7 @@ import { EditorPieceBank } from './AnalysisEditorTools';
 import BoardImageImportModal from './BoardImageImportModal';
 import { preloadOcrModel } from '../lib/makrukOcrModel';
 import Header from './Header';
+import { AnalysisPgnImport } from './AnalysisPgnImport';
 import type { TranslateFn } from './analysisPageHelpers';
 
 type AnalysisEditorViewProps = {
@@ -49,6 +50,7 @@ type AnalysisEditorViewProps = {
   onCopyLink: () => void;
   onBackHome: () => void;
   onSaveToStudy?: () => void;
+  onImportPgn: (pgn: string) => boolean;
 };
 
 function EditorFenField({
@@ -120,6 +122,7 @@ export function AnalysisEditorView({
   onCopyLink,
   onBackHome,
   onSaveToStudy,
+  onImportPgn,
 }: AnalysisEditorViewProps) {
   const serialized = serializeAnalysisPosition(editorSnapshot);
   const [imageImportOpen, setImageImportOpen] = useState(false);
@@ -313,6 +316,8 @@ export function AnalysisEditorView({
                 <p className="mt-2 text-xs text-danger">{t('analysis.editor.copy_failed')}</p>
               )}
             </div>
+
+            <AnalysisPgnImport t={t} onImportPgn={onImportPgn} />
 
             <div className="grid grid-cols-1 gap-2">
               <button type="button"

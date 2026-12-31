@@ -1,6 +1,7 @@
 import { pickDailyPuzzleId } from '@shared/dailyPuzzle';
 import type { DailyStreakSummary } from '@shared/dailyStreak';
 import { PUZZLES, type Puzzle } from '@shared/puzzlesRuntime';
+import { readLocalStorage, writeLocalStorage } from './safeStorage';
 
 const DAILY_PUZZLE_POOL_IDS: readonly number[] = PUZZLES
   .map(puzzle => puzzle.id)
@@ -44,4 +45,14 @@ export async function completeDailyPuzzleForDay(
   } catch {
     return null;
   }
+}
+
+const DAILY_PUZZLE_DONE_PREFIX = 'dailyPuzzleDone:';
+
+export function markDailyPuzzleDone(day: string): void {
+  writeLocalStorage(`${DAILY_PUZZLE_DONE_PREFIX}${day}`, '1');
+}
+
+export function isDailyPuzzleDone(day: string): boolean {
+  return readLocalStorage(`${DAILY_PUZZLE_DONE_PREFIX}${day}`) === '1';
 }

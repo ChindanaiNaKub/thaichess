@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import type { PieceColor, RatingChangeSummary } from '@shared/types';
 import { useTranslation } from '../lib/i18n';
+import { useCelebration } from '../lib/celebration';
 import { GameOverOutcomeMark } from './GameOverOutcomeMark';
 import { JellySparkles } from './jelly/jelly-icons';
 import {
@@ -57,6 +58,8 @@ export default function GameOverModal({
   conversionCard = null,
 }: GameOverModalProps) {
   const { t } = useTranslation();
+  const { celebrate } = useCelebration();
+  const celebratedRef = useRef(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const isDraw = !winner;
@@ -117,6 +120,15 @@ export default function GameOverModal({
       first.focus();
     }
   };
+
+  useEffect(() => {
+    if (celebratedRef.current) return;
+    if (winner && playerColor && winner === playerColor) {
+      celebratedRef.current = true;
+      celebrate('win');
+    }
+  }, [celebrate, playerColor, winner]);
+
 
   useEffect(() => {
     if (!onClose) return;

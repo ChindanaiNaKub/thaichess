@@ -13,10 +13,12 @@ import {
 } from '../lib/puzzleStreak';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
 import { useTranslation } from '../lib/i18n';
+import { useCelebration } from '../lib/celebration';
 import { usePuzzleProgress, usePuzzleProgressSummary } from '../lib/puzzleProgress';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import { JellySparkles } from './jelly/jelly-icons';
 import BoardActionCaption, { type BoardActionCaptionData } from './BoardActionCaption';
+import CountingMovesLeftBadge from './CountingMovesLeftBadge';
 import Header from './Header';
 import Board from './Board';
 import MoveHistory from './MoveHistory';
@@ -37,6 +39,7 @@ export function PuzzleStreakPage() {
 
 function usePuzzleStreakPageScreen() {
   const { t } = useTranslation();
+  const { celebrate } = useCelebration();
   const { recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted } = usePuzzleProgress();
   const { recommendedDifficultyScore, attemptCount } = usePuzzleProgressSummary();
   const autoReplyTimeoutRef = useRef<number | null>(null);
@@ -85,6 +88,7 @@ function usePuzzleStreakPageScreen() {
     previousStatusRef.current = status;
     if (status === previous) return;
     if (status === 'success') {
+      celebrate('puzzle');
       captionCounterRef.current += 1;
       const points = feedback.detailParams?.points;
       setBoardCaption({
@@ -102,7 +106,7 @@ function usePuzzleStreakPageScreen() {
         tone: 'neutral',
       });
     }
-  }, [status, t, feedback]);
+  }, [celebrate, status, t, feedback]);
 
   const clearAutoReplyTimeout = useCallback(() => {
     if (autoReplyTimeoutRef.current !== null) {
@@ -582,6 +586,10 @@ function usePuzzleStreakPageScreen() {
                       disabled={status !== 'playing' || gameState.turn !== currentPuzzle.sideToMove}
                     />
                   </BoardErrorBoundary>
+                  <CountingMovesLeftBadge
+                    counting={gameState.counting}
+                    className="absolute right-2 top-2 z-10 shadow-sm"
+                  />
                   <BoardActionCaption caption={boardCaption} />
                 </div>
               )}

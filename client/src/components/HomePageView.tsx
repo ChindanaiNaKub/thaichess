@@ -8,6 +8,7 @@ import Footer from './Footer';
 import { HomeHeroSection } from './HomeHeroSection';
 import { HomeLiveSection } from './HomeLiveSection';
 import { HomeLearnSection } from './HomeLearnSection';
+import { HomeProgressStrip } from './HomeProgressStrip';
 import type { HomeLiveSectionProps } from './HomeLiveSection';
 
 export interface HomePageViewProps {
@@ -31,6 +32,7 @@ export interface HomePageViewProps {
   learnCards: Array<{ href: string; title: string; desc: string }>;
   dailyPuzzleNumber: number;
   dailyStreak: DailyStreakSummary | null;
+  dailyPuzzleDone: boolean;
   openCreatePanel: () => void;
   openJoinPanel: () => void;
   closePrivatePanel: () => void;
@@ -59,6 +61,7 @@ export function HomePageView({
   learnCards,
   dailyPuzzleNumber,
   dailyStreak,
+  dailyPuzzleDone,
   openCreatePanel,
   openJoinPanel,
   closePrivatePanel,
@@ -94,6 +97,7 @@ export function HomePageView({
         />
 
         <div className="ui-page flex flex-col gap-14 py-12">
+          <HomeProgressStrip navigate={navigate} dailyPuzzleDone={dailyPuzzleDone} streak={dailyStreak} />
           <HomeLiveSection
             navigate={navigate}
             liveGames={liveGames}

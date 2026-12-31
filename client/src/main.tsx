@@ -12,6 +12,7 @@ import { preloadDetectedTranslations } from './lib/i18nRuntime';
 import { initializeClientPerfDebug, logClientPerfEvent } from './lib/perfDebug';
 import { PieceStyleProvider } from './lib/pieceStyle';
 import { ToastProvider } from './lib/toast';
+import { CelebrationProvider } from './lib/celebration';
 import { queryClient } from './lib/queryClient';
 import './index.css';
 
@@ -53,9 +54,11 @@ function bootstrap() {
             <AuthProvider>
               <PieceStyleProvider>
                 <ToastProvider>
-                  <BrowserRouter>
-                    <App />
-                  </BrowserRouter>
+                  <CelebrationProvider>
+                    <BrowserRouter>
+                      <App />
+                    </BrowserRouter>
+                  </CelebrationProvider>
                 </ToastProvider>
               </PieceStyleProvider>
             </AuthProvider>

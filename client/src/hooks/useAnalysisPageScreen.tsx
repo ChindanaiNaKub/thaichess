@@ -16,7 +16,10 @@ import {
   serializeAnalysisPosition,
   type AnalysisPositionSnapshot,
 } from '@shared/engineAdapter';
-import { buildEditorAnalysisRoute, buildQuickAnalysisRoute, readInlineAnalysisPayload } from '../lib/analysis';
+import { buildEditorAnalysisRoute, buildInlineAnalysisRoute, buildQuickAnalysisRoute, readInlineAnalysisPayload } from '../lib/analysis';
+import { parseGamePgn, serializeGamePgn } from '@shared/gamePgn';
+import { buildLoginRoute } from '../lib/loginReturn';
+import { consumePendingStudySave, markPendingStudySave } from '../lib/studySaveIntent';
 import { warmBrowserEngine } from '../lib/browserEngineAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
@@ -90,8 +93,10 @@ export function useAnalysisPageScreen() {
   const [editorSelectedSquare, setEditorSelectedSquare] = useState<Position | null>(null);
   const [editorHistory, setEditorHistory] = useState<EditorHistoryEntry[]>([]);
   const [editorCopyFeedback, setEditorCopyFeedback] = useState<'position' | 'link' | 'failed' | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState<'fen' | 'pgn' | 'failed' | null>(null);
   const [saveToStudyDraft, setSaveToStudyDraft] = useState<SaveToStudyDraft | null>(null);
   const editorCopyTimerRef = useRef<number | null>(null);
+  const copyFeedbackTimerRef = useRef<number | null>(null);
   const syncedEditorRouteRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeMoveRef = useRef<HTMLElement | null>(null);
@@ -483,7 +488,11 @@ export function useAnalysisPageScreen() {
 
   const handleOpenSaveToStudy = useCallback(() => {
     if (!user) {
-      void navigate('/login');
+      markPendingStudySave();
+      const currentRoute = typeof window === 'undefined'
+        ? '/analysis'
+        : `${window.location.pathname}${window.location.search}`;
+      void navigate(buildLoginRoute(currentRoute));
       return;
     }
     if (mode === 'editor') {
@@ -500,6 +509,12 @@ export function useAnalysisPageScreen() {
     }
     setSaveToStudyDraft(buildStudyDraftFromPosition(currentReviewSnapshot ?? editorSnapshot));
   }, [user, navigate, mode, editorSnapshot, gameData, currentReviewSnapshot]);
+  useEffect(() => {
+    if (!user || loading) return;
+    if (!consumePendingStudySave()) return;
+    handleOpenSaveToStudy();
+  }, [user, loading, handleOpenSaveToStudy]);
+
   const editorPositionStatus = useMemo(
     () => getEditorPositionStatus(editorBoard),
     [editorBoard],
@@ -625,6 +640,60 @@ export function useAnalysisPageScreen() {
       reportEditorCopy('failed');
     }
   }, [editorUrl, reportEditorCopy]);
+
+  const reportCopy = useCallback((target: 'fen' | 'pgn' | 'failed') => {
+    setCopyFeedback(target);
+    if (copyFeedbackTimerRef.current !== null) {
+      window.clearTimeout(copyFeedbackTimerRef.current);
+    }
+    copyFeedbackTimerRef.current = window.setTimeout(() => {
+      setCopyFeedback(null);
+      copyFeedbackTimerRef.current = null;
+    }, 2000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (copyFeedbackTimerRef.current !== null) {
+        window.clearTimeout(copyFeedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const currentPositionFen = useMemo(() => {
+    const snapshot = currentReviewSnapshot ?? editorSnapshot;
+    return serializeAnalysisPosition(snapshot).position;
+  }, [currentReviewSnapshot, editorSnapshot]);
+
+  const handleCopyFen = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(currentPositionFen);
+      reportCopy('fen');
+    } catch {
+      reportCopy('failed');
+    }
+  }, [currentPositionFen, reportCopy]);
+
+  const handleCopyGamePgn = useCallback(async () => {
+    if (mode !== 'game' || !gameData) return;
+    try {
+      await navigator.clipboard.writeText(serializeGamePgn({ moves: gameData.moves, result: gameData.result }));
+      reportCopy('pgn');
+    } catch {
+      reportCopy('failed');
+    }
+  }, [gameData, mode, reportCopy]);
+
+  const handleImportPgn = useCallback((pgn: string) => {
+    const parsed = parseGamePgn(pgn);
+    if (!parsed) return false;
+    void navigate(buildInlineAnalysisRoute({
+      source: 'local',
+      moves: parsed.moves,
+      result: parsed.result ?? undefined,
+    }));
+    return true;
+  }, [navigate]);
 
   const analysisArrows = useMemo((): Arrow[] => {
     if (review.mode !== 'mainLine' || !analysis || currentPlyIndex < 0 || currentPlyIndex >= analysis.moves.length) return [];
@@ -755,6 +824,10 @@ export function useAnalysisPageScreen() {
           onResetQuickAnalysis={handleResetQuickAnalysis}
           onOpenEditor={() => navigate(buildEditorAnalysisRoute())}
           onSaveToStudy={handleOpenSaveToStudy}
+          currentFen={currentPositionFen}
+          copyFeedback={copyFeedback}
+          onCopyFen={handleCopyFen}
+          onImportPgn={handleImportPgn}
         />
         <SaveToStudyDialog
           open={Boolean(saveToStudyDraft)}
@@ -796,6 +869,7 @@ export function useAnalysisPageScreen() {
           onCopyLink={handleCopyEditorLink}
           onBackHome={() => navigate('/')}
           onSaveToStudy={handleOpenSaveToStudy}
+          onImportPgn={handleImportPgn}
         />
         <SaveToStudyDialog
           open={Boolean(saveToStudyDraft)}
@@ -848,6 +922,9 @@ export function useAnalysisPageScreen() {
         onNavigateForward={navigateForward}
         onNavigateToEnd={navigateToEnd}
         onSaveToStudy={handleOpenSaveToStudy}
+        onCopyPgn={handleCopyGamePgn}
+        onCopyFen={handleCopyFen}
+        copyFeedback={copyFeedback}
       />
       <SaveToStudyDialog
         open={Boolean(saveToStudyDraft)}

@@ -1,3 +1,4 @@
+import { consumePostLoginReturn } from './loginReturn';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { maybeCaptureSignup } from './analytics';
 import { scheduleOnUserIntent } from './defer';
@@ -112,9 +113,10 @@ async function requestCode(email: string) {
 }
 
 async function signInWithProvider(provider: 'google' | 'facebook') {
+  const callbackPath = consumePostLoginReturn() ?? '/account';
   const callbackURL = typeof window === 'undefined'
     ? '/account'
-    : `${window.location.origin}/account`;
+    : `${window.location.origin}${callbackPath}`;
 
   const authClient = await loadAuthClient();
   const response = await authClient.signIn.social({

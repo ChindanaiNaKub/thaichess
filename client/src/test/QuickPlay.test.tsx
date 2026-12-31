@@ -481,4 +481,38 @@ describe('QuickPlay', () => {
     expect(screen.queryByText('5+0')).not.toBeInTheDocument();
     expect(screen.queryByText('1+0')).not.toBeInTheDocument();
   });
+
+  it('lands in a bot game on the first tap when nobody else is online', () => {
+    socketMock.connected = true;
+
+    render(<QuickPlay />, { wrapper });
+
+    const lobbyStatusHandler = socketMock.on.mock.calls.find((call) => call[0] === 'lobby_status')?.[1];
+    act(() => {
+      lobbyStatusHandler({ onlinePlayers: 1, waiting: [] });
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
+
+    expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback&start=1&initial=300&increment=0');
+    expect(socketMock.emit).not.toHaveBeenCalledWith('find_game', expect.anything());
+  });
+
+  it('auto-starts a bot game when matchmaking finds nobody', () => {
+    socketMock.connected = true;
+
+    render(<QuickPlay />, { wrapper });
+
+    fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
+    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call) => call[0] === 'matchmaking_started')?.[1];
+    act(() => {
+      matchmakingStartedHandler();
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(35_000);
+    });
+
+    expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback&start=1&initial=300&increment=0');
+  });
 });

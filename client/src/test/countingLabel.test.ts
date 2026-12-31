@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getCountingLabel } from '../lib/countingLabel';
+import { getCountingLabel, getCountingMovesLeft } from '../lib/countingLabel';
 import type { CountingState } from '@shared/types';
 
 const t = (key: string, params?: Record<string, string | number>) =>
@@ -36,5 +36,17 @@ describe('countingLabel', () => {
   it('describes a pending final attack', () => {
     const label = getCountingLabel(t, countingState({ active: true, finalAttackPending: true }));
     expect(label).toContain('game.counting_final');
+  });
+
+  it('counts the moves left in an active count', () => {
+    expect(getCountingMovesLeft(countingState({ active: true, currentCount: 2, limit: 16 }))).toBe(14);
+    expect(getCountingMovesLeft(countingState({ active: true, currentCount: 16, limit: 16 }))).toBe(0);
+    expect(getCountingMovesLeft(countingState({
+      active: true,
+      currentCount: 16,
+      limit: 16,
+      finalAttackPending: true,
+    }))).toBe(0);
+    expect(getCountingMovesLeft(countingState({ active: false, currentCount: 3, limit: 16 }))).toBe(16);
   });
 });

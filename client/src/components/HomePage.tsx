@@ -4,6 +4,8 @@ import { getDailyPuzzleNumber } from '@shared/dailyPuzzle';
 import { toLocalDayKey } from '@shared/dailyStreak';
 import { captureProductEvent } from '../lib/analytics';
 import { useDailyStreak } from '../lib/dailyStreak';
+import { isDailyPuzzleDone } from '../lib/dailyPuzzle';
+import { LessonProgressProvider } from '../lib/lessonProgress';
 import { isValidGameCode, liveGameRoute, routes } from '../lib/routes';
 import { useTranslation } from '../lib/i18n';
 import { useHomeDeferredContent } from '../hooks/useHomeDeferredContent';
@@ -34,6 +36,7 @@ export default function HomePage() {
   const dailyStreak = useDailyStreak();
   const [todayDayKey] = useState(() => toLocalDayKey());
   const dailyPuzzleNumber = getDailyPuzzleNumber(todayDayKey);
+  const [dailyPuzzleDone] = useState(() => isDailyPuzzleDone(todayDayKey));
 
   const [selectedTime, setSelectedTime] = useState(TIME_PRESETS[3]);
   const [selectedColor, setSelectedColor] = useState<PrivateGameColorPreference>('random');
@@ -259,8 +262,9 @@ export default function HomePage() {
   ];
 
   return (
-    <HomePageView
-      navigate={navigate}
+    <LessonProgressProvider>
+      <HomePageView
+        navigate={navigate}
       liveGames={liveGames}
       liveGamesLoading={liveGamesLoading}
       showDeferredContent={showDeferredContent}
@@ -281,13 +285,15 @@ export default function HomePage() {
       joinError={joinError}
       timePresets={TIME_PRESETS}
       learnCards={learnCards}
-      dailyPuzzleNumber={dailyPuzzleNumber}
-      dailyStreak={dailyStreak}
-      openCreatePanel={openCreatePanel}
-      openJoinPanel={openJoinPanel}
-      closePrivatePanel={closePrivatePanel}
-      handleCreateGame={handleCreateGame}
-      handleJoinGame={handleJoinGame}
-    />
+        dailyPuzzleNumber={dailyPuzzleNumber}
+        dailyStreak={dailyStreak}
+        dailyPuzzleDone={dailyPuzzleDone}
+        openCreatePanel={openCreatePanel}
+        openJoinPanel={openJoinPanel}
+        closePrivatePanel={closePrivatePanel}
+        handleCreateGame={handleCreateGame}
+        handleJoinGame={handleJoinGame}
+      />
+    </LessonProgressProvider>
   );
 }

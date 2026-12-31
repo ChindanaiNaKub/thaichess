@@ -38,6 +38,7 @@ import CountingHelpDisclosure from './CountingHelpDisclosure';
 import CountingLeaveDisclosure from './CountingLeaveDisclosure';
 import CountingStartConsequence from './CountingStartConsequence';
 import CountingBoardStrip from './CountingBoardStrip';
+import CountingMovesLeftBadge from './CountingMovesLeftBadge';
 import GameMobileActions from './GameMobileActions';
 import {
   countingLabelClass,
@@ -510,14 +511,21 @@ function useLocalGameScreen() {
           ) : null
         }
         toolbar={
-          reviewActive ? null : isViewingHistory ? (
-            <button type="button"
-              onClick={() => setViewMoveIndex(null)}
-              className={gameMetaChipInteractiveClass}
-            >
-              {t('game.return_to_live')}
-            </button>
-          ) : null
+          reviewActive
+            ? null
+            : (isViewingHistory || (!gameState.gameOver && gameState.counting?.active)) ? (
+              <>
+                <CountingMovesLeftBadge counting={gameState.gameOver ? null : gameState.counting} />
+                {isViewingHistory ? (
+                  <button type="button"
+                    onClick={() => setViewMoveIndex(null)}
+                    className={gameMetaChipInteractiveClass}
+                  >
+                    {t('game.return_to_live')}
+                  </button>
+                ) : null}
+              </>
+            ) : null
         }
         sidePanel={
           <>

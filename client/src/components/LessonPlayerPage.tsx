@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getLastMoveForView, getLegalMoves, makeMove } from '@shared/engine';
 import type { GameState, Position } from '@shared/types';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -14,6 +14,7 @@ import { getRelatedPuzzlesForLesson } from '../lib/lessonPuzzles';
 import { useLessonProgress } from '../lib/lessonProgress';
 import { isLessonUnlocked } from '../lib/lessonUnlock';
 import { useTranslation } from '../lib/i18n';
+import { useCelebration } from '../lib/celebration';
 import { getLocalizedLessonObjective, getLocalizedLessonTitle, localizeLesson } from '../lib/lessonCopy';
 import Header from './Header';
 import Board from './Board';
@@ -33,8 +34,9 @@ function useStructuredLessonPlayerScreen() {
   const navigate = useNavigate();
   const { id = '' } = useParams();
   const rawLesson = getLessonById(id);
-  const { completedLessonSet, visitLesson, completeLesson } = useLessonProgress();
+  const { completedLessonSet, visitLesson, completeLesson, saveLessonStep, getLessonStep } = useLessonProgress();
   const { t, lang } = useTranslation();
+  const { celebrate } = useCelebration();
   const lesson = useMemo(() => (rawLesson ? localizeLesson(rawLesson, lang) : undefined), [rawLesson, lang]);
   const { ref: boardStageRef, size: boardStageSize } = useSquareFitSize<HTMLDivElement>();
   const [phase, setPhase] = useState<'guided' | 'practice'>('guided');
@@ -51,17 +53,35 @@ function useStructuredLessonPlayerScreen() {
     visitLesson(lesson.id);
   }, [lesson, visitLesson]);
 
+  const restoredLessonIdRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (!lesson) return;
-    setPhase('guided');
-    setGuidedIndex(0);
-    setPracticeIndex(0);
+    if (restoredLessonIdRef.current === lesson.id) return;
+    restoredLessonIdRef.current = lesson.id;
+    const storedStep = getLessonStep(lesson.id);
+    const guidedCount = Math.max(1, lesson.guidedSteps.length);
+    const practiceCount = Math.max(1, lesson.practiceTasks.length);
+    const nextPhase = storedStep?.phase === 'practice' && lesson.practiceTasks.length > 0 ? 'practice' : 'guided';
+    const nextGuidedIndex = Math.min(storedStep?.guidedIndex ?? 0, guidedCount - 1);
+    const nextPracticeIndex = Math.min(storedStep?.practiceIndex ?? 0, practiceCount - 1);
+    setPhase(nextPhase);
+    setGuidedIndex(nextGuidedIndex);
+    setPracticeIndex(nextPracticeIndex);
     setSelectedSquare(null);
     setLegalMoves([]);
     setFeedback(null);
     setResolved(false);
-    setGameState(createLessonGameState(lesson.guidedSteps[0]?.scene ?? lesson.example));
-  }, [lesson]);
+    const scene = nextPhase === 'practice'
+      ? lesson.practiceTasks[nextPracticeIndex]?.scene ?? lesson.example
+      : lesson.guidedSteps[nextGuidedIndex]?.scene ?? lesson.example;
+    setGameState(createLessonGameState(scene));
+  }, [getLessonStep, lesson]);
+
+  useEffect(() => {
+    if (!lesson || restoredLessonIdRef.current !== lesson.id) return;
+    saveLessonStep(lesson.id, { phase, guidedIndex, practiceIndex });
+  }, [guidedIndex, lesson, phase, practiceIndex, saveLessonStep]);
 
   useEffect(() => {
     if (!lesson || !shouldLogLessonDebug()) return;
@@ -166,6 +186,7 @@ function useStructuredLessonPlayerScreen() {
 
       if (phase === 'practice' && practiceIndex === lesson.practiceTasks.length - 1) {
         completeLesson(lesson.id);
+        celebrate('lesson');
       }
 
       return;

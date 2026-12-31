@@ -5,11 +5,18 @@ import { readLocalStorage, writeLocalStorage } from './safeStorage';
 
 const LESSON_PROGRESS_STORAGE_KEY = 'makrukLessonProgressGuest';
 
+export interface LessonStepProgress {
+  phase: 'guided' | 'practice';
+  guidedIndex: number;
+  practiceIndex: number;
+}
+
 export interface LessonProgressRecord {
   lessonId: string;
   startedAt: number;
   completedAt: number | null;
   lastVisitedAt: number;
+  step?: LessonStepProgress | null;
 }
 
 interface LessonProgressContextValue {
@@ -19,6 +26,8 @@ interface LessonProgressContextValue {
   startedLessonSet: Set<string>;
   visitLesson: (lessonId: string) => void;
   completeLesson: (lessonId: string) => void;
+  saveLessonStep: (lessonId: string, step: LessonStepProgress) => void;
+  getLessonStep: (lessonId: string) => LessonStepProgress | null;
 }
 
 export interface LessonProgressSummary {
@@ -34,6 +43,16 @@ function getNowSeconds(): number {
   return Math.floor(Date.now() / 1000);
 }
 
+function normalizeLessonStep(step: unknown): LessonStepProgress | null {
+  if (!step || typeof step !== 'object') return null;
+  const candidate = step as Partial<LessonStepProgress>;
+  const phase = candidate.phase === 'practice' ? 'practice' : candidate.phase === 'guided' ? 'guided' : null;
+  if (!phase) return null;
+  const guidedIndex = Math.max(0, Math.floor(Number(candidate.guidedIndex ?? 0)) || 0);
+  const practiceIndex = Math.max(0, Math.floor(Number(candidate.practiceIndex ?? 0)) || 0);
+  return { phase, guidedIndex, practiceIndex };
+}
+
 function normalizeLessonRecords(records: LessonProgressRecord[]): LessonProgressRecord[] {
   const deduped = new Map<string, LessonProgressRecord>();
 
@@ -47,6 +66,7 @@ function normalizeLessonRecords(records: LessonProgressRecord[]): LessonProgress
     const completedAt = record.completedAt === null || record.completedAt === undefined
       ? null
       : Math.max(0, Number(record.completedAt));
+    const step = normalizeLessonStep(record.step);
 
     if (!existing) {
       deduped.set(lessonId, {
@@ -54,9 +74,15 @@ function normalizeLessonRecords(records: LessonProgressRecord[]): LessonProgress
         startedAt,
         completedAt: completedAt || null,
         lastVisitedAt,
+        step,
       });
       continue;
     }
+
+    const existingStep = normalizeLessonStep(existing.step);
+    const preferredStep = lastVisitedAt >= existing.lastVisitedAt
+      ? (step ?? existingStep)
+      : (existingStep ?? step);
 
     deduped.set(lessonId, {
       lessonId,
@@ -67,6 +93,7 @@ function normalizeLessonRecords(records: LessonProgressRecord[]): LessonProgress
           ? existing.completedAt
           : Math.max(existing.completedAt, completedAt),
       lastVisitedAt: Math.max(existing.lastVisitedAt, lastVisitedAt),
+      step: preferredStep,
     });
   }
 
@@ -112,6 +139,7 @@ export function LessonProgressProvider({ children }: { children: ReactNode }) {
         startedAt: existing?.startedAt ?? timestamp,
         completedAt: existing?.completedAt ?? null,
         lastVisitedAt: timestamp,
+        step: existing?.step ?? null,
       });
     });
   }, []);
@@ -125,10 +153,39 @@ export function LessonProgressProvider({ children }: { children: ReactNode }) {
         startedAt: existing?.startedAt ?? timestamp,
         completedAt: existing?.completedAt ?? timestamp,
         lastVisitedAt: timestamp,
+        step: null,
       });
     });
     void qualifyDailyActivity('lesson');
   }, []);
+
+  const saveLessonStep = useCallback((lessonId: string, step: LessonStepProgress) => {
+    const timestamp = getNowSeconds();
+    setRecords((current) => {
+      const existing = current.find(record => record.lessonId === lessonId);
+      return upsertRecord(current, {
+        lessonId,
+        startedAt: existing?.startedAt ?? timestamp,
+        completedAt: existing?.completedAt ?? null,
+        lastVisitedAt: timestamp,
+        step: normalizeLessonStep(step),
+      });
+    });
+  }, []);
+
+  const stepByLesson = useMemo(() => {
+    const map = new Map<string, LessonStepProgress>();
+    for (const record of records) {
+      const step = normalizeLessonStep(record.step);
+      if (step) map.set(record.lessonId, step);
+    }
+    return map;
+  }, [records]);
+
+  const getLessonStep = useCallback(
+    (lessonId: string) => stepByLesson.get(lessonId) ?? null,
+    [stepByLesson],
+  );
 
   const completedLessonIds = useMemo(
     () => records.filter(record => record.completedAt !== null).map(record => record.lessonId),
@@ -144,7 +201,9 @@ export function LessonProgressProvider({ children }: { children: ReactNode }) {
     startedLessonSet,
     visitLesson,
     completeLesson,
-  }), [completedLessonIds, completedLessonSet, completeLesson, records, startedLessonSet, visitLesson]);
+    saveLessonStep,
+    getLessonStep,
+  }), [completedLessonIds, completedLessonSet, completeLesson, getLessonStep, records, saveLessonStep, startedLessonSet, visitLesson]);
 
   return (
     <LessonProgressContext.Provider value={value}>

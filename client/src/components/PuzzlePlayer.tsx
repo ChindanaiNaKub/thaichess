@@ -6,6 +6,7 @@ import { ALL_PUZZLES, PUZZLES } from '@shared/puzzlesRuntime';
 import { createGameStateFromPuzzle, getForcingMoves, getPliesRemaining, isThemeSatisfied } from '@shared/puzzleSolver';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
 import { useTranslation } from '../lib/i18n';
+import { useCelebration } from '../lib/celebration';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
 import { getPuzzleStrategyId } from '../lib/puzzleStrategies';
@@ -13,6 +14,7 @@ import { getGameCountingLabel } from './gamePageHelpers';
 import { puzzleRoute, routes } from '../lib/routes';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import BoardActionCaption, { type BoardActionCaptionData } from './BoardActionCaption';
+import CountingMovesLeftBadge from './CountingMovesLeftBadge';
 import Header from './Header';
 import Board from './Board';
 import MoveHistory from './MoveHistory';
@@ -44,6 +46,7 @@ export function PuzzlePlayer() {
 
 function usePuzzlePlayerScreen() {
   const { t, lang } = useTranslation();
+  const { celebrate } = useCelebration();
   const location = useLocation();
   const navigate = useNavigate();
   const { progressRecords, completedPuzzleSet, recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted } = usePuzzleProgress();
@@ -133,6 +136,7 @@ function usePuzzlePlayerScreen() {
     previousStatusRef.current = status;
     if (status === previous) return;
     if (status === 'success') {
+      celebrate('puzzle');
       captionCounterRef.current += 1;
       setBoardCaption({
         id: captionCounterRef.current,
@@ -149,7 +153,7 @@ function usePuzzlePlayerScreen() {
         tone: 'neutral',
       });
     }
-  }, [status, t, hintUsed, failureDetail]);
+  }, [celebrate, status, t, hintUsed, failureDetail]);
 
   const failPuzzle = useCallback((attemptedMove: Pick<Move, 'from' | 'to'> | null = null) => {
     if (!puzzle) return;
@@ -557,6 +561,10 @@ function usePuzzlePlayerScreen() {
                     disabled={status !== 'playing' || isReviewingPosition || activeGameState.turn !== puzzle.sideToMove}
                   />
                 </BoardErrorBoundary>
+                <CountingMovesLeftBadge
+                  counting={activeGameState.counting}
+                  className="absolute right-2 top-2 z-10 shadow-sm"
+                />
                 <BoardActionCaption caption={boardCaption} />
               </div>
             )}

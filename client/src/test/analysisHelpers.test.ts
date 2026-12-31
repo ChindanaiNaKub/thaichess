@@ -7,7 +7,7 @@ import {
   uciToMove,
 } from '@shared/engineAdapter';
 import type { CountingState } from '@shared/types';
-import { buildEditorAnalysisRoute, buildInlineAnalysisRoute, buildQuickAnalysisRoute, readInlineAnalysisPayload } from '../lib/analysis';
+import { buildEditorAnalysisRoute, buildInlineAnalysisRoute, buildQuickAnalysisRoute } from '../lib/analysis';
 
 const sampleCounting = (currentCount: number): CountingState => ({
   active: true,
@@ -39,7 +39,7 @@ describe('analysis helpers', () => {
     expect(parsed?.board[7][4]?.type).toBe('K');
   });
 
-  it('builds inline analysis routes with a short payload key instead of embedding moves', () => {
+  it('embeds the move list in inline analysis routes so refresh and back keep the line', () => {
     const route = buildInlineAnalysisRoute({
       source: 'bot',
       moves: [
@@ -49,21 +49,15 @@ describe('analysis helpers', () => {
       reason: 'stalemate',
     });
     const params = new URLSearchParams(route.split('?')[1]);
-    const payloadKey = params.get('payload');
 
     expect(route).toContain('/analysis/bot?');
-    expect(route).toContain('source=bot');
-    expect(route).not.toContain('moves=');
-    expect(route).toContain('result=draw');
-    expect(payloadKey).toBeTruthy();
-    expect(readInlineAnalysisPayload(payloadKey!)).toMatchObject({
-      source: 'bot',
-      result: 'draw',
-      reason: 'stalemate',
-      moves: [
-        { from: { row: 2, col: 0 }, to: { row: 3, col: 0 } },
-      ],
-    });
+    expect(params.get('source')).toBe('bot');
+    expect(params.get('result')).toBe('draw');
+    expect(params.get('reason')).toBe('stalemate');
+    expect(params.get('payload')).toBeNull();
+    expect(JSON.parse(params.get('moves') ?? '[]')).toEqual([
+      { from: { row: 2, col: 0 }, to: { row: 3, col: 0 } },
+    ]);
   });
 
   it('builds editor routes with a serialized position', () => {

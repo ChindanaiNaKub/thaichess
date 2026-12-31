@@ -7,11 +7,12 @@ import { useDailyPuzzleGame } from '../hooks/useDailyPuzzleGame';
 import { captureProductEvent } from '../lib/analytics';
 import { useAuth } from '../lib/auth';
 import { applyDailyStreakSummary, useDailyStreak, useQualifyDailyActivity } from '../lib/dailyStreak';
-import { completeDailyPuzzleForDay, fetchDailyPuzzleCompletions, getDailyPuzzleForDay } from '../lib/dailyPuzzle';
+import { completeDailyPuzzleForDay, fetchDailyPuzzleCompletions, getDailyPuzzleForDay, markDailyPuzzleDone } from '../lib/dailyPuzzle';
 import { useTranslation } from '../lib/i18n';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { routes } from '../lib/routes';
 import { useToast } from '../lib/toast';
+import { useCelebration } from '../lib/celebration';
 import FriendStreakPanel from './FriendStreakPanel';
 import Header from './Header';
 import { getPublicPuzzleTitle, translatePuzzleContent } from './PuzzleShared';
@@ -60,6 +61,7 @@ export default function DailyPuzzlePage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const { markPuzzleCompleted } = usePuzzleProgress();
+  const { celebrate } = useCelebration();
   const qualifyDailyActivity = useQualifyDailyActivity();
   const streak = useDailyStreak();
   const [searchParams] = useSearchParams();
@@ -77,7 +79,9 @@ export default function DailyPuzzlePage() {
     }
     let cancelled = false;
     void fetchDailyPuzzleCompletions(addDaysToDayKey(day, -6), day).then((days) => {
-      if (!cancelled) setCompletedDays(days);
+      if (cancelled) return;
+      if (days.includes(day)) markDailyPuzzleDone(day);
+      setCompletedDays(days);
     });
     return () => {
       cancelled = true;
@@ -86,7 +90,9 @@ export default function DailyPuzzlePage() {
 
   const handleSolved = useCallback((heartsLeft: number) => {
     if (!puzzle) return;
+    markDailyPuzzleDone(day);
     setCompletedDays(prev => (prev.includes(day) ? prev : [...prev, day]));
+    celebrate('daily');
     void markPuzzleCompleted(puzzle.id);
     void captureProductEvent('daily_puzzle_complete', { puzzle_id: puzzle.id, hearts_left: heartsLeft });
     if (user) {
@@ -96,7 +102,7 @@ export default function DailyPuzzlePage() {
     } else {
       void qualifyDailyActivity('daily_puzzle');
     }
-  }, [day, markPuzzleCompleted, puzzle, qualifyDailyActivity, user]);
+  }, [celebrate, day, markPuzzleCompleted, puzzle, qualifyDailyActivity, user]);
 
   const game = useDailyPuzzleGame({ puzzle, onSolved: handleSolved });
 
