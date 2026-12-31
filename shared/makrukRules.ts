@@ -276,24 +276,26 @@ export function getCountingStateFromSummary(summary: BoardSummary): CountingStat
   };
 }
 
-function hasBiaThiamTriple(board: Board, color: PieceColor): boolean {
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col <= 5; col += 1) {
-      const left = board[row][col];
-      const center = board[row][col + 1];
-      const right = board[row][col + 2];
+function hasMixedPromotionColors(board: Board, color: PieceColor): boolean {
+  const promotionRow = color === 'white' ? 5 : 2;
+  let biaCount = 0;
+  let lightPromotion = false;
+  let darkPromotion = false;
 
-      if (
-        left?.color === color && left.type === 'P' &&
-        center?.color === color && center.type === 'P' &&
-        right?.color === color && right.type === 'P'
-      ) {
-        return true;
+  for (let row = 0; row < 8; row += 1) {
+    for (let col = 0; col < 8; col += 1) {
+      const piece = board[row][col];
+      if (piece?.color !== color || piece.type !== 'P') continue;
+      biaCount += 1;
+      if ((promotionRow + col) % 2 === 0) {
+        darkPromotion = true;
+      } else {
+        lightPromotion = true;
       }
     }
   }
 
-  return false;
+  return biaCount >= 3 && lightPromotion && darkPromotion;
 }
 
 export function hasMakrukTimeoutWinningMaterial(board: Board, color: PieceColor): boolean {
@@ -314,9 +316,8 @@ export function hasMakrukTimeoutWinningMaterial(board: Board, color: PieceColor)
     return true;
   }
 
-  // Gameindy lists "Khun + Bia Thiam 3". The manual names the formation but does not
-  // formalize its geometry, so we model it as three same-rank adjacent unpromoted pawns.
-  return hasBiaThiamTriple(board, color);
+  // 2569: three Bia win on time only if at least one promotes on a different square color.
+  return hasMixedPromotionColors(board, color);
 }
 
 export function resolveMakrukTimeoutOutcome(board: Board, flaggedColor: PieceColor): MakrukTimeoutOutcome {
