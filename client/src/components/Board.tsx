@@ -322,7 +322,10 @@ export default memo(function Board({
     }
   }, [selectedSquare, interactive, describeSquare, lang]);
 
-  const lastMoveKeyRef = useRef(moveKey(lastMove));
+  const lastMoveKeyRef = useRef<string | null | undefined>(undefined);
+  if (lastMoveKeyRef.current === undefined) {
+    lastMoveKeyRef.current = moveKey(lastMove);
+  }
   const announcementReadyRef = useRef(false);
   useEffect(() => {
     announcementReadyRef.current = true;
