@@ -1,0 +1,194 @@
+[
+  {
+    "name": "mate-in-3-1",
+    "position": "2r5/1s4F1/5nr1/p1FPk1Pp/P1p3PR/R1NPMs2/4n3/2S1K3 w",
+    "turn": "white",
+    "mateInPlies": 5
+  },
+  {
+    "name": "mate-in-1-2",
+    "position": "r2m4/4n2r/n1psps1p/1p2kpp1/pP1pP1PP/P1PP1P1R/1S2N1K1/2R1MS2 w",
+    "turn": "white",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-1-3",
+    "position": "r2m2n1/7r/n2sps1p/1pp3pP/pPSPpkP1/P2P1PNR/3M2K1/2R2S2 w",
+    "turn": "white",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-1-4",
+    "position": "1r1m2n1/7r/n2sps1p/1pS3pP/pP1PpkP1/P2P1PNR/3M2K1/2R2S2 w",
+    "turn": "white",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-1-5",
+    "position": "1r1m2n1/7r/3sps1p/1pS3pP/pn1PpkP1/P2P1PNR/3M2K1/4RS2 w",
+    "turn": "white",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-1-6",
+    "position": "1m3s2/1s2nkF1/rp1ppp2/p1p1n1pP/PPP1KP2/3PP2N/R1S2M2/1N3S1R b",
+    "turn": "black",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-1-7",
+    "position": "6s1/1Rr5/1pN2k2/p2n3p/P5p1/NP1S4/2r5/3KM3 b",
+    "turn": "black",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-3-8",
+    "position": "rn1m2ns/3k2r1/p1spp2p/PPp1P1pK/5pP1/1P1P1PSP/5M2/RNS3NR b",
+    "turn": "black",
+    "mateInPlies": 5
+  },
+  {
+    "name": "mate-in-3-9",
+    "position": "rn4ns/2mk2r1/p1spp2p/PPp1P1pK/5pP1/1P1P1PSP/R4M2/1NS3NR b",
+    "turn": "black",
+    "mateInPlies": 5
+  },
+  {
+    "name": "mate-in-3-10",
+    "position": "rn4ns/2mk2r1/p1spp2p/PP2P1pK/2p2pP1/1P1P1PSP/5M2/RNS3NR b",
+    "turn": "black",
+    "mateInPlies": 5
+  },
+  {
+    "name": "mate-in-3-11",
+    "position": "rn4ns/2mk2r1/p1s1p2p/PP2p1pK/2p2pP1/1P1P1PSP/2S2M2/RN4NR b",
+    "turn": "black",
+    "mateInPlies": 5
+  },
+  {
+    "name": "mate-in-2-12",
+    "position": "rn4ns/2mk2r1/2s1p2p/Pp2p1pK/2pP1pP1/1P3PSP/2S2M2/RN4NR b",
+    "turn": "black",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-2-13",
+    "position": "rn4ns/2mk2r1/2s1p2p/Pp2p1pK/3P1pP1/1f3PSP/2S5/RN2M1NR b",
+    "turn": "black",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-2-14",
+    "position": "rn4ns/2mk2r1/4p2p/Pp1sP1pK/5pP1/1f3PSP/2S5/RN2M1NR b",
+    "turn": "black",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-3-15",
+    "position": "1n6/r3r3/1k2pnKp/2m1s1p1/1p3pPP/1S3P2/R1N3S1/4M1NR b",
+    "turn": "black",
+    "mateInPlies": 5
+  },
+  {
+    "name": "mate-in-1-16",
+    "position": "r2m2nr/3k4/3spp1p/3Pp1p1/ppsnPPPP/4K3/3R1S1R/1NS1M3 b",
+    "turn": "black",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-1-17",
+    "position": "r2m2nr/2sk4/4pp1p/3Pp1p1/ppsnPPPP/4K2R/3R1S2/1NS1M3 b",
+    "turn": "black",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-1-18",
+    "position": "r2m2nr/2sk4/4pp2/3Pp1pp/ppsnPPPP/2N1K2R/3R1S2/2S1M3 b",
+    "turn": "black",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-1-19",
+    "position": "3m2nr/r1sk4/4pp2/3Pp1pp/ppsnPPPP/2N1K3/3R1S1R/2S1M3 b",
+    "turn": "black",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-1-20",
+    "position": "n2r2F1/1n2s3/r4s1k/p2pR2P/P4p1P/1P1P4/1K4R1/6MS w",
+    "turn": "white",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-1-21",
+    "position": "1n2k1nr/r1m2s2/pp2NppF/7P/1P1s4/P1N1PSM1/2fK4/R1S1R3 b",
+    "turn": "black",
+    "mateInPlies": 1
+  },
+  {
+    "name": "mate-in-2-22",
+    "position": "2rmsr2/6s1/ppp2k2/P1F1n3/3P1nfS/1P2KN1P/3NSR2/4M2R b",
+    "turn": "black",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-3-23",
+    "position": "5s2/4n2k/r1n2mp1/rps1Pp1P/4S2P/1K1R1PMN/3N3R/4S3 b",
+    "turn": "black",
+    "mateInPlies": 5
+  },
+  {
+    "name": "mate-in-3-24",
+    "position": "rms2k1s/8/npKp4/5rNp/1P1p2n1/4S2P/3M2N1/R1SR4 b",
+    "turn": "black",
+    "mateInPlies": 5
+  },
+  {
+    "name": "mate-in-2-25",
+    "position": "1m3k1s/rs2r3/np1K4/4S2p/1P1p2n1/5N1P/3M4/R1SRN3 b",
+    "turn": "black",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-2-26",
+    "position": "r5n1/2snrs2/3m1p2/p1pPkp1P/P5SP/KP1P4/R2S1R2/1N2M1N1 w",
+    "turn": "white",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-2-27",
+    "position": "r3r1n1/2sn1s2/3m1p2/p1pPkp1P/P5SP/KP1P4/3S1R2/RN2M1N1 w",
+    "turn": "white",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-2-28",
+    "position": "2r1r1n1/2sn1s2/3m1p2/p1pPkp1P/P4RSP/KP1P4/3S4/RN2M1N1 w",
+    "turn": "white",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-2-29",
+    "position": "2r1r1n1/2s2s2/1n1m1p2/p1pPkp1P/P5SP/KP1P4/3S4/RN2MRN1 w",
+    "turn": "white",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-2-30",
+    "position": "1n1m2n1/1rs1k2r/1ppps2p/3p1pp1/P4P2/1fPKP1PP/2RMNR2/1NS4S b",
+    "turn": "black",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-2-31",
+    "position": "3m2n1/1rsnk2r/1ppps2p/3p1pp1/P4P2/1fPKP1PP/2RMNR1S/1NS5 b",
+    "turn": "black",
+    "mateInPlies": 3
+  },
+  {
+    "name": "mate-in-2-32",
+    "position": "1r1m2n1/2snk2r/1ppps2p/3p1pP1/P7/1fPKP1PP/2RMNR1S/1NS5 b",
+    "turn": "black",
+    "mateInPlies": 3
+  }
+]
