@@ -19,5 +19,12 @@
     "bytes": 682711568,
     "about": "300 chunks FSF depth-10,  8422501 rows",
     "registeredAt": "2026-12-31T07:55:49.348Z"
+  },
+  "fsf11m": {
+    "sha256": "0ea400d2eb4437440e6cf4992db27b56f49f80efb981d9c824a233d966a82475",
+    "rows": 11206731,
+    "bytes": 908488142,
+    "about": "400 chunks FSF depth-10,  11206731 rows",
+    "registeredAt": "2026-12-31T14:00:43.853Z"
   }
 }
