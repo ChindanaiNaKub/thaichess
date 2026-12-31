@@ -58,7 +58,7 @@ function MobileMenuSection({
     <div
       id="mobile-site-menu"
       data-testid="mobile-menu-panel"
-      className="fixed inset-x-0 z-30 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-border bg-surface-alt/95 shadow-xl lg:hidden"
+      className="fixed inset-x-0 z-30 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-border bg-surface-alt/95 shadow-xl @min-[48rem]:hidden"
       style={{ top: headerHeight, maxHeight: `calc(100dvh - ${headerHeight}px)` }}
     >
       <div className="ui-page flex flex-col gap-3 py-4">
@@ -202,8 +202,11 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
     const node = headerRef.current;
     if (!node) return;
     const measure = () => {
-      const height = Math.round(node.getBoundingClientRect().height);
+      const rect = node.getBoundingClientRect();
+      const height = Math.round(rect.height);
       if (height > 0) setHeaderHeight(height);
+      const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      if (rect.width >= 48 * rootFontSize) setMenuOpen(false);
     };
     measure();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
@@ -272,7 +275,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
       onTouchStart={() => routePrefetchHandlers(path).onTouchStart()}
       aria-current={isActive ? 'page' : undefined}
       className={`
-        relative inline-flex min-h-11 items-center px-1 text-sm transition-colors duration-150
+        relative inline-flex min-h-11 items-center px-0.5 text-sm transition-colors duration-150 @min-[64rem]:px-1
         ${isActive
           ? 'text-primary font-semibold'
           : 'text-text-dim hover:text-text-bright'
@@ -309,28 +312,29 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface-alt/95 sm:bg-surface-alt/88">
-      <div className="ui-page flex h-14 items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="@container">
+      <div className="ui-page flex min-h-14 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 py-1.5 @min-[64rem]:gap-x-3">
+        <div className="flex min-w-0 items-center gap-3">
           <button type="button"
             onClick={() => handleNavigate('/')}
             {...routePrefetchHandlers('/')}
-            className="flex items-center gap-2 transition-opacity duration-150 hover:opacity-80 active:opacity-60"
+            className="flex min-w-0 items-center gap-2 transition-opacity duration-150 hover:opacity-80 active:opacity-60"
           >
-            <BrandLogo size={28} />
-            <span className="text-base font-bold text-text-bright tracking-tight leading-none">
+            <span className="shrink-0"><BrandLogo size={28} /></span>
+            <span className="truncate text-base font-bold text-text-bright tracking-tight leading-none">
               {t('app.name')}
             </span>
           </button>
           {subtitle && (
-            <span className="text-text-dim text-sm hidden lg:inline border-l border-border pl-3 ml-1">
+            <span className="text-text-dim text-sm hidden @min-[80rem]:inline border-l border-border pl-3 ml-1">
               {subtitle}
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-5">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 @min-[48rem]:gap-3 @min-[64rem]:gap-5">
           {active !== undefined && (
-            <nav className="hidden lg:flex items-center gap-4 xl:gap-5">
+            <nav className="hidden @min-[48rem]:flex items-center gap-2 @min-[64rem]:gap-4 @min-[80rem]:gap-5">
               {navItem('play', routes.home, t('nav.play'), prefetchLeaderboard)}
               {navItem('lessons', routes.lessons, t('nav.lessons'))}
               {navItem('studies', routes.studies, t('nav.studies'))}
@@ -379,11 +383,11 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
             </nav>
           )}
 
-          <div className="hidden lg:block">
+          <div className="hidden @min-[48rem]:block">
             {right}
           </div>
 
-          <div className="hidden lg:flex items-center gap-2">
+          <div className="hidden @min-[48rem]:flex items-center gap-2">
             {!loading && (
               user ? (
                 <>
@@ -427,7 +431,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className="flex flex-wrap items-center justify-end gap-2 @min-[48rem]:hidden">
             {right}
             <button
               type="button"
@@ -453,6 +457,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
           headerHeight={headerHeight}
         />
       )}
+      </div>
     </header>
   );
 }

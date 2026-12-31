@@ -246,6 +246,31 @@ describe('Header', () => {
     expect(toggle).toHaveFocus();
   });
 
+  it('switches between the hamburger and desktop nav with a container breakpoint that respects text zoom', () => {
+    render(<Header active="play" subtitle="Lesson" />, { wrapper });
+
+    const header = document.querySelector('header') as HTMLElement;
+    const container = header.firstElementChild as HTMLElement;
+    expect(container.className).toContain('@container');
+
+    const row = container.firstElementChild as HTMLElement;
+    expect(row.className).toContain('min-h-14');
+    expect(row.className).toContain('flex-wrap');
+
+    const nav = screen.getByRole('navigation');
+    expect(nav.className).toContain('@min-[48rem]:flex');
+    expect(nav.className).not.toContain('lg:flex');
+
+    const toggle = screen.getByRole('button', { name: /menu/i });
+    expect(toggle.parentElement?.className).toContain('@min-[48rem]:hidden');
+
+    expect(screen.getByText('Lesson').className).toContain('@min-[80rem]:inline');
+
+    fireEvent.click(toggle);
+    const menu = document.getElementById('mobile-site-menu') as HTMLElement;
+    expect(menu.className).toContain('@min-[48rem]:hidden');
+  });
+
   it('localizes the language switch tooltip in Thai mode', async () => {
     window.localStorage.setItem('thaichess-lang', 'th');
     await preloadDetectedTranslations();

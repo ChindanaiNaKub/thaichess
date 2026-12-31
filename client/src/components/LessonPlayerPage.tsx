@@ -241,7 +241,7 @@ function useStructuredLessonPlayerScreen() {
         active="lessons"
         subtitle={t('lessons.player.header_subtitle', { title: getLocalizedLessonTitle(lesson, lang) })}
         right={(
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => navigate(routes.coursePath)}
