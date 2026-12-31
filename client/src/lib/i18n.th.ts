@@ -2527,6 +2527,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'game.counting_moves_left_final': 'ศักดิ์หมาก: ตาบุกสุดท้าย',
   'analysis.quick.moves_title': 'รายการเดิน',
   'analysis.quick.moves_empty_hint': 'เดินหมากบนกระดานเพื่อเริ่มเก็บแขนง',
+  'analysis.quick.import_toggle': 'นำเข้า FEN / PGN',
   'analysis.quick.fen_label': 'ตำแหน่ง (FEN)',
   'analysis.copy_fen': 'คัดลอก FEN',
   'analysis.copy_pgn': 'คัดลอก PGN',

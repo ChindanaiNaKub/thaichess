@@ -2525,6 +2525,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'game.counting_moves_left_final': 'Sak Mak: final attack',
   'analysis.quick.moves_title': 'Moves',
   'analysis.quick.moves_empty_hint': 'Play a move on the board to build your line.',
+  'analysis.quick.import_toggle': 'Import FEN / PGN',
   'analysis.quick.fen_label': 'Position (FEN)',
   'analysis.copy_fen': 'Copy FEN',
   'analysis.copy_pgn': 'Copy PGN',
