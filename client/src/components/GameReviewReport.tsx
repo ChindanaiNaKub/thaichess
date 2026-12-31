@@ -193,7 +193,7 @@ function ReviewHero({
 
   return (
     <div
-      className="relative overflow-hidden rounded-panel border border-gold/25 bg-[oklch(0.2_0.026_60)] px-4 pb-4 pt-4"
+      className="relative overflow-hidden rounded-panel border border-gold/25 bg-surface-alt px-4 pb-4 pt-4"
     >
       <div
         aria-hidden="true"
@@ -309,7 +309,7 @@ function CompactReviewHero({
   return (
     <div
       data-testid="review-compact-hero"
-      className="relative overflow-hidden rounded-panel border border-gold/25 bg-[oklch(0.2_0.026_60)]"
+      className="relative overflow-hidden rounded-panel border border-gold/25 bg-surface-alt"
     >
       <div
         aria-hidden="true"
@@ -1066,7 +1066,7 @@ function ReviewLoading({ progress }: { progress: AnalysisProgress | null }) {
   return (
     <div
       data-testid="review-loading"
-      className="relative overflow-hidden rounded-panel border border-gold/25 bg-[oklch(0.2_0.026_60)] px-4 py-4"
+      className="relative overflow-hidden rounded-panel border border-gold/25 bg-surface-alt px-4 py-4"
     >
       <KanokCorner className="right-0 top-0 h-16 w-16 text-gold/30" mirrored />
       <PieceSVG

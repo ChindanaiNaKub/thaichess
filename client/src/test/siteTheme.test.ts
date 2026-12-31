@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   SITE_THEMES,
@@ -67,5 +69,17 @@ describe('site background themes', () => {
     expect(root.dataset.siteTone).toBe('dark');
     expect(root.style.getPropertyValue('--color-surface')).toBe('');
     expect(root.style.getPropertyValue('--color-text')).toBe('');
+  });
+
+  it('draws the felt table from the site theme tokens instead of a fixed dark cloth', () => {
+    const clientRoot = fs.existsSync(path.resolve(process.cwd(), 'src'))
+      ? process.cwd()
+      : path.resolve(process.cwd(), 'client');
+    const css = fs.readFileSync(path.join(clientRoot, 'src/index.css'), 'utf8').replace(/\s+/g, ' ');
+    const rule = css.match(/\.game-table \{ ([^}]*) \}/)?.[1] ?? '';
+
+    expect(rule).toContain('linear-gradient(180deg, var(--color-surface), var(--color-surface-alt))');
+    expect(rule).toContain('border: 1px solid var(--color-border)');
+    expect(rule).not.toContain('oklch(');
   });
 });
