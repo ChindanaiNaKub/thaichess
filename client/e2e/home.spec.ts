@@ -96,10 +96,17 @@ test.describe('Homepage', () => {
     await expect(page.getByRole('heading', { name: /quick play/i })).toBeVisible();
   });
 
-  test('navigates to puzzle streak', async ({ page }) => {
+  test('navigates to puzzle streak from the practice entry points', async ({ page }) => {
     await gotoHome(page);
 
-    await page.locator('#home-cta').getByRole('button', { name: /^train your weak spots$/i }).click();
+    if (test.info().project.use.isMobile) {
+      await page.getByRole('button', { name: /menu/i }).click();
+      await page.locator('#mobile-site-menu').getByRole('button', { name: /^puzzle streak$/i }).click();
+    } else {
+      const nav = page.getByRole('navigation');
+      await nav.getByRole('button', { name: /^puzzles$/i }).hover();
+      await page.getByRole('button', { name: /^puzzle streak$/i }).click();
+    }
     await expect(page).toHaveURL('/puzzles/streak');
     await expect(page.getByRole('heading', { name: /puzzle streak/i })).toBeVisible({ timeout: 30000 });
   });
