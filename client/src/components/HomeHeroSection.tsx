@@ -83,11 +83,11 @@ export function HomeHeroSection({
       onClick: () => navigate(routes.bot),
     },
     {
-      key: 'lessons',
-      title: t('home.lessons'),
-      desc: t('home.lessons_desc'),
-      piece: 'R',
-      onClick: () => navigate(routes.lessons),
+      key: 'local',
+      title: t('home.play_local'),
+      desc: t('home.play_local_desc'),
+      piece: 'P',
+      onClick: () => navigate(routes.local),
     },
   ];
 
@@ -100,53 +100,41 @@ export function HomeHeroSection({
             {t('home.hero_eyebrow')}
           </p>
           <h1 className="home-hero-title ui-title mt-4 font-display text-4xl font-bold tracking-tight text-text-bright sm:text-5xl lg:text-[3.4rem]">
-            {t('home.daily_title')}
+            {t('home.hero_title')}
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-text sm:text-lg sm:leading-8">
-            {t('home.daily_desc')}
+            {t('home.hero_desc')}
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span className="rounded-full border border-border bg-surface-alt/70 px-3 py-1 text-text">
-              {t('home.daily_issue', { number: dailyPuzzleNumber })}
-            </span>
-            {streakCount > 0 && (
+          {streakCount > 0 && (
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
               <span className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-accent-text">
                 {dailyStreak?.qualifiedToday
                   ? t('home.daily_streak_kept', { count: streakCount })
                   : t('home.daily_streak_waiting', { count: streakCount })}
               </span>
-            )}
-          </div>
+            </div>
+          )}
 
           <div id="home-cta" className="mt-6 flex w-full max-w-[23rem] flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate(routes.quickPlay)}
+              onMouseEnter={() => void loadQuickPlayRoute()}
+              onFocus={() => void loadQuickPlayRoute()}
+              className="button-accent-contrast inline-flex min-h-14 w-full items-center justify-center px-7 py-4 text-lg font-bold"
+            >
+              {t('home.play_makruk')}
+            </button>
             <button
               type="button"
               onClick={() => navigate(routes.dailyPuzzle)}
               onMouseEnter={() => void loadDailyPuzzleRoute()}
               onFocus={() => void loadDailyPuzzleRoute()}
-              className="button-accent-contrast inline-flex min-h-14 w-full items-center justify-center px-7 py-4 text-lg font-bold"
+              className="ui-btn-secondary inline-flex min-h-12 w-full items-center justify-center px-4 py-3 text-base"
             >
-              {t('home.daily_cta')}
+              {t('home.daily_secondary', { number: dailyPuzzleNumber })}
             </button>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => navigate(routes.quickPlay)}
-                onMouseEnter={() => void loadQuickPlayRoute()}
-                onFocus={() => void loadQuickPlayRoute()}
-                className="ui-btn-secondary inline-flex min-h-12 w-full items-center justify-center px-4 py-3 text-base"
-              >
-                {t('home.play_makruk')}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate(routes.puzzleStreak)}
-                className="ui-btn-secondary inline-flex min-h-12 w-full items-center justify-center px-4 py-3 text-base"
-              >
-                {t('home.train_weak_spots')}
-              </button>
-            </div>
           </div>
 
           {privateExpanded && (
@@ -190,6 +178,8 @@ export function HomeHeroSection({
                 key={way.key}
                 type="button"
                 onClick={way.onClick}
+                onMouseEnter={way.key === 'local' ? () => void loadLocalGameRoute() : undefined}
+                onFocus={way.key === 'local' ? () => void loadLocalGameRoute() : undefined}
                 className="group flex items-center gap-3 rounded-xl border border-border bg-surface-alt/70 px-4 py-3 text-left transition-colors hover:border-accent/40 hover:bg-surface-hover/40"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface">
@@ -201,17 +191,6 @@ export function HomeHeroSection({
                 </span>
               </button>
             ))}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <button
-              type="button"
-              onClick={() => navigate(routes.local)}
-              onMouseEnter={() => void loadLocalGameRoute()}
-              onFocus={() => void loadLocalGameRoute()}
-              className="font-semibold text-text underline-offset-4 hover:text-text-bright hover:underline"
-            >
-              {t('home.play_local')}
-            </button>
           </div>
         </div>
       </div>

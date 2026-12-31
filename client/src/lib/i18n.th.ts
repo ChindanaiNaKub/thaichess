@@ -149,6 +149,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'home.daily_desc': 'วันละหนึ่งกระดาน ทุกคนได้โจทย์เดียวกัน ใช้เวลาไม่ถึงหนึ่งนาที — ไม่ต้องสมัคร และไม่ต้องรอคู่แข่ง',
   'home.daily_cta': 'เริ่มโจทย์วันนี้',
   'home.daily_issue': 'โจทย์ชุดที่ #{number}',
+  'home.daily_secondary': 'โจทย์วันนี้ · #{number}',
   'home.daily_streak_kept': 'สตรีค {count} วัน · วันนี้ทำแล้ว',
   'home.daily_streak_waiting': 'สตรีค {count} วัน · ทำโจทย์วันนี้เพื่อรักษาไว้',
   'home.play_makruk': 'เล่นหมากรุก',

@@ -149,29 +149,38 @@ describe('HomePage', () => {
     vi.stubGlobal('fetch', fetchMock);
   });
 
-  it('leads with the daily puzzle and keeps live play as a secondary action', () => {
+  it('leads with Play Makruk and keeps the daily puzzle as a secondary action', () => {
     const Wrapper = createWrapper();
     render(<HomePage />, { wrapper: Wrapper });
 
-    expect(screen.getByRole('heading', { level: 1, name: /the daily makruk puzzle/i })).toBeInTheDocument();
-    expect(screen.getByText(/one board a day/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /play makruk/i })).toBeInTheDocument();
+    expect(screen.getByText(/thailand's own chess/i)).toBeInTheDocument();
     expect(screen.queryByText(/phone or desktop/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/get paired instantly/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/games played/i)).not.toBeInTheDocument();
 
     const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
-    expect(ctaQueries.getByRole('button', { name: /^start today's puzzle$/i })).toBeInTheDocument();
     expect(ctaQueries.getByRole('button', { name: /^play makruk$/i })).toBeInTheDocument();
-    expect(ctaQueries.getByRole('button', { name: /^train your weak spots$/i })).toBeInTheDocument();
+    expect(ctaQueries.getByRole('button', { name: /today's puzzle/i })).toBeInTheDocument();
+    expect(ctaQueries.queryByRole('button', { name: /train your weak spots/i })).not.toBeInTheDocument();
 
     const ways = document.getElementById('home-ways');
     expect(ways).not.toBeNull();
     const waysQueries = within(ways as HTMLElement);
     expect(waysQueries.getByRole('button', { name: /play a friend/i })).toBeInTheDocument();
     expect(waysQueries.getByRole('button', { name: /play vs bot/i })).toBeInTheDocument();
-    expect(waysQueries.getByRole('button', { name: /lessons/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /play locally/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /more ways to play/i })).not.toBeInTheDocument();
+    expect(waysQueries.getByRole('button', { name: /play locally/i })).toBeInTheDocument();
+    expect(waysQueries.queryByRole('button', { name: /lessons/i })).not.toBeInTheDocument();
+  });
+
+  it('sends the primary CTA to Quick Play', () => {
+    const Wrapper = createWrapper();
+    render(<HomePage />, { wrapper: Wrapper });
+
+    const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
+    fireEvent.click(ctaQueries.getByRole('button', { name: /^play makruk$/i }));
+
+    expect(navigateMock).toHaveBeenCalledWith('/quick-play');
   });
 
   it('lets a guest enter the daily puzzle in one click', () => {
@@ -179,7 +188,7 @@ describe('HomePage', () => {
     render(<HomePage />, { wrapper: Wrapper });
 
     const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
-    fireEvent.click(ctaQueries.getByRole('button', { name: /^start today's puzzle$/i }));
+    fireEvent.click(ctaQueries.getByRole('button', { name: /today's puzzle/i }));
 
     expect(navigateMock).toHaveBeenCalledWith('/puzzles/daily');
   });
@@ -391,16 +400,13 @@ describe('HomePage', () => {
     const ctaQueries = within(document.getElementById('home-cta') as HTMLElement);
     const waysQueries = within(document.getElementById('home-ways') as HTMLElement);
 
-    fireEvent.click(ctaQueries.getByRole('button', { name: /^train your weak spots$/i }));
-    expect(navigateMock).toHaveBeenCalledWith('/puzzles/streak');
+    fireEvent.click(ctaQueries.getByRole('button', { name: /today's puzzle/i }));
+    expect(navigateMock).toHaveBeenCalledWith('/puzzles/daily');
 
     fireEvent.click(waysQueries.getByRole('button', { name: /play vs bot/i }));
     expect(navigateMock).toHaveBeenCalledWith('/bot');
 
-    fireEvent.click(waysQueries.getByRole('button', { name: /lessons/i }));
-    expect(navigateMock).toHaveBeenCalledWith('/lessons');
-
-    fireEvent.click(screen.getByRole('button', { name: /play locally/i }));
+    fireEvent.click(waysQueries.getByRole('button', { name: /play locally/i }));
     expect(navigateMock).toHaveBeenCalledWith('/local');
   });
 

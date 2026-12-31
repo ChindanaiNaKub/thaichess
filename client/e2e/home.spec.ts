@@ -3,32 +3,30 @@ import { test, expect, type Page } from '@playwright/test';
 async function gotoHome(page: Page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#main-content')).toBeVisible();
-  await expect(page.locator('#main-content').getByRole('button', { name: /^start today's puzzle$/i })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: /the daily makruk puzzle/i })).toBeVisible();
+  await expect(page.locator('#main-content').getByRole('button', { name: /^play makruk$/i })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /play makruk/i })).toBeVisible();
 }
 
 test.describe('Homepage', () => {
-  test('puts the daily challenge first and every main way to play above the fold', async ({ page }) => {
+  test('puts Play Makruk first and every main way to play above the fold', async ({ page }) => {
     await gotoHome(page);
 
     await expect(page).toHaveTitle(/ThaiChess \| Play Makruk/i);
 
     const cta = page.locator('#home-cta');
-    await expect(cta.getByRole('button', { name: /^start today's puzzle$/i })).toBeVisible();
     await expect(cta.getByRole('button', { name: /^play makruk$/i })).toBeVisible();
-    await expect(cta.getByRole('button', { name: /^train your weak spots$/i })).toBeVisible();
+    await expect(cta.getByRole('button', { name: /today's puzzle/i })).toBeVisible();
+    await expect(cta.getByRole('button', { name: /^train your weak spots$/i })).toHaveCount(0);
     const ways = page.locator('#home-ways');
     await expect(ways.getByRole('button', { name: /play a friend/i })).toBeVisible();
     await expect(ways.getByRole('button', { name: /play vs bot/i })).toBeVisible();
-    await expect(ways.getByRole('button', { name: /lessons/i })).toBeVisible();
-    await expect(page.locator('#main-content').getByRole('button', { name: /play locally/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /more ways to play/i })).toHaveCount(0);
+    await expect(ways.getByRole('button', { name: /play locally/i })).toBeVisible();
   });
 
   test('opens the daily puzzle in one click as a guest', async ({ page }) => {
     await gotoHome(page);
 
-    await page.locator('#home-cta').getByRole('button', { name: /^start today's puzzle$/i }).click();
+    await page.locator('#home-cta').getByRole('button', { name: /today's puzzle/i }).click();
     await expect(page).toHaveURL(/\/puzzles\/daily$/);
     await expect(page.getByTestId('board')).toBeVisible({ timeout: 30000 });
   });

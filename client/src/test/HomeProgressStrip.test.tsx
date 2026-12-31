@@ -14,13 +14,31 @@ describe('HomeProgressStrip', () => {
     await preloadDetectedTranslations();
   });
 
-  it('shows continue lesson, daily puzzle state, and streak', () => {
+  it('shows a compact start-lesson row for a guest with no progress', () => {
     const navigate = vi.fn();
     render(
       <I18nProvider>
         <LessonProgressProvider>
+          <HomeProgressStrip navigate={navigate} dailyPuzzleDone={false} streak={null} />
+        </LessonProgressProvider>
+      </I18nProvider>,
+    );
+
+    expect(screen.getByTestId('home-progress-strip')).toBeInTheDocument();
+    expect(screen.getByTestId('home-progress-lesson')).toHaveTextContent('Start your first lesson');
+    expect(screen.queryByTestId('home-progress-streak')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('home-progress-daily')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('home-progress-lesson'));
+    expect(navigate).toHaveBeenCalledWith(lessonRoute(MAKRUK_LESSONS[0]!.id));
+  });
+
+  it('shows continue lesson and streak once the guest has progress', () => {
+    render(
+      <I18nProvider>
+        <LessonProgressProvider>
           <HomeProgressStrip
-            navigate={navigate}
+            navigate={vi.fn()}
             dailyPuzzleDone={false}
             streak={{ currentStreak: 3, longestStreak: 3, qualifiedToday: true, lastDay: null, hidden: false, state: 'active', nextMilestone: null }}
           />
@@ -28,16 +46,12 @@ describe('HomeProgressStrip', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByTestId('home-progress-strip')).toBeInTheDocument();
     expect(screen.getByTestId('home-progress-lesson')).toHaveTextContent('Start your first lesson');
-    expect(screen.getByTestId('home-progress-daily')).toHaveTextContent('Daily puzzle · not done');
     expect(screen.getByTestId('home-progress-streak')).toHaveTextContent('3-day streak');
-
-    fireEvent.click(screen.getByTestId('home-progress-lesson'));
-    expect(navigate).toHaveBeenCalledWith(lessonRoute(MAKRUK_LESSONS[0]!.id));
+    expect(screen.queryByTestId('home-progress-daily')).not.toBeInTheDocument();
   });
 
-  it('shows the completed daily state', () => {
+  it('keeps the completed daily state out of the strip since the hero owns that action', () => {
     render(
       <I18nProvider>
         <LessonProgressProvider>
@@ -46,7 +60,8 @@ describe('HomeProgressStrip', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByTestId('home-progress-daily')).toHaveTextContent('Daily puzzle · done');
+    expect(screen.getByTestId('home-progress-strip')).toBeInTheDocument();
+    expect(screen.queryByTestId('home-progress-daily')).not.toBeInTheDocument();
     expect(screen.getByTestId('home-progress-streak')).toHaveTextContent('No streak yet');
   });
 });
