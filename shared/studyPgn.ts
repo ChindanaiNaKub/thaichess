@@ -220,7 +220,7 @@ export function serializeStudyPgn(study: StudyPgnStudy, chapters: StudyPgnChapte
   return chapters.map((chapter) => serializeChapter(study, chapter)).join('\n\n');
 }
 
-type PgnToken =
+export type PgnToken =
   | { type: 'tag'; key: string; value: string }
   | { type: 'comment'; text: string }
   | { type: 'open' }
@@ -245,7 +245,7 @@ function classifyWord(word: string): PgnToken {
   return { type: 'move', value: word };
 }
 
-function tokenizePgn(text: string): PgnToken[] {
+export function tokenizePgn(text: string): PgnToken[] {
   const tokens: PgnToken[] = [];
   let index = 0;
 
@@ -324,12 +324,12 @@ function tokenizePgn(text: string): PgnToken[] {
   return tokens;
 }
 
-interface PgnGame {
+export interface PgnGame {
   tags: Record<string, string>;
   tokens: PgnToken[];
 }
 
-function groupGames(tokens: PgnToken[]): PgnGame[] {
+export function groupGames(tokens: PgnToken[]): PgnGame[] {
   const games: PgnGame[] = [];
   let current: PgnGame = { tags: {}, tokens: [] };
   let depth = 0;
@@ -367,13 +367,13 @@ function normalizeSanText(value: string): string {
     .replace(/^Q(?=[a-h][1-8])/, 'M');
 }
 
-interface ResolvedSanMove {
+export interface ResolvedSanMove {
   from: Position;
   to: Position;
   state: GameState;
 }
 
-function resolveSanMove(state: GameState, san: string): ResolvedSanMove | null {
+export function resolveSanMove(state: GameState, san: string): ResolvedSanMove | null {
   const cleaned = san.trim().replace(/[!?]+$/, '');
   const uciMatch = cleaned.match(/^([a-h][1-8])([a-h][1-8])$/);
   if (uciMatch) {

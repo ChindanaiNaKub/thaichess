@@ -27,6 +27,8 @@ vi.mock('../lib/lessonProgress', () => ({
     startedLessonSet: new Set<string>(),
     visitLesson: vi.fn(),
     completeLesson: vi.fn(),
+    saveLessonStep: vi.fn(),
+    getLessonStep: () => null,
   }),
   useLessonProgressSummary: () => ({
     completedCount: 0,

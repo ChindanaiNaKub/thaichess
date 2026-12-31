@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import Header from './Header';
 import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
 import { routes } from '../lib/routes';
+import { readLoginReturnTo, setPostLoginReturn } from '../lib/loginReturn';
 
 // Google Icon Component
 function GoogleIcon({ className }: { className?: string }) {
@@ -104,6 +105,8 @@ function getErrorMessage(error: unknown, fallback: string) {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnTo = readLoginReturnTo(searchParams) ?? '/account';
   const { requestCode, verifyCode, signInWithGoogle, user } = useAuth();
   const { t, lang } = useTranslation();
   const [email, setEmail] = useState('');
@@ -117,7 +120,7 @@ export default function LoginPage() {
   const [consentError, setConsentError] = useState(false);
 
   if (user) {
-    return <Navigate to="/account" replace />;
+    return <Navigate to={returnTo} replace />;
   }
 
   async function handleRequestCode(e: React.FormEvent) {
@@ -143,7 +146,7 @@ export default function LoginPage() {
     try {
       const result = await verifyCode(email, code);
       if (!result.twoFactorRedirect) {
-        void navigate('/account', { replace: true });
+        void navigate(returnTo, { replace: true });
       }
     } catch (err) {
       setError(getErrorMessage(err, t('auth.sign_in_failed')));
@@ -160,6 +163,7 @@ export default function LoginPage() {
     setGoogleLoading(true);
     setError('');
     setConsentError(false);
+    setPostLoginReturn(returnTo);
 
     try {
       await signInWithGoogle();

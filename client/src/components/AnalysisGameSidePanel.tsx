@@ -47,6 +47,9 @@ type AnalysisGameSidePanelProps = {
   onNavigateBackward: () => void;
   onNavigateForward: () => void;
   onNavigateToEnd: () => void;
+  onCopyPgn: () => void;
+  onCopyFen: () => void;
+  copyFeedback: 'fen' | 'pgn' | 'failed' | null;
 };
 
 export function AnalysisGameSidePanel({
@@ -81,6 +84,9 @@ export function AnalysisGameSidePanel({
   onNavigateBackward,
   onNavigateForward,
   onNavigateToEnd,
+  onCopyPgn,
+  onCopyFen,
+  copyFeedback,
 }: AnalysisGameSidePanelProps) {
   const [engineOpen, setEngineOpen] = useState(false);
   const hasReview = analyzing || Boolean(analysis) || Boolean(gameAnalysisError);
@@ -278,6 +284,28 @@ export function AnalysisGameSidePanel({
             >
               {reviewT('review.enter_analysis')}
             </button>
+          )}
+        </div>
+        <div
+          className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-2.5 py-2"
+          data-testid="analysis-transfer"
+        >
+          <button
+            type="button"
+            onClick={onCopyPgn}
+            className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+          >
+            {copyFeedback === 'pgn' ? t('analysis.copied') : t('analysis.copy_pgn')}
+          </button>
+          <button
+            type="button"
+            onClick={onCopyFen}
+            className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+          >
+            {copyFeedback === 'fen' ? t('analysis.copied') : t('analysis.copy_fen')}
+          </button>
+          {copyFeedback === 'failed' && (
+            <span className="text-xs text-danger">{t('analysis.copy_failed')}</span>
           )}
         </div>
       </div>

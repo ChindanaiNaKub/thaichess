@@ -7,6 +7,7 @@ import type { DailyPuzzleGame } from '../hooks/useDailyPuzzleGame';
 import { useTranslation } from '../lib/i18n';
 import Board from './Board';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
+import CountingMovesLeftBadge from './CountingMovesLeftBadge';
 
 function HeartsRow({ hearts }: { hearts: number }) {
   return (
@@ -29,7 +30,11 @@ export function DailyPuzzleBoardSection({ puzzle, game }: { puzzle: Puzzle | nul
   }
 
   return (
-    <div className="w-full max-w-[640px]" data-testid="daily-puzzle-board-frame">
+    <div className="relative w-full max-w-[640px]" data-testid="daily-puzzle-board-frame">
+      <CountingMovesLeftBadge
+        counting={gameState.counting}
+        className="absolute right-2 top-2 z-10 shadow-sm"
+      />
       <BoardErrorBoundary>
         <Board
           key={puzzle.id}

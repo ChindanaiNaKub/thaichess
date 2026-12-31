@@ -55,6 +55,9 @@ type AnalysisGameViewProps = {
   onNavigateForward: () => void;
   onNavigateToEnd: () => void;
   onSaveToStudy?: () => void;
+  onCopyPgn: () => void;
+  onCopyFen: () => void;
+  copyFeedback: 'fen' | 'pgn' | 'failed' | null;
 };
 
 export function AnalysisGameView({
@@ -95,6 +98,9 @@ export function AnalysisGameView({
   onNavigateForward,
   onNavigateToEnd,
   onSaveToStudy,
+  onCopyPgn,
+  onCopyFen,
+  copyFeedback,
 }: AnalysisGameViewProps) {
   const movePairs = buildMovePairs(gameData.moves, analysis);
 
@@ -232,6 +238,9 @@ export function AnalysisGameView({
             onNavigateBackward={onNavigateBackward}
             onNavigateForward={onNavigateForward}
             onNavigateToEnd={onNavigateToEnd}
+            onCopyPgn={onCopyPgn}
+            onCopyFen={onCopyFen}
+            copyFeedback={copyFeedback}
           />
         </div>
       </main>

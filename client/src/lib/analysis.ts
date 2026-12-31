@@ -149,12 +149,9 @@ export async function requestBotMove(
 export function buildInlineAnalysisRoute(payload: InlineAnalysisPayload): string {
   const params = new URLSearchParams();
   params.set('source', payload.source);
-  const storageKey = writeInlineAnalysisPayload(payload);
-  if (storageKey) {
-    params.set('payload', storageKey);
-  } else {
-    params.set('moves', JSON.stringify(payload.moves));
-  }
+  // The move list lives in the URL so refresh, back/forward, login round-trips
+  // and shared links keep the line instead of depending on sessionStorage.
+  params.set('moves', JSON.stringify(payload.moves));
   if (payload.result) params.set('result', payload.result);
   if (payload.reason) params.set('reason', payload.reason);
   return `/analysis/${payload.source}?${params.toString()}`;

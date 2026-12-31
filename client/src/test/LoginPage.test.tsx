@@ -59,9 +59,9 @@ vi.mock('../lib/i18n', () => ({
   }),
 }));
 
-function renderLoginPage() {
+function renderLoginPage(initialEntry = '/login') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <AuthProvider>
         <LoginPage />
       </AuthProvider>
@@ -277,5 +277,51 @@ describe('LoginPage', () => {
 
     expect(window.sessionStorage.getItem('thaichess-auth-user')).toBeNull();
     expect(navigateMock).not.toHaveBeenCalledWith('/account', { replace: true });
+  });
+
+  it('returns to the analysis line after signing in', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      if (input === '/api/auth/me') {
+        return { ok: true, json: async () => ({ user: null }) } as Response;
+      }
+      return { ok: true, json: async () => ({}) } as Response;
+    });
+
+    authClientMock.emailOtp.sendVerificationOtp.mockResolvedValue({
+      data: { success: true },
+      error: null,
+    });
+    authClientMock.signIn.emailOtp.mockResolvedValue({
+      data: {
+        token: 'session-token',
+        user: {
+          id: 'better-auth-user',
+          createdAt: new Date('2024-01-01T00:00:00Z'),
+          updatedAt: new Date('2024-01-01T00:00:00Z'),
+          email: 'test@example.com',
+          emailVerified: true,
+          name: 'Test User',
+          image: null,
+        },
+      },
+      error: null,
+    });
+    authClientMock.signIn.social.mockResolvedValue({ data: undefined, error: null });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const returnTo = '/analysis?mode=quick&position=abc&moves=%5B%5D';
+    const user = userEvent.setup();
+    renderLoginPage(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+
+    await user.click(await screen.findByRole('checkbox', { name: /I agree to the/i }));
+    await user.click(screen.getByRole('button', { name: 'Use email instead' }));
+    await user.type(screen.getByPlaceholderText('you@example.com'), 'test@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send sign-in code' }));
+    await user.type(await screen.findByPlaceholderText('Enter 6-digit code'), '123456');
+    await user.click(screen.getByRole('button', { name: 'Verify code' }));
+
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith(returnTo, { replace: true });
+    });
   });
 });

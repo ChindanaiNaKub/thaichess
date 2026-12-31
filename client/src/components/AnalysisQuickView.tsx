@@ -1,5 +1,6 @@
 import type { PieceColor } from '@shared/types';
 import { formatEval } from '@shared/analysis';
+import { formatPlayedMove } from '@shared/engine';
 import type { PositionAnalysisResult } from '@shared/engineAdapter';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
@@ -7,8 +8,9 @@ import type { Arrow } from './Board';
 import Header from './Header';
 import { EvalBar } from './analysis/EvalBar';
 import { CompactEnginePanel } from './analysis/CompactEnginePanel';
-import { VariationLine } from './analysis/VariationLine';
+import { AnalysisPgnImport } from './AnalysisPgnImport';
 import type { TranslateFn } from './analysisPageHelpers';
+import type { MovePair } from './analysisPageHelpers';
 import type { usePostGameReview } from '../hooks/usePostGameReview';
 
 type ReviewControls = ReturnType<typeof usePostGameReview>;
@@ -37,7 +39,12 @@ type AnalysisQuickViewProps = {
   onResetQuickAnalysis: () => void;
   onOpenEditor: () => void;
   onSaveToStudy?: () => void;
+  currentFen: string;
+  copyFeedback: 'fen' | 'pgn' | 'failed' | null;
+  onCopyFen: () => void;
+  onImportPgn: (pgn: string) => boolean;
 };
+
 
 export function AnalysisQuickView({
   t,
@@ -63,18 +70,25 @@ export function AnalysisQuickView({
   onResetQuickAnalysis,
   onOpenEditor,
   onSaveToStudy,
+  currentFen,
+  copyFeedback,
+  onCopyFen,
+  onImportPgn,
 }: AnalysisQuickViewProps) {
   const quickSelectedPlyIndex = review.mode === 'analysis' ? review.selectedAnalysisMoveIndex : review.selectedMainLineMoveIndex;
   const quickMoveCount = review.analysisLine.length;
-  const quickVariationLine = review.analysisLine.length > 0 ? (
-    <VariationLine
-      rootMoveIndex={null}
-      analysisLine={review.analysisLine}
-      selectedMoveIndex={review.selectedAnalysisMoveIndex}
-      onSelectMove={review.jumpToAnalysisMove}
-      t={reviewT}
-    />
-  ) : null;
+  const quickMovePairs: MovePair[] = [];
+  for (let index = 0; index < review.analysisLine.length; index += 2) {
+    const whiteMove = review.analysisLine[index];
+    const blackMove = review.analysisLine[index + 1];
+    quickMovePairs.push({
+      num: Math.floor(index / 2) + 1,
+      white: formatPlayedMove(whiteMove),
+      black: blackMove ? formatPlayedMove(blackMove) : undefined,
+      whiteIdx: index,
+      blackIdx: index + 1,
+    });
+  }
 
   return (
     <div data-testid="analysis-quick-view" className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>
@@ -194,21 +208,77 @@ export function AnalysisQuickView({
                   {t('analysis.quick.open_editor')}
                 </button>
               </div>
-            </div>
-
-            <div className="ui-card p-4">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-text-bright">{t('analysis.quick.variation')}</h3>
-                <span className="text-xs text-text-dim">
-                  {t('analysis.quick.moves', { count: quickMoveCount })}
-                </span>
-              </div>
-              <div className="mt-3 min-h-20 rounded-control border border-border bg-surface-alt/70 px-2 py-3">
-                {quickVariationLine ?? (
-                  <p className="px-2 text-sm text-text-dim">{t('analysis.quick.empty_variation')}</p>
+              {quickMoveCount === 0 && (
+                <p className="mt-3 text-xs text-text-dim">{t('analysis.quick.moves_empty_hint')}</p>
+              )}
+              <div className="mt-4 border-t border-border pt-3">
+                <label className="block text-xs text-text-dim">
+                  {t('analysis.quick.fen_label')}
+                  <input
+                    readOnly
+                    aria-label={t('analysis.quick.fen_label')}
+                    value={currentFen}
+                    onFocus={(event) => event.currentTarget.select()}
+                    className="ui-input mt-1 w-full font-mono text-xs"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={onCopyFen}
+                  className="ui-btn-secondary mt-2 w-full px-3 py-2 text-sm"
+                >
+                  {copyFeedback === 'fen' ? t('analysis.copied') : t('analysis.copy_fen')}
+                </button>
+                {copyFeedback === 'failed' && (
+                  <p className="mt-1 text-xs text-danger">{t('analysis.copy_failed')}</p>
                 )}
               </div>
             </div>
+
+            {quickMoveCount > 0 && (
+              <div className="ui-card p-4" data-testid="analysis-quick-move-list">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-text-bright">{t('analysis.quick.moves_title')}</h3>
+                  <span className="text-xs text-text-dim">
+                    {t('analysis.quick.moves', { count: quickMoveCount })}
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-[auto_1fr_1fr] gap-x-2 text-base leading-6">
+                  {quickMovePairs.map(({ num, white, black, whiteIdx, blackIdx }) => (
+                    <div key={num} className="contents">
+                      <span className="px-2 py-1 text-right text-text">{num}.</span>
+                      <button
+                        type="button"
+                        data-testid={`analysis-variation-move-${whiteIdx}`}
+                        aria-current={quickSelectedPlyIndex === whiteIdx ? 'step' : undefined}
+                        onClick={() => review.jumpToAnalysisMove(whiteIdx)}
+                        className={`cursor-pointer rounded border-0 bg-transparent px-2 py-1 text-left font-mono transition-colors ${
+                          quickSelectedPlyIndex === whiteIdx ? 'move-active' : 'move-clickable'
+                        }`}
+                      >
+                        <span className="text-text-bright">{white}</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid={black ? `analysis-variation-move-${blackIdx}` : undefined}
+                        aria-current={black && quickSelectedPlyIndex === blackIdx ? 'step' : undefined}
+                        onClick={() => black && review.jumpToAnalysisMove(blackIdx)}
+                        disabled={!black}
+                        className={`rounded border-0 bg-transparent px-2 py-1 text-left font-mono ${
+                          black
+                            ? quickSelectedPlyIndex === blackIdx ? 'move-active cursor-pointer' : 'move-clickable cursor-pointer'
+                            : ''
+                        }`}
+                      >
+                        {black && <span className="text-text-bright">{black}</span>}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <AnalysisPgnImport t={t} onImportPgn={onImportPgn} />
 
             <CompactEnginePanel
               currentPlyIndex={quickSelectedPlyIndex}

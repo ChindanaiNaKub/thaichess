@@ -4,6 +4,12 @@ import type { TranslateFn } from './i18n';
 
 export type { TranslateFn };
 
+export function getCountingMovesLeft(counting: CountingState): number {
+  if (!counting.active) return counting.limit;
+  if (counting.finalAttackPending) return 0;
+  return Math.max(0, counting.limit - counting.currentCount);
+}
+
 export function getCountingLabel(
   t: TranslateFn,
   counting: CountingState,
