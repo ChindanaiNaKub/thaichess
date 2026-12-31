@@ -121,6 +121,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
         timeControl: room.timeControl,
         result: room.gameState.winner || (room.gameState.gameOver ? 'draw' : null),
         resultReason: room.gameState.resultReason || '',
+        rulesProfile: room.gameState.rulesProfile,
         moves: room.gameState.moveHistory,
         finalBoard: room.gameState.board,
         moveCount: room.gameState.moveCount,
@@ -140,6 +141,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
           status: 'finished',
           result: saved.result,
           resultReason: saved.result_reason,
+          rulesProfile: saved.rules_profile,
           timeControl: { initial: saved.time_control_initial, increment: saved.time_control_increment },
           moves,
           finalBoard,
@@ -179,6 +181,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       id,
       result,
       resultReason,
+      rulesProfile,
       playerColor,
       level,
       botId,
@@ -189,7 +192,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       playerName: rawPlayerName,
     } = parseResult.data;
 
-    if (!replaySavedMoves(moves, timeControl)) {
+    if (!replaySavedMoves(moves, timeControl, rulesProfile ?? 'legacy-playok')) {
       res.status(400).json({ error: 'Saved moves must be a legal Makruk game.' });
       return;
     }
@@ -209,6 +212,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       blackUserId: playerColor === 'black' ? user?.id ?? null : null,
       rated: false,
       gameMode: 'bot',
+      rulesProfile: rulesProfile ?? 'legacy-playok',
       gameType: 'bot',
       opponentType: 'bot',
       opponentName: botName,
@@ -256,6 +260,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       id,
       result,
       resultReason,
+      rulesProfile,
       whiteName,
       blackName,
       moves,
@@ -264,7 +269,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       timeControl,
     } = parseResult.data;
 
-    if (!replaySavedMoves(moves, timeControl)) {
+    if (!replaySavedMoves(moves, timeControl, rulesProfile ?? 'legacy-playok')) {
       res.status(400).json({ error: 'Saved moves must be a legal Makruk game.' });
       return;
     }
@@ -273,6 +278,7 @@ export function createGamesRouter(deps: GamesRouterDeps): Router {
       id,
       result,
       resultReason,
+      rulesProfile: rulesProfile ?? 'legacy-playok',
       whiteName: whiteName || 'White',
       blackName: blackName || 'Black',
       whiteUserId: null,

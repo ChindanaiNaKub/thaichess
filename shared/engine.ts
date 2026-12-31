@@ -1,4 +1,4 @@
-import { Board, Piece, PieceColor, PieceType, Position, Move, GameState, CountingState, ResultReason, LastMove } from './types';
+import { Board, Piece, PieceColor, PieceType, Position, Move, GameState, CountingState, MakrukRulesProfile, ResultReason, LastMove } from './types';
 import {
   getCountingStateFromSummary,
   isBareKingsOnlyFromSummary,
@@ -6,6 +6,12 @@ import {
   summarizeBoard,
   type BoardSummary,
 } from './makrukRules';
+import {
+  advanceFederationCounting,
+  getFederationCountingState,
+  getFederationPositionKey,
+  isThreefoldRepetition,
+} from './federationRules';
 
 export function createEmptyBoard(): Board {
   return Array.from({ length: 8 }, () => Array(8).fill(null));
@@ -31,9 +37,15 @@ export function createInitialBoard(): Board {
   return board;
 }
 
-export function createInitialGameState(whiteTime: number, blackTime: number): GameState {
+export function createInitialGameState(
+  whiteTime: number,
+  blackTime: number,
+  rulesProfile: MakrukRulesProfile = 'legacy-playok',
+): GameState {
+  const board = createInitialBoard();
+  const federation = rulesProfile === 'federation-2569';
   return {
-    board: createInitialBoard(),
+    board,
     turn: 'white',
     moveHistory: [],
     lastMove: null,
@@ -44,7 +56,9 @@ export function createInitialGameState(whiteTime: number, blackTime: number): Ga
     gameOver: false,
     winner: null,
     resultReason: null,
-    counting: null,
+    counting: federation ? getFederationCountingState(board, 'white') : null,
+    rulesProfile,
+    repetitionKeys: federation ? [getFederationPositionKey(board, 'white')] : undefined,
     whiteTime,
     blackTime,
     lastMoveTime: Date.now(),
@@ -126,7 +140,7 @@ function getNextCountingState(previous: CountingState | null, summary: BoardSumm
 }
 
 export function canStartCounting(state: GameState): boolean {
-  return Boolean(
+  return state.rulesProfile !== 'federation-2569' && Boolean(
     state.counting &&
     state.counting.type === 'board_honor' &&
     !state.gameOver &&
@@ -136,7 +150,7 @@ export function canStartCounting(state: GameState): boolean {
 }
 
 export function canStopCounting(state: GameState): boolean {
-  return Boolean(
+  return state.rulesProfile !== 'federation-2569' && Boolean(
     state.counting &&
     state.counting.type === 'board_honor' &&
     !state.gameOver &&
@@ -573,67 +587,105 @@ export function makeMove(state: GameState, from: Position, to: Position): GameSt
   const isCheckmate = check && !hasLegal;
   const isStalemate = !check && !hasLegal;
   const summary = summarizeBoard(newBoard);
-  let counting = getNextCountingState(state.counting, summary);
-  let winner: PieceColor | null = isCheckmate ? state.turn : null;
-  let resultReason: ResultReason = isCheckmate ? 'checkmate' : null;
+  const federation = state.rulesProfile === 'federation-2569';
+  let counting: CountingState | null = null;
+  let repetitionKeys = state.repetitionKeys;
+  let winner: PieceColor | null = null;
+  let resultReason: ResultReason = null;
   let isDraw = false;
   let gameOver = false;
 
-  if (!gameOver && counting?.type === 'pieces_honor' && isPiecesHonorImmediateDrawFromSummary(summary, counting.strongerColor)) {
-    isDraw = true;
-    gameOver = true;
-    winner = null;
-    resultReason = 'counting_rule';
-  }
+  if (federation) {
+    if (isCheckmate) {
+      gameOver = true;
+      winner = state.turn;
+      resultReason = 'checkmate';
+    } else if (isStalemate) {
+      isDraw = true;
+      gameOver = true;
+      resultReason = 'stalemate';
+    } else if (isBareKingsOnlyFromSummary(summary)) {
+      isDraw = true;
+      gameOver = true;
+      resultReason = 'insufficient_material';
+    } else {
+      const step = advanceFederationCounting(state.counting, newBoard, state.turn);
+      counting = step.counting;
+      const nextKey = getFederationPositionKey(newBoard, nextTurn);
+      repetitionKeys = [...(state.repetitionKeys ?? []), nextKey];
+      if (step.draw) {
+        isDraw = true;
+        gameOver = true;
+        counting = null;
+        resultReason = 'counting_rule';
+      } else if (isThreefoldRepetition(repetitionKeys, nextKey)) {
+        isDraw = true;
+        gameOver = true;
+        counting = null;
+        resultReason = 'repetition';
+      }
+    }
+  } else {
+    counting = getNextCountingState(state.counting, summary);
+    winner = isCheckmate ? state.turn : null;
+    resultReason = isCheckmate ? 'checkmate' : null;
 
-  if (!gameOver && counting?.active && state.turn === counting.countingColor) {
-    counting = cloneCountingState(counting);
-    counting.currentCount += 1;
+    if (!gameOver && counting?.type === 'pieces_honor' && isPiecesHonorImmediateDrawFromSummary(summary, counting.strongerColor)) {
+      isDraw = true;
+      gameOver = true;
+      winner = null;
+      resultReason = 'counting_rule';
+    }
 
-    if (counting.type === 'board_honor') {
-      // Board honor draws only after the counting side completes the 65th move.
-      if (counting.currentCount > counting.limit) {
+    if (!gameOver && counting?.active && state.turn === counting.countingColor) {
+      counting = cloneCountingState(counting);
+      counting.currentCount += 1;
+
+      if (counting.type === 'board_honor') {
+        // Board honor draws only after the counting side completes the 65th move.
+        if (counting.currentCount > counting.limit) {
+          isDraw = true;
+          gameOver = true;
+          winner = null;
+          resultReason = 'counting_rule';
+        }
+      } else if (counting.currentCount > counting.limit) {
+        isDraw = true;
+        gameOver = true;
+        winner = null;
+        resultReason = 'counting_rule';
+      } else if (counting.currentCount === counting.limit) {
+        counting.finalAttackPending = true;
+      }
+    } else if (!gameOver && counting?.type === 'pieces_honor' && counting.finalAttackPending && state.turn === counting.strongerColor) {
+      counting = cloneCountingState(counting);
+      counting.finalAttackPending = false;
+
+      if (!isCheckmate) {
         isDraw = true;
         gameOver = true;
         winner = null;
         resultReason = 'counting_rule';
       }
-    } else if (counting.currentCount > counting.limit) {
+    }
+
+    if (!gameOver && isCheckmate) {
+      gameOver = true;
+    }
+
+    if (!gameOver && isStalemate) {
       isDraw = true;
       gameOver = true;
       winner = null;
-      resultReason = 'counting_rule';
-    } else if (counting.currentCount === counting.limit) {
-      counting.finalAttackPending = true;
+      resultReason = 'stalemate';
     }
-  } else if (!gameOver && counting?.type === 'pieces_honor' && counting.finalAttackPending && state.turn === counting.strongerColor) {
-    counting = cloneCountingState(counting);
-    counting.finalAttackPending = false;
 
-    if (!isCheckmate) {
+    if (!gameOver && isBareKingsOnlyFromSummary(summary)) {
       isDraw = true;
       gameOver = true;
       winner = null;
-      resultReason = 'counting_rule';
+      resultReason = 'insufficient_material';
     }
-  }
-
-  if (!gameOver && isCheckmate) {
-    gameOver = true;
-  }
-
-  if (!gameOver && isStalemate) {
-    isDraw = true;
-    gameOver = true;
-    winner = null;
-    resultReason = 'stalemate';
-  }
-
-  if (!gameOver && isBareKingsOnlyFromSummary(summary)) {
-    isDraw = true;
-    gameOver = true;
-    winner = null;
-    resultReason = 'insufficient_material';
   }
 
   return {
@@ -650,6 +702,8 @@ export function makeMove(state: GameState, from: Position, to: Position): GameSt
     winner,
     resultReason,
     counting: gameOver ? null : counting,
+    rulesProfile: state.rulesProfile ?? 'legacy-playok',
+    repetitionKeys,
     moveCount: state.moveCount + 1,
   };
 }
@@ -756,6 +810,7 @@ export function getPositionAtPly(moves: Move[], plyIndex: number, initialState?:
             }
           : null,
         counting: initialState.counting ? { ...initialState.counting } : null,
+        repetitionKeys: initialState.repetitionKeys ? [...initialState.repetitionKeys] : undefined,
       }
     : createInitialGameState(0, 0);
 

@@ -79,9 +79,9 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
       return;
     }
 
-    const { analysisId, moves, depth, movetimeMs } = parseResult.data;
+    const { analysisId, moves, depth, movetimeMs, rulesProfile } = parseResult.data;
     try {
-      const analysis = await analyzeGameWithEngine(moves as Move[], { analysisId, depth, movetimeMs });
+      const analysis = await analyzeGameWithEngine(moves as Move[], { analysisId, depth, movetimeMs, rulesProfile });
       res.json({ analysis });
     } catch (error) {
       logError('analysis_game_failed', error, {
@@ -104,7 +104,7 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
       res.status(400).json({ error: 'Invalid analysis request.' });
       return;
     }
-    const { analysisId, moves, depth, movetimeMs } = parseResult.data;
+    const { analysisId, moves, depth, movetimeMs, rulesProfile } = parseResult.data;
 
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -125,7 +125,7 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
     try {
       const analysis = await analyzeGameWithEngine(
         moves as Move[],
-        { analysisId, depth, movetimeMs },
+        { analysisId, depth, movetimeMs, rulesProfile },
         progress => writeEvent('progress', { progress }),
       );
       writeEvent('result', { analysis });

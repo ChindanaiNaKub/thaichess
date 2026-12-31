@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CountingState } from '@shared/types';
 import type { useTranslation } from '../lib/i18n';
 import type { BoardActionCaptionData } from '../components/BoardActionCaption';
+import { getCountingDisplay } from '../lib/countingLabel';
 
 type Translate = ReturnType<typeof useTranslation>['t'];
 
@@ -45,11 +46,12 @@ export function useBoardActionCaption({
     }
     if (countingActive && !prev.countingActive && counting) {
       counter.current += 1;
+      const display = getCountingDisplay(counting);
       setSignal({
         id: counter.current,
         kind: 'counting',
-        current: counting.currentCount,
-        limit: counting.limit,
+        current: display.current,
+        limit: display.limit,
         type: counting.type,
         color: counting.countingColor,
       });

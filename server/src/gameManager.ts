@@ -78,7 +78,7 @@ export class GameManager {
 
     const id = this.allocateGameId();
     const initialMs = timeControl.initial * 1000;
-    const gameState = createInitialGameState(initialMs, initialMs);
+    const gameState = createInitialGameState(initialMs, initialMs, 'federation-2569');
     const ownerColorPreference = options.ownerColorPreference ?? 'random';
     const ownerPlayerId = options.ownerPlayerId ?? options.ownerSocketId ?? null;
     const resolvedOwnerColor = ownerColorPreference === 'random'
@@ -855,6 +855,7 @@ export class GameManager {
       winner: room.gameState.winner,
       resultReason: room.gameState.resultReason,
       counting: room.gameState.counting,
+      rulesProfile: room.gameState.rulesProfile,
       whiteTime: room.gameState.whiteTime,
       blackTime: room.gameState.blackTime,
       moveCount: room.gameState.moveCount,

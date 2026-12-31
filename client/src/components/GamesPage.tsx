@@ -72,6 +72,7 @@ function formatReasonLabel(reason: string, t: ReturnType<typeof useTranslation>[
     draw_agreement: 'games.reason_agreement',
     insufficient_material: 'games.reason_material',
     counting_rule: 'games.reason_counting',
+    repetition: 'games.reason_repetition',
     draw: 'games.reason_draw',
   };
   return keyMap[reason] ? t(keyMap[reason]) : t('games.reason_unknown');

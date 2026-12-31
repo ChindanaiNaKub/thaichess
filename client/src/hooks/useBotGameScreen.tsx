@@ -69,7 +69,7 @@ export function useBotGameScreen() {
   const [playerColor, setPlayerColor] = useState<PieceColor>(restoredSession?.playerColor ?? 'white');
   const [currentGameId, setCurrentGameId] = useState<string | null>(restoredSession?.gameId ?? null);
   const [sideChoice, setSideChoice] = useState<SideChoice>(restoredSession?.playerColor ?? 'white');
-  const [gameState, setGameState] = useState<GameState>(() => restoredSession?.gameState ?? createInitialGameState(playTimeMs, playTimeMs));
+  const [gameState, setGameState] = useState<GameState>(() => restoredSession?.gameState ?? createInitialGameState(playTimeMs, playTimeMs, 'federation-2569'));
   const [showDetails, setShowDetails] = useState(false);
   const { data: botStatsData } = useQuery({
     ...botStatsQueryOptions(),
@@ -206,6 +206,7 @@ export function useBotGameScreen() {
       botId: selectedBotId,
       result: gameState.winner || 'draw',
       resultReason: gameOverInfo?.reason || 'unknown',
+      rulesProfile: gameState.rulesProfile,
       timeControl,
       moves: gameState.moveHistory,
       finalBoard: gameState.board,
@@ -224,6 +225,7 @@ export function useBotGameScreen() {
           moves: gameState.moveHistory,
           result: gameState.winner || 'draw',
           reason: gameOverInfo?.reason || 'unknown',
+          rulesProfile: gameState.rulesProfile,
         }));
       },
     });
@@ -456,6 +458,7 @@ export function useBotGameScreen() {
         botId: selectedBot.id,
         result: gameState.winner || 'draw',
         resultReason: gameOverInfo.reason,
+        rulesProfile: gameState.rulesProfile,
         timeControl,
         moves: gameState.moveHistory,
         finalBoard: gameState.board,
@@ -477,6 +480,7 @@ export function useBotGameScreen() {
     gameState.board,
     gameState.moveCount,
     gameState.moveHistory,
+    gameState.rulesProfile,
     gameState.winner,
     botLevel,
     playerColor,
@@ -652,7 +656,7 @@ export function useBotGameScreen() {
     const resolvedColor: PieceColor = sideChoice === 'random'
       ? (Math.random() < 0.5 ? 'white' : 'black')
       : sideChoice;
-    const freshState = createInitialGameState(playTimeMs, playTimeMs);
+    const freshState = createInitialGameState(playTimeMs, playTimeMs, 'federation-2569');
 
     setPlayerColor(resolvedColor);
     setGameState(freshState);
@@ -686,7 +690,7 @@ export function useBotGameScreen() {
     clearBotGameSession();
     resetBotChat();
     setGameStarted(false);
-    setGameState(createInitialGameState(playTimeMs, playTimeMs));
+    setGameState(createInitialGameState(playTimeMs, playTimeMs, 'federation-2569'));
     setSelectedSquare(null);
     setLegalMoves([]);
     setGameOverInfo(null);

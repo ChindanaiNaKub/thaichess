@@ -29,6 +29,13 @@ describe('GameManager', () => {
     expect(joined?.room.id).toBe('efe4bfd9');
   });
 
+  it('creates new games with the federation-2569 rule profile', () => {
+    const manager = new GameManager();
+    const room = manager.createGame(timeControl);
+    expect(room.gameState.rulesProfile).toBe('federation-2569');
+    expect(manager.getClientGameState(room, 'spectator').rulesProfile).toBe('federation-2569');
+  });
+
   it('starts a game when the second player joins and tracks both players', async () => {
     const manager = new GameManager();
     const room = manager.createGame(timeControl);
@@ -388,6 +395,7 @@ describe('GameManager', () => {
     await manager.joinGame(room.id, 'white-socket');
     await manager.joinGame(room.id, 'black-socket');
     const activeRoom = manager.getGame(room.id)!;
+    activeRoom.gameState.rulesProfile = 'legacy-playok';
     activeRoom.gameState.counting = {
       active: false,
       type: 'board_honor',
@@ -415,6 +423,7 @@ describe('GameManager', () => {
     await manager.joinGame(room.id, 'white-socket');
     await manager.joinGame(room.id, 'black-socket');
     const activeRoom = manager.getGame(room.id)!;
+    activeRoom.gameState.rulesProfile = 'legacy-playok';
     activeRoom.gameState.counting = {
       active: false,
       type: 'board_honor',

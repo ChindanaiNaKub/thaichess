@@ -331,7 +331,7 @@ function getPositionKey(state: GameState): string {
 
 function collectSeenPositionKeys(state: GameState): Set<string> {
   const keys = new Set<string>();
-  let replay = createInitialGameState(0, 0);
+  let replay = createInitialGameState(0, 0, state.rulesProfile ?? 'legacy-playok');
   keys.add(getPositionKey(replay));
   for (const move of state.moveHistory) {
     const next = makeMove(replay, move.from, move.to);
