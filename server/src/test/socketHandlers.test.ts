@@ -532,6 +532,7 @@ describe('socket entry handlers', () => {
     await gameManager.joinGame(room.id, 'white-socket');
     await gameManager.joinGame(room.id, 'black-socket');
     const activeRoom = gameManager.getGame(room.id)!;
+    activeRoom.gameState.rulesProfile = 'legacy-playok';
     activeRoom.gameState.counting = {
       active: false,
       type: 'board_honor',

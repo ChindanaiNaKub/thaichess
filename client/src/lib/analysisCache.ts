@@ -1,5 +1,5 @@
 import type { GameAnalysis } from '@shared/analysis';
-import type { Move } from '@shared/types';
+import type { MakrukRulesProfile, Move } from '@shared/types';
 
 export const ANALYSIS_CACHE_VERSION = 10;
 export const DEFAULT_GAME_ANALYSIS_MOVETIME_MS = 250;
@@ -33,9 +33,10 @@ export function getGameAnalysisCacheKey(params: {
   analysisId?: string | null;
   moves: Move[];
   movetimeMs: number;
+  rulesProfile?: MakrukRulesProfile;
 }): string {
   const normalizedId = params.analysisId?.trim() || buildFallbackAnalysisId(params.moves);
-  return `analysis-cache:${ANALYSIS_CACHE_VERSION}:${normalizedId}:${params.movetimeMs}:${params.moves.length}`;
+  return `analysis-cache:${ANALYSIS_CACHE_VERSION}:${normalizedId}:${params.rulesProfile ?? 'legacy-playok'}:${params.movetimeMs}:${params.moves.length}`;
 }
 
 export function readCachedGameAnalysis(cacheKey: string): GameAnalysis | null {

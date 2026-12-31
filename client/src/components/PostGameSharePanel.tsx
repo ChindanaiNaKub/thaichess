@@ -19,6 +19,7 @@ import ShareCardExportCanvas, { type GameShareCardData, type ShareCardSummarySta
 
 interface PostGameSharePanelProps {
   analysisId?: string | null;
+  rulesProfile?: import('@shared/types').MakrukRulesProfile;
   board: BoardType;
   lastMove: Move | null;
   moves: Move[];
@@ -78,6 +79,7 @@ function ShareCardPreview({
 
 export default function PostGameSharePanel({
   analysisId,
+  rulesProfile,
   board,
   lastMove,
   moves,
@@ -105,6 +107,7 @@ export default function PostGameSharePanel({
     enabled: stylesOpen && moves.length > 0 && Boolean(user) && !authLoading,
     analysisId,
     moves,
+    rulesProfile,
   });
   const analysisAuthRequired = stylesOpen && moves.length > 0 && !authLoading && !user;
 

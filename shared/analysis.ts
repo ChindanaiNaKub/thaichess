@@ -1,4 +1,4 @@
-import { Board, PieceColor, Position, Move, GameState } from './types';
+import { Board, PieceColor, Position, Move, GameState, MakrukRulesProfile } from './types';
 import {
   getLegalMoves, makeMove, getAllPieces, createInitialGameState,
 } from './engine';
@@ -71,6 +71,7 @@ export interface GameAnalysisRequest {
   moves: Move[];
   movetimeMs?: number;
   depth?: number;
+  rulesProfile?: MakrukRulesProfile;
 }
 
 export interface ScoredMove {
@@ -436,6 +437,7 @@ export function analyzeGame(
   moves: Move[],
   depth: number = 2,
   onProgress?: (progress: AnalysisProgress) => void,
+  rulesProfile: MakrukRulesProfile = 'legacy-playok',
 ): GameAnalysis {
   const analysisDepth = depth;
   const analyzedMoves: AnalyzedMove[] = [];
@@ -443,7 +445,7 @@ export function analyzeGame(
   const whiteSummary = createEmptySummary();
   const blackSummary = createEmptySummary();
 
-  let state = createInitialGameState(0, 0);
+  let state = createInitialGameState(0, 0, rulesProfile);
   let positionSearch = searchPositionForReview(state, analysisDepth);
   evaluations.push(positionSearch.whiteEval);
 
@@ -557,13 +559,14 @@ export async function analyzeGameWithPositionEngine(
   >>,
   onProgress?: (progress: AnalysisProgress) => void,
   engineMeta?: GameAnalysis['engine'],
+  rulesProfile: MakrukRulesProfile = 'legacy-playok',
 ): Promise<GameAnalysis> {
   const evaluatedMoves: AnalyzedMove[] = [];
   const evaluations: number[] = [];
   const whiteSummary = createEmptySummary();
   const blackSummary = createEmptySummary();
 
-  let state = createInitialGameState(0, 0);
+  let state = createInitialGameState(0, 0, rulesProfile);
   let currentAnalysis = await analyzePosition({
     board: state.board,
     turn: state.turn,

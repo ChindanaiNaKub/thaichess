@@ -22,6 +22,7 @@ import {
   viewMoveIndexFromHistoryClick,
 } from '../lib/boardSession';
 import { getCapturedSummary } from '../lib/capturedSummary';
+import { getCountingLabel } from '../lib/countingLabel';
 import { useBoardNavKeyboard } from '../hooks/useBoardNavKeyboard';
 import { useLgUp } from '../hooks/useLgUp';
 import { usePostGameReview } from '../hooks/usePostGameReview';
@@ -80,7 +81,7 @@ function useLocalGameScreen() {
   const { t } = useTranslation();
   const lgUp = useLgUp();
   const reviewT = useReviewCopy();
-  const [gameState, setGameState] = useState<GameState>(() => createInitialGameState(DEFAULT_PLAY_TIME_MS, DEFAULT_PLAY_TIME_MS));
+  const [gameState, setGameState] = useState<GameState>(() => createInitialGameState(DEFAULT_PLAY_TIME_MS, DEFAULT_PLAY_TIME_MS, 'federation-2569'));
   const countingLeaveUrgent = (
     gameState.turn === 'white' ? gameState.whiteTime : gameState.blackTime
   ) < CLOCK_CRITICAL_MS;
@@ -128,6 +129,7 @@ function useLocalGameScreen() {
       blackName: 'Black',
       result: gameState.winner || 'draw',
       resultReason: gameOverInfo?.reason || 'unknown',
+      rulesProfile: gameState.rulesProfile,
       timeControl: LOCAL_GAME_TIME_CONTROL,
       moves: gameState.moveHistory,
       finalBoard: gameState.board,
@@ -146,6 +148,7 @@ function useLocalGameScreen() {
           moves: gameState.moveHistory,
           result: gameState.winner || 'draw',
           reason: gameOverInfo?.reason || 'unknown',
+          rulesProfile: gameState.rulesProfile,
         }));
       },
     });
@@ -324,7 +327,7 @@ function useLocalGameScreen() {
   }, [gameState]);
 
   const handleReset = () => {
-    setGameState(createInitialGameState(DEFAULT_PLAY_TIME_MS, DEFAULT_PLAY_TIME_MS));
+    setGameState(createInitialGameState(DEFAULT_PLAY_TIME_MS, DEFAULT_PLAY_TIME_MS, 'federation-2569'));
     const cleared = emptyBoardSelection();
     setSelectedSquare(cleared.selectedSquare);
     setLegalMoves(cleared.legalMoves);
@@ -379,23 +382,7 @@ function useLocalGameScreen() {
     ? reviewIsViewingHistory
     : isViewingHistoryIndex(viewMoveIndex, gameState.moveHistory.length);
   const topColor: PieceColor = viewAs === 'white' ? 'black' : 'white';
-  const countingLabel = gameState.counting
-    ? !gameState.counting.active
-      ? t('game.counting_available', {
-        type: t(gameState.counting.type === 'board_honor' ? 'game.counting_board_honor' : 'game.counting_pieces_honor'),
-        color: colorName(gameState.counting.countingColor),
-      })
-      : gameState.counting.finalAttackPending
-      ? t('game.counting_final', {
-        type: t(gameState.counting.type === 'board_honor' ? 'game.counting_board_honor' : 'game.counting_pieces_honor'),
-      })
-      : t('game.counting_status', {
-        type: t(gameState.counting.type === 'board_honor' ? 'game.counting_board_honor' : 'game.counting_pieces_honor'),
-        color: colorName(gameState.counting.countingColor),
-        current: gameState.counting.currentCount,
-        limit: gameState.counting.limit,
-      })
-    : null;
+  const countingLabel = gameState.counting ? getCountingLabel(t, gameState.counting) : null;
   const canStartLocalCounting = Boolean(gameState.counting && !gameState.gameOver && !gameState.counting.active && gameState.turn === gameState.counting.countingColor);
   const canStopLocalCounting = Boolean(gameState.counting && !gameState.gameOver && gameState.counting.active && gameState.turn === gameState.counting.countingColor);
   const moveCount = reviewActive ? reviewMoveHistory.length : gameState.moveHistory.length;
@@ -613,6 +600,7 @@ function useLocalGameScreen() {
                         </button>
                         <PostGameSharePanel
                           analysisId={`local-${gameState.moveHistory.length}`}
+                          rulesProfile={gameState.rulesProfile}
                           board={gameState.board}
                           lastMove={gameState.moveHistory[gameState.moveHistory.length - 1] ?? null}
                           moves={gameState.moveHistory}
@@ -659,6 +647,7 @@ function useLocalGameScreen() {
                           engineError={reviewEngine.error}
                           moves={gameState.moveHistory}
                           analysisId={`local-${gameState.moveHistory.length}`}
+                          rulesProfile={gameState.rulesProfile}
                           playerColor={viewAs}
                           whitePlayerName={t('common.white')}
                           blackPlayerName={t('common.black')}
@@ -801,6 +790,7 @@ function useLocalGameScreen() {
                 </button>
                 <PostGameSharePanel
                   analysisId={`local-${gameState.moveHistory.length}`}
+                  rulesProfile={gameState.rulesProfile}
                   board={gameState.board}
                   lastMove={gameState.moveHistory[gameState.moveHistory.length - 1] ?? null}
                   moves={gameState.moveHistory}

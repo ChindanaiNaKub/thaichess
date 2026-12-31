@@ -48,13 +48,15 @@ describe('engine benchmark fixtures', () => {
 });
 
 describe('engine benchmark', () => {
+  // Node-limited budgets keep these assertions deterministic: wall-clock budgets
+  // vary with machine load and made the suite flaky under full-test-suite load.
   it('solves the mate-in-1 suite at the strongest level', () => {
     const mateInOne = fixtures.filter((fixture) => fixture.mateInPlies === 1);
     const result = runEngineBenchmark({
       fixtures: mateInOne,
       level: 12,
-      budgetsMs: { 1: 250 },
-      searchOverrides: { randomFn: () => 0 },
+      budgetsMs: { 1: 0 },
+      searchOverrides: { randomFn: () => 0, maxMs: null, maxNodes: 80_000 },
     });
 
     expect(result.solved).toBe(mateInOne.length);
@@ -65,8 +67,8 @@ describe('engine benchmark', () => {
     const result = runEngineBenchmark({
       fixtures: mateInTwo,
       level: 12,
-      budgetsMs: { 3: 300 },
-      searchOverrides: { randomFn: () => 0 },
+      budgetsMs: { 3: 0 },
+      searchOverrides: { randomFn: () => 0, maxMs: null, maxNodes: 120_000 },
     });
 
     expect(result.solved).toBeGreaterThanOrEqual(3);
