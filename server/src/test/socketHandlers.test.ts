@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createSocketConnectionHandler } from '../socketHandlers';
+import { createSocketConnectionHandler, tryMatchmakeQueue } from '../socketHandlers';
 import { GameManager } from '../gameManager';
 import { MatchmakingQueue } from '../matchmaking';
 import { OnlinePresence } from '../presence';
@@ -107,9 +107,8 @@ describe('socket entry handlers', () => {
     ioMock = createIoMock();
   });
 
-  function connectSocket(socketId: string, authUser: AuthUser | null = null, playerId?: string) {
-    const socket = createSocketMock(socketId, authUser, playerId);
-    const handler = createSocketConnectionHandler({
+  function createHandlerDeps() {
+    return {
       io: ioMock,
       gameManager,
       matchmaking,
@@ -118,7 +117,12 @@ describe('socket entry handlers', () => {
       ipRateLimiter,
       monitoring,
       saveGameToDb: vi.fn().mockResolvedValue({ ratingChange: null }),
-    });
+    };
+  }
+
+  function connectSocket(socketId: string, authUser: AuthUser | null = null, playerId?: string) {
+    const socket = createSocketMock(socketId, authUser, playerId);
+    const handler = createSocketConnectionHandler(createHandlerDeps() as never);
 
     handler(socket as never);
     return socket;
@@ -203,6 +207,50 @@ describe('socket entry handlers', () => {
     void socket.trigger('cancel_matchmaking');
 
     expect(socket.emit).toHaveBeenCalledWith('matchmaking_cancelled');
+  });
+
+  it('matches two waiting players on different clocks once the queue is ticked', () => {
+    vi.useFakeTimers();
+    try {
+      const firstSocket = connectSocket('socket-first');
+      const secondSocket = connectSocket('socket-second');
+
+      void firstSocket.trigger('find_game', { timeControl: { initial: 300, increment: 0 } });
+      void secondSocket.trigger('find_game', { timeControl: { initial: 420, increment: 0 } });
+
+      expect(matchmaking.getQueueSize()).toBe(2);
+
+      vi.advanceTimersByTime(7_001);
+      expect(tryMatchmakeQueue(createHandlerDeps())).toBe(1);
+
+      expect(matchmaking.getQueueSize()).toBe(0);
+      const found = ioMock.to('socket-first').emitMock.mock.calls
+        .concat(ioMock.to('socket-second').emitMock.mock.calls)
+        .find((call) => call[0] === 'matchmaking_found')?.[1]?.gameId as string;
+      expect(gameManager.getGame(found)?.gameMode).toBe('quick_play');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('gives a widened match the clock of the player who waited longer', () => {
+    vi.useFakeTimers();
+    try {
+      const firstSocket = connectSocket('socket-first');
+      void firstSocket.trigger('find_game', { timeControl: { initial: 300, increment: 0 } });
+
+      vi.advanceTimersByTime(4_000);
+
+      const secondSocket = connectSocket('socket-second');
+      void secondSocket.trigger('find_game', { timeControl: { initial: 420, increment: 0 } });
+
+      const found = ioMock.to('socket-first').emitMock.mock.calls
+        .concat(ioMock.to('socket-second').emitMock.mock.calls)
+        .find((call) => call[0] === 'matchmaking_found')?.[1]?.gameId as string;
+      expect(gameManager.getGame(found)?.timeControl).toEqual({ initial: 300, increment: 0 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('marks signed-in quick-play matches as rated and keeps player user ids', async () => {

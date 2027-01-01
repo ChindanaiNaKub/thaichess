@@ -981,6 +981,11 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   // Quick Play / Matchmaking
   'quick.title': 'เล่นด่วน',
   'quick.desc': 'ค้นหาเกมหมากรุกไทยกับผู้เล่นจริง ถ้าช่วงนี้ยังไม่มีคน สลับไปเล่นกับบอทได้โดยไม่ต้องรอ',
+  'practice_queue.desc': 'กำลังหาผู้เล่นจริงให้อยู่ ({time}) — ถ้ามีคนเข้ามา ระบบจะพาไปเล่นด้วยทันที',
+  'practice_queue.paused_desc': 'หยุดค้นหาไว้เพราะสลับแท็บไปที่อื่น กดค้นหาต่อได้ทุกเมื่อ',
+  'practice_queue.paused_title': 'หยุดค้นหาชั่วคราว',
+  'practice_queue.resume': 'ค้นหาต่อ',
+  'practice_queue.title': 'ยังกำลังหาผู้เล่นจริงอยู่',
   'quick.fallback_desc': 'ยังไม่เจอคู่แข่ง เล่นกับบอท ท้าเพื่อน ลองปริศนาประจำวัน หรือค้นหาต่อได้',
   'quick.fallback_title': 'ยังไม่เจอคู่แข่ง',
   'quick.searching': 'กำลังหาคู่แข่ง...',
