@@ -20,6 +20,7 @@ import { buildEditorAnalysisRoute, readInlineAnalysisPayload, requestPositionAna
 import { requestBrowserPositionAnalysis } from '../lib/browserEngineAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
+import { playMoveSound } from '../lib/sounds';
 import { resolveAnalysisRouteMode } from '../lib/analysisMode';
 import { useBoardNavKeyboard } from './useBoardNavKeyboard';
 import { usePostGameReview } from './usePostGameReview';
@@ -518,12 +519,14 @@ export function useAnalysisPageScreen() {
 
     setEditorBoard((prev) => movePieceOnBoard(prev, editorSelectedSquare, pos));
     setEditorSelectedSquare(null);
+    playMoveSound();
   }, [editorBoard, editorSelectedSquare, editorTool]);
 
   const handleEditorPieceDrop = useCallback((from: Position, to: Position) => {
     setEditorBoard((prev) => movePieceOnBoard(prev, from, to));
     setEditorSelectedSquare(null);
     setEditorTool(DEFAULT_EDITOR_TOOL);
+    playMoveSound();
   }, []);
 
   const handleCopyEditorPosition = useCallback(async () => {

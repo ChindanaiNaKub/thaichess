@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CountingState, GameState, LastMove, Move, Piece, PieceColor, Position, ResultReason } from '@shared/types';
 import { cloneBoard, createInitialGameState, createPromotedPawn, getLegalMoves, hasAnyLegalMoves, isInCheck, makeMove } from '@shared/engine';
+import { playMoveOutcomeSound } from '../lib/sounds';
 import {
   emptyBoardSelection,
   findKingInCheckSquare,
@@ -228,6 +229,14 @@ function getCheckSquare(state: GameState): Position | null {
   return findKingInCheckSquare(state);
 }
 
+function playPlySound(move: Move, state: GameState) {
+  playMoveOutcomeSound({
+    captured: Boolean(move.captured),
+    isCheck: state.isCheck,
+    isCheckmate: state.isCheckmate,
+  });
+}
+
 function getBranchStepForwardNode(branch: AnalysisBranch | null): AnalysisNode | null {
   if (!branch) return null;
   const currentNode = branch.nodes[branch.currentNodeId];
@@ -334,6 +343,26 @@ export function usePostGameReview(options: UsePostGameReviewOptions): UsePostGam
     setSelectedSquare(null);
     setLegalMoves([]);
   }
+
+  const plyMove = mode === 'analysis'
+    ? activeAnalysisNode?.move ?? null
+    : selectedMainLineMoveIndex >= 0
+      ? mainLine[selectedMainLineMoveIndex] ?? null
+      : null;
+  const plySoundKey = enabled ? navigationIdentity : null;
+  const lastPlySoundKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!plySoundKey) {
+      lastPlySoundKeyRef.current = null;
+      return;
+    }
+
+    const previousKey = lastPlySoundKeyRef.current;
+    lastPlySoundKeyRef.current = plySoundKey;
+    if (previousKey === null || previousKey === plySoundKey || !plyMove) return;
+
+    playPlySound(plyMove, currentState);
+  }, [currentState, plyMove, plySoundKey]);
 
   const jumpToMainLine = useCallback((moveIndex: number) => {
     const nextIndex = Math.max(-1, Math.min(latestMoveIndex, moveIndex));

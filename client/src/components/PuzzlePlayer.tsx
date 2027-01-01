@@ -9,6 +9,7 @@ import { useTranslation } from '../lib/i18n';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
 import { puzzleRoute, routes } from '../lib/routes';
+import { useScrubMoveSound } from '../hooks/useScrubMoveSound';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Header from './Header';
 import Board from './Board';
@@ -55,6 +56,7 @@ function usePuzzlePlayerScreen() {
   const [showHint, setShowHint] = useState(false);
   const [reviewMoveIndex, setReviewMoveIndex] = useState<number | null>(null);
   const [randomNextPuzzleId, setRandomNextPuzzleId] = useState<number | null>(null);
+  useScrubMoveSound(gameState, reviewMoveIndex);
 
   useEffect(() => {
     if (autoReplyTimeoutRef.current !== null) {

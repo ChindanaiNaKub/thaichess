@@ -14,6 +14,7 @@ import { getRelatedPuzzlesForLesson } from '../lib/lessonPuzzles';
 import { useLessonProgress } from '../lib/lessonProgress';
 import { isLessonUnlocked } from '../lib/lessonUnlock';
 import { useTranslation } from '../lib/i18n';
+import { playMoveOutcomeSound } from '../lib/sounds';
 import { getLocalizedLesson, getLocalizedLessonObjective, getLocalizedLessonTitle } from '../lib/lessonCopy';
 import Header from './Header';
 import Board from './Board';
@@ -155,6 +156,14 @@ function useStructuredLessonPlayerScreen() {
       to.col === expectedMove.to.col
     ) {
       const nextState = makeMove(gameState, from, to);
+      if (nextState) {
+        const playedMove = nextState.moveHistory[nextState.moveHistory.length - 1];
+        playMoveOutcomeSound({
+          captured: Boolean(playedMove?.captured),
+          isCheck: nextState.isCheck,
+          isCheckmate: nextState.isCheckmate,
+        });
+      }
       setGameState(nextState);
       setFeedback({
         tone: 'success',
