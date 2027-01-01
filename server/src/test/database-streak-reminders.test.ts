@@ -71,6 +71,18 @@ describe('database streak reminders', () => {
     });
   });
 
+  it('claims a reminder day once and releases it on delivery failure', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    await database.upsertUserByEmail({ id: 'rem-claim', email: 'rem-claim@example.com', role: 'user' });
+    await database.setStreakReminderSettings('rem-claim', { enabled: true, hour: 19, timezoneOffsetMinutes: 420 });
+
+    expect(await database.claimStreakReminder('rem-claim', '2026-12-28')).toBe(true);
+    expect(await database.claimStreakReminder('rem-claim', '2026-12-28')).toBe(false);
+    await database.releaseStreakReminderClaim('rem-claim', '2026-12-28');
+    expect(await database.claimStreakReminder('rem-claim', '2026-12-28')).toBe(true);
+  });
+
   it('records the local day a reminder was sent for', async () => {
     const database = await import('../database');
     await database.initDatabase();

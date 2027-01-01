@@ -75,6 +75,69 @@ describe('better-auth database schema', () => {
     ]);
   });
 
+  it('rejects case-variant duplicate usernames and invalid enum values', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    const client = database.getDatabaseConfig().client;
+
+    await client.execute({
+      sql: `INSERT INTO users (id, email, username) VALUES (?, ?, ?)`,
+      args: ['case-a', 'case-a@example.com', 'Alice'],
+    });
+    await expect(client.execute({
+      sql: `INSERT INTO users (id, email, username) VALUES (?, ?, ?)`,
+      args: ['case-b', 'case-b@example.com', 'alice'],
+    })).rejects.toThrow(/UNIQUE/i);
+    await expect(client.execute({
+      sql: `INSERT INTO users (id, email, role) VALUES (?, ?, ?)`,
+      args: ['bad-role', 'bad-role@example.com', 'root'],
+    })).rejects.toThrow(/Invalid user role/);
+  });
+
+  it('resolves legacy case-variant usernames before creating the unique index', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    const client = database.getDatabaseConfig().client;
+
+    await client.execute('DROP INDEX idx_users_username_nocase');
+    await client.execute({
+      sql: 'DELETE FROM schema_migrations WHERE id = ?',
+      args: ['users-username-nocase-unique-v1'],
+    });
+    await client.execute({
+      sql: `INSERT INTO users (id, email, username) VALUES (?, ?, ?)`,
+      args: ['legacy-a', 'legacy-a@example.com', 'LegacyName'],
+    });
+    await client.execute({
+      sql: `INSERT INTO users (id, email, username) VALUES (?, ?, ?)`,
+      args: ['legacy-b', 'legacy-b@example.com', 'legacyname'],
+    });
+
+    await database.initDatabase();
+    const rows = await client.execute('SELECT id, username FROM users ORDER BY id');
+    const usernames = rows.rows.map((row) => String(row.username));
+    expect(new Set(usernames.map((name) => name.toLowerCase())).size).toBe(usernames.length);
+    const index = await client.execute(
+      "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_users_username_nocase'",
+    );
+    expect(index.rows).toHaveLength(1);
+  });
+
+  it('rejects orphan child rows that have no parent user or game', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    const client = database.getDatabaseConfig().client;
+
+    await expect(client.execute({
+      sql: 'INSERT INTO puzzle_progress (user_id, puzzle_id) VALUES (?, ?)',
+      args: ['missing-user', 1],
+    })).rejects.toThrow(/Foreign key violation/);
+    await expect(client.execute({
+      sql: 'INSERT INTO game_positions (game_id, ply, position_hash, result) VALUES (?, ?, ?, ?)',
+      args: ['missing-game', 0, 'hash', 'white'],
+    })).rejects.toThrow(/Foreign key violation/);
+  });
+
   it('can initialize better-auth social sign-in without schema lookup errors', async () => {
     process.env.AUTH_SECRET = 'test-auth-secret-0123456789abcdef';
     process.env.BETTER_AUTH_SECRET = 'test-better-auth-secret-0123456789abcdef';

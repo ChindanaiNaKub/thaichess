@@ -466,7 +466,7 @@ export async function cleanupExpiredSessions(): Promise<number> {
       sql: 'DELETE FROM sessions WHERE expires_at <= unixepoch()',
       args: [],
     });
-    const deletedCount = result.rows.length > 0 ? result.rows.length : 0;
+    const deletedCount = Number(result.rowsAffected ?? 0);
     logInfo('cleanup_expired_sessions', { deletedCount });
     return deletedCount;
   } catch (err) {
@@ -481,7 +481,7 @@ export async function cleanupExpiredLoginCodes(): Promise<number> {
       sql: 'DELETE FROM login_codes WHERE expires_at <= unixepoch()',
       args: [],
     });
-    const deletedCount = result.rows.length > 0 ? result.rows.length : 0;
+    const deletedCount = Number(result.rowsAffected ?? 0);
     logInfo('cleanup_expired_login_codes', { deletedCount });
     return deletedCount;
   } catch (err) {
@@ -496,7 +496,7 @@ export async function cleanupExpiredVerifications(): Promise<number> {
       sql: 'DELETE FROM verifications WHERE expires_at <= unixepoch()',
       args: [],
     });
-    const deletedCount = result.rows.length > 0 ? result.rows.length : 0;
+    const deletedCount = Number(result.rowsAffected ?? 0);
     logInfo('cleanup_expired_verifications', { deletedCount });
     return deletedCount;
   } catch (err) {
@@ -511,7 +511,7 @@ export async function cleanupExpiredAuthSessions(): Promise<number> {
       sql: 'DELETE FROM auth_sessions WHERE expires_at <= unixepoch()',
       args: [],
     });
-    const deletedCount = result.rows.length > 0 ? result.rows.length : 0;
+    const deletedCount = Number(result.rowsAffected ?? 0);
     logInfo('cleanup_expired_auth_sessions', { deletedCount });
     return deletedCount;
   } catch (err) {
@@ -590,12 +590,54 @@ export function deleteUser(userId: string): Promise<boolean> {
   let transaction: Awaited<ReturnType<typeof db.transaction>> | null = null;
   try {
     transaction = await db.transaction('write');
-    await transaction.execute({
-      sql: 'DELETE FROM sessions WHERE user_id = ?',
+    const userResult = await transaction.execute({
+      sql: 'SELECT email FROM users WHERE id = ? LIMIT 1',
       args: [userId],
     });
+    if (!userResult.rows[0]) {
+      await transaction.rollback();
+      return false;
+    }
+    const email = String(userResult.rows[0].email ?? '');
+
+    const ownedStudies = await transaction.execute({
+      sql: 'SELECT id FROM studies WHERE owner_user_id = ?',
+      args: [userId],
+    });
+    for (const study of ownedStudies.rows) {
+      const studyId = String(study.id);
+      await transaction.execute({ sql: 'DELETE FROM study_likes WHERE study_id = ?', args: [studyId] });
+      await transaction.execute({ sql: 'DELETE FROM study_members WHERE study_id = ?', args: [studyId] });
+      await transaction.execute({ sql: 'DELETE FROM study_chapters WHERE study_id = ?', args: [studyId] });
+      await transaction.execute({ sql: 'DELETE FROM studies WHERE id = ?', args: [studyId] });
+    }
+
+    await transaction.execute({ sql: 'DELETE FROM study_members WHERE user_id = ?', args: [userId] });
+    await transaction.execute({ sql: 'DELETE FROM study_likes WHERE user_id = ?', args: [userId] });
+    await transaction.execute({ sql: 'DELETE FROM sessions WHERE user_id = ?', args: [userId] });
+    await transaction.execute({ sql: 'DELETE FROM auth_sessions WHERE user_id = ?', args: [userId] });
+    await transaction.execute({ sql: 'DELETE FROM accounts WHERE user_id = ?', args: [userId] });
+    await transaction.execute({ sql: 'DELETE FROM twoFactor WHERE userId = ?', args: [userId] });
+    if (email) {
+      await transaction.execute({
+        sql: 'DELETE FROM verifications WHERE identifier = ? OR value = ?',
+        args: [email, userId],
+      });
+      await transaction.execute({ sql: 'DELETE FROM login_codes WHERE email = ?', args: [email] });
+    }
+    await transaction.execute({ sql: 'DELETE FROM puzzle_progress WHERE user_id = ?', args: [userId] });
+    await transaction.execute({ sql: 'DELETE FROM daily_streak WHERE user_id = ?', args: [userId] });
+    await transaction.execute({ sql: 'DELETE FROM daily_puzzle_completions WHERE user_id = ?', args: [userId] });
+    await transaction.execute({ sql: 'DELETE FROM coordinate_training_stats WHERE user_id = ?', args: [userId] });
     await transaction.execute({
-      sql: 'DELETE FROM puzzle_progress WHERE user_id = ?',
+      sql: 'DELETE FROM friend_streaks WHERE creator_user_id = ? OR partner_user_id = ?',
+      args: [userId, userId],
+    });
+    await transaction.execute({ sql: 'DELETE FROM streak_reminders WHERE user_id = ?', args: [userId] });
+    await transaction.execute({ sql: 'DELETE FROM fair_play_events WHERE user_id = ?', args: [userId] });
+    await transaction.execute({ sql: 'DELETE FROM fair_play_cases WHERE user_id = ?', args: [userId] });
+    await transaction.execute({
+      sql: 'UPDATE feedback SET user_id = NULL WHERE user_id = ?',
       args: [userId],
     });
     await transaction.execute({

@@ -671,6 +671,143 @@ async function runSchemaMigration() {
   await ensureColumn('puzzle_progress', 'successes', 'INTEGER NOT NULL DEFAULT 0');
   await ensureColumn('puzzle_progress', 'failures', 'INTEGER NOT NULL DEFAULT 0');
 
+  const checkTriggers: InStatement[] = [
+    `CREATE TRIGGER IF NOT EXISTS trg_users_role_check_insert BEFORE INSERT ON users
+     FOR EACH ROW WHEN NEW.role NOT IN ('user','admin')
+     BEGIN SELECT RAISE(ABORT, 'Invalid user role'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_users_role_check_update BEFORE UPDATE ON users
+     FOR EACH ROW WHEN NEW.role NOT IN ('user','admin')
+     BEGIN SELECT RAISE(ABORT, 'Invalid user role'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_users_fair_play_status_check_insert BEFORE INSERT ON users
+     FOR EACH ROW WHEN NEW.fair_play_status NOT IN ('clear','restricted')
+     BEGIN SELECT RAISE(ABORT, 'Invalid fair play status'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_users_fair_play_status_check_update BEFORE UPDATE ON users
+     FOR EACH ROW WHEN NEW.fair_play_status NOT IN ('clear','restricted')
+     BEGIN SELECT RAISE(ABORT, 'Invalid fair play status'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_users_counters_check_insert BEFORE INSERT ON users
+     FOR EACH ROW WHEN NEW.rating < 0 OR NEW.rated_games < 0 OR NEW.wins < 0 OR NEW.losses < 0 OR NEW.draws < 0
+     BEGIN SELECT RAISE(ABORT, 'Invalid user rating counters'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_users_counters_check_update BEFORE UPDATE ON users
+     FOR EACH ROW WHEN NEW.rating < 0 OR NEW.rated_games < 0 OR NEW.wins < 0 OR NEW.losses < 0 OR NEW.draws < 0
+     BEGIN SELECT RAISE(ABORT, 'Invalid user rating counters'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_games_result_check_insert BEFORE INSERT ON games
+     FOR EACH ROW WHEN NEW.result IS NOT NULL AND NEW.result NOT IN ('white','black','draw')
+     BEGIN SELECT RAISE(ABORT, 'Invalid game result'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_games_result_check_update BEFORE UPDATE ON games
+     FOR EACH ROW WHEN NEW.result IS NOT NULL AND NEW.result NOT IN ('white','black','draw')
+     BEGIN SELECT RAISE(ABORT, 'Invalid game result'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_games_bot_color_check_insert BEFORE INSERT ON games
+     FOR EACH ROW WHEN NEW.bot_color IS NOT NULL AND NEW.bot_color NOT IN ('white','black')
+     BEGIN SELECT RAISE(ABORT, 'Invalid bot color'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_games_bot_color_check_update BEFORE UPDATE ON games
+     FOR EACH ROW WHEN NEW.bot_color IS NOT NULL AND NEW.bot_color NOT IN ('white','black')
+     BEGIN SELECT RAISE(ABORT, 'Invalid bot color'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_games_rated_users_check_insert BEFORE INSERT ON games
+     FOR EACH ROW WHEN NEW.rated = 1 AND (NEW.white_user_id IS NULL OR NEW.black_user_id IS NULL)
+     BEGIN SELECT RAISE(ABORT, 'Rated game requires both user ids'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_games_rules_profile_check_insert BEFORE INSERT ON games
+     FOR EACH ROW WHEN NEW.rules_profile IS NOT NULL AND NEW.rules_profile NOT IN ('legacy-playok','federation-2569')
+     BEGIN SELECT RAISE(ABORT, 'Invalid rules profile'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_games_rules_profile_check_update BEFORE UPDATE ON games
+     FOR EACH ROW WHEN NEW.rules_profile IS NOT NULL AND NEW.rules_profile NOT IN ('legacy-playok','federation-2569')
+     BEGIN SELECT RAISE(ABORT, 'Invalid rules profile'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_fair_play_events_type_check_insert BEFORE INSERT ON fair_play_events
+     FOR EACH ROW WHEN NEW.type NOT IN ('analysis_blocked','user_reported')
+     BEGIN SELECT RAISE(ABORT, 'Invalid fair play event type'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_fair_play_events_type_check_update BEFORE UPDATE ON fair_play_events
+     FOR EACH ROW WHEN NEW.type NOT IN ('analysis_blocked','user_reported')
+     BEGIN SELECT RAISE(ABORT, 'Invalid fair play event type'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_fair_play_cases_status_check_insert BEFORE INSERT ON fair_play_cases
+     FOR EACH ROW WHEN NEW.status NOT IN ('open','reviewed','restricted','dismissed')
+     BEGIN SELECT RAISE(ABORT, 'Invalid fair play case status'); END`,
+    `CREATE TRIGGER IF NOT EXISTS trg_fair_play_cases_status_check_update BEFORE UPDATE ON fair_play_cases
+     FOR EACH ROW WHEN NEW.status NOT IN ('open','reviewed','restricted','dismissed')
+     BEGIN SELECT RAISE(ABORT, 'Invalid fair play case status'); END`,
+  ];
+
+  for (const statement of checkTriggers) {
+    await db.execute(statement);
+  }
+
+  const foreignKeyChecks: Array<{ table: string; column: string; parent: string }> = [
+    { table: 'accounts', column: 'user_id', parent: 'users' },
+    { table: 'auth_sessions', column: 'user_id', parent: 'users' },
+    { table: 'twoFactor', column: 'userId', parent: 'users' },
+    { table: 'sessions', column: 'user_id', parent: 'users' },
+    { table: 'fair_play_events', column: 'user_id', parent: 'users' },
+    { table: 'fair_play_events', column: 'reporter_user_id', parent: 'users' },
+    { table: 'fair_play_cases', column: 'user_id', parent: 'users' },
+    { table: 'puzzle_progress', column: 'user_id', parent: 'users' },
+    { table: 'daily_streak', column: 'user_id', parent: 'users' },
+    { table: 'daily_puzzle_completions', column: 'user_id', parent: 'users' },
+    { table: 'coordinate_training_stats', column: 'user_id', parent: 'users' },
+    { table: 'friend_streaks', column: 'creator_user_id', parent: 'users' },
+    { table: 'friend_streaks', column: 'partner_user_id', parent: 'users' },
+    { table: 'streak_reminders', column: 'user_id', parent: 'users' },
+    { table: 'studies', column: 'owner_user_id', parent: 'users' },
+    { table: 'study_members', column: 'user_id', parent: 'users' },
+    { table: 'study_likes', column: 'user_id', parent: 'users' },
+    { table: 'feedback', column: 'user_id', parent: 'users' },
+    { table: 'games', column: 'white_user_id', parent: 'users' },
+    { table: 'games', column: 'black_user_id', parent: 'users' },
+    { table: 'game_positions', column: 'game_id', parent: 'games' },
+  ];
+
+  for (const { table, column, parent } of foreignKeyChecks) {
+    for (const action of ['INSERT', 'UPDATE'] as const) {
+      const triggerName = `trg_${table}_${column}_fk_${action.toLowerCase()}`;
+      await db.execute(`
+        CREATE TRIGGER IF NOT EXISTS ${triggerName}
+        BEFORE ${action} ON ${table}
+        FOR EACH ROW
+        WHEN NEW.${column} IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM ${parent} WHERE id = NEW.${column})
+        BEGIN
+          SELECT RAISE(ABORT, 'Foreign key violation: ${table}.${column}');
+        END
+      `);
+    }
+  }
+
+  await runMigrationOnce('users-username-nocase-unique-v1', async (executor) => {
+    const rows = await executor.execute(
+      "SELECT id, username FROM users WHERE username IS NOT NULL ORDER BY created_at ASC, id ASC",
+    );
+    const taken = new Set(rows.rows.map((row) => String(row.username).toLowerCase()));
+    const seen = new Set<string>();
+    const renamed: Array<{ id: string; username: string }> = [];
+    for (const row of rows.rows) {
+      const id = String(row.id);
+      const username = String(row.username);
+      const lower = username.toLowerCase();
+      if (!seen.has(lower)) {
+        seen.add(lower);
+        continue;
+      }
+      const base = username.slice(0, 12);
+      const idPart = id.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6) || 'user';
+      let candidate = `${base}-${idPart}`;
+      let counter = 1;
+      while (taken.has(candidate.toLowerCase())) {
+        candidate = `${base}-${idPart}${counter}`;
+        counter += 1;
+      }
+      taken.add(candidate.toLowerCase());
+      seen.add(candidate.toLowerCase());
+      await executor.execute({
+        sql: 'UPDATE users SET username = ?, username_updated_at = NULL WHERE id = ?',
+        args: [candidate, id],
+      });
+      renamed.push({ id, username: candidate });
+    }
+    if (renamed.length > 0) {
+      logWarn('username_case_duplicates_renamed', { count: renamed.length, renamed });
+    }
+    await executor.execute(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_nocase ON users(LOWER(username)) WHERE username IS NOT NULL',
+    );
+  });
+
   await runMigrationOnce('users-name-backfill-v1', async (executor) => {
     await executor.execute(`
       UPDATE users
@@ -686,15 +823,9 @@ async function runSchemaMigration() {
     `);
   });
 
-  await runMigrationOnce('users-email-verified-backfill-v1', async (executor) => {
-    await executor.execute(`
-      UPDATE users
-      SET email_verified = 1
-      WHERE email_verified = 0
-        AND email IS NOT NULL
-        AND email != ''
-    `);
-  });
+  // Keep the migration id claimed so existing databases stay consistent, but do
+  // not invent verification proof for rows that never verified an email.
+  await runMigrationOnce('users-email-verified-backfill-v1', async () => {});
 
   await runMigrationOnce('puzzle-progress-timestamps-backfill-v1', async (executor) => {
     await executor.execute(`

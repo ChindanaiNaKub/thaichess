@@ -73,6 +73,7 @@ export {
   getFeedback,
   getFeedbackCount,
   getFeedbackForAdmin,
+  getFeedbackCountForAdmin,
   moderateFeedback,
   type SavedFeedback,
 } from './database/feedback';
@@ -115,6 +116,7 @@ export {
 export {
   getDailyStreakRecord,
   qualifyDailyStreak,
+  completeDailyPuzzle,
   setDailyStreakHidden,
   markDailyPuzzleSolved,
   getDailyPuzzleCompletions,
@@ -139,6 +141,8 @@ export {
   getStreakReminderRecord,
   setStreakReminderSettings,
   listStreakReminderCandidates,
+  claimStreakReminder,
+  releaseStreakReminderClaim,
   markStreakReminderSent,
   getDefaultStreakReminderSettings,
   type StreakReminderRecord,

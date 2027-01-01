@@ -7,6 +7,7 @@ const databaseMocks = vi.hoisted(() => ({
   qualifyDailyStreak: vi.fn(),
   setDailyStreakHidden: vi.fn(),
   markDailyPuzzleSolved: vi.fn(),
+  completeDailyPuzzle: vi.fn(),
   getDailyPuzzleCompletions: vi.fn(),
   advanceFriendStreaksForUser: vi.fn(),
 }));
@@ -57,6 +58,17 @@ describe('daily habits routes', () => {
       updatedAt: 0,
     });
     databaseMocks.markDailyPuzzleSolved.mockResolvedValue({ alreadyCompleted: false });
+    databaseMocks.completeDailyPuzzle.mockResolvedValue({
+      alreadyCompleted: false,
+      record: {
+        userId: 'user-1',
+        currentStreak: 5,
+        longestStreak: 6,
+        lastDay: '2026-12-28',
+        hidden: false,
+        updatedAt: 0,
+      },
+    });
     databaseMocks.getDailyPuzzleCompletions.mockResolvedValue([]);
 
     const app = express();
@@ -147,8 +159,8 @@ describe('daily habits routes', () => {
       body: JSON.stringify({ day: '2026-12-28', puzzleId: 42 }),
     });
     expect(response.status).toBe(200);
-    expect(databaseMocks.markDailyPuzzleSolved).toHaveBeenCalledWith('user-1', '2026-12-28', 42);
-    expect(databaseMocks.qualifyDailyStreak).toHaveBeenCalledWith('user-1', '2026-12-28');
+    expect(databaseMocks.completeDailyPuzzle).toHaveBeenCalledWith('user-1', '2026-12-28', 42);
+    expect(databaseMocks.advanceFriendStreaksForUser).toHaveBeenCalledWith('user-1', '2026-12-28');
     expect(await response.json()).toMatchObject({
       ok: true,
       alreadyCompleted: false,

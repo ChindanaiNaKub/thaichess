@@ -108,7 +108,7 @@ export async function getFeedbackForAdmin(limit: number = 20, offset: number = 0
         sql: `
           SELECT id, type, message, page, user_agent, ip, created_at, visible, deleted_at, deleted_by, moderation_note, user_id
           FROM feedback
-          WHERE visible = 1 AND type = ?
+          WHERE type = ?
           ORDER BY created_at DESC
           LIMIT ? OFFSET ?
         `,
@@ -118,7 +118,6 @@ export async function getFeedbackForAdmin(limit: number = 20, offset: number = 0
         sql: `
           SELECT id, type, message, page, user_agent, ip, created_at, visible, deleted_at, deleted_by, moderation_note, user_id
           FROM feedback
-          WHERE visible = 1
           ORDER BY created_at DESC
           LIMIT ? OFFSET ?
         `,
@@ -129,6 +128,21 @@ export async function getFeedbackForAdmin(limit: number = 20, offset: number = 0
   } catch (err) {
     logError('database_get_feedback_admin_failed', err, { limit, offset, type: type ?? 'all' });
     return [];
+  }
+}
+
+export async function getFeedbackCountForAdmin(type?: string): Promise<number> {
+  try {
+    const result = type && type !== 'all'
+      ? await db.execute({
+        sql: 'SELECT COUNT(*) as count FROM feedback WHERE type = ?',
+        args: [type],
+      })
+      : await db.execute('SELECT COUNT(*) as count FROM feedback');
+    return Number(result.rows[0]?.count ?? 0);
+  } catch (err) {
+    logError('database_get_feedback_count_admin_failed', err, { type: type ?? 'all' });
+    return 0;
   }
 }
 

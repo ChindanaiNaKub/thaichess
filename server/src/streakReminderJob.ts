@@ -1,5 +1,5 @@
 import { getLocalDayForOffset, shouldSendStreakReminder } from '../../shared/reminders';
-import { listStreakReminderCandidates, markStreakReminderSent } from './database';
+import { claimStreakReminder, listStreakReminderCandidates, markStreakReminderSent, releaseStreakReminderClaim } from './database';
 import { logError, logInfo } from './logger';
 import { isStreakReminderEmailConfigured, sendStreakReminderEmail } from './streakReminderEmail';
 
@@ -23,13 +23,18 @@ export async function runStreakReminderPass(now: Date = new Date()): Promise<num
 
   for (const candidate of candidates) {
     if (!shouldSendStreakReminder(candidate, now)) continue;
+    const day = getLocalDayForOffset(now, candidate.timezoneOffsetMinutes);
+    if (!(await claimStreakReminder(candidate.userId, day))) continue;
     const delivered = await sendStreakReminderEmail({
       to: candidate.email,
       streakDays: candidate.currentStreak,
       siteUrl,
     });
-    if (!delivered) continue;
-    await markStreakReminderSent(candidate.userId, getLocalDayForOffset(now, candidate.timezoneOffsetMinutes));
+    if (!delivered) {
+      await releaseStreakReminderClaim(candidate.userId, day);
+      continue;
+    }
+    await markStreakReminderSent(candidate.userId, day);
     sent += 1;
   }
 

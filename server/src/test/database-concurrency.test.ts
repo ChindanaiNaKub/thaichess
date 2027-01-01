@@ -212,6 +212,10 @@ describe('database concurrency and idempotency', () => {
     await database.initDatabase();
 
     const client = database.getDatabaseConfig().client;
+    await client.execute({
+      sql: 'INSERT INTO games (id) VALUES (?)',
+      args: ['dup-position-game'],
+    });
     const insert = {
       sql: `INSERT INTO game_positions (game_id, ply, position_hash, move_uci, result) VALUES (?, ?, ?, ?, ?)`,
       args: ['dup-position-game', 0, 'hash-a', null, 'white'],
@@ -233,6 +237,75 @@ describe('database concurrency and idempotency', () => {
     expect(game).not.toBeNull();
     expect(game?.white_user_id).toBeNull();
     expect(game?.black_user_id).toBe('black-delete');
+  });
+
+  it('deletes user auth, habit, study, and feedback links in the same transaction', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    await database.upsertUserByEmail({ id: 'cleanup-user', email: 'cleanup@example.com', role: 'user' });
+    const client = database.getDatabaseConfig().client;
+
+    await client.execute({
+      sql: 'INSERT INTO accounts (id, user_id, account_id, provider_id) VALUES (?, ?, ?, ?)',
+      args: ['acc-1', 'cleanup-user', 'provider-1', 'google'],
+    });
+    await client.execute({
+      sql: 'INSERT INTO twoFactor (id, secret, backupCodes, userId) VALUES (?, ?, ?, ?)',
+      args: ['2fa-1', 'secret', '[]', 'cleanup-user'],
+    });
+    await client.execute({ sql: 'INSERT INTO daily_streak (user_id) VALUES (?)', args: ['cleanup-user'] });
+    await client.execute({
+      sql: 'INSERT INTO feedback (message, user_id) VALUES (?, ?)',
+      args: ['hello', 'cleanup-user'],
+    });
+    await client.execute({
+      sql: 'INSERT INTO studies (id, owner_user_id, name, visibility, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1)',
+      args: ['study-1', 'cleanup-user', 'Study', 'private'],
+    });
+    await client.execute({
+      sql: 'INSERT INTO study_chapters (id, study_id, title, source, position, order_index, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, 1, 1)',
+      args: ['chapter-1', 'study-1', 'Chapter', 'init', '{}'],
+    });
+    await client.execute({
+      sql: 'INSERT INTO study_members (study_id, user_id, role, created_at) VALUES (?, ?, ?, 1)',
+      args: ['study-1', 'cleanup-user', 'owner'],
+    });
+    await client.execute({
+      sql: 'INSERT INTO study_likes (study_id, user_id, created_at) VALUES (?, ?, 1)',
+      args: ['study-1', 'cleanup-user'],
+    });
+
+    expect(await database.deleteUser('cleanup-user')).toBe(true);
+    for (const table of ['accounts', 'twoFactor', 'daily_streak', 'studies', 'study_chapters', 'study_members', 'study_likes']) {
+      const result = await client.execute(`SELECT COUNT(*) AS count FROM ${table}`);
+      expect(Number(result.rows[0]?.count)).toBe(0);
+    }
+    const feedback = await client.execute('SELECT user_id FROM feedback WHERE message = ?', ['hello']);
+    expect(feedback.rows[0]?.user_id).toBeNull();
+  });
+
+  it('reports the real number of deleted expired sessions', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    await database.upsertUserByEmail({ id: 'session-user', email: 'session@example.com', role: 'user' });
+    const client = database.getDatabaseConfig().client;
+    await client.execute({
+      sql: 'INSERT INTO sessions (id, user_id, token_hash, expires_at) VALUES (?, ?, ?, 0)',
+      args: ['expired-session', 'session-user', 'expired-token-hash'],
+    });
+
+    expect(await database.cleanupExpiredSessions()).toBe(1);
+  });
+
+  it('rejects a case-variant duplicate username through updateUsername', async () => {
+    const database = await import('../database');
+    await database.initDatabase();
+    await database.upsertUserByEmail({ id: 'case-first', email: 'case-first@example.com', role: 'user' });
+    await database.upsertUserByEmail({ id: 'case-second', email: 'case-second@example.com', role: 'user' });
+
+    expect((await database.updateUsername('case-first', 'CaseUser'))?.username).toBe('CaseUser');
+    expect(await database.updateUsername('case-second', 'caseuser')).toBeNull();
+    expect((await database.getUserByUsername('CASEUSER'))?.id).toBe('case-first');
   });
 
   it('enforces the username cooldown inside the update so a second change is rejected', async () => {
