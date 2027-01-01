@@ -5,7 +5,7 @@ import type { Position, PieceColor, ClientGameState, ClientMoveGameState, Move, 
 import { applyMoveUpdate } from '../lib/liveGameState';
 import { getLastMoveForView, getLegalMoves } from '@shared/engine';
 import { socket, connectSocket } from '../lib/socket';
-import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound, playGameStartSound } from '../lib/sounds';
+import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound, playGameStartSound, playLocalMoveSound } from '../lib/sounds';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
 import { useAuth } from '../lib/auth';
@@ -74,6 +74,7 @@ export function useGamePageScreen() {
   const [localLatencyMs, setLocalLatencyMs] = useState<number | null>(null);
   const [initialInteractionAt] = useState(() => Date.now());
   const joinedRef = useRef(false);
+  const playerColorRef = useRef<PieceColor | null>(null);
   const latestGameStateRef = useRef<ClientGameState | null>(null);
   const latestTRef = useRef(t);
   const lastInteractionAtRef = useRef(initialInteractionAt);
@@ -166,6 +167,7 @@ export function useGamePageScreen() {
 
     const handleJoined = ({ color, gameState: gs }: { color: PieceColor | null; gameState: ClientGameState }) => {
       setPlayerColor(color);
+      playerColorRef.current = color;
       setGameState(gs);
       syncDrawOfferFromState(gs);
       setConnectionState('connected');
@@ -192,6 +194,7 @@ export function useGamePageScreen() {
       setLiveError(null);
       clearSelection();
       setArrows([]);
+      if (move.movedPiece?.color === playerColorRef.current) return;
       if (gs.isCheck) {
         playCheckSound();
       } else if (move.captured) {
@@ -438,6 +441,7 @@ export function useGamePageScreen() {
     if (piece && piece.color === playerColor) {
       const legal = getLegalMoves(gameState.board, premove.from);
       if (includesPosition(legal, premove.to)) {
+        playLocalMoveSound(gameState.board, premove.from, premove.to);
         socket.emit('make_move', { from: premove.from, to: premove.to });
       }
     }
