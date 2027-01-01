@@ -672,16 +672,18 @@
     color: var(--color-accent-text);
   }
 
-  /* Felt table under the board, clocks, and status lane — a rimmed surface, not a SaaS card. */
+  /* Felt table under the board, clocks, and status lane — a rimmed surface, not a SaaS card.
+     Drawn from the site theme tokens so the table follows the page colour in
+     every theme, light ones included. */
   .game-table {
-    border: 1px solid oklch(0.42 0.02 65 / 0.5);
+    border: 1px solid var(--color-border);
     background:
-      radial-gradient(ellipse at 50% 42%, oklch(0.27 0.018 65 / 0.7), transparent 72%),
-      linear-gradient(180deg, oklch(0.235 0.015 65 / 0.92), oklch(0.2 0.014 65 / 0.95));
+      radial-gradient(ellipse at 50% 42%, color-mix(in oklab, var(--color-surface-hover) 55%, transparent), transparent 72%),
+      linear-gradient(180deg, var(--color-surface), var(--color-surface-alt));
     box-shadow:
-      inset 0 0 0 1px oklch(0.5 0.025 70 / 0.16),
-      inset 0 1px 0 oklch(0.68 0.03 70 / 0.08),
-      0 16px 36px oklch(0.08 0.02 65 / 0.32);
+      inset 0 0 0 1px color-mix(in oklab, var(--color-border) 55%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--color-text-bright) 12%, transparent),
+      var(--shadow-raised);
   }
 
   .ui-eyebrow {
