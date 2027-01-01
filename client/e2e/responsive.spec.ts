@@ -17,7 +17,7 @@ const MATRIX_ROUTES: RouteCase[] = [
   { path: '/puzzles/streak', ready: '[data-testid="board"]' },
   { path: '/lessons', ready: 'main h1' },
   { path: '/analysis', ready: '[data-testid="analysis-quick-view"]' },
-  { path: '/database', ready: 'main h2' },
+  { path: '/database', ready: 'main h1' },
   { path: '/leaderboard', ready: 'main h1' },
   { path: '/login', ready: 'main h1' },
   { path: '/settings/board-pieces', ready: '[role="tab"]' },
