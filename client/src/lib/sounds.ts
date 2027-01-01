@@ -120,6 +120,35 @@ function loadBuffer(ctx: AudioContext, name: SoundName): Promise<AudioBuffer | n
   return request;
 }
 
+let outputWarmed = false;
+
+function warmOutput(ctx: AudioContext): void {
+  if (outputWarmed || ctx.state !== 'running') return;
+  if (typeof ctx.createBuffer !== 'function') return;
+  outputWarmed = true;
+  try {
+    // A one-sample silent tick spins up the output device during the first gesture,
+    // so the first real knock is not the sound that pays the hardware start-up cost.
+    const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
+    const source = ctx.createBufferSource();
+    source.buffer = silent;
+    source.connect(ctx.destination);
+    source.start(0);
+  } catch {
+    // Warming is best-effort.
+  }
+}
+
+function resumeContext(ctx: AudioContext): void {
+  if (ctx.state !== 'suspended') {
+    warmOutput(ctx);
+    return;
+  }
+  void Promise.resolve(ctx.resume())
+    .then(() => warmOutput(ctx))
+    .catch(() => {});
+}
+
 function startBuffer(ctx: AudioContext, name: SoundName, buffer: AudioBuffer): void {
   const source = ctx.createBufferSource();
   source.buffer = buffer;
@@ -127,7 +156,7 @@ function startBuffer(ctx: AudioContext, name: SoundName, buffer: AudioBuffer): v
   amp.gain.value = readVolume();
   source.connect(amp);
   amp.connect(ctx.destination);
-  source.start();
+  source.start(0);
 }
 
 function playNamedSound(name: SoundName): void {
@@ -135,7 +164,7 @@ function playNamedSound(name: SoundName): void {
     if (!readEnabled()) return;
     const ctx = getAudioContext();
     if (!ctx) return;
-    if (ctx.state === 'suspended') void ctx.resume();
+    resumeContext(ctx);
     const buffer = decoded.get(name);
     if (buffer) {
       startBuffer(ctx, name, buffer);
@@ -153,7 +182,7 @@ function primeAudio(): void {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
-    if (ctx.state === 'suspended') void ctx.resume();
+    resumeContext(ctx);
     SOUND_NAMES.forEach((name) => {
       void loadBuffer(ctx, name);
     });
