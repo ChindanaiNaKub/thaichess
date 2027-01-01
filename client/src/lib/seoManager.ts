@@ -147,6 +147,9 @@ function localizeSeoTitleAndDescription(
   pathname: string,
   lang: Language,
 ): { title: string; description: string } {
+  if (title === 'Page Not Found | ThaiChess') {
+    return { title, description };
+  }
   const key = getSeoRouteKey(pathname);
   const titleKey = `seo.title.${key}`;
   const descriptionKey = `seo.description.${key}`;
@@ -162,6 +165,9 @@ function localizeSeoTitleAndDescription(
     const descriptionMatch = description.match(/^(.*) Practice this ThaiChess puzzle online and improve your Makruk calculation\.$/);
     if (descriptionMatch) {
       descriptionVars.description = descriptionMatch[1];
+    }
+    if (!titleVars.title) {
+      return { title, description };
     }
   }
 

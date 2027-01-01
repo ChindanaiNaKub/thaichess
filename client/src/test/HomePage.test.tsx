@@ -211,7 +211,7 @@ describe('HomePage', () => {
     render(<HomePage />, { wrapper: Wrapper });
 
     expect(screen.getByText('เรียนรู้หมากรุกไทย')).toBeInTheDocument();
-    expect(screen.getByText('สามหน้าสั้น ๆ จากรู้จักเกม ไปจนถึงเริ่มเล่นได้จริง')).toBeInTheDocument();
+    expect(screen.getByText('สี่หน้าสั้น ๆ จากรู้จักเกม ไปจนถึงเริ่มเล่นได้จริง')).toBeInTheDocument();
     expect(screen.getAllByText('หมากรุกไทยคืออะไร').length).toBeGreaterThan(0);
     expect(screen.getAllByText('วิธีเล่นหมากรุกไทย').length).toBeGreaterThan(0);
     expect(screen.getByText('เล่นหมากรุกไทยออนไลน์')).toBeInTheDocument();

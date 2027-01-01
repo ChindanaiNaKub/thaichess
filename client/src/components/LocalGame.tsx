@@ -651,6 +651,7 @@ function useLocalGameScreen() {
                           playerColor={viewAs}
                           whitePlayerName={t('common.white')}
                           blackPlayerName={t('common.black')}
+                          result={gameOverInfo ? (gameOverInfo.winner ?? 'draw') : null}
                           onJumpToMainLine={review.jumpToMainLine}
                         />
                       </div>

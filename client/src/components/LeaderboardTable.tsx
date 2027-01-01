@@ -105,7 +105,7 @@ export default function LeaderboardTable({
 
                   <td className="px-4 py-4 text-right align-middle">
                     <div className="text-lg font-bold text-text-bright">
-                      {player.rating}
+                      {Math.round(player.rating)}
                       {player.provisional && (
                         <span
                           role="img"

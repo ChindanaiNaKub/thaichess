@@ -1,16 +1,11 @@
-import { Board, Piece, PieceColor, Position, Move, GameState, MakrukRulesProfile } from './types';
+import { Board, PieceColor, Position, Move, GameState, MakrukRulesProfile } from './types';
 import {
-  getLegalMoves, makeMove, getAllLegalMoves, getAllPieces, getCheckStatus, isInCheck,
-  createInitialBoard, createInitialGameState, getBoardAtMove,
+  getLegalMoves, makeMove, getAllPieces, createInitialGameState,
 } from './engine';
 import type { AnalysisPositionSnapshot, EngineStats, PositionAnalysisResult } from './engineAdapter';
-import {
-  CENTER_BONUS,
-  KING_SAFETY,
-  PAWN_ADVANCE_BLACK,
-  PAWN_ADVANCE_WHITE,
-  PIECE_VALUES,
-} from './makrukEval';
+import { PIECE_VALUES } from './makrukEval';
+import { positionFromBoard } from './makrukPosition';
+import { evaluatePosition as evaluateMakrukPosition, searchGameState } from './makrukSearch';
 
 export type MoveClassification =
   | 'brilliant'
@@ -64,85 +59,11 @@ const ACCURACY_OFFSET = 3.1669;
 const WIN_PERCENT_CP_CLAMP = 1000;
 
 
-function getMobilityAndPressure(board: Board, color: PieceColor): { mobility: number; pressure: number } {
-  let mobility = 0;
-  let pressure = 0;
-
-  for (const { to } of getAllLegalMoves(board, color)) {
-    mobility += 1;
-    const captured = board[to.row][to.col];
-    if (captured && captured.color !== color) {
-      pressure += PIECE_VALUES[captured.type];
-    }
-  }
-
-  return { mobility, pressure };
-}
+const REVIEW_MAX_NODES = 1_500_000;
+const REVIEW_MATE_SCORE = 100000;
 
 export function evaluatePosition(board: Board, perspective: PieceColor): number {
-  let score = 0;
-  let whiteMaterial = 0;
-  let blackMaterial = 0;
-
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const piece = board[row][col];
-      if (!piece) continue;
-
-      const value = PIECE_VALUES[piece.type];
-      let positional = CENTER_BONUS[row][col];
-
-      if (piece.type === 'P') {
-        positional += piece.color === 'white'
-          ? PAWN_ADVANCE_WHITE[row]
-          : PAWN_ADVANCE_BLACK[row];
-      }
-
-      if (piece.type === 'K') {
-        positional = KING_SAFETY[row][col];
-      }
-
-      if (piece.type === 'N') {
-        positional += CENTER_BONUS[row][col] * 0.5;
-      }
-
-      if (piece.color === perspective) {
-        score += value + positional;
-      } else {
-        score -= value + positional;
-      }
-
-      if (piece.color === 'white') {
-        whiteMaterial += value;
-      } else {
-        blackMaterial += value;
-      }
-    }
-  }
-
-  const opponent = perspective === 'white' ? 'black' : 'white';
-  const perspectiveStats = getMobilityAndPressure(board, perspective);
-  const opponentStats = getMobilityAndPressure(board, opponent);
-  const perspectiveMobility = perspectiveStats.mobility;
-  const opponentMobility = opponentStats.mobility;
-  score += (perspectiveMobility - opponentMobility) * 4;
-
-  const perspectivePressure = perspectiveStats.pressure;
-  const opponentPressure = opponentStats.pressure;
-  score += (perspectivePressure - opponentPressure) * 0.12;
-
-  const materialLead = perspective === 'white'
-    ? whiteMaterial - blackMaterial
-    : blackMaterial - whiteMaterial;
-  if (materialLead > 0) {
-    score += perspectiveMobility * 2;
-  }
-
-  const checkStatus = getCheckStatus(board);
-  if (opponent === 'white' ? checkStatus.white : checkStatus.black) score += 50;
-  if (perspective === 'white' ? checkStatus.white : checkStatus.black) score -= 50;
-
-  return Math.round(score);
+  return Math.round(evaluateMakrukPosition(positionFromBoard(board, perspective)));
 }
 
 export interface GameAnalysisRequest {
@@ -159,117 +80,63 @@ export interface ScoredMove {
   score: number;
 }
 
-interface RankedMove extends ScoredMove {
-  state: GameState;
+interface PositionSearch {
+  moves: ScoredMove[];
+  best: ScoredMove | null;
+  /** Position value in centipawns from white's point of view. */
+  whiteEval: number;
 }
 
-function getAllMovesForColor(board: Board, color: PieceColor): ScoredMove[] {
-  return getAllLegalMoves(board, color).map(({ from, to }) => ({ from, to, score: 0 }));
+function sameSquare(a: Position, b: Position): boolean {
+  return a.row === b.row && a.col === b.col;
 }
 
-function orderMoves(moves: ScoredMove[], board: Board): ScoredMove[] {
-  return moves.sort((a, b) => {
-    const captureA = board[a.to.row][a.to.col];
-    const captureB = board[b.to.row][b.to.col];
-    const scoreA = captureA ? PIECE_VALUES[captureA.type] : 0;
-    const scoreB = captureB ? PIECE_VALUES[captureB.type] : 0;
-    return scoreB - scoreA;
+function sameMove(a: { from: Position; to: Position }, b: { from: Position; to: Position }): boolean {
+  return sameSquare(a.from, b.from) && sameSquare(a.to, b.to);
+}
+
+function terminalEvalForWhite(state: GameState): number {
+  if (state.isCheckmate) return state.turn === 'white' ? -REVIEW_MATE_SCORE : REVIEW_MATE_SCORE;
+  return 0;
+}
+
+function toScoredMove(move: { from: number; to: number; score: number }): ScoredMove {
+  return {
+    from: { row: move.from >> 3, col: move.from & 7 },
+    to: { row: move.to >> 3, col: move.to & 7 },
+    score: move.score,
+  };
+}
+
+function searchPositionForReview(state: GameState, depth: number): PositionSearch {
+  if (state.isCheckmate || state.isStalemate || state.isDraw) {
+    return { moves: [], best: null, whiteEval: terminalEvalForWhite(state) };
+  }
+
+  const outcome = searchGameState(state, {
+    maxDepth: Math.max(1, Math.round(depth)),
+    maxNodes: REVIEW_MAX_NODES,
+    maxMs: null,
   });
-}
+  const moves = outcome.moves.map(toScoredMove);
+  const best = moves[0] ?? null;
 
-function minimax(
-  state: GameState,
-  depth: number,
-  alpha: number,
-  beta: number,
-  maximizing: boolean,
-  evalColor: PieceColor,
-): number {
-  if (depth === 0 || state.gameOver) {
-    if (state.isCheckmate) {
-      return maximizing ? -100000 + (10 - depth) : 100000 - (10 - depth);
-    }
-    if (state.isDraw || state.isStalemate) return 0;
-    return evaluatePosition(state.board, evalColor);
-  }
-
-  let moves = getAllMovesForColor(state.board, state.turn);
-  moves = orderMoves(moves, state.board);
-
-  if (moves.length === 0) {
-    if (isInCheck(state.board, state.turn)) {
-      return maximizing ? -100000 + (10 - depth) : 100000 - (10 - depth);
-    }
-    return 0;
-  }
-
-  if (maximizing) {
-    let maxEval = -Infinity;
-    for (const move of moves) {
-      const newState = makeMove(state, move.from, move.to);
-      if (!newState) continue;
-      const val = minimax(newState, depth - 1, alpha, beta, false, evalColor);
-      maxEval = Math.max(maxEval, val);
-      alpha = Math.max(alpha, val);
-      if (beta <= alpha) break;
-    }
-    return maxEval;
-  } else {
-    let minEval = Infinity;
-    for (const move of moves) {
-      const newState = makeMove(state, move.from, move.to);
-      if (!newState) continue;
-      const val = minimax(newState, depth - 1, alpha, beta, true, evalColor);
-      minEval = Math.min(minEval, val);
-      beta = Math.min(beta, val);
-      if (beta <= alpha) break;
-    }
-    return minEval;
-  }
+  return {
+    moves,
+    best,
+    whiteEval: best
+      ? (state.turn === 'white' ? best.score : -best.score)
+      : terminalEvalForWhite(state),
+  };
 }
 
 export function findBestMove(
   state: GameState,
   depth: number = 3,
 ): { move: ScoredMove | null; eval: number } {
-  const color = state.turn;
-  let moves = getAllMovesForColor(state.board, color);
-  if (moves.length === 0) return { move: null, eval: 0 };
-
-  moves = orderMoves(moves, state.board);
-
-  let bestMove: ScoredMove | null = null;
-  let bestEval = -Infinity;
-
-  for (const move of moves) {
-    const newState = makeMove(state, move.from, move.to);
-    if (!newState) continue;
-    const val = minimax(newState, depth - 1, -Infinity, Infinity, false, color);
-    move.score = val;
-    if (val > bestEval) {
-      bestEval = val;
-      bestMove = move;
-    }
-  }
-
-  return { move: bestMove, eval: bestEval };
-}
-
-function rankMoves(state: GameState, depth: number): RankedMove[] {
-  let moves = getAllMovesForColor(state.board, state.turn);
-  if (moves.length === 0) return [];
-
-  moves = orderMoves(moves, state.board);
-
-  const ranked: RankedMove[] = [];
-  for (const move of moves) {
-    const newState = makeMove(state, move.from, move.to);
-    if (!newState) continue;
-    const val = minimax(newState, depth - 1, -Infinity, Infinity, false, state.turn);
-    ranked.push({ ...move, score: val, state: newState });
-  }
-
-  return ranked.sort((a, b) => b.score - a.score);
+  const search = searchPositionForReview(state, depth);
+  if (!search.best) return { move: null, eval: 0 };
+  return { move: search.best, eval: search.best.score };
 }
 
 function isSquareReachableByColor(board: Board, target: Position, color: PieceColor): boolean {
@@ -306,43 +173,42 @@ function getCheapestDefenderValue(state: GameState, target: Position, defenderCo
 }
 
 function isBrilliantMove(params: {
-  rankedMoves: RankedMove[];
+  state: GameState;
+  rankedMoves: ScoredMove[];
   playedMove: Move;
   movingColor: PieceColor;
   classification: MoveClassification;
   bestWinPercent: number;
 }): boolean {
-  const { rankedMoves, playedMove, movingColor, classification, bestWinPercent } = params;
+  const { state, rankedMoves, playedMove, movingColor, classification, bestWinPercent } = params;
   if (classification !== 'best') return false;
   if (bestWinPercent < 70) return false;
 
   const topMove = rankedMoves[0];
   if (!topMove) return false;
 
-  const isExactBestMove =
-    topMove.from.row === playedMove.from.row &&
-    topMove.from.col === playedMove.from.col &&
-    topMove.to.row === playedMove.to.row &&
-    topMove.to.col === playedMove.to.col;
-  if (!isExactBestMove) return false;
+  if (!sameMove(topMove, playedMove)) return false;
 
   const winningMoves = rankedMoves.filter((move) => centipawnToWinPercent(move.score) >= 70);
   if (winningMoves.length !== 1) return false;
 
-  const isQuiet = !playedMove.captured && !topMove.state.isCheck;
+  const topState = makeMove(state, topMove.from, topMove.to);
+  if (!topState) return false;
+
+  const isQuiet = !playedMove.captured && !topState.isCheck;
   if (!isQuiet) return false;
 
-  const movedPiece = topMove.state.board[playedMove.to.row]?.[playedMove.to.col];
+  const movedPiece = topState.board[playedMove.to.row]?.[playedMove.to.col];
   if (!movedPiece) return false;
 
   const opponent = movingColor === 'white' ? 'black' : 'white';
-  if (!canOpponentCaptureSquare(topMove.state, playedMove.to, movingColor)) return false;
+  if (!canOpponentCaptureSquare(topState, playedMove.to, movingColor)) return false;
 
   const movedPieceValue = PIECE_VALUES[movedPiece.type];
-  const cheapestAttackerValue = getCheapestAttackerValue(topMove.state, playedMove.to, opponent);
+  const cheapestAttackerValue = getCheapestAttackerValue(topState, playedMove.to, opponent);
   if (cheapestAttackerValue === null) return false;
 
-  const cheapestDefenderValue = getCheapestDefenderValue(topMove.state, playedMove.to, movingColor);
+  const cheapestDefenderValue = getCheapestDefenderValue(topState, playedMove.to, movingColor);
   return movedPieceValue > cheapestAttackerValue && (cheapestDefenderValue === null || cheapestDefenderValue > cheapestAttackerValue);
 }
 
@@ -580,54 +446,37 @@ export function analyzeGame(
   const blackSummary = createEmptySummary();
 
   let state = createInitialGameState(0, 0, rulesProfile);
-  const initialEval = evaluatePosition(state.board, 'white');
-  evaluations.push(initialEval);
+  let positionSearch = searchPositionForReview(state, analysisDepth);
+  evaluations.push(positionSearch.whiteEval);
 
   for (let i = 0; i < moves.length; i++) {
     const move = moves[i];
     const color = state.turn;
-    const evalBefore = evaluatePosition(state.board, 'white');
-
-    const rankedMoves = rankMoves(state, analysisDepth);
-    const best = rankedMoves.length > 0
-      ? { move: rankedMoves[0], eval: rankedMoves[0].score }
-      : { move: null, eval: 0 };
+    const evalBefore = positionSearch.whiteEval;
+    const best = positionSearch.best;
+    const played = positionSearch.moves.find((candidate) => sameMove(candidate, move));
 
     const newState = makeMove(state, move.from, move.to);
-    if (!newState) break;
+    if (!newState || !played) break;
 
-    const evalAfter = evaluatePosition(newState.board, 'white');
+    const nextSearch = searchPositionForReview(newState, analysisDepth);
+    const evalAfter = nextSearch.whiteEval;
     evaluations.push(evalAfter);
 
-    let bestEvalNormalized: number;
-    if (best.move) {
-      const bestState = makeMove(state, best.move.from, best.move.to);
-      bestEvalNormalized = bestState
-        ? evaluatePosition(bestState.board, 'white')
-        : evalAfter;
-    } else {
-      bestEvalNormalized = evalAfter;
-    }
+    const perspective = color === 'white' ? 1 : -1;
+    const bestEvalNormalized = best ? best.score * perspective : evalAfter;
+    const playedEvalNormalized = played.score * perspective;
+    const evalDelta = best ? best.score - played.score : 0;
 
-    let evalDelta: number;
-    if (color === 'white') {
-      evalDelta = bestEvalNormalized - evalAfter;
-    } else {
-      evalDelta = evalAfter - bestEvalNormalized;
-    }
-
-    const isExactBestMove = !!best.move
-      && best.move.from.row === move.from.row
-      && best.move.from.col === move.from.col
-      && best.move.to.row === move.to.row
-      && best.move.to.col === move.to.col;
+    const isExactBestMove = !!best && sameMove(best, move);
 
     const { before: winPercentBefore, after: winPercentAfter } = getMoveWinPercents(evalBefore, evalAfter, color);
-    const { best: bestWinPercent, played: playedWinPercent } = getMoveQualityWinPercents(bestEvalNormalized, evalAfter, color);
+    const { best: bestWinPercent, played: playedWinPercent } = getMoveQualityWinPercents(bestEvalNormalized, playedEvalNormalized, color);
     const moveAccuracy = isExactBestMove ? 100 : moveAccuracyFromWinPercent(bestWinPercent, playedWinPercent);
     let classification = classifyMove(moveAccuracy, isExactBestMove);
     if (isBrilliantMove({
-      rankedMoves,
+      state,
+      rankedMoves: positionSearch.moves,
       playedMove: move,
       movingColor: color,
       classification,
@@ -652,7 +501,7 @@ export function analyzeGame(
       winPercentBefore,
       winPercentAfter,
       moveAccuracy,
-      bestMove: best.move ? { from: best.move.from, to: best.move.to } : null,
+      bestMove: best ? { from: best.from, to: best.to } : null,
       bestEval: bestEvalNormalized,
       classification,
       color,
@@ -665,6 +514,7 @@ export function analyzeGame(
     }
 
     state = newState;
+    positionSearch = nextSearch;
 
     onProgress?.({ current: i + 1, total: moves.length, done: i === moves.length - 1 });
   }

@@ -77,6 +77,11 @@ export function getGuestDisplayName(t: TranslateFn, profile: GuestProfile = getG
   return profile.name || t('common.guest_player', { number: profile.number });
 }
 
+export function localizeGuestDisplayName(name: string, t: TranslateFn): string {
+  const match = name.trim().match(/^(?:Guest|ผู้เล่นทั่วไป)\s+(\d+)$/);
+  return match ? t('common.guest_player', { number: match[1] }) : name;
+}
+
 export function setGuestProfileName(name: string): GuestProfile {
   const profile = getGuestProfile();
   const sanitized = sanitizeGuestName(name);

@@ -50,6 +50,18 @@ describe('game PGN', () => {
     expect(parsed?.result).toBe('*');
   });
 
+  it('accepts the hyphenated and Thai board notation shown in the move list', () => {
+    const hyphenated = parseGamePgn('1. e3-e4 e6-e5 *');
+    expect(hyphenated?.moves).toHaveLength(2);
+    expect(hyphenated?.moves[0]?.from).toEqual({ row: 2, col: 4 });
+    expect(hyphenated?.moves[0]?.to).toEqual({ row: 3, col: 4 });
+
+    const thai = parseGamePgn('1. จ3-จ4 ฉ6-ฉ5 *');
+    expect(thai?.moves).toHaveLength(2);
+    expect(thai?.moves[0]?.from).toEqual({ row: 2, col: 4 });
+    expect(thai?.moves[1]?.from).toEqual({ row: 5, col: 5 });
+  });
+
   it('rejects unreadable PGN', () => {
     expect(parseGamePgn('1. Zz9 *')).toBeNull();
     expect(parseGamePgn('')).toBeNull();

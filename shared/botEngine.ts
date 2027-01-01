@@ -133,6 +133,61 @@ function getThreatValue(board: Board, origin: Position, color: PieceColor): numb
   return threatValue;
 }
 
+function getBestRecaptureValue(board: Board, color: PieceColor, target: Position): number {
+  const captured = board[target.row][target.col];
+  if (!captured || captured.color === color) return 0;
+
+  for (const { pos } of getAllPieces(board, color)) {
+    const legalMoves = getLegalMoves(board, pos);
+    if (legalMoves.some((move) => move.row === target.row && move.col === target.col)) {
+      return PIECE_VALUES[captured.type];
+    }
+  }
+
+  return 0;
+}
+
+function getImmediateMaterialExposure(state: GameState, color: PieceColor): number {
+  if (state.gameOver) return 0;
+
+  let worstNetLoss = 0;
+  for (const reply of getAllLegalMoves(state.board, state.turn)) {
+    const captured = state.board[reply.to.row][reply.to.col];
+    if (!captured || captured.color !== color || captured.type === 'K') continue;
+
+    const nextState = makeMove(state, reply.from, reply.to);
+    if (!nextState) continue;
+
+    const recaptureValue = getBestRecaptureValue(nextState.board, color, reply.to);
+    worstNetLoss = Math.max(worstNetLoss, Math.max(0, PIECE_VALUES[captured.type] - recaptureValue));
+  }
+
+  return worstNetLoss;
+}
+
+function orderCandidateMoves(
+  state: GameState,
+  scoredMoves: ScoredMove[],
+  profile: BotLevelConfig,
+  breadth: number,
+): ScoredMove[] {
+  const ordered = [...scoredMoves].sort((a, b) => b.score - a.score);
+  if (profile.tacticalDepth > 1 || ordered.length <= breadth) return ordered.slice(0, breadth);
+
+  // Shallow levels do not see the opponent's reply, so a move that hangs
+  // material can still score well statically. Keep the candidate pool honest
+  // by ordering on the immediate material exposure the move leaves behind.
+  return ordered
+    .map((move) => {
+      const nextState = makeMove(state, move.from, move.to);
+      const exposure = nextState ? getImmediateMaterialExposure(nextState, state.turn) : 999_999;
+      return { move, order: move.score - (exposure * 12) };
+    })
+    .sort((a, b) => b.order - a.order)
+    .slice(0, breadth)
+    .map((entry) => entry.move);
+}
+
 function getDevelopmentScore(board: Board, move: ScoredMove): number {
   const piece = board[move.from.row][move.from.col];
   if (!piece || piece.type === 'K') return 0;
@@ -387,10 +442,10 @@ function rebalanceWeaknessBuckets(
   const phase = getGamePhase(state);
   const weights = { ...profile.bucketWeights };
 
-  const slipInOpening = phase === 'opening' ? (1 - profile.openingQuality) * 0.12 : 0;
-  const slipInEndgame = phase === 'endgame' ? (1 - profile.endgameAccuracy) * 0.12 : 0;
-  const conversionWobble = bestScore > 180 ? (1 - profile.conversionTechnique) * 0.14 : 0;
-  const pressureWobble = bestScore < -120 ? (1 - profile.defenseAwareness) * 0.08 : 0;
+  const slipInOpening = phase === 'opening' ? (1 - profile.openingQuality) * 0.06 : 0;
+  const slipInEndgame = phase === 'endgame' ? (1 - profile.endgameAccuracy) * 0.06 : 0;
+  const conversionWobble = bestScore > 180 ? (1 - profile.conversionTechnique) * 0.07 : 0;
+  const pressureWobble = bestScore < -120 ? (1 - profile.defenseAwareness) * 0.04 : 0;
   const totalSlip = slipInOpening + slipInEndgame + conversionWobble + pressureWobble;
 
   if (totalSlip > 0) {
@@ -479,17 +534,21 @@ function chooseMove(
   if (scoredMoves.length === 0) return null;
 
   const randomFn = options?.randomFn ?? Math.random;
+  const candidateBreadth = Math.max(2, Math.min(scoredMoves.length, profile.rootBreadth));
+  const candidateMoves = orderCandidateMoves(state, scoredMoves, profile, candidateBreadth);
+  const noisyMoves = applyDifficultyVariance(candidateMoves, profile, randomFn);
 
-  // Bots without tactical look-ahead (tacticalDepth 1) often play a stumble
-  // move instead of the move their shallow search liked.
-  if (profile.tacticalDepth <= 1 && scoredMoves.length > 1) {
-    const slipChance = 1 - profile.evaluationSharpness;
+  // Bots without tactical look-ahead (tacticalDepth 1) sometimes play a
+  // stumble move from their candidate list instead of the move their shallow
+  // search liked. Keeping the stumble inside the candidate breadth makes it a
+  // plausible human slip rather than a random legal move.
+  if (profile.tacticalDepth <= 1 && noisyMoves.length > 1) {
+    const slipChance = (1 - profile.evaluationSharpness) * 0.5;
     if (randomFn() < slipChance) {
-      return scoredMoves[Math.floor(randomFn() * scoredMoves.length)];
+      return noisyMoves[Math.floor(randomFn() * noisyMoves.length)];
     }
   }
 
-  const noisyMoves = applyDifficultyVariance(scoredMoves, profile, randomFn);
   const bestScore = Math.max(...noisyMoves.map((move) => move.score));
 
   // A level's defensive awareness bounds how much material it is willing to

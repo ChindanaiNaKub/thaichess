@@ -550,6 +550,7 @@ export async function getRecentGamesForPlayer(userId: string, limit: number = 10
         SELECT * FROM games
         WHERE finished_at IS NOT NULL
           AND (white_user_id = ? OR black_user_id = ?)
+          AND NOT (white_name = 'Anonymous' AND black_name = 'Anonymous')
         ORDER BY finished_at DESC
         LIMIT ?
       `,

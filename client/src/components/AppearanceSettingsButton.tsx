@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../lib/i18n';
 import { useBoardAppearance } from '../lib/pieceStyle';
 import { routes } from '../lib/routes';
+import { localizeBoardThemeLabel, localizePieceThemeLabel } from '../lib/themeLabels';
 
 interface AppearanceSettingsButtonProps {
   compact?: boolean;
@@ -11,7 +12,7 @@ interface AppearanceSettingsButtonProps {
    * `navigate` — leave for the full Appearance page (Header / marketing chrome).
    * `popover` — pick board & pieces without unmounting the game shell.
    */
-  mode?: 'navigate' | 'popover';
+  mode?: 'navigate' | 'popover' | 'theme-menu';
 }
 
 type PanelTab = 'boards' | 'pieces' | 'background';
@@ -64,7 +65,7 @@ export default function AppearanceSettingsButton({
   const label = compact ? t('appearance.open_short') : t('appearance.open');
 
   useEffect(() => {
-    if (mode !== 'popover') return;
+    if (mode === 'navigate') return;
 
     if (open) {
       wasOpenRef.current = true;
@@ -84,7 +85,7 @@ export default function AppearanceSettingsButton({
   }, [mode, open]);
 
   useEffect(() => {
-    if (!open || mode !== 'popover') return;
+    if (!open || mode === 'navigate') return;
 
     const onPointerDown = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
@@ -138,6 +139,67 @@ export default function AppearanceSettingsButton({
       >
         {label}
       </button>
+    );
+  }
+
+  if (mode === 'theme-menu') {
+    const chooseTheme = (themeId: 'cloth' | 'paper') => {
+      setSiteThemeId(themeId);
+      setOpen(false);
+    };
+    const chooseSystem = () => {
+      const prefersLight = typeof window !== 'undefined'
+        && window.matchMedia('(prefers-color-scheme: light)').matches;
+      chooseTheme(prefersLight ? 'paper' : 'cloth');
+    };
+    return (
+      <div ref={rootRef} className="relative">
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-haspopup="dialog"
+          onClick={() => setOpen((value) => !value)}
+          className={triggerClass(compact, className)}
+          title={t('appearance.open')}
+        >
+          {label}
+        </button>
+        {open ? (
+          <dialog
+            ref={panelRef}
+            id={panelId}
+            aria-label={t('appearance.open')}
+            data-testid="theme-menu"
+            className="absolute left-auto right-0 top-full z-40 m-0 mt-1 w-56 rounded-xl border border-border bg-surface-alt/95 p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+            open
+          >
+            <div className="space-y-1">
+              <button type="button" onClick={() => chooseTheme('cloth')} className={optionClass(siteThemeId === 'cloth')}>
+                {t('appearance.theme_dark')}
+              </button>
+              <button type="button" onClick={() => chooseTheme('paper')} className={optionClass(siteThemeId === 'paper')}>
+                {t('appearance.theme_light')}
+              </button>
+              <button type="button" onClick={chooseSystem} className={optionClass(false)}>
+                {t('appearance.theme_system')}
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                void navigate(routes.appearanceSettings);
+              }}
+              className="mt-2 flex w-full items-center justify-between rounded-lg border border-border bg-surface px-2.5 py-2 text-left text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
+            >
+              <span>{t('appearance.board_pieces_link')}</span>
+              <span aria-hidden>→</span>
+            </button>
+          </dialog>
+        ) : null}
+      </div>
     );
   }
 
@@ -272,7 +334,7 @@ export default function AppearanceSettingsButton({
                         <span className="h-full w-1/2" style={{ background: theme.baseColor }} />
                         <span className="h-full w-1/2" style={{ background: theme.gridColor }} />
                       </span>
-                      <span className="min-w-0 flex-1 truncate font-semibold">{theme.label}</span>
+                      <span className="min-w-0 flex-1 truncate font-semibold">{localizeBoardThemeLabel(theme, t)}</span>
                       {active ? (
                         <span className="text-eyebrow font-bold text-primary-light" aria-hidden>
                           ✓
@@ -306,7 +368,7 @@ export default function AppearanceSettingsButton({
                           style={blackFill ? { background: blackFill } : undefined}
                         />
                       </span>
-                      <span className="min-w-0 flex-1 truncate font-semibold">{theme.label}</span>
+                      <span className="min-w-0 flex-1 truncate font-semibold">{localizePieceThemeLabel(theme, t)}</span>
                       {active ? (
                         <span className="text-eyebrow font-bold text-primary-light" aria-hidden>
                           ✓

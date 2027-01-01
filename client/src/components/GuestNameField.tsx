@@ -54,6 +54,7 @@ export default function GuestNameField({
         className="ui-input w-full"
         autoComplete="nickname"
       />
+      <p className="mt-1 text-xs text-text-dim">{t('guest.name_hint')}</p>
     </div>
   );
 }

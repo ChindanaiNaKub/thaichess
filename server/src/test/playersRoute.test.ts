@@ -38,6 +38,21 @@ describe('public player profile route', () => {
       finalBoard: [],
       moveCount: 16,
     });
+    await database.saveCompletedGame({
+      id: 'anonymous-game',
+      result: 'draw',
+      resultReason: 'draw_agreement',
+      whiteName: 'Anonymous',
+      blackName: 'Anonymous',
+      whiteUserId: 'alice',
+      blackUserId: null,
+      rated: false,
+      gameMode: 'private',
+      timeControl: { initial: 300, increment: 0 },
+      moves: [],
+      finalBoard: [],
+      moveCount: 2,
+    });
 
     const app = express();
     app.use(createPlayersRouter());

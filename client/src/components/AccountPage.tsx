@@ -594,7 +594,7 @@ function useAccountPageScreen() {
                 <StatTile
                   className="col-span-2 sm:col-span-1"
                   label={t('account.rating')}
-                  value={user.rating}
+                  value={Math.round(user.rating)}
                 />
                 <StatTile label={t('account.rated_games')} value={user.rated_games} />
                 <StatTile label={t('account.wins')} value={user.wins} tone="text-primary-light" />

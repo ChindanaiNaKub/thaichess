@@ -163,7 +163,7 @@ export const GUIDE_STEPS: GuideStep[] = [
       },
     ],
     tip: {
-      en: 'Everything that changes fits on this page. Click through the six short steps and try each move on the board.',
+      en: 'Everything that changes fits on this page. Click through the seven short steps and try each move on the board.',
       th: 'ความต่างทั้งหมดสรุปอยู่ในหน้านี้แล้ว คลิกผ่านหกขั้นสั้น ๆ และลองเดินแต่ละหมากบนกระดานดู',
     },
   },

@@ -186,7 +186,7 @@ export function useBotGameScreen() {
   });
 
   useBotClock({
-    running: gameStarted,
+    running: gameStarted && (playerColor === 'black' || gameState.moveHistory.length > 0),
     gameOver: gameState.gameOver,
     onTick: setGameState,
   });
@@ -812,6 +812,7 @@ export function useBotGameScreen() {
       difficultyLabel={difficultyLabel}
       estimatedEloLabel={estimatedEloLabel}
       botClockSubtitle={botClockSubtitle}
+      timeControl={timeControl}
       statusText={statusText}
       moveCount={moveCount}
       counting={{

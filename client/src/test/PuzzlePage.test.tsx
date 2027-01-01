@@ -389,6 +389,8 @@ vi.mock('../lib/i18n', () => ({
           return 'All';
         case 'puzzle.all_lessons':
           return 'All Lessons';
+        case 'puzzle.all_puzzles':
+          return 'All puzzles';
         case 'puzzle.beginner':
           return 'Beginner';
         case 'puzzle.intermediate':
@@ -936,7 +938,7 @@ describe('Puzzle surfaces', () => {
     renderLessonsPage();
 
     const group = screen.getByRole('group', { name: 'Current track' });
-    const allChip = within(group).getByRole('button', { name: /All Lessons/ });
+    const allChip = within(group).getByRole('button', { name: /All puzzles/ });
     const beginnerChip = within(group).getByRole('button', { name: /Beginner/ });
 
     expect(allChip).toHaveAttribute('aria-pressed', 'true');

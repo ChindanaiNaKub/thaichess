@@ -236,7 +236,7 @@ export default function Clock({
                 )}
                 {showRatingChip && (
                   <span className="inline-flex items-center rounded-full border border-border bg-surface/45 px-2 py-1 text-text lg:px-1.25 lg:py-0.5">
-                    {t('leaderboard.col_rating')} {rating}
+                    {t('leaderboard.col_rating')} {Math.round(rating)}
                   </span>
                 )}
                 {showStatusChip && (

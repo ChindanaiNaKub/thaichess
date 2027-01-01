@@ -40,6 +40,7 @@ interface PostGameReviewPanelProps {
   playerColor?: PieceColor | null;
   whitePlayerName?: string;
   blackPlayerName?: string;
+  result?: string | null;
   onJumpToMainLine?: (moveIndex: number) => void;
 }
 
@@ -97,6 +98,7 @@ export default function PostGameReviewPanel({
   playerColor = null,
   whitePlayerName,
   blackPlayerName,
+  result = null,
   onJumpToMainLine,
 }: PostGameReviewPanelProps) {
   const { t, lang } = useTranslation();
@@ -153,6 +155,7 @@ export default function PostGameReviewPanel({
               playerColor={playerColor}
               whitePlayerName={resolvedWhiteName}
               blackPlayerName={resolvedBlackName}
+              result={result}
               onSelectMove={(moveIndex) => onJumpToMainLine?.(moveIndex)}
             />
           </Suspense>

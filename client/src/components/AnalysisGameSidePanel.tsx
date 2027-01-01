@@ -125,8 +125,10 @@ export function AnalysisGameSidePanel({
             error={gameAnalysisError}
             selectedMoveIndex={currentPlyIndex}
             playerColor={viewAs}
-            whitePlayerName={t('common.white')}
-            blackPlayerName={t('common.black')}
+            whitePlayerName={gameData.whiteName || t('common.white')}
+            blackPlayerName={gameData.blackName || t('common.black')}
+            result={gameData.result}
+            finishedAt={gameData.finishedAt}
             onSelectMove={onMoveClick}
             variant="compact"
           />

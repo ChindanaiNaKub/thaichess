@@ -64,6 +64,7 @@ export function HomeProgressStrip({ navigate, dailyPuzzleDone, streak }: HomePro
           </span>
           <span className="shrink-0 text-text" aria-hidden="true">→</span>
         </button>
+        <p className="mt-1 text-xs text-text-dim">{t('home.progress_local_note')}</p>
       </section>
     );
   }
@@ -77,6 +78,7 @@ export function HomeProgressStrip({ navigate, dailyPuzzleDone, streak }: HomePro
       <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-text-dim">
         {t('home.progress_title')}
       </h2>
+      <p className="mt-1 text-xs text-text-dim">{t('home.progress_local_note')}</p>
       <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
         <button
           type="button"

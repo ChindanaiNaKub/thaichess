@@ -74,7 +74,7 @@ function usePuzzleLessonsPageScreen() {
     : unsolvedInFilter[0] ?? filteredPuzzles[0] ?? null;
 
   const filterLabels: Record<PuzzleListFilter, string> = {
-    all: t('puzzle.all_lessons'),
+    all: t('puzzle.all_puzzles'),
     beginner: t('puzzle.beginner'),
     intermediate: t('puzzle.intermediate'),
     advanced: t('puzzle.advanced'),
@@ -90,7 +90,7 @@ function usePuzzleLessonsPageScreen() {
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      <Header active="puzzles" subtitle={t('puzzle.lessons_nav')} />
+      <Header active="puzzles" subtitle={t('puzzle.lessons_title')} />
 
       <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <header className="max-w-2xl">

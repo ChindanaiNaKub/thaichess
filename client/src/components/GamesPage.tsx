@@ -6,6 +6,7 @@ import { mapGameplayErrorMessage } from '../lib/gameplayErrors';
 import { routes, savedGameAnalysisRoute } from '../lib/routes';
 import { gamesQueryOptions, type GamesFilter, type GameEntry } from '../queries/games';
 import { formatTimeAgo as formatTimeAgoLabel, formatWholeMinuteTimeControl as formatTimeControl } from '../lib/gamePresentation';
+import { localizeGuestDisplayName } from '../lib/guestProfile';
 import Header from './Header';
 import Footer from './Footer';
 
@@ -20,7 +21,7 @@ function formatPlayerLabel(
   rating: number | null | undefined,
   t: ReturnType<typeof useTranslation>['t'],
 ): string {
-  const displayName = name.trim() || t('common.anonymous');
+  const displayName = name.trim() ? localizeGuestDisplayName(name, t) : t('common.anonymous');
   return typeof rating === 'number' ? `${displayName} (${rating})` : displayName;
 }
 
@@ -205,7 +206,9 @@ export default function GamesPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="ui-title text-xl sm:text-2xl">{t('games.title')}</h1>
-              <p className="mt-1 text-xs text-text-dim sm:text-sm">{t('games.count', { count: total })}</p>
+              <p className="mt-1 text-xs text-text-dim sm:text-sm">
+                {total === 1 ? t('games.count_one') : t('games.count', { count: total })}
+              </p>
             </div>
             <button
               type="button"

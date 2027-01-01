@@ -107,6 +107,10 @@ describe('game review helpers', () => {
       tone: 'positive',
       moveIndex: 1,
     });
+    expect(getReviewSummary(analysis, 'white', 'loss')).toMatchObject({
+      kind: 'loss',
+      tone: 'warning',
+    });
   });
 
   it('lists only move qualities that occurred and scores accuracy bands', () => {

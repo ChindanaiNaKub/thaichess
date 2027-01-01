@@ -131,7 +131,7 @@ export function AnalysisEditorView({
     <div className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>
       <Header
         active="tools"
-        subtitle={t('analysis.title')}
+        subtitle={t('analysis.editor.label')}
         right={onSaveToStudy ? (
           <button type="button" onClick={onSaveToStudy} className="ui-btn-secondary px-2.5 py-1.5 text-xs">
             {t('studies.save_to_study')}

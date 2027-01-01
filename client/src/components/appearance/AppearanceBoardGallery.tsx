@@ -3,6 +3,7 @@ import type { BoardThemeConfig } from '../../themes/boards';
 import type { PieceThemeId } from '../../themes/pieces';
 import AppearancePreviewBoard from './AppearancePreviewBoard';
 import AppearanceThemeCard from './AppearanceThemeCard';
+import { localizeBoardThemeDescription, localizeBoardThemeLabel } from '../../lib/themeLabels';
 
 interface AppearanceBoardGalleryProps {
   themes: readonly BoardThemeConfig[];
@@ -30,8 +31,8 @@ export default function AppearanceBoardGallery({
           <AppearanceThemeCard
             key={theme.id}
             isActive={theme.id === activeThemeId}
-            label={theme.label}
-            description={theme.description}
+            label={localizeBoardThemeLabel(theme, t)}
+            description={localizeBoardThemeDescription(theme, t)}
             activeLabel={t('appearance.active_badge')}
             onSelect={() => onSelect(theme.id)}
             onHover={() => onHover(theme.id)}

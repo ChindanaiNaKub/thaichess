@@ -99,6 +99,20 @@ function RouteTranslationLoader() {
   return null;
 }
 
+function ScrollToTopOnRouteChange() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  return null;
+}
+
 function PerfRouteLogger() {
   const location = useLocation();
 
@@ -156,6 +170,7 @@ export default function App() {
       </a>
       <Suspense fallback={<RouteFallback />}>
         <RouteTranslationLoader />
+        <ScrollToTopOnRouteChange />
         <PerfRouteLogger />
         <Routes>
           <Route path={routes.home} element={<HomePage />} />
