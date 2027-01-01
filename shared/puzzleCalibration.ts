@@ -47,6 +47,16 @@ export function deriveDifficultyLabel(score: number): Puzzle['difficulty'] {
   return 'beginner';
 }
 
+export const PUZZLE_DIFFICULTY_LEVEL_COUNT = 6;
+const DIFFICULTY_LEVEL_THRESHOLDS = [1100, 1300, 1500, 1800, 2050];
+
+export function derivePuzzleDifficultyLevel(score: number): number {
+  return DIFFICULTY_LEVEL_THRESHOLDS.reduce(
+    (level, threshold) => (score >= threshold ? level + 1 : level),
+    1,
+  );
+}
+
 export function getCalibrationBlend(attempts: number): number {
   const safeAttempts = Math.max(0, Math.floor(attempts));
   if (safeAttempts === 0) {
