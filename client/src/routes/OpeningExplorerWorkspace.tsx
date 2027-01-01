@@ -108,7 +108,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                   <button type="button" onClick={handleFlip} className="ui-btn-secondary px-2 py-1 text-xs">{t('analysis.quick.flip_board')}</button>
                 </div>
                 <span className="text-text-dim text-xs">
-                  {t('openings.games_in_database', { count: totalGames.toLocaleString() })}
+                  {statsLoading ? t('common.loading') : t('openings.games_in_database', { count: totalGames.toLocaleString() })}
                 </span>
               </div>
 
