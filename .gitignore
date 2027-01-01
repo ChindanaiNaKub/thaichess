@@ -39,6 +39,7 @@ Thumbs.db
 
 # OpenAgent/OpenCoder context files
 .opencode/
+.worktrees/
 
 # Git worktrees
 .worktrees/
