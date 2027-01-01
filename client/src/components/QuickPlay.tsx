@@ -5,6 +5,7 @@ import { socket, connectSocket } from '../lib/socket';
 import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { mapGameplayErrorMessage } from '../lib/gameplayErrors';
+import { startPracticeQueue } from '../lib/practiceQueue';
 import { liveGameRoute, routes } from '../lib/routes';
 import type { LobbyStatus, PieceColor, TimeControl } from '@shared/types';
 import Header from './Header';
@@ -35,6 +36,7 @@ export default function QuickPlay() {
   const autostartDoneRef = useRef(false);
   const latestTRef = useRef(t);
   const findGameSentRef = useRef(false);
+  const handoffRef = useRef(false);
   const pendingTimeControlRef = useRef<TimeControl | null>(null);
 
   const failPendingRequest = (message?: string) => {
@@ -144,6 +146,7 @@ export default function QuickPlay() {
       socket.off('queue_status', handleQueueStatus);
       socket.off('lobby_status', handleLobbyStatus);
       socket.off('connect', handleConnect);
+      if (handoffRef.current) return;
       if (socket.connected && (searchingRef.current || requestPendingRef.current)) {
         socket.emit('cancel_matchmaking');
       }
@@ -216,7 +219,14 @@ export default function QuickPlay() {
   };
 
   const handlePlayBotFallback = () => {
-    leaveQueue();
+    // Keep the queue entry alive: the practice screen keeps searching and hands
+    // the player over the moment a real opponent shows up.
+    handoffRef.current = true;
+    startPracticeQueue({ initial: selectedTime.initial, increment: selectedTime.increment });
+    findGameSentRef.current = false;
+    setSearching(false);
+    setRequestPending(false);
+    setFallbackDismissed(false);
     void navigate(`${routes.bot}?source=matchmaking_fallback&start=1&initial=${selectedTime.initial}&increment=${selectedTime.increment}`);
   };
 
