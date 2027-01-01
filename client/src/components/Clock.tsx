@@ -225,9 +225,12 @@ export default function Clock({
             {showMetaRow && (
               <div className="mt-1 flex flex-wrap items-center gap-2 text-[0.7rem] uppercase tracking-[0.16em] text-text-dim lg:mt-0 lg:gap-1">
                 {showColorChip && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-surface-hover/70 bg-surface/55 px-2 py-1 lg:px-1.25 lg:py-0.5">
-                    <span className={`h-1.5 w-1.5 rounded-full ${color === 'white' ? 'bg-[#f2eadb]' : 'bg-[#22252a]'}`} />
-                    {colorLabel}
+                  <span
+                    className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border border-surface-hover/70 bg-surface/55 px-2 py-1 lg:px-1.25 lg:py-0.5"
+                    title={colorLabel}
+                  >
+                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${color === 'white' ? 'bg-[#f2eadb]' : 'bg-[#22252a]'}`} />
+                    <span className="truncate">{colorLabel}</span>
                   </span>
                 )}
                 {showRatingChip && (

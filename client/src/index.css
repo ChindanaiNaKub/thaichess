@@ -359,21 +359,23 @@
     animation: pieceLand 0.12s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
-  /* Move history */
+  /* Move history — active ply mirrors the board's last-move amber, never a green pill */
   .move-active {
-    background-color: var(--color-primary);
-    color: white;
-    border-radius: 4px;
+    background-color: color-mix(in oklab, var(--color-gold) 26%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-gold) 45%, transparent);
+    color: var(--color-text-bright);
+    border-radius: 0.4rem;
   }
 
   .move-clickable {
     cursor: pointer;
-    border-radius: 4px;
-    transition: background-color 0.1s ease;
+    border-radius: 0.4rem;
+    transition: background-color 120ms ease, color 120ms ease;
   }
 
   .move-clickable:hover {
     background-color: var(--color-surface-hover);
+    color: var(--color-text-bright);
   }
 
   /* Animations */

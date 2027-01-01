@@ -65,12 +65,14 @@ export default function GameOverModal({
       ? ratingChange ? ratingChange.blackAfter - ratingChange.blackBefore : null
       : null;
   /* Study CTA is Analyze — no nested Study → Analyze toggle. */
-  const hasPeakSecondary = !moreExtrasOnly && Boolean(onAnalyze || moreExtras);
+  const hasPeakExtras = !moreExtrasOnly && Boolean(moreExtras);
+  const hasStudy = !moreExtrasOnly && Boolean(onAnalyze);
   const hasReportTools = Boolean(onReport || reportStatusMessage);
 
   const getReasonText = () => getGameOverReasonText(reason, isDraw, t);
 
   const outcome = resolveGameOverOutcome(winner, playerColor);
+  const secondaryRowClass = hasStudy ? 'grid grid-cols-2 gap-2' : 'grid gap-2';
 
   return (
     <div
@@ -94,7 +96,7 @@ export default function GameOverModal({
         )}
 
         <div className="text-center">
-          <div className="mb-4">
+          <div className="mb-3">
             <GameOverOutcomeMark outcome={outcome} />
           </div>
           <h2 className={`font-display text-2xl font-bold tracking-tight mb-1 ${
@@ -102,8 +104,8 @@ export default function GameOverModal({
           }`}>
             {getGameOverResultLabel(t, winner, playerColor)}
           </h2>
-          <p className="text-text-dim text-sm mb-6">{getReasonText()}</p>
-          <div className="mb-6 flex flex-col items-center gap-2">
+          <p className="text-text-dim text-sm mb-5">{getReasonText()}</p>
+          <div className="mb-5 flex flex-col items-center gap-2">
             <span
               data-testid="game-over-rated-chip"
               className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] ${
@@ -126,9 +128,9 @@ export default function GameOverModal({
 
           {conversionCard}
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2">
             {rematchNotice && (
-              <div className="rounded-lg border border-accent/25 bg-accent/10 px-3 py-2 text-center text-sm font-medium text-accent">
+              <div className="rounded-xl border border-accent/25 bg-accent/10 px-3 py-2 text-center text-sm font-medium text-accent">
                 {rematchNotice}
               </div>
             )}
@@ -138,38 +140,40 @@ export default function GameOverModal({
               data-testid="game-over-modal-rematch"
               onClick={onRematch}
               disabled={rematchDisabled}
-              className="button-accent-contrast w-full rounded-lg px-6 py-3 font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+              className="button-accent-contrast w-full rounded-xl px-6 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
             >
               {rematchLabel ?? t('gameover.rematch')}
             </button>
-            <button
-              type="button"
-              data-testid="game-over-modal-new-game"
-              onClick={onNewGame}
-              className="w-full rounded-lg px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/60 hover:text-text-bright"
-            >
-              {t('common.new_game')}
-            </button>
+            <div className={secondaryRowClass}>
+              <button
+                type="button"
+                data-testid="game-over-modal-new-game"
+                onClick={onNewGame}
+                className="ui-btn-secondary w-full rounded-xl px-3 py-2 text-xs font-semibold"
+              >
+                {t('common.new_game')}
+              </button>
+              {hasStudy ? (
+                <button
+                  type="button"
+                  onClick={onAnalyze}
+                  data-testid="analyze-game-button"
+                  className="ui-btn-secondary w-full rounded-xl px-3 py-2 text-xs font-semibold"
+                >
+                  {t('game.endgame_study')}
+                </button>
+              ) : null}
+            </div>
             {moreExtrasOnly ? (
               <div className="flex flex-col gap-2 border-t border-surface-hover/60 pt-3 text-left" data-testid="game-over-modal-peak-path">
                 {moreExtras}
               </div>
             ) : null}
-            {hasPeakSecondary ? (
+            {hasPeakExtras ? (
               <div
                 className="flex flex-col gap-2 border-t border-surface-hover/60 pt-3 text-left"
                 data-testid="game-over-modal-peak-secondary"
               >
-                {onAnalyze ? (
-                  <button
-                    type="button"
-                    onClick={onAnalyze}
-                    data-testid="analyze-game-button"
-                    className="ui-btn-secondary w-full px-3 py-2 text-sm font-semibold"
-                  >
-                    {t('game.endgame_study')}
-                  </button>
-                ) : null}
                 {moreExtras}
               </div>
             ) : null}
@@ -180,7 +184,7 @@ export default function GameOverModal({
                   data-testid="game-over-modal-more-toggle"
                   aria-expanded={moreOpen}
                   onClick={() => setMoreOpen((open) => !open)}
-                  className="w-full text-left text-sm font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
+                  className="w-full text-center text-xs font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
                 >
                   {moreOpen ? t('game.endgame_hide_tools') : t('game.endgame_more_tools')}
                 </button>
@@ -191,13 +195,13 @@ export default function GameOverModal({
                         type="button"
                         onClick={onReport}
                         disabled={reportDisabled}
-                        className="w-full text-left text-sm font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+                        className="ui-btn-secondary w-full rounded-xl px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {reportLabel ?? t('fair_play.report_action')}
                       </button>
                     )}
                     {reportStatusMessage && (
-                      <div className="rounded-lg border border-surface-hover bg-surface px-3 py-2 text-center text-sm text-text-dim">
+                      <div className="rounded-xl border border-surface-hover/70 bg-surface px-3 py-2 text-center text-xs text-text-dim">
                         {reportStatusMessage}
                       </div>
                     )}

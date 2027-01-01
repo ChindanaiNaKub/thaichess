@@ -641,7 +641,7 @@ function useLocalGameScreen() {
                       </div>
                     ) : null}
                     {!shareOpen && !reviewOpen ? (
-                      <>
+                      <div className={reviewActive ? 'grid grid-cols-2 gap-2' : 'grid gap-2'}>
                         <button
                           type="button"
                           data-testid="post-game-share-expand"
@@ -649,7 +649,7 @@ function useLocalGameScreen() {
                             setReviewOpen(false);
                             setShareOpen(true);
                           }}
-                          className="ui-btn-secondary w-full px-3 py-2 text-xs font-semibold"
+                          className="ui-btn-secondary w-full rounded-xl px-3 py-2 text-xs font-semibold"
                         >
                           {t('game.show_share')}
                         </button>
@@ -661,12 +661,12 @@ function useLocalGameScreen() {
                               setShareOpen(false);
                               setReviewOpen(true);
                             }}
-                            className="ui-btn-secondary w-full px-3 py-2 text-xs font-semibold"
+                            className="ui-btn-secondary w-full rounded-xl px-3 py-2 text-xs font-semibold"
                           >
                             {t('game.show_review')}
                           </button>
                         ) : null}
-                      </>
+                      </div>
                     ) : null}
                   </>
                 }
@@ -691,7 +691,7 @@ function useLocalGameScreen() {
                       resignLabelKey="game.resign"
                       confirmMessageKey="game.resign_confirm"
                       fullWidth
-                      className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                      className="w-full rounded-xl border border-surface-hover/70 bg-surface-alt/85 px-3 py-2.5 text-sm text-text transition-colors hover:bg-danger/20 hover:text-danger"
                     />
                   </CountingLeaveDisclosure>
                 ) : (
@@ -700,7 +700,7 @@ function useLocalGameScreen() {
                     resignLabelKey="game.resign"
                     confirmMessageKey="game.resign_confirm"
                     fullWidth
-                    className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-surface-hover transition-colors"
+                    className="w-full rounded-xl border border-surface-hover/70 bg-surface-alt/85 px-3 py-2.5 text-sm text-text transition-colors hover:bg-danger/20 hover:text-danger"
                   />
                 )}
               </div>
@@ -720,17 +720,13 @@ function useLocalGameScreen() {
               initialBoard={createInitialBoard()}
               currentMoveIndex={reviewActive ? review.selectedMainLineMoveIndex : viewMoveIndex ?? undefined}
               onMoveClick={reviewActive ? review.jumpToMainLine : handleMoveClick}
+              fill
+              hint={
+                shouldShowMoveNavHint(gameState.moveHistory.length, gameState.gameOver, viewMoveIndex != null)
+                  ? t('game.nav_hint')
+                  : null
+              }
             />
-
-            {shouldShowMoveNavHint(
-              gameState.moveHistory.length,
-              gameState.gameOver,
-              viewMoveIndex != null,
-            ) && (
-              <div className="text-center text-[11px] text-text-dim">
-                {t('game.nav_hint')}
-              </div>
-            )}
 
             {/* Mid-play leave: text link under history — not a twin of Piece Guide help. */}
             {!gameState.gameOver ? (
