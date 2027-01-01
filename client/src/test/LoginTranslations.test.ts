@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ensureTranslations, translate } from '../lib/i18n';
+import { ensureTranslations, translate } from '../lib/i18nRuntime';
 
 describe('login translations', () => {
   it('returns the refreshed Google CTA copy in English and Thai', async () => {
