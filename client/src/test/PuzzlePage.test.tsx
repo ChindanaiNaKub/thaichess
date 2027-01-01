@@ -576,6 +576,34 @@ vi.mock('../lib/i18n', () => ({
           return 'Next Puzzle';
         case 'puzzle.previous':
           return 'Previous';
+        case 'puzzle.continue_title':
+          return 'Keep going';
+        case 'puzzle.continue_next':
+          return 'Go to next puzzle';
+        case 'puzzle.continue_same_category':
+          return 'Stay in this category, then move on to a new one when it runs out.';
+        case 'puzzle.continue_new_category':
+          return 'This category is done. Starting a new one next.';
+        case 'puzzle.continue_review':
+          return 'You cleared every category, so this lap revisits solved puzzles.';
+        case 'puzzle.continue_jump_category':
+          return `Jump to ${params?.category}`;
+        case 'puzzle.auto_continue':
+          return 'Auto-advance after solving';
+        case 'puzzle.auto_continue_hint':
+          return `Moving to the next puzzle in ${params?.seconds} seconds`;
+        case 'puzzle.categories_title':
+          return 'Puzzle categories';
+        case 'puzzle.categories_desc':
+          return 'Tap a category to jump to its next unsolved puzzle';
+        case 'strategy.pin':
+          return 'Pin';
+        case 'strategy.fork':
+          return 'Fork';
+        case 'strategy.mate':
+          return 'Checkmate';
+        case 'strategy.trap':
+          return 'Trap';
         case 'puzzle.back_to_puzzles':
           return 'Back to Puzzles';
         case 'puzzle.back_to_lessons':
@@ -963,6 +991,64 @@ describe('Puzzle surfaces', () => {
     expect(screen.getByText('puzzle.not_found')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Puzzles' }));
     expect(navigateMock).toHaveBeenCalledWith('/puzzles');
+  });
+
+  it('offers the next puzzle from the continue panel after solving a lesson puzzle', async () => {
+    renderLessonPlayer();
+
+    fireEvent.click(screen.getByRole('button', { name: 'from' }));
+    fireEvent.click(screen.getByRole('button', { name: 'to' }));
+
+    await act(async () => {
+      vi.advanceTimersByTime(750);
+    });
+
+    expect(screen.getByText('Keep going')).toBeInTheDocument();
+    expect(screen.getByText(/#80 · Quiet Mate Follow-up/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Go to next puzzle/ }));
+    expect(navigateMock).toHaveBeenCalledWith('/puzzle/80');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to Fork' }));
+    expect(navigateMock).toHaveBeenCalledWith('/puzzle/78');
+  });
+
+  it('lists every category with solved counts and jumps to its next unsolved puzzle', () => {
+    progressState.completedPuzzleIds = [77];
+
+    renderLessonPlayer();
+
+    expect(screen.getByText('Puzzle categories')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Fork/ }));
+    expect(navigateMock).toHaveBeenCalledWith('/puzzle/78');
+
+    fireEvent.click(screen.getByRole('button', { name: /^Pin/ }));
+    expect(navigateMock).toHaveBeenCalledWith('/puzzle/79');
+  });
+
+  it('auto-advances to the next puzzle when the preference is enabled', async () => {
+    localStorage.setItem('thaichess-puzzle-auto-continue', 'true');
+    try {
+      renderLessonPlayer();
+
+      fireEvent.click(screen.getByRole('button', { name: 'from' }));
+      fireEvent.click(screen.getByRole('button', { name: 'to' }));
+
+      await act(async () => {
+        vi.advanceTimersByTime(750);
+      });
+
+      expect(screen.getByRole('checkbox', { name: 'Auto-advance after solving' })).toBeChecked();
+
+      await act(async () => {
+        vi.advanceTimersByTime(2100);
+      });
+
+      expect(navigateMock).toHaveBeenCalledWith('/puzzle/80');
+    } finally {
+      localStorage.removeItem('thaichess-puzzle-auto-continue');
+    }
   });
 
   it('opens quarantined draft puzzles directly for local review without adding them to the shipped pool', () => {
