@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StrictMode, type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import QuickPlay from '../components/QuickPlay';
+import { clearPracticeQueue, readPracticeQueue } from '../lib/practiceQueue';
 import { I18nProvider } from '../lib/i18n';
 import { preloadDetectedTranslations } from '../lib/i18nRuntime';
 import type { AuthUser } from '../lib/auth';
@@ -114,6 +115,7 @@ describe('QuickPlay', () => {
     socketMock.on.mockReset();
     socketMock.off.mockReset();
     socketMock.once.mockReset();
+    clearPracticeQueue();
     authState.user = createUser();
   });
 
@@ -286,7 +288,7 @@ describe('QuickPlay', () => {
     expect(screen.getByRole('button', { name: /keep searching/i })).toBeInTheDocument();
   });
 
-  it('cancels matchmaking and navigates to bot play when the fallback is chosen', () => {
+  it('keeps the queue entry and navigates to bot play when the fallback is chosen', () => {
     socketMock.connected = true;
 
     render(<QuickPlay />, { wrapper });
@@ -304,7 +306,35 @@ describe('QuickPlay', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /play bot now/i }));
 
-    expect(socketMock.emit).toHaveBeenCalledWith('cancel_matchmaking');
+    expect(socketMock.emit).not.toHaveBeenCalledWith('cancel_matchmaking');
+    expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback&initial=300&increment=0');
+    expect(readPracticeQueue()?.timeControl).toEqual({ initial: 300, increment: 0 });
+  });
+
+  it('auto-starts the practice bot once the fallback countdown runs out', () => {
+    socketMock.connected = true;
+
+    render(<QuickPlay />, { wrapper });
+
+    fireEvent.click(screen.getByRole('button', { name: /find opponent/i }));
+
+    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call: any[]) => call[0] === 'matchmaking_started')?.[1];
+    act(() => {
+      matchmakingStartedHandler();
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(12_000);
+    });
+
+    expect(screen.getByTestId('bot-autostart-countdown')).toBeInTheDocument();
+    expect(navigateMock).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(5_000);
+    });
+
+    expect(socketMock.emit).not.toHaveBeenCalledWith('cancel_matchmaking');
     expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback&initial=300&increment=0');
   });
 

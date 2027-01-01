@@ -43,6 +43,8 @@ export function groupTimePresetsByPace(presets: readonly QuickPlayTimePreset[]) 
 }
 
 export const BOT_FALLBACK_SECONDS = 12;
+/** Once the fallback is offered, start the practice bot automatically after this long. */
+export const BOT_AUTO_START_SECONDS = 5;
 /** Clear "Sending…" if connect / matchmaking_started never arrives. */
 export const REQUEST_PENDING_TIMEOUT_MS = 12_000;
 

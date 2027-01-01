@@ -12,11 +12,28 @@ export interface QueueEntry {
   ip: string | null;
 }
 
+export interface MatchmakingWideningTier {
+  waitMs: number;
+  maxInitialDiff: number;
+  maxIncrementDiff: number;
+}
+
+/**
+ * Widening schedule for a waiting player. Exact clocks match instantly; each
+ * tier below opens a slightly looser clock window so a thin queue still finds
+ * an opponent before the client hands off to the practice bot.
+ */
+export const MATCHMAKING_WIDENING_TIERS: MatchmakingWideningTier[] = [
+  { waitMs: 3000, maxInitialDiff: 120, maxIncrementDiff: 3 },
+  { waitMs: 7000, maxInitialDiff: 300, maxIncrementDiff: 5 },
+];
+
 export class MatchmakingQueue {
   private queue: QueueEntry[] = [];
   private playerInQueue: Map<string, number> = new Map();
   static readonly MAX_QUEUE_SIZE = 200;
   static readonly MAX_QUEUE_PER_IP = 4;
+  static readonly STALE_ENTRY_MS = 15 * 60 * 1000;
 
   addToQueue(
     socketId: string,
@@ -76,14 +93,16 @@ export class MatchmakingQueue {
       }
     }
 
-    const FLEXIBLE_WAIT_MS = 10000;
-    if (Date.now() - entry.joinedAt > FLEXIBLE_WAIT_MS) {
+    const waitedMs = Date.now() - entry.joinedAt;
+    for (const tier of MATCHMAKING_WIDENING_TIERS) {
+      if (waitedMs < tier.waitMs) break;
+
       for (const candidate of this.queue) {
         if (candidate.socketId === socketId) continue;
 
         const timeDiff = Math.abs(candidate.timeControl.initial - entry.timeControl.initial);
         const incDiff = Math.abs(candidate.timeControl.increment - entry.timeControl.increment);
-        if (timeDiff <= 120 && incDiff <= 3) {
+        if (timeDiff <= tier.maxInitialDiff && incDiff <= tier.maxIncrementDiff) {
           return candidate;
         }
       }
@@ -116,8 +135,10 @@ export class MatchmakingQueue {
   }
 
   cleanupStale(): void {
-    const fiveMinutesAgo = Date.now() - 300000;
-    this.queue = this.queue.filter(e => e.joinedAt > fiveMinutesAgo);
+    // Players stay queued while they practise against a bot, so the safety net
+    // has to outlast a full classical-length practice game.
+    const staleBefore = Date.now() - MatchmakingQueue.STALE_ENTRY_MS;
+    this.queue = this.queue.filter(e => e.joinedAt > staleBefore);
     this.rebuildIndex();
   }
 

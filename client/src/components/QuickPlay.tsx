@@ -5,12 +5,14 @@ import { socket, connectSocket } from '../lib/socket';
 import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { mapGameplayErrorMessage } from '../lib/gameplayErrors';
+import { startPracticeQueue } from '../lib/practiceQueue';
 import { liveGameRoute, routes } from '../lib/routes';
 import type { PieceColor } from '@shared/types';
 import Header from './Header';
 import QuickPlayLobbyPanel from './QuickPlayLobbyPanel';
 import QuickPlaySearchingPanel from './QuickPlaySearchingPanel';
 import {
+  BOT_AUTO_START_SECONDS,
   BOT_FALLBACK_SECONDS,
   FEATURED_TIME_LABELS,
   REQUEST_PENDING_TIMEOUT_MS,
@@ -36,6 +38,7 @@ export default function QuickPlay() {
   const autostartDoneRef = useRef(false);
   const latestTRef = useRef(t);
   const findGameSentRef = useRef(false);
+  const handoffRef = useRef(false);
   const pendingTimeControlRef = useRef<{ initial: number; increment: number } | null>(null);
 
   const failPendingRequest = (message?: string) => {
@@ -139,6 +142,7 @@ export default function QuickPlay() {
       socket.off('connect_error', handleConnectError);
       socket.off('queue_status', handleQueueStatus);
       socket.off('connect', handleConnect);
+      if (handoffRef.current) return;
       if (socket.connected && (searchingRef.current || requestPendingRef.current)) {
         socket.emit('cancel_matchmaking');
       }
@@ -201,8 +205,11 @@ export default function QuickPlay() {
   };
 
   const handlePlayBotFallback = () => {
+    // Keep the queue entry alive: the practice screen keeps searching and hands
+    // the player over the moment a real opponent shows up.
+    handoffRef.current = true;
+    startPracticeQueue({ initial: selectedTime.initial, increment: selectedTime.increment });
     findGameSentRef.current = false;
-    socket.emit('cancel_matchmaking');
     setSearching(false);
     setRequestPending(false);
     setFallbackDismissed(false);
@@ -211,6 +218,17 @@ export default function QuickPlay() {
 
   const ratedEligible = user?.fair_play_status === 'clear';
   const showBotFallback = searching && searchTime >= BOT_FALLBACK_SECONDS && !fallbackDismissed;
+
+  const botAutoStartIn = showBotFallback
+    ? Math.max(0, BOT_FALLBACK_SECONDS + BOT_AUTO_START_SECONDS - searchTime)
+    : null;
+
+  useEffect(() => {
+    if (botAutoStartIn !== 0) return;
+    handlePlayBotFallback();
+    // One-shot hand-off to the practice bot once the countdown runs out.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [botAutoStartIn]);
 
   const visiblePresets = useMemo(() => {
     if (showAllTimes) return TIME_PRESETS;
@@ -233,6 +251,7 @@ export default function QuickPlay() {
             searchTime={searchTime}
             queueSize={queueSize}
             showBotFallback={showBotFallback}
+            botAutoStartIn={botAutoStartIn}
             onPlayBot={handlePlayBotFallback}
             onKeepSearching={() => setFallbackDismissed(true)}
             onCancel={handleCancel}
