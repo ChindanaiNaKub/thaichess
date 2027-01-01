@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { Move } from '@shared/types';
+import type { Board, GameState, Move, PieceColor, PieceType } from '@shared/types';
+import { createInitialGameState, makeMove } from '@shared/engine';
 import {
   analyzeGame,
   analyzeGameWithPositionEngine,
   centipawnToWinPercent,
   classifyMove,
   computeAccuracy,
+  evaluatePosition,
+  findBestMove,
   formatEval,
   getMoveQualityWinPercents,
   moveAccuracyFromWinPercent,
@@ -184,5 +187,92 @@ describe('analysis accuracy model', () => {
       { current: 1, total: 2 },
       { current: 2, total: 2 },
     ]);
+  });
+});
+
+function createPieceState(
+  pieces: Array<[number, number, PieceType, PieceColor]>,
+  turn: PieceColor = 'white',
+): GameState {
+  const board: Board = Array.from({ length: 8 }, () => Array.from({ length: 8 }, () => null));
+  for (const [row, col, type, color] of pieces) {
+    board[row][col] = { type, color };
+  }
+  return {
+    board,
+    turn,
+    moveHistory: [],
+    lastMove: null,
+    isCheck: false,
+    isCheckmate: false,
+    isStalemate: false,
+    isDraw: false,
+    gameOver: false,
+    winner: null,
+    resultReason: null,
+    counting: null,
+    whiteTime: 0,
+    blackTime: 0,
+    lastMoveTime: 0,
+    moveCount: 0,
+  };
+}
+
+describe('analysis on the Makruk search engine', () => {
+  it('evaluates material from the requested perspective', () => {
+    const state = createPieceState([
+      [5, 6, 'K', 'white'],
+      [0, 0, 'R', 'white'],
+      [7, 7, 'K', 'black'],
+    ]);
+
+    const whiteEval = evaluatePosition(state.board, 'white');
+    const blackEval = evaluatePosition(state.board, 'black');
+
+    expect(whiteEval).toBeGreaterThan(400);
+    expect(blackEval).toBeLessThan(-400);
+    expect(whiteEval + blackEval).toBeGreaterThanOrEqual(0);
+    expect(whiteEval + blackEval).toBeLessThanOrEqual(40);
+  });
+
+  it('finds a mate in one through the alpha-beta search', () => {
+    const state = createPieceState([
+      [5, 6, 'K', 'white'],
+      [0, 0, 'R', 'white'],
+      [7, 7, 'K', 'black'],
+    ]);
+
+    const best = findBestMove(state, 2);
+    expect(best.move).toMatchObject({ from: { row: 0, col: 0 }, to: { row: 7, col: 0 } });
+    expect(best.eval).toBeGreaterThanOrEqual(90000);
+
+    const checkmated = makeMove(state, best.move!.from, best.move!.to);
+    expect(checkmated?.isCheckmate).toBe(true);
+    expect(findBestMove(checkmated!, 2)).toEqual({ move: null, eval: 0 });
+  });
+
+  it('scores reviewed moves with search values and flags a hanging piece', () => {
+    const line = [
+      createMove('b1', 'd2'),
+      createMove('b6', 'b5'),
+      createMove('d2', 'c4'),
+    ];
+    const initialBest = findBestMove(createInitialGameState(0, 0), 2);
+    const analysis = analyzeGame(line, 2);
+
+    expect(analysis.moves).toHaveLength(3);
+    expect(analysis.evaluations).toHaveLength(4);
+    expect(analysis.evaluations[0]).toBe(initialBest.eval);
+    expect(analysis.moves[0].evalBefore).toBe(analysis.evaluations[0]);
+    expect(analysis.moves[0].evalAfter).toBe(analysis.evaluations[1]);
+    expect(analysis.moves[0].bestEval).toBe(initialBest.eval);
+
+    const blunder = analysis.moves[2];
+    expect(['mistake', 'blunder']).toContain(blunder.classification);
+    expect(blunder.evalDelta).toBeGreaterThan(100);
+    expect(blunder.moveAccuracy).toBeLessThan(75);
+    expect(blunder.evalAfter).toBeLessThan(blunder.evalBefore - 100);
+    expect(analysis.summary.white[blunder.classification]).toBe(1);
+    expect(analysis.whiteAccuracy).toBeLessThan(analysis.blackAccuracy);
   });
 });
