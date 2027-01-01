@@ -65,6 +65,8 @@ beforeEach(async () => {
       updated_at INTEGER DEFAULT (unixepoch())
     )
   `);
+  await client.execute('CREATE INDEX IF NOT EXISTS idx_game_analyses_game_id ON game_analyses(game_id, updated_at DESC)');
+  await client.execute('CREATE INDEX IF NOT EXISTS idx_game_analyses_moves_hash ON game_analyses(moves_hash, updated_at DESC)');
 });
 
 function sampleMoves(targetCount: number): Move[] {
@@ -167,19 +169,42 @@ describe('shared game review cache DB helpers', () => {
     await saveSharedGameReview({ moves, gameId: 'game-a', rulesProfile: 'legacy-playok', movetimeMs: 200, analysis: first });
     await saveSharedGameReview({ moves, gameId: 'game-b', rulesProfile: 'legacy-playok', movetimeMs: 200, analysis: second });
 
-    const found = await getSharedGameReview({ moves, rulesProfile: 'legacy-playok', movetimeMs: 200 });
+    const found = await getSharedGameReview({ moves, rulesProfile: 'legacy-playok' });
     expect(found).not.toBeNull();
     expect(found!.whiteAccuracy).toBe(first.whiteAccuracy);
     expect(found!.moves.map(m => m.evalAfter)).toEqual(first.moves.map(m => m.evalAfter));
   });
 
-  it('separates rules profiles and reuses cached review across budgets', async () => {
+  it('separates rules profiles and reuses cached review across budgets using at most one row', async () => {
     const moves = sampleMoves(6);
     const analysis = await buildSampleAnalysis(moves);
     await saveSharedGameReview({ moves, rulesProfile: 'legacy-playok', movetimeMs: 150, analysis });
+    await saveSharedGameReview({ moves, rulesProfile: 'legacy-playok', movetimeMs: 600, analysis });
 
-    expect(await getSharedGameReview({ moves, rulesProfile: 'legacy-playok', movetimeMs: 200 })).not.toBeNull();
-    expect(await getSharedGameReview({ moves, rulesProfile: 'federation-2569', movetimeMs: 200 })).toBeNull();
+    expect(await getSharedGameReview({ moves, rulesProfile: 'legacy-playok' })).not.toBeNull();
+    expect(await getSharedGameReview({ moves, rulesProfile: 'federation-2569' })).toBeNull();
+
+    const countResult = await client.execute('SELECT COUNT(*) AS c FROM game_analyses');
+    expect(Number(countResult.rows[0].c)).toBe(1);
+  });
+
+  it('uses the moves_hash index only on shared cache lookup SQL (bounded Turso row scans)', async () => {
+    await client.execute({
+      sql: 'INSERT INTO game_analyses (cache_key, moves_hash, engine_label, engine_source, analysis_json) VALUES (?, ?, ?, ?, ?)',
+      args: ['game-review:v1:legacy-playok:0-deadbeef', '0-deadbeef', 'Browser', 'local', '{"moves":[],"evaluations":[]}'],
+    });
+    const suffix = ':legacy-playok:0-deadbeef';
+    const plan = await client.execute({
+      sql: `
+        EXPLAIN QUERY PLAN
+        SELECT cache_key, analysis_json FROM game_analyses
+        WHERE moves_hash = ? AND substr(cache_key, -?) = ? LIMIT 1
+      `,
+      args: ['0-deadbeef', suffix.length, suffix],
+    });
+    const planText = plan.rows.map(row => Object.values(row).join(' ')).join(' | ');
+    expect(planText).toContain('idx_game_analyses_moves_hash');
+    expect(planText).toContain('moves_hash=?');
   });
 });
 

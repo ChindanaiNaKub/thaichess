@@ -1,8 +1,6 @@
 import type { GameAnalysis } from '../../../shared/analysis';
 import type { MakrukRulesProfile, Move } from '../../../shared/types';
 import {
-  DEFAULT_BULK_REVIEW_MOVETIME_MS,
-  SHARED_REVIEW_CACHE_PREFIX,
   getGameMovesHash,
   getSharedGameReviewCacheKey,
   getSharedGameReviewRulesProfile,
@@ -107,7 +105,6 @@ export async function saveSharedGameReview(data: {
   const cacheKey = getSharedGameReviewCacheKey({
     moves: data.moves,
     rulesProfile,
-    movetimeMs: data.movetimeMs,
   });
 
   try {
@@ -141,34 +138,23 @@ export async function saveSharedGameReview(data: {
 export async function getSharedGameReview(params: {
   moves: Move[];
   rulesProfile?: MakrukRulesProfile;
-  movetimeMs?: number;
 }): Promise<GameAnalysis | null> {
   const rulesProfile = params.rulesProfile ?? 'legacy-playok';
-  const movetimeMs = params.movetimeMs ?? DEFAULT_BULK_REVIEW_MOVETIME_MS;
   const movesHash = getGameMovesHash(params.moves);
-  const preferredKey = getSharedGameReviewCacheKey({
-    moves: params.moves,
-    rulesProfile,
-    movetimeMs,
-  });
+  const suffix = `:${rulesProfile}:${movesHash}`;
 
   try {
-    // 'game-review:v1:' is followed in code-point order by ';' (ASCII ':' + 1).
-    const lowerBound = `${SHARED_REVIEW_CACHE_PREFIX}:`;
-    const upperBound = `${SHARED_REVIEW_CACHE_PREFIX};`;
-    const suffix = `:${rulesProfile}:${movesHash}`;
+    // Only the moves_hash indexbound is in WHERE so SQLite cannot scan a wide cache_key range.
+    // locks at most two expected keys per move sequence and uses substr after index fetch.
     const result = await db.execute({
       sql: `
         SELECT cache_key, analysis_json
         FROM game_analyses
         WHERE moves_hash = ?
-          AND cache_key >= ?
-          AND cache_key < ?
           AND substr(cache_key, -?) = ?
-        ORDER BY (cache_key = ?) DESC, updated_at DESC
-        LIMIT 8
+        LIMIT 1
       `,
-      args: [movesHash, lowerBound, upperBound, suffix.length, suffix, preferredKey],
+      args: [movesHash, suffix.length, suffix],
     });
 
     for (const row of result.rows) {

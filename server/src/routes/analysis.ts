@@ -110,18 +110,13 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
     }
     if (await enforceAnalysisFairPlayPolicy(gameManager, req, res)) return;
 
-    const { moves, movetimeMs } = parseResult.data;
+    const { moves } = parseResult.data;
     const rulesProfile = parseResult.data.rulesProfile ?? 'legacy-playok';
-    const replay = buildReviewPositionSnapshots(moves as Move[], rulesProfile);
-    if (replay.moves.length !== moves.length) {
-      res.json({ analysis: null });
-      return;
-    }
-
+    // Lookup is read-only against rows written after legality validation;
+    // getSharedGameReview verifies exact move equality before returning anything.
     const analysis = await getSharedGameReview({
-      moves: replay.moves,
+      moves: moves as Move[],
       rulesProfile,
-      movetimeMs: movetimeMs ?? DEFAULT_BULK_REVIEW_MOVETIME_MS,
     });
     res.json({ analysis: analysis ?? null });
   }));

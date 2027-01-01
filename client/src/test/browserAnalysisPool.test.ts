@@ -230,8 +230,8 @@ describe('analyzeGameInBrowserPool', () => {
 
   it('round-trips shared review key rules profiles and bounds pool sizing', () => {
     const moves = generateGameMoves(4);
-    const legacyKey = getSharedGameReviewCacheKey({ moves, movetimeMs: 200, rulesProfile: 'legacy-playok' });
-    const fedKey = getSharedGameReviewCacheKey({ moves, movetimeMs: 200, rulesProfile: 'federation-2569' });
+    const legacyKey = getSharedGameReviewCacheKey({ moves, rulesProfile: 'legacy-playok' });
+    const fedKey = getSharedGameReviewCacheKey({ moves, rulesProfile: 'federation-2569' });
     expect(getSharedGameReviewRulesProfile(legacyKey)).toBe('legacy-playok');
     expect(getSharedGameReviewRulesProfile(fedKey)).toBe('federation-2569');
     expect(getSharedGameReviewRulesProfile('game-analysis:3:bad:key')).toBeNull();
@@ -241,5 +241,10 @@ describe('analyzeGameInBrowserPool', () => {
     expect(getDefaultReviewPoolSize(4)).toBe(2);
     expect(getDefaultReviewPoolSize(16)).toBe(4);
     expect(getDefaultReviewPoolSize(128)).toBe(4);
+    // Phones + Safari iPhones (high core counts, low tab RAM) never exceed baseline engine count.
+    expect(getDefaultReviewPoolSize(8, { isMobile: true })).toBe(2);
+    expect(getDefaultReviewPoolSize(8, { isMobile: true, deviceMemoryGb: 2 })).toBe(1);
+    expect(getDefaultReviewPoolSize(16, { deviceMemoryGb: 4 })).toBe(2);
+    expect(getDefaultReviewPoolSize(16, { saveData: true })).toBe(1);
   });
 });

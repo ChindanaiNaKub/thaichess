@@ -52,7 +52,8 @@ export function getContentGameAnalysisCacheKey(params: {
   movetimeMs: number;
   rulesProfile?: MakrukRulesProfile;
 }): string {
-  return getSharedGameReviewCacheKey(params);
+  // Local cache also keys by search budget so explicit callers at different budgets stay separate.
+  return `${getSharedGameReviewCacheKey({ moves: params.moves, rulesProfile: params.rulesProfile })}:${params.movetimeMs}`;
 }
 
 function getStorage(kind: 'local' | 'session'): Storage | null {

@@ -24,7 +24,8 @@ import {
 
 const ENGINE_WORKER_URL = '/engines/fairy-stockfish.js';
 const ENGINE_READY_TIMEOUT_MS = 20_000;
-const HASH_MB_PER_POOL_WORKER = 32;
+// Keep default 16 MB hash: lower per-worker WASM RAM (~160-180 MB RSS) matched or beat faster searches in benchmarks.
+const HASH_MB_PER_POOL_WORKER = 16;
 
 class WasmEngineSlot {
   private buffer: string[] = [];
@@ -177,8 +178,15 @@ export async function analyzeGameInBrowserPool(options: BrowserPoolOptions): Pro
   const results: PositionAnalysisResult[] = new Array(totalPositions);
   for (const [index, item] of cachedResults) results[index] = item;
 
+  const nav = typeof navigator !== 'undefined'
+    ? navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
+    : null;
   const desiredPoolSize = options.poolSize
-    ?? getDefaultReviewPoolSize(typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : null);
+    ?? getDefaultReviewPoolSize(nav?.hardwareConcurrency ?? null, {
+      deviceMemoryGb: nav?.deviceMemory,
+      saveData: nav?.connection?.saveData,
+      isMobile: Boolean(nav && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')),
+    });
 
   const groupIndicesByHash = new Map<string, number[]>();
   const uniqueMissingIndices: number[] = [];

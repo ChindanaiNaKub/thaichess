@@ -34,20 +34,23 @@ export function getGameMovesHash(moves: Move[]): string {
   return `${moves.length}-${hash.toString(16).padStart(16, '0')}`;
 }
 
+/**
+ * Content-addressed server key: no movetime bucket so each rules profile stores
+ * at most one shared row per move sequence on free-tier Turso storage/writes.
+ */
 export function getSharedGameReviewCacheKey(params: {
   moves: Move[];
   rulesProfile?: MakrukRulesProfile;
-  movetimeMs: number;
 }): string {
   const movesHash = getGameMovesHash(params.moves);
-  return `${SHARED_REVIEW_CACHE_PREFIX}:${params.movetimeMs}:${params.rulesProfile ?? 'legacy-playok'}:${movesHash}`;
+  return `${SHARED_REVIEW_CACHE_PREFIX}:${params.rulesProfile ?? 'legacy-playok'}:${movesHash}`;
 }
 
 export function getSharedGameReviewRulesProfile(cacheKey: string): MakrukRulesProfile | null {
   if (!cacheKey.startsWith(`${SHARED_REVIEW_CACHE_PREFIX}:`)) return null;
   const parts = cacheKey.split(':');
-  if (parts.length !== 5) return null;
-  if (parts[3] === 'federation-2569' || parts[3] === 'legacy-playok') return parts[3];
+  if (parts.length !== 4) return null;
+  if (parts[2] === 'federation-2569' || parts[2] === 'legacy-playok') return parts[2];
   return null;
 }
 
@@ -109,8 +112,24 @@ export function buildReviewPositionSnapshots(
   return { moves: validMoves, snapshots };
 }
 
-export function getDefaultReviewPoolSize(hardwareConcurrency?: number | null): number {
+/**
+ * Caps concurrent WASM engine instances to avoid mobile browser out-of-memory tab kills.
+ * A single engine with `stockfish` WASM costs ~160-180 MB resident RAM.
+ */
+export function getDefaultReviewPoolSize(
+  hardwareConcurrency?: number | null,
+  options?: { deviceMemoryGb?: number | null; saveData?: boolean; isMobile?: boolean },
+): number {
   const cores = hardwareConcurrency && hardwareConcurrency > 0 ? hardwareConcurrency : 4;
-  if (cores <= 2) return 1;
+  if (
+    cores <= 2
+    || options?.saveData
+    || (typeof options?.deviceMemoryGb === 'number' && options.deviceMemoryGb <= 2)
+  ) {
+    return 1;
+  }
+  if (options?.isMobile || (typeof options?.deviceMemoryGb === 'number' && options.deviceMemoryGb <= 4)) {
+    return 2;
+  }
   return Math.min(4, Math.max(2, Math.floor(cores / 2)));
 }
