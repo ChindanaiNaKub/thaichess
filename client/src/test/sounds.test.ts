@@ -9,9 +9,59 @@ import {
   playGameStartSound,
   playLowTimeSound,
   playMoveSound,
+  preloadBoardSounds,
   resetLowTimeWarning,
   setSoundEnabled,
 } from '../lib/sounds';
+
+class CountingAudioContext {
+  static instances: CountingAudioContext[] = [];
+
+  state: AudioContextState = 'running';
+  destination = {};
+  starts = 0;
+  decoded = 0;
+  resume = vi.fn(async () => {
+    this.state = 'running';
+  });
+
+  constructor() {
+    CountingAudioContext.instances.push(this);
+  }
+
+  createBufferSource() {
+    return {
+      buffer: null as unknown,
+      connect: vi.fn(),
+      start: vi.fn(() => {
+        this.starts += 1;
+      }),
+    };
+  }
+
+  createGain() {
+    return { gain: { value: 1 }, connect: vi.fn() };
+  }
+
+  decodeAudioData() {
+    this.decoded += 1;
+    return Promise.resolve({ duration: 0.1 } as AudioBuffer);
+  }
+}
+
+const flush = async () => {
+  for (let i = 0; i < 8; i += 1) await Promise.resolve();
+};
+
+function stubWebAudio() {
+  vi.stubGlobal('AudioContext', CountingAudioContext);
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    ok: true,
+    status: 200,
+    arrayBuffer: async () => new ArrayBuffer(8),
+  })));
+  return CountingAudioContext;
+}
 
 describe('sound effects', () => {
   beforeEach(() => {
@@ -21,6 +71,7 @@ describe('sound effects', () => {
 
   afterEach(() => {
     resetLowTimeWarning();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -45,19 +96,35 @@ describe('sound effects', () => {
     expect(isSoundEnabled()).toBe(true);
   });
 
-  it('plays the low-time sound once per clock until time is restored', () => {
-    const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+  it('plays the low-time sound once per clock until time is restored', async () => {
+    const FakeAudio = stubWebAudio();
+    preloadBoardSounds();
+    await flush();
+    const ctx = FakeAudio.instances[0];
 
     expect(maybePlayLowTimeSound(12_000, 'white')).toBe(false);
     expect(maybePlayLowTimeSound(9_500, 'white')).toBe(true);
     expect(maybePlayLowTimeSound(8_000, 'white')).toBe(false);
-    expect(playSpy).toHaveBeenCalledTimes(1);
+    expect(ctx.starts).toBe(1);
 
     expect(maybePlayLowTimeSound(9_000, 'black')).toBe(true);
-    expect(playSpy).toHaveBeenCalledTimes(2);
+    expect(ctx.starts).toBe(2);
 
     expect(maybePlayLowTimeSound(30_000, 'white')).toBe(false);
     expect(maybePlayLowTimeSound(9_000, 'white')).toBe(true);
-    expect(playSpy).toHaveBeenCalledTimes(3);
+    expect(ctx.starts).toBe(3);
+  });
+
+  it('decodes every cue before the first move so playback starts from memory', async () => {
+    const FakeAudio = stubWebAudio();
+
+    preloadBoardSounds();
+    await flush();
+    const ctx = FakeAudio.instances[0];
+    expect(ctx.decoded).toBe(8);
+
+    const startedBefore = ctx.starts;
+    playMoveSound();
+    expect(ctx.starts).toBe(startedBefore + 1);
   });
 });

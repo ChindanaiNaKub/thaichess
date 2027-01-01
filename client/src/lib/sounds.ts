@@ -25,16 +25,15 @@ const SOUND_FILES: Record<SoundName, string> = {
   illegal: '/sounds/illegal.mp3',
 };
 
-const POOL_SIZE = 4;
+const SOUND_NAMES = Object.keys(SOUND_FILES) as SoundName[];
 
-const pools = new Map<SoundName, HTMLAudioElement[]>();
-const poolIndex = new Map<SoundName, number>();
+type AudioContextConstructor = new (options?: AudioContextOptions) => AudioContext;
+
+let audioCtx: AudioContext | null = null;
+const decoded = new Map<SoundName, AudioBuffer>();
+const pending = new Map<SoundName, Promise<AudioBuffer | null>>();
 const lowTimePlayed = new Map<string, boolean>();
 const lastClockMs = new Map<string, number>();
-
-function canUseAudio(): boolean {
-  return typeof window !== 'undefined' && typeof Audio !== 'undefined';
-}
 
 function readEnabled(): boolean {
   if (typeof window === 'undefined') return true;
@@ -83,38 +82,92 @@ export function setSoundVolume(volume: number): void {
   }
 }
 
-function getPool(name: SoundName): HTMLAudioElement[] | null {
-  if (!canUseAudio()) return null;
-  const existing = pools.get(name);
-  if (existing) return existing;
+function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const Ctor: AudioContextConstructor | undefined = window.AudioContext
+    ?? (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext;
+  if (!Ctor) return null;
+  if (!audioCtx) {
+    try {
+      audioCtx = new Ctor({ latencyHint: 'interactive' });
+    } catch {
+      audioCtx = new Ctor();
+    }
+  }
+  return audioCtx;
+}
 
-  const created = Array.from({ length: POOL_SIZE }, () => {
-    const audio = new Audio(SOUND_FILES[name]);
-    audio.preload = 'auto';
-    return audio;
-  });
-  pools.set(name, created);
-  poolIndex.set(name, 0);
-  return created;
+function loadBuffer(ctx: AudioContext, name: SoundName): Promise<AudioBuffer | null> {
+  const ready = decoded.get(name);
+  if (ready) return Promise.resolve(ready);
+  const inFlight = pending.get(name);
+  if (inFlight) return inFlight;
+  const request = fetch(SOUND_FILES[name])
+    .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(String(response.status)))))
+    .then((bytes) => ctx.decodeAudioData(bytes))
+    .then((buffer) => {
+      decoded.set(name, buffer);
+      pending.delete(name);
+      return buffer;
+    })
+    .catch(() => {
+      pending.delete(name);
+      return null;
+    });
+  pending.set(name, request);
+  return request;
+}
+
+function startBuffer(ctx: AudioContext, name: SoundName, buffer: AudioBuffer): void {
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const amp = ctx.createGain();
+  amp.gain.value = readVolume();
+  source.connect(amp);
+  amp.connect(ctx.destination);
+  source.start();
 }
 
 function playNamedSound(name: SoundName): void {
   try {
     if (!readEnabled()) return;
-    const pool = getPool(name);
-    if (!pool) return;
-    const index = poolIndex.get(name) ?? 0;
-    const audio = pool[index];
-    poolIndex.set(name, (index + 1) % pool.length);
-    audio.pause();
-    audio.currentTime = 0;
-    audio.volume = readVolume();
-    void Promise.resolve(audio.play()).catch(() => {
-      // Autoplay may be blocked before a user gesture.
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') void ctx.resume();
+    const buffer = decoded.get(name);
+    if (buffer) {
+      startBuffer(ctx, name, buffer);
+      return;
+    }
+    void loadBuffer(ctx, name).then((loaded) => {
+      if (loaded) startBuffer(ctx, name, loaded);
     });
   } catch {
     // Audio may be unavailable; ignore playback failures.
   }
+}
+
+function primeAudio(): void {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') void ctx.resume();
+    SOUND_NAMES.forEach((name) => {
+      void loadBuffer(ctx, name);
+    });
+  } catch {
+    // Audio may be unavailable; ignore playback failures.
+  }
+}
+
+if (typeof window !== 'undefined') {
+  // Fetch and decode every cue up front, and unlock the audio graph on the first
+  // gesture, so a move plays straight from memory instead of waiting on the
+  // network, the decoder, or an asynchronous resume.
+  primeAudio();
+  window.addEventListener('pointerdown', primeAudio, { passive: true });
+  window.addEventListener('keydown', primeAudio);
+  window.addEventListener('touchstart', primeAudio, { passive: true });
 }
 
 export function playMoveSound() {
@@ -194,7 +247,5 @@ export function maybePlayLowTimeSound(
 }
 
 export function preloadBoardSounds(): void {
-  (Object.keys(SOUND_FILES) as SoundName[]).forEach((name) => {
-    getPool(name);
-  });
+  primeAudio();
 }

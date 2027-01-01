@@ -15,17 +15,18 @@ Eight cues live here in two groups, keeping the filenames that
 
 | Cue | Game context | Sound design | Dur | Dominant | Centroid | >4 kHz |
 |---|---|---|---:|---:|---:|---:|
-| `move` | A piece is placed on the board | One light wooden piece set down on the board, recorded close | 0.20 s | 385 Hz | 882 Hz | 0.0% |
+| `move` | A piece is placed on the board | One light wooden piece set down on the board, recorded close | 0.16 s | 385 Hz | 882 Hz | 0.0% |
 | `capture` | A piece is captured | Two knocks 56 ms apart — a piece strikes another and the captured piece lifts off the board, no ring or rattle | 0.22 s | 1227 Hz | 1460 Hz | 0.1% |
 | `check` | Check is delivered | Two firm knocks: a close hit followed by a distant one pitched up 6% | 0.42 s | 393 Hz | 1296 Hz | 0.0% |
 | `promote` | Pawn promotes | Gentle rising C-major arpeggio (C4-E4-G4-C5) on a warm mallet voice | 0.66 s | 523 Hz | 646 Hz | 0.00% |
-| `start` | Game begins | Pieces being set out across the board at the start of a game | 0.50 s | 1132 Hz | 4011 Hz | 24.9% |
+| `start` | Game begins | Pieces being set out across the board at the start of a game | 0.48 s | 1132 Hz | 4011 Hz | 24.9% |
 | `end` | Game over | Three placements falling in pitch (one pitched down 6%, the next 8%), the last a piece knocked over | 0.80 s | 702 Hz | 3361 Hz | 11.4% |
-| `lowtime` | Low-time warning | One soft distant knock, shortened and pitched up 8%, deliberately the quietest cue (-10.5 dBFS peak) | 0.18 s | 388 Hz | 1170 Hz | 0.0% |
+| `lowtime` | Low-time warning | One soft distant knock, shortened and pitched up 8%, deliberately the quietest cue (-10.5 dBFS peak) | 0.16 s | 388 Hz | 1170 Hz | 0.0% |
 | `illegal` | Illegal move rejected | Dull low double knock (186 → 157 Hz with rounded harmonics), a quiet "no" rather than an error beep | 0.20 s | 155 Hz | 352 Hz | 0.00% |
 
 The six recorded cues are 44.1 kHz mono 16-bit WAV, high-passed at 110 Hz,
-low-passed at 13 kHz, faded in/out at the cut points, and loudness-matched
+low-passed at 13 kHz, trimmed so the first knock starts within a millisecond of the
+file opening, faded in/out at the cut points, and loudness-matched
 (`move` at 0.06 RMS, the rest at 0.075, `lowtime` at 0.03) so no cue jumps out
 of the mix. The two synthesised cues are 44.1 kHz mono 64 kbps MP3, peak below
 -1.5 dBFS, loudness-matched to -21.4 ± 0.1 dB A-weighted RMS over the first
