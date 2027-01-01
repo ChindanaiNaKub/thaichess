@@ -9,6 +9,14 @@ import { useTranslation } from '../lib/i18n';
 import { useCelebration } from '../lib/celebration';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
+import { getPuzzleStrategyId } from '../lib/puzzleStrategies';
+import {
+  getPuzzleCategoryProgress,
+  getPuzzleContinueTarget,
+  getPuzzleNextCategoryTarget,
+  readPuzzleAutoContinue,
+  writePuzzleAutoContinue,
+} from '../lib/puzzleContinuation';
 import { getGameCountingLabel } from './gamePageHelpers';
 import { puzzleRoute, routes } from '../lib/routes';
 import { BoardErrorBoundary } from './BoardErrorBoundary';
@@ -32,6 +40,8 @@ import {
   type RandomResultEntry,
 } from './PuzzleShared';
 
+const AUTO_CONTINUE_DELAY_MS = 2000;
+
 export function PuzzlePlayer() {
   return usePuzzlePlayerScreen();
 }
@@ -41,14 +51,19 @@ function usePuzzlePlayerScreen() {
   const { celebrate } = useCelebration();
   const location = useLocation();
   const navigate = useNavigate();
-  const { recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted } = usePuzzleProgress();
+  const { recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted, completedPuzzleSet } = usePuzzleProgress();
   const { id } = useParams<{ id: string }>();
   const parsedPuzzleId = Number.parseInt(id ?? '', 10);
   const puzzleId = Number.isFinite(parsedPuzzleId) ? parsedPuzzleId : -1;
   const puzzle = PUZZLES.find(p => p.id === puzzleId) ?? ALL_PUZZLES.find(p => p.id === puzzleId);
-  const navigationPool = puzzle?.reviewStatus === 'ship' ? PUZZLES : (puzzle ? [puzzle] : PUZZLES);
+  const navigationPool = useMemo(
+    () => (puzzle?.reviewStatus === 'ship' ? PUZZLES : (puzzle ? [puzzle] : PUZZLES)),
+    [puzzle],
+  );
   const isRandomMode = new URLSearchParams(location.search).get('mode') === 'random';
   const autoReplyTimeoutRef = useRef<number | null>(null);
+  const autoContinueTimeoutRef = useRef<number | null>(null);
+  const [autoContinue, setAutoContinue] = useState<boolean>(() => readPuzzleAutoContinue());
   const [randomResultHistory, setRandomResultHistory] = useState<RandomResultEntry[]>([]);
   const recordedOutcomeRef = useRef<string | null>(null);
   const resolvedPuzzleIdRef = useRef<number | null>(null);
@@ -375,8 +390,9 @@ function usePuzzlePlayerScreen() {
       return randomNextPuzzleId;
     }
     const idx = navigationPool.findIndex(p => p.id === puzzleId);
-    if (idx >= 0 && idx < navigationPool.length - 1) return navigationPool[idx + 1].id;
-    return null;
+    if (idx < 0) return null;
+    if (idx < navigationPool.length - 1) return navigationPool[idx + 1].id;
+    return navigationPool.length > 1 ? navigationPool[0].id : null;
   };
 
   const getPrevPuzzle = (): number | null => {
@@ -391,6 +407,19 @@ function usePuzzlePlayerScreen() {
     () => (gameState && puzzle ? buildReplayState(puzzle, gameState, reviewMoveIndex) : null),
     [gameState, puzzle, reviewMoveIndex],
   );
+  const continueTarget = useMemo(
+    () => (puzzle && !isRandomMode ? getPuzzleContinueTarget(puzzle, completedPuzzleSet, navigationPool) : null),
+    [completedPuzzleSet, isRandomMode, navigationPool, puzzle],
+  );
+  const nextCategoryTarget = useMemo(
+    () => (puzzle && !isRandomMode ? getPuzzleNextCategoryTarget(puzzle, completedPuzzleSet, navigationPool) : null),
+    [completedPuzzleSet, isRandomMode, navigationPool, puzzle],
+  );
+  const categoryProgress = useMemo(
+    () => getPuzzleCategoryProgress(completedPuzzleSet, navigationPool),
+    [completedPuzzleSet, navigationPool],
+  );
+  const showContinuePanel = status === 'success' && continueTarget !== null;
 
   useEffect(() => {
     if (!isRandomMode || status === 'playing' || !puzzle) return;
@@ -409,6 +438,31 @@ function usePuzzlePlayerScreen() {
     setRandomResultHistory(nextHistory);
     recordedOutcomeRef.current = outcomeKey;
   }, [isRandomMode, puzzle, status]);
+
+  useEffect(() => {
+    if (autoContinueTimeoutRef.current !== null) {
+      window.clearTimeout(autoContinueTimeoutRef.current);
+      autoContinueTimeoutRef.current = null;
+    }
+    if (!autoContinue || isRandomMode || status !== 'success' || !continueTarget) return;
+
+    autoContinueTimeoutRef.current = window.setTimeout(() => {
+      void navigate(getPuzzleUrl(continueTarget.puzzle.id));
+      autoContinueTimeoutRef.current = null;
+    }, AUTO_CONTINUE_DELAY_MS);
+
+    return () => {
+      if (autoContinueTimeoutRef.current !== null) {
+        window.clearTimeout(autoContinueTimeoutRef.current);
+        autoContinueTimeoutRef.current = null;
+      }
+    };
+  }, [autoContinue, continueTarget, getPuzzleUrl, isRandomMode, navigate, status]);
+
+  const toggleAutoContinue = useCallback((enabled: boolean) => {
+    setAutoContinue(enabled);
+    writePuzzleAutoContinue(enabled);
+  }, []);
 
   useEffect(() => {
     if (!puzzle) return;
@@ -692,6 +746,94 @@ function usePuzzlePlayerScreen() {
               </div>
             )}
 
+            {showContinuePanel && continueTarget && (
+              <section className="rounded-card border border-accent/40 bg-accent/10 p-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h4 className="text-xs font-bold text-accent-text">{t('puzzle.continue_title')}</h4>
+                  <span className="text-xs font-semibold text-text-dim">
+                    {t(`strategy.${continueTarget.categoryId}`)}
+                  </span>
+                </div>
+                <p className="mt-1 text-sm font-semibold text-text-bright">
+                  #{continueTarget.puzzle.id} · {translatePuzzleContent(getPublicPuzzleTitle(continueTarget.puzzle.title), t)}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-text-dim">
+                  {continueTarget.reason === 'same-category'
+                    ? t('puzzle.continue_same_category')
+                    : continueTarget.reason === 'next-category'
+                      ? t('puzzle.continue_new_category')
+                      : t('puzzle.continue_review')}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate(getPuzzleUrl(continueTarget.puzzle.id))}
+                    className="button-accent-contrast min-h-11 px-3 py-2 text-sm font-bold"
+                  >
+                    ▶ {t('puzzle.continue_next')}
+                  </button>
+                  {nextCategoryTarget && nextCategoryTarget.puzzle.id !== continueTarget.puzzle.id && (
+                    <button
+                      type="button"
+                      onClick={() => navigate(getPuzzleUrl(nextCategoryTarget.puzzle.id))}
+                      className="min-h-11 rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
+                    >
+                      {t('puzzle.continue_jump_category', { category: t(`strategy.${nextCategoryTarget.categoryId}`) })}
+                    </button>
+                  )}
+                </div>
+                <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-text-dim">
+                  <input
+                    type="checkbox"
+                    checked={autoContinue}
+                    onChange={(event) => toggleAutoContinue(event.target.checked)}
+                    className="h-4 w-4 accent-accent"
+                  />
+                  {t('puzzle.auto_continue')}
+                </label>
+                {autoContinue && (
+                  <p className="mt-1 text-xs text-accent-text">
+                    {t('puzzle.auto_continue_hint', { seconds: AUTO_CONTINUE_DELAY_MS / 1000 })}
+                  </p>
+                )}
+              </section>
+            )}
+
+            {!isRandomMode && categoryProgress.length > 1 && (
+              <section className="rounded-card border border-border bg-surface-alt/60 p-3">
+                <h4 className="text-xs font-bold text-accent-text">{t('puzzle.categories_title')}</h4>
+                <p className="mt-0.5 text-[0.7rem] leading-snug text-text-dim">{t('puzzle.categories_desc')}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {categoryProgress.map((category) => {
+                    const target = category.nextPuzzle ?? category.firstPuzzle;
+                    const isCurrentCategory = getPuzzleStrategyId(puzzle.theme) === category.id;
+                    const isCurrentPuzzle = target?.id === puzzle.id;
+
+                    return (
+                      <button
+                        key={category.id}
+                        type="button"
+                        onClick={() => target && navigate(getPuzzleUrl(target.id))}
+                        disabled={!target || isCurrentPuzzle}
+                        aria-current={isCurrentCategory ? 'true' : undefined}
+                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:cursor-default ${
+                          isCurrentCategory
+                            ? 'border-accent/40 bg-accent/15 text-text-bright'
+                            : 'border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
+                        }`}
+                      >
+                        {t(`strategy.${category.id}`)}
+                        <span className="ml-1.5 opacity-70">
+                          {category.solved}/{category.total}
+                        </span>
+                        {!category.nextPuzzle && <span className="ml-1 text-accent-text">✓</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
             <section className="sticky top-2 z-10 rounded-card border border-border bg-surface/95 p-3 backdrop-blur">
               <div className="flex flex-wrap gap-2">
                 <button type="button"
@@ -700,7 +842,7 @@ function usePuzzlePlayerScreen() {
                 >
                   ↺ {t('common.retry')}
                 </button>
-                {nextPuzzle && (
+                {nextPuzzle && !showContinuePanel && (
                   <button type="button"
                     onClick={() => navigate(getPuzzleUrl(nextPuzzle))}
                     className="button-accent-contrast min-h-11 px-3 py-2 text-sm font-bold"
@@ -727,7 +869,7 @@ function usePuzzlePlayerScreen() {
               >
                 {t('puzzle.all_lessons')}
               </button>
-              {nextPuzzle && (
+              {nextPuzzle && !showContinuePanel && (
                 <button type="button"
                   onClick={() => navigate(getPuzzleUrl(nextPuzzle))}
                   className="flex min-h-11 flex-1 min-w-0 items-center justify-center py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
