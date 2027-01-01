@@ -285,7 +285,9 @@ export default function GameDatabaseRoute() {
         </div>
 
         <div className="ui-card mb-4 px-4 py-3 flex flex-col items-center gap-3">
-          <span className="text-text-dim text-sm tabular-nums">{t('database.games_found', { count: total })}</span>
+          <span className="text-text-dim text-sm tabular-nums">
+            {isLoading ? t('common.loading') : t('database.games_found', { count: total })}
+          </span>
           {totalPages > 1 && (
             <nav className="flex items-center justify-center gap-1 sm:gap-1.5" aria-label={t('database.results_caption')}>
               <button type="button"

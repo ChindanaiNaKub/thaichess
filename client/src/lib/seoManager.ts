@@ -195,6 +195,7 @@ async function applyRouteSeo(pathname: string, baseUrl: string, lang: Language, 
   const canonicalUrl = new URL(seo.path, `${baseUrl}/`).toString();
   const imageUrl = seo.image ?? getSeoImageUrl(baseUrl);
 
+  document.documentElement.lang = lang;
   document.title = localized.title;
   upsertMeta('description', localized.description);
   upsertMeta('robots', seo.robots ?? 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
@@ -206,7 +207,7 @@ async function applyRouteSeo(pathname: string, baseUrl: string, lang: Language, 
   upsertMeta('og:image', imageUrl, 'property');
   upsertMeta('og:image:alt', 'ThaiChess Makruk board', 'property');
   upsertMeta('og:site_name', 'ThaiChess', 'property');
-  upsertMeta('og:locale', getOgLocale(seo.lang ?? 'th'), 'property');
+  upsertMeta('og:locale', getOgLocale(lang), 'property');
   // og:locale:alternate is intentionally not emitted — the site serves one
   // language per URL, so hreflang/alternate would be invalid if both values
   // pointed at the same canonical.
