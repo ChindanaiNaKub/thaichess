@@ -37,6 +37,11 @@ See **[`docs/engine-server-load-audit.md`](./engine-server-load-audit.md)** (#24
 
 Summary: bot play and position review prefer browser Fairy-Stockfish WASM; keep `shared/engine` on the server for live Games. Avoid setting `FAIRY_STOCKFISH_BINARY_PATH` / `FAIRY_STOCKFISH_SERVICE_URL` on Northflank unless you need server Analysis fallbacks — unset keeps Sandbox RAM for Socket.IO + persistence.
 
+Full-game review (client WASM pool + shared cache):
+- Runs a pool of single-threaded WASM engines on the client (`Hash 16 MB`, warm transposition tables, sequential per-worker contiguous positions). Pool size is 1–4 based on `hardwareConcurrency`, capped to **1–2 on mobile / low-RAM (`deviceMemory <= 4 GB`) / data-saver browsers** so mobile tab RAM does not blow past mobile browser limits while still beating the old two-engine sequential path on phones.
+- **Zero engine RAM/CPU on Northflank.** Server shared cache only runs indexed `SELECT`s (`game_analyses` index `idx_game_analyses_moves_hash`, already created at startup — no schema migration) for reads and `INSERT ... ON CONFLICT DO NOTHING` for verified signed-in uploads. Server rebuilds classifications and accuracies server-side before storing, and caches at most **one row per moves sequence + rules profile** (`game-review:v1:<rulesProfile>:<movesHash>`).
+- Local browser revision cache: `localStorage` (up to 12 full games via LRU) plus IndexedDB position cache (~3,000 positions ceiling), all browser-local with no server cost.
+
 ## Database backup (Turso)
 
 **In-repo:** no automated dump/cron. Security hardening script exists (`server/scripts/apply-security-hardening.sh`); that is not a backup.

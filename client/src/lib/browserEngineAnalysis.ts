@@ -1,5 +1,11 @@
 import { serializeAnalysisPosition, type AnalysisPositionSnapshot, type PositionAnalysisResult } from '@shared/engineAdapter';
 import { hasBrowserEngineAsset } from './browserEngineAsset';
+import {
+  loadPositionAnalysisCache,
+  persistPositionAnalysisCache,
+  readPositionAnalysisResult,
+  writePositionAnalysisResult,
+} from './positionAnalysisCache';
 import type {
   BrowserEngineWarmupMessage,
   BrowserPositionAnalysisCancelMessage,
@@ -142,12 +148,15 @@ export async function requestBrowserPositionAnalysis(
   snapshot: AnalysisPositionSnapshot,
   options: BrowserPositionAnalysisOptions = {},
 ): Promise<PositionAnalysisResult> {
+  const movetimeMs = options.movetimeMs ?? DEFAULT_BROWSER_ANALYSIS_MOVETIME_MS;
+  await loadPositionAnalysisCache();
+  const cached = options.signal?.aborted ? null : readPositionAnalysisResult(snapshot, movetimeMs);
+  if (cached) return cached;
+
   if (!(await hasBrowserEngineAsset())) {
     throw new Error('Browser engine asset is unavailable.');
   }
-
   const serialized = serializeAnalysisPosition(snapshot);
-  const movetimeMs = options.movetimeMs ?? DEFAULT_BROWSER_ANALYSIS_MOVETIME_MS;
   const message: BrowserPositionAnalysisMessage = {
     type: 'browser-position-analysis',
     position: serialized.position,
@@ -163,5 +172,8 @@ export async function requestBrowserPositionAnalysis(
   });
 
   requestChain = run.then(() => undefined, () => undefined);
-  return run;
+  const result = await run;
+  writePositionAnalysisResult(snapshot, movetimeMs, result);
+  void persistPositionAnalysisCache();
+  return result;
 }

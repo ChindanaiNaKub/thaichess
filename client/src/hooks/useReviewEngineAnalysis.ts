@@ -2,6 +2,13 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import type { AnalysisPositionSnapshot, PositionAnalysisResult } from '@shared/engineAdapter';
 import { requestPositionAnalysis } from '../lib/analysis';
 import { requestBrowserPositionAnalysis } from '../lib/browserEngineAnalysis';
+import {
+  clearPositionAnalysisCache,
+  loadPositionAnalysisCache,
+  persistPositionAnalysisCache,
+  readPositionAnalysisResult,
+  writePositionAnalysisResult,
+} from '../lib/positionAnalysisCache';
 
 interface UseReviewEngineAnalysisOptions {
   enabled: boolean;
@@ -27,6 +34,7 @@ const requestCache = new Map<string, Promise<PositionAnalysisResult>>();
 /** Test helper — clears in-flight/deduped analysis promises between cases. */
 export function clearReviewEngineRequestCache() {
   requestCache.clear();
+  void clearPositionAnalysisCache();
 }
 
 function getCacheKey(snapshot: AnalysisPositionSnapshot, options: {
@@ -112,6 +120,8 @@ export function useReviewEngineAnalysis(
 
     try {
       const result = await analysisPromise;
+      writePositionAnalysisResult(snapshot, REVIEW_ENGINE_MOVETIME_MS, result);
+      void persistPositionAnalysisCache();
 
       // Only update state if this is still the current request
       if (requestIdRef.current !== requestId) return;
@@ -171,17 +181,33 @@ export function useReviewEngineAnalysis(
     const requestId = requestIdRef.current + 1;
     requestIdRef.current = requestId;
     const controller = new AbortController();
+    let cancelled = false;
+    let timer: number | null = null;
 
-    const timer = window.setTimeout(() => {
-      setAnalyzing(true);
-      setError(null);
-      retryCountRef.current = 0;
+    void loadPositionAnalysisCache().then(() => {
+      if (cancelled || controller.signal.aborted) return;
 
-      void performAnalysis(requestId, controller, 0);
-    }, REVIEW_ENGINE_DEBOUNCE_MS);
+      const cached = readPositionAnalysisResult(snapshot, REVIEW_ENGINE_MOVETIME_MS);
+      if (cached) {
+        setAnalysis(cached);
+        setAnalyzing(false);
+        setError(null);
+        retryCountRef.current = 0;
+        return;
+      }
+
+      timer = window.setTimeout(() => {
+        if (cancelled || controller.signal.aborted) return;
+        setAnalyzing(true);
+        setError(null);
+        retryCountRef.current = 0;
+        void performAnalysis(requestId, controller, 0);
+      }, REVIEW_ENGINE_DEBOUNCE_MS);
+    });
 
     return () => {
-      window.clearTimeout(timer);
+      cancelled = true;
+      if (timer !== null) window.clearTimeout(timer);
       controller.abort();
     };
   }, [enabled, snapshot, performAnalysis]);
