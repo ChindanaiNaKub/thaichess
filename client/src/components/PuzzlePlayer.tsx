@@ -14,6 +14,7 @@ import { useCelebration } from '../lib/celebration';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
 import { getPuzzleStrategyId } from '../lib/puzzleStrategies';
+import { useScrubMoveSound } from '../hooks/useScrubMoveSound';
 import {
   getPuzzleCategoryProgress,
   getPuzzleContinueTarget,
@@ -85,6 +86,7 @@ function usePuzzlePlayerScreen() {
   const [failureDetail, setFailureDetail] = useState<string | null>(null);
   const [wrongAttemptDetail, setWrongAttemptDetail] = useState<string | null>(null);
   const [reviewMoveIndex, setReviewMoveIndex] = useState<number | null>(null);
+  useScrubMoveSound(gameState, reviewMoveIndex);
   const [randomNextPuzzleId, setRandomNextPuzzleId] = useState<number | null>(null);
 
   useEffect(() => {

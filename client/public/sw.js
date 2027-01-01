@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'thaichess-static-v3';
+const CACHE_VERSION = 'thaichess-static-v4';
 const SHELL_URLS = ['/', '/offline.html', '/manifest.json', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
 
 async function precacheShell() {

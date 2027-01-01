@@ -28,6 +28,7 @@ import { useBoardNavKeyboard } from '../hooks/useBoardNavKeyboard';
 import { useUnloadWarning } from '../hooks/useUnloadWarning';
 import { clearBotGameSession, loadBotGameSession, saveBotGameSession } from '../lib/botGameSession';
 import { usePostGameReview } from '../hooks/usePostGameReview';
+import { useScrubMoveSound } from '../hooks/useScrubMoveSound';
 import { useReviewEngineAnalysis } from '../hooks/useReviewEngineAnalysis';
 import { useBotChatDialogue } from './useBotChatDialogue';
 import { useBotClock } from './useBotClock';
@@ -103,6 +104,7 @@ export function useBotGameScreen() {
     mainLine: gameState.moveHistory,
     finalState: gameState,
   });
+  useScrubMoveSound(gameState, viewMoveIndex);
   const reviewEngine = useReviewEngineAnalysis({
     enabled: gameState.gameOver,
     snapshot: gameState.gameOver
