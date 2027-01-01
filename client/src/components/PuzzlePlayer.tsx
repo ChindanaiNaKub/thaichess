@@ -620,7 +620,7 @@ function usePuzzlePlayerScreen() {
                         type="button"
                         onClick={handleHint}
                         disabled={isReviewingPosition}
-                        className="min-h-9 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:border-accent/50 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="min-h-11 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:border-accent/50 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {hintStage === 0 ? t('puzzle.hint_show') : t('puzzle.hint_next')}
                       </button>
