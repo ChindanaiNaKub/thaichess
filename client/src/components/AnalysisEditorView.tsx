@@ -149,13 +149,13 @@ export function AnalysisEditorView({
                   <span className="text-text-dim">{t('analysis.editor.label')}</span>
                   <button type="button"
                     onClick={() => onEditorTurnChange('white')}
-                    className={`px-3 py-1 rounded text-xs ${editorTurn === 'white' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
+                    className={`px-3 py-1 rounded text-xs ${editorTurn === 'white' ? 'bg-primary text-on-action' : 'bg-surface-hover text-text'}`}
                   >
                     {t('analysis.editor.turn_to_move', { color: t('common.white') })}
                   </button>
                   <button type="button"
                     onClick={() => onEditorTurnChange('black')}
-                    className={`px-3 py-1 rounded text-xs ${editorTurn === 'black' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
+                    className={`px-3 py-1 rounded text-xs ${editorTurn === 'black' ? 'bg-primary text-on-action' : 'bg-surface-hover text-text'}`}
                   >
                     {t('analysis.editor.turn_to_move', { color: t('common.black') })}
                   </button>
@@ -280,7 +280,7 @@ export function AnalysisEditorView({
                 <button type="button"
                   onClick={onAnalyzePosition}
                   disabled={!editorPositionStatus.canAnalyze}
-                  className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                  className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-action disabled:opacity-60"
                 >
                   {t('analysis.editor.analyze_position')}
                 </button>
@@ -323,7 +323,7 @@ export function AnalysisEditorView({
             <div className="grid grid-cols-1 gap-2">
               <button type="button"
                 onClick={onBackHome}
-                className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white"
+                className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-action"
               >
                 {t('common.back_home')}
               </button>

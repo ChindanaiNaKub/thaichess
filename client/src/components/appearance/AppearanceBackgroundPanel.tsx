@@ -137,7 +137,7 @@ export default function AppearanceBackgroundPanel() {
                 <SiteThemeSwatch themeId={theme.id} customColor={customSiteColor} />
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-text-bright">{t(theme.labelKey)}</span>
-                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] font-bold ${isActive ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
+                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] font-bold ${isActive ? 'border-primary bg-primary text-on-action' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
                     {isActive ? '✓' : ''}
                   </span>
                 </div>
@@ -219,7 +219,7 @@ export default function AppearanceBackgroundPanel() {
                 <BackdropEffectPreview effect={effect.id} />
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-text-bright">{t(effect.labelKey)}</span>
-                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] font-bold ${isActive ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
+                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] font-bold ${isActive ? 'border-primary bg-primary text-on-action' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
                     {isActive ? '✓' : ''}
                   </span>
                 </div>

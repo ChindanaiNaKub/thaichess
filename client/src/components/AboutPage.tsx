@@ -37,7 +37,7 @@ export default function AboutPage() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <a
                     href={routes.quickPlay}
-                    className="inline-flex items-center rounded-xl bg-accent px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-accent/85"
+                    className="inline-flex items-center rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-action transition-colors hover:bg-accent/85"
                   >
                     {t('about.cta_play')}
                   </a>

@@ -49,7 +49,7 @@ export default function PlayerProfilePage() {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 px-4 py-2 bg-primary text-white rounded-lg"
+              className="mt-4 px-4 py-2 bg-primary text-on-action rounded-lg"
             >
               {t('common.retry')}
             </button>
@@ -61,7 +61,7 @@ export default function PlayerProfilePage() {
             <p className="text-text-dim text-sm mb-6">{t('player.not_found_desc')}</p>
             <Link
               to={routes.leaderboard}
-              className="inline-flex px-5 py-2.5 rounded-lg bg-primary text-white font-semibold hover:bg-primary-light transition-colors"
+              className="inline-flex px-5 py-2.5 rounded-lg bg-primary text-on-action font-semibold hover:bg-primary-light transition-colors"
             >
               {t('player.back_leaderboard')}
             </Link>

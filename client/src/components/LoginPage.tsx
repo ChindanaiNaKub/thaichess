@@ -305,7 +305,7 @@ export default function LoginPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-white transition-[color,background-color,box-shadow,transform] hover:bg-primary-light active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2"
+                      className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-on-action transition-[color,background-color,box-shadow,transform] hover:bg-primary-light active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2"
                     >
                       {loading && <LoadingSpinner className="w-4 h-4" />}
                       {loading ? t('auth.sending_code') : t('auth.send_code')}
@@ -330,7 +330,7 @@ export default function LoginPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-white transition-[color,background-color,box-shadow,transform] hover:bg-primary-light active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2"
+                      className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-on-action transition-[color,background-color,box-shadow,transform] hover:bg-primary-light active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2"
                     >
                       {loading && <LoadingSpinner className="w-4 h-4" />}
                       {loading ? t('auth.signing_in') : t('auth.verify_code')}
