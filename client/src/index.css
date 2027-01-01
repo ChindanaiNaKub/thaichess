@@ -1112,6 +1112,17 @@ html[data-site-tone='light'] ::-webkit-scrollbar-thumb:hover {
    a compact two-column layout so the board, headings, and controls share the
    first viewport instead of stacking below a full-width square board. */
 @media (orientation: landscape) and (max-height: 520px) {
+  /* Short landscape phones: the in-game header keeps its compact 32px row so
+     the board still fits the first viewport when the player info wraps. */
+  .game-header-row {
+    padding-block: 0.375rem;
+  }
+
+  .game-header-row button {
+    height: 2rem;
+    min-height: 2rem;
+  }
+
   .game-table-compact {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
