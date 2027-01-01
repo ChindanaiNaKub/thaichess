@@ -19,7 +19,7 @@ describe('SPA HTML cache headers', () => {
     if (tempDir) fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('serves a user-agnostic public shell with a short shared cache', async () => {
+  it('serves a user-agnostic public shell that is never cached', async () => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thaichess-spa-'));
     fs.writeFileSync(path.join(tempDir, 'index.html'), '<!DOCTYPE html><html><head><title>ThaiChess</title></head><body><div id="root"></div></body></html>');
 

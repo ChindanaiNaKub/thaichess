@@ -3,7 +3,7 @@
   "name": "ThaiChess",
   "short_name": "ThaiChess",
   "description": "Play Makruk (Thai chess) online — free, no signup",
-  "lang": "th",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
@@ -21,19 +21,45 @@
       "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/home.png",
+      "sizes": "1280x577",
+      "type": "image/png",
+      "form_factor": "wide"
+    },
+    {
+      "src": "/screenshots/puzzles.png",
+      "sizes": "1280x577",
+      "type": "image/png",
+      "form_factor": "wide"
     }
   ],
   "shortcuts": [
     {
-      "name": "เล่นด่วน",
-      "short_name": "เล่น",
+      "name": "Quick Play",
+      "short_name": "Play",
       "url": "/quick-play",
       "icons": [
         {
@@ -44,8 +70,8 @@
       ]
     },
     {
-      "name": "ปริศนา",
-      "short_name": "ปริศนา",
+      "name": "Puzzles",
+      "short_name": "Puzzles",
       "url": "/puzzles",
       "icons": [
         {
@@ -56,8 +82,8 @@
       ]
     },
     {
-      "name": "บทเรียน",
-      "short_name": "บทเรียน",
+      "name": "Lessons",
+      "short_name": "Lessons",
       "url": "/lessons",
       "icons": [
         {

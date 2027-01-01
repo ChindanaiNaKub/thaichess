@@ -1,6 +1,8 @@
 const CHUNK_RELOAD_KEY = 'thaichess:chunk-reload-attempted';
 const CHUNK_RELOAD_AT_KEY = 'thaichess:chunk-reload-attempted-at';
-const CHUNK_RELOAD_COOLDOWN_MS = 10_000;
+// One automatic reload per window, not per failing URL: a stale build can fail
+// several prefetched chunks at once, and per-URL guards would reload for each.
+const CHUNK_RELOAD_COOLDOWN_MS = 30_000;
 const FALLBACK_CHUNK_ERROR_SIGNATURE = 'unknown-chunk-load-error';
 
 export function isChunkLoadError(error: Error): boolean {
@@ -21,13 +23,10 @@ function getChunkLoadErrorSignature(error: Error): string {
 }
 
 export function attemptChunkReload(error: Error): boolean {
-  const errorSignature = getChunkLoadErrorSignature(error);
   const attemptedAt = Number(window.sessionStorage.getItem(CHUNK_RELOAD_AT_KEY) ?? 0);
-  const recentlyRetried = window.sessionStorage.getItem(CHUNK_RELOAD_KEY) === errorSignature
-    && Date.now() - attemptedAt < CHUNK_RELOAD_COOLDOWN_MS;
-  if (recentlyRetried) return false;
+  if (Date.now() - attemptedAt < CHUNK_RELOAD_COOLDOWN_MS) return false;
 
-  window.sessionStorage.setItem(CHUNK_RELOAD_KEY, errorSignature);
+  window.sessionStorage.setItem(CHUNK_RELOAD_KEY, getChunkLoadErrorSignature(error));
   window.sessionStorage.setItem(CHUNK_RELOAD_AT_KEY, String(Date.now()));
   window.location.reload();
   return true;

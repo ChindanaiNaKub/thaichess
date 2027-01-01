@@ -1,6 +1,6 @@
 import type { ClientGameState, PieceColor } from '@shared/types';
 import Header from './Header';
-import ShareLinkButton from './ShareLinkButton';
+import ShareLinkButton, { buildLineShareUrl } from './ShareLinkButton';
 import type { TranslateFn } from './gamePageHelpers';
 
 export type GamePageWaitingViewProps = {
@@ -54,26 +54,35 @@ export function GamePageWaitingView({
             </div>
           </div>
 
-          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-surface p-2">
-            <input
-              type="text"
-              readOnly
+          <div className="mb-4 rounded-lg bg-surface p-2">
+            <div
               aria-label={t('game.share')}
-              value={window.location.href}
-              className="min-w-0 flex-1 bg-transparent px-2 font-mono text-sm text-text-bright focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={onCopyGameLink}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-                copied
-                  ? 'button-accent-contrast'
-                  : 'bg-surface-hover text-text-bright hover:bg-surface'
-              }`}
+              className="mb-2 break-all px-2 py-1 font-mono text-xs text-text-bright"
             >
-              {copied ? t('game.copied') : t('game.copy')}
-            </button>
-            <ShareLinkButton url={window.location.href} title={t('app.name')} />
+              {window.location.href}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onCopyGameLink}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+                  copied
+                    ? 'button-accent-contrast'
+                    : 'bg-surface-hover text-text-bright hover:bg-surface'
+                }`}
+              >
+                {copied ? t('game.copied') : t('game.copy')}
+              </button>
+              <ShareLinkButton url={window.location.href} title={t('app.name')} />
+              <a
+                href={buildLineShareUrl(window.location.href)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ui-btn-secondary shrink-0 px-4 py-2 text-sm font-semibold"
+              >
+                {t('common.share_line')}
+              </a>
+            </div>
           </div>
 
           <a

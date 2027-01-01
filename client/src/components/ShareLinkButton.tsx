@@ -1,4 +1,5 @@
 import { useTranslation } from '../lib/i18n';
+import { useToast } from '../lib/toast';
 
 interface ShareLinkButtonProps {
   url: string;
@@ -8,13 +9,14 @@ interface ShareLinkButtonProps {
   className?: string;
 }
 
-function buildLineShareUrl(url: string, text?: string): string {
+export function buildLineShareUrl(url: string, text?: string): string {
   const message = text ? `${text} ${url}` : url;
   return `https://line.me/R/msg/text/?${encodeURIComponent(message)}`;
 }
 
 export default function ShareLinkButton({ url, title, text, compact = false, className = '' }: ShareLinkButtonProps) {
   const { t } = useTranslation();
+  const { showToast } = useToast();
 
   const handleShare = async () => {
     const absoluteUrl = new URL(url, window.location.origin).toString();
@@ -28,7 +30,12 @@ export default function ShareLinkButton({ url, title, text, compact = false, cla
       }
     }
 
-    window.open(buildLineShareUrl(absoluteUrl, text), '_blank', 'noopener,noreferrer,width=600,height=600');
+    try {
+      await navigator.clipboard.writeText(absoluteUrl);
+      showToast(t('common.link_copied'), 'success');
+    } catch {
+      showToast(t('common.link_copy_failed'), 'error');
+    }
   };
 
   return (

@@ -1,13 +1,23 @@
-const CACHE_VERSION = 'thaichess-static-v2';
-const SHELL_URLS = ['/', '/manifest.json', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
+const CACHE_VERSION = 'thaichess-static-v3';
+const SHELL_URLS = ['/', '/offline.html', '/manifest.json', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
+
+async function precacheShell() {
+  const cache = await caches.open(CACHE_VERSION);
+  await cache.addAll(SHELL_URLS).catch(() => undefined);
+  try {
+    const response = await fetch('/');
+    if (!response.ok) return;
+    const html = await response.clone().text();
+    await cache.put('/', response);
+    const entryAssets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((match) => match[1]);
+    await cache.addAll(entryAssets).catch(() => undefined);
+  } catch {
+    // Offline during install: the static shell URLs are still cached above.
+  }
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_VERSION)
-      .then((cache) => cache.addAll(SHELL_URLS))
-      .catch(() => undefined),
-  );
+  event.waitUntil(precacheShell().catch(() => undefined));
 });
 
 self.addEventListener('activate', (event) => {
@@ -62,7 +72,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(async () => {
           const cache = await caches.open(CACHE_VERSION);
-          return (await cache.match('/')) || Response.error();
+          return (await cache.match('/offline.html')) || (await cache.match('/')) || Response.error();
         }),
     );
     return;

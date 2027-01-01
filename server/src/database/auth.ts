@@ -134,11 +134,10 @@ export async function getLeaderboard(
           INNER JOIN users u ON u.id = pr.user_id
           WHERE pr.pace = ? AND pr.rated_games > 0 AND u.fair_play_status != 'restricted'
           ORDER BY
-            CASE WHEN pr.rated_games >= ? THEN 0 ELSE 1 END ASC,
             pr.rating DESC, pr.rated_games DESC, pr.wins DESC, pr.draws DESC, pr.updated_at ASC
           LIMIT ? OFFSET ?
         `,
-        args: [recentCutoff, pace, PROVISIONAL_RATED_GAMES, limit, offset],
+        args: [recentCutoff, pace, limit, offset],
       })
       : await db.execute({
         sql: `
@@ -164,11 +163,10 @@ export async function getLeaderboard(
           FROM users u
           WHERE u.rated_games > 0 AND u.fair_play_status != 'restricted'
           ORDER BY
-            CASE WHEN u.rated_games >= ? THEN 0 ELSE 1 END ASC,
             u.rating DESC, u.rated_games DESC, u.wins DESC, u.draws DESC, u.updated_at ASC
           LIMIT ? OFFSET ?
         `,
-        args: [recentCutoff, PROVISIONAL_RATED_GAMES, limit, offset],
+        args: [recentCutoff, limit, offset],
       });
 
     return result.rows.map(rowToLeaderboardEntry);
