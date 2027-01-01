@@ -184,7 +184,7 @@ export function AnalysisQuickView({
           <div className="analysis-quick-aside flex min-w-0 flex-col gap-3 w-full max-w-[760px] lg:self-start lg:sticky lg:top-4">
             <div className="ui-card p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <h2 className="text-lg font-bold tracking-tight text-text-bright">{t('analysis.quick.title')}</h2>
+                <h1 className="text-lg font-bold tracking-tight text-text-bright">{t('analysis.quick.title')}</h1>
                 <button
                   type="button"
                   onClick={onOpenEditor}

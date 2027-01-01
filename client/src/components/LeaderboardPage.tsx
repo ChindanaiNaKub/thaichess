@@ -74,7 +74,9 @@ export default function LeaderboardPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-text-dim text-xs sm:text-sm">{t('leaderboard.count', { count: total })}</span>
+              <span className="text-text-dim text-xs sm:text-sm">
+                {total === 1 ? t('leaderboard.count_one') : t('leaderboard.count', { count: total })}
+              </span>
               <button type="button"
                 onClick={() => navigate(routes.games)}
                 className="inline-flex min-h-11 items-center px-3 py-2 rounded-lg border border-border bg-surface text-text-bright text-sm font-semibold hover:bg-surface-hover transition-colors"

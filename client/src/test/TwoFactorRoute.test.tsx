@@ -32,6 +32,10 @@ vi.mock('../components/HomePage', () => ({
   default: () => <div>home-page</div>,
 }));
 
+vi.mock('../components/Header', () => ({
+  default: () => <div data-testid="header" />,
+}));
+
 const TWO_FACTOR_COPY: Record<string, string> = {
   'two_factor.eyebrow': 'Account security',
   'two_factor.title_totp': 'Two-factor verification',
