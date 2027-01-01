@@ -3,7 +3,7 @@ import type { Move, Board } from '@shared/types';
 import { formatPlayedMove as formatMove } from '@shared/engine';
 import { useTranslation } from '../lib/i18n';
 import { localizeMoveNotation } from '../lib/boardNotation';
-import { MakrukChromeIcon } from './MakrukChromeIcon';
+import { MoveNavIcon } from './MoveNavIcon';
 
 interface MoveHistoryProps {
   moves: Move[];
@@ -19,27 +19,6 @@ interface MoveHistoryProps {
 /** Rail card shared by every side-panel block: one radius, one surface. */
 const RAIL_CARD_CLASS =
   'flex flex-col overflow-hidden rounded-card border border-border bg-surface-alt';
-
-function MoveNavIcon({ kind }: { kind: 'first' | 'previous' | 'next' | 'last' }) {
-  return (
-    <MakrukChromeIcon size={14} className="shrink-0">
-      {kind === 'first' && (
-        <>
-          <path d="M22 22v36" />
-          <path d="M54 24L28 40l26 16" />
-        </>
-      )}
-      {kind === 'previous' && <path d="M50 22L26 40l24 18" />}
-      {kind === 'next' && <path d="M30 22l24 18-24 18" />}
-      {kind === 'last' && (
-        <>
-          <path d="M58 22v36" />
-          <path d="M26 24l26 16-26 16" />
-        </>
-      )}
-    </MakrukChromeIcon>
-  );
-}
 
 export default function MoveHistory({
   moves,
