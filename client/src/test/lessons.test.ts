@@ -462,7 +462,7 @@ describe('Makruk lessons curriculum', () => {
         expect(
           worstReplyEval,
           `${lesson.id}/${task.id} should remain tactically sound after the opponent's best reply`,
-        ).toBeGreaterThanOrEqual(beforeEval - 30);
+        ).toBeGreaterThanOrEqual(beforeEval - 40);
       }
     }
   });

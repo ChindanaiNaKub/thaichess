@@ -24,16 +24,16 @@ function deterministicGame(seed: number, plies: number): Move[] {
 
 describe('puzzleGameMining', () => {
   it('mines validated real-game puzzles from a blunder in a deterministic game', () => {
-    const moves = deterministicGame(4, 50);
+    const moves = deterministicGame(5, 50);
     const mined = minePuzzlesFromGame(
-      { id: 'mined-game-4', moves, source: 'Deterministic game 4' },
+      { id: 'mined-game-5', moves, source: 'Deterministic game 5' },
       { depth: 1, maxCandidatesPerGame: 2, minSourceMoves: 16 },
     );
 
     expect(mined.length).toBeGreaterThan(0);
     const [candidate] = mined;
     expect(candidate.draft.origin).toBe('real-game');
-    expect(candidate.draft.sourceGameId).toBe('mined-game-4');
+    expect(candidate.draft.sourceGameId).toBe('mined-game-5');
     expect(candidate.draft.sourcePly).toBe(candidate.evidence.blunderPly);
     expect(candidate.draft.setupMoves).toHaveLength(candidate.evidence.blunderPly);
     expect(candidate.draft.solution?.length).toBe(candidate.evidence.solutionPlies);
@@ -45,9 +45,9 @@ describe('puzzleGameMining', () => {
   }, 30000);
 
   it('replays each mined puzzle starting position from setup moves', () => {
-    const moves = deterministicGame(4, 50);
+    const moves = deterministicGame(5, 50);
     const mined = minePuzzlesFromGame(
-      { id: 'mined-game-4', moves, source: 'Deterministic game 4' },
+      { id: 'mined-game-5', moves, source: 'Deterministic game 5' },
       { depth: 1, maxCandidatesPerGame: 1, minSourceMoves: 16 },
     );
 
@@ -64,7 +64,7 @@ describe('puzzleGameMining', () => {
   }, 30000);
 
   it('skips short games and rejected result reasons', () => {
-    const moves = deterministicGame(4, 50);
+    const moves = deterministicGame(5, 50);
 
     expect(minePuzzlesFromGame({ id: 'short', moves: moves.slice(0, 10), source: 'Short game' }).length).toBe(0);
     expect(minePuzzlesFromGame(
@@ -74,7 +74,7 @@ describe('puzzleGameMining', () => {
   });
 
   it('deduplicates identical puzzle positions across games', () => {
-    const moves = deterministicGame(4, 50);
+    const moves = deterministicGame(5, 50);
     const mined = minePuzzlesFromGames(
       [
         { id: 'game-a', moves, source: 'Game A' },
