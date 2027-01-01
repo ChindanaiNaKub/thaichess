@@ -1133,7 +1133,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'game.hide_review': 'Hide review',
   'game.endgame_more_tools': 'More on this game',
   'game.endgame_hide_tools': 'Hide more',
-  'game.endgame_study': 'Game Review',
+  'game.endgame_study': 'Study this game',
   'game.endgame_hide_study': 'Hide study',
   'game.side_title': 'Game Panel',
   'game.you_label': 'You',
