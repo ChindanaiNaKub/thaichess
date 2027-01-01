@@ -15,13 +15,13 @@ type SoundName =
   | 'illegal';
 
 const SOUND_FILES: Record<SoundName, string> = {
-  move: '/sounds/move.mp3',
-  capture: '/sounds/capture.mp3',
-  check: '/sounds/check.mp3',
+  move: '/sounds/move.wav',
+  capture: '/sounds/capture.wav',
+  check: '/sounds/check.wav',
   promote: '/sounds/promote.mp3',
-  start: '/sounds/start.mp3',
-  end: '/sounds/end.mp3',
-  lowtime: '/sounds/lowtime.mp3',
+  start: '/sounds/start.wav',
+  end: '/sounds/end.wav',
+  lowtime: '/sounds/lowtime.wav',
   illegal: '/sounds/illegal.mp3',
 };
 

@@ -1,52 +1,57 @@
 # ThaiChess board sounds
 
-Eight original cues synthesised from scratch by
-[`scripts/generate-sounds.py`](../../../scripts/generate-sounds.py) (Python 3,
-numpy, scipy, ffmpeg). No samples or third-party audio are used.
+Eight cues live here in two groups, keeping the filenames that
+`client/src/lib/sounds.ts` plays.
 
-The set keeps the same filenames that `client/src/lib/sounds.ts` plays. Every
-cue is a warm, wooden, low-mid sound built from the same small family of
-building blocks (damped wooden modes, low thumps, band-limited mallet noise,
-and a soft tanh stage) so the board feels coherent and stays comfortable under
-rapid repetition.
+- `move`, `capture`, `check`, `start`, `end`, `lowtime` are cut from CC0 field
+  recordings of real wooden chess pieces on wooden boards, built by
+  [`scripts/build-recorded-sounds.py`](../../../scripts/build-recorded-sounds.py)
+  (Python 3, numpy, scipy). Sources are listed in [CREDITS.md](CREDITS.md).
+- `promote` and `illegal` are original procedural synthesis works created for
+  ThaiChess by [`scripts/generate-sounds.py`](../../../scripts/generate-sounds.py)
+  (Python 3, numpy, scipy, ffmpeg). No samples or third-party audio are used.
 
 ## Cues
 
-| Cue | Game context | Sound design | Dur | Dominant | Centroid | >4 kHz | Loudness (A-wtd) |
-|---|---|---|---:|---:|---:|---:|---:|
-| `move` | A piece is placed on the board | Soft wooden tap: 178→110 Hz body thump, modes at 332/566/905/1280 Hz, short mallet noise | 0.14 s | 329 Hz | 376 Hz | 0.00% | -21.4 dB |
-| `capture` | A piece is captured | Heavier, deeper double knock: 148→84 Hz thump, 198/336/520/795 Hz wood body, settling knock 28 ms later | 0.32 s | 197 Hz | 250 Hz | 0.00% | -21.5 dB |
-| `check` | Check is delivered | Alert but warm rising fifth (D4 → A4) on a soft ranat/khim-style mallet tone | 0.46 s | 439 Hz | 590 Hz | 0.00% | -21.4 dB |
-| `promote` | Pawn promotes | Gentle rising C-major arpeggio (C4-E4-G4-C5) on the same warm mallet voice | 0.66 s | 523 Hz | 646 Hz | 0.00% | -21.4 dB |
-| `start` | Game begins | Soft low knock followed by a warm khong-wong-like gong bloom around C3 (131 Hz) with strong 2nd/3rd partials | 0.76 s | 130 Hz | 242 Hz | 0.00% | -21.5 dB |
-| `end` | Game over | Warm resolving cadence G4-E4-C4 over a soft low C3 bloom | 0.78 s | 262 Hz | 360 Hz | 0.00% | -21.4 dB |
-| `lowtime` | Low-time warning | Muted low woodblock tick (642/985/1420 Hz with fast decay), audible without a piercing click | 0.10 s | 642 Hz | 710 Hz | 0.00% | -21.4 dB |
-| `illegal` | Illegal move rejected | Dull low double knock (186 → 157 Hz with rounded harmonics), a quiet "no" rather than an error beep | 0.20 s | 155 Hz | 352 Hz | 0.00% | -21.5 dB |
+| Cue | Game context | Sound design | Dur | Dominant | Centroid | >4 kHz |
+|---|---|---|---:|---:|---:|---:|
+| `move` | A piece is placed on the board | One light wooden piece set down on the board, recorded close | 0.20 s | 385 Hz | 882 Hz | 0.0% |
+| `capture` | A piece is captured | Two knocks 56 ms apart — a piece strikes another and the captured piece lifts off the board, no ring or rattle | 0.22 s | 1227 Hz | 1460 Hz | 0.1% |
+| `check` | Check is delivered | Two firm knocks: a close hit followed by a distant one pitched up 6% | 0.42 s | 393 Hz | 1296 Hz | 0.0% |
+| `promote` | Pawn promotes | Gentle rising C-major arpeggio (C4-E4-G4-C5) on a warm mallet voice | 0.66 s | 523 Hz | 646 Hz | 0.00% |
+| `start` | Game begins | Pieces being set out across the board at the start of a game | 0.50 s | 1132 Hz | 4011 Hz | 24.9% |
+| `end` | Game over | Three placements falling in pitch (one pitched down 6%, the next 8%), the last a piece knocked over | 0.80 s | 702 Hz | 3361 Hz | 11.4% |
+| `lowtime` | Low-time warning | One soft distant knock, shortened and pitched up 8%, deliberately the quietest cue (-10.5 dBFS peak) | 0.18 s | 388 Hz | 1170 Hz | 0.0% |
+| `illegal` | Illegal move rejected | Dull low double knock (186 → 157 Hz with rounded harmonics), a quiet "no" rather than an error beep | 0.20 s | 155 Hz | 352 Hz | 0.00% |
 
-All cues are 44.1 kHz mono 64 kbps MP3, peak below -1.5 dBFS (measured decoded
-peak -7.6 to -2.0 dBFS), and loudness-matched to -21.4 ± 0.1 dB A-weighted RMS
-over the first 0.3 s.
+The six recorded cues are 44.1 kHz mono 16-bit WAV, high-passed at 110 Hz,
+low-passed at 13 kHz, faded in/out at the cut points, and loudness-matched
+(`move` at 0.06 RMS, the rest at 0.075, `lowtime` at 0.03) so no cue jumps out
+of the mix. The two synthesised cues are 44.1 kHz mono 64 kbps MP3, peak below
+-1.5 dBFS, loudness-matched to -21.4 ± 0.1 dB A-weighted RMS over the first
+0.3 s.
 
 ## Acoustic rules used
 
 - **Keep the energy low-mid.** Human hearing is most sensitive around
   2–5 kHz ([equal-loudness contours](https://en.wikipedia.org/wiki/Equal-loudness_contour)),
   so glassy pings and high beeps at 2–7 kHz read as painful rather than
-  informative. Every cue targets a spectral centroid below ~1.2 kHz, under 5%
-  of energy above 4 kHz, and no dominant peak above ~2 kHz.
-- **Short, soft attack.** A clear 0.5–4 ms onset keeps moves responsive, but
-  avoids the sharp high-frequency transient that makes repeated taps tiring.
+  informative. The synthesised cues target a spectral centroid below ~1.2 kHz;
+  the recorded cues are real wood and stay close to that naturally, except
+  `start` and `end` which carry the bright clatter of several pieces moving.
+- **Short, soft attack.** A clear onset keeps moves responsive without a
+  sharp, tiring high-frequency transient.
 - **One texture family.** Move/capture are wooden taps; check/promote/end share
-  a warm ranat/khim-style mallet voice; start is a low gong; lowtime/illegal
-  stay low and muted. This mirrors how polished chess UIs distinguish cues by
-  timbre and pitch rather than by volume
+  a warm mallet-ish voice; start is a low gong of pieces; lowtime/illegal stay
+  low and muted. This mirrors how polished chess UIs distinguish cues by timbre
+  and pitch rather than by volume
   ([UI click design](https://bgm.cotorano.com/blog/good-ui-click-sound-design/)).
-- **Consistent loudness.** Normalising A-weighted loudness stops alert cues
-  from being 10 dB louder than routine ones, which is a common source of
-  fatigue ([UI sound design for shmups](https://flukz.org/devlog/ui-menu-sound-design-shmup/)).
-- **Low-pass and soft saturation.** A 0.9–2.8 kHz low-pass removes encoder
-  fizz and high harmonics; a gentle tanh stage rounds peaks and adds subtle
-  even-harmonic warmth without clipping.
+- **Consistent loudness.** Level-matching stops alert cues from being 10 dB
+  louder than routine ones, which is a common source of fatigue
+  ([UI sound design for shmups](https://flukz.org/devlog/ui-menu-sound-design-shmup/)).
+- **Low-pass and soft saturation** for the synthesised cues: a 0.9–2.8 kHz
+  low-pass removes encoder fizz and high harmonics, and a gentle tanh stage
+  rounds peaks without clipping.
 
 ## Research notes
 
@@ -60,17 +65,22 @@ over the first 0.3 s.
 - [chess.com sound file list](https://www.chess.com/forum/view/general/chessboard-sound-files):
   shows how cues are split per context (`move-self`, `move-opponent`, `capture`,
   `castle`, `promote`, `move-check`, `game-start`, `game-end`, `illegal`,
-  `tenseconds`); ThaiChess maps the same events onto its eight files.
+  `tenseconds`); ThaiChess maps the same events onto its eight files. Their
+  capture cue is a single transient that dies inside 40 ms — the recorded
+  `capture.wav` follows the same shape rather than adding a tail.
 - [Equal-loudness contour (Wikipedia)](https://en.wikipedia.org/wiki/Equal-loudness_contour):
   2–5 kHz is where the ear is most sensitive, explaining why the old 2–7 kHz
   glass/tick/error clips hurt.
 - [Ranat ek](https://en.wikipedia.org/wiki/Ranat_ek) and [Khim](https://en.wikipedia.org/wiki/Khim):
   Thai wooden-bar and hammered-dulcimer instruments — soft mallets, woody
-  attack, mellow decay — inspired the warm mallet voice.
+  attack, mellow decay — inspired the warm mallet voice used by `promote`.
 
 ## Regenerate and verify
 
 ```bash
+# recorded cues (needs the decoded CC0 sources, see the script docstring)
+python3 scripts/build-recorded-sounds.py
+
+# synthesised cues
 python3 scripts/generate-sounds.py
-python3 scripts/generate-sounds.py --measure client/public/sounds/*.mp3
 ```

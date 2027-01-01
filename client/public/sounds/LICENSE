@@ -1,17 +1,26 @@
 ThaiChess board sounds
 ======================
 
-All eight clips in this directory are original procedural synthesis works
-created for ThaiChess by scripts/generate-sounds.py at the repository root.
-They contain no recorded samples or third-party audio, and are released under
-the repository's MIT license (see the LICENSE file at the repo root).
+Eight clips live in this directory, in two groups.
 
-Regenerate with:
+Recorded cues — move, capture, check, start, end, lowtime
+--------------------------------------------------------
+These six are cut from field recordings of wooden chess pieces that their
+authors released under CC0 1.0 Universal (public domain dedication) on
+Freesound. No attribution is legally required; the recordings and their
+authors are listed in CREDITS.md and the cuts are reproducible with
+scripts/build-recorded-sounds.py.
+
+Synthesised cues — promote, illegal
+-----------------------------------
+These two remain original procedural synthesis works created for ThaiChess by
+scripts/generate-sounds.py at the repository root. They contain no recorded
+samples or third-party audio, and are released under the repository's MIT
+license (see the LICENSE file at the repo root).
+
+Regenerate the synthesised cues with:
 
   python3 scripts/generate-sounds.py
-
-The previous Kenney CC0 clips (move, capture, check, promote, start, end,
-lowtime, illegal) were removed in favour of these warm, low-mid originals.
 
 Third-party sound sets were not copied. In particular, lichess (lila) sound
 sets are AGPLv3+ / CC BY-NC-SA 4.0 or unlicensed for the default `standard`
