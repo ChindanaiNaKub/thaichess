@@ -313,12 +313,12 @@ export const MAKRUK_RULE_LESSONS: MakrukRuleLesson[] = [
         kind: 'choice',
         sceneId: 'sak-mak-2',
         title: 'Read the crowded case',
-        body: 'Now the count is smaller because White has two Rua.',
-        prompt: 'What is the correct evaluation of this crowded two-Rua position?',
+        body: 'Now the count is smaller because White has two Ruea.',
+        prompt: 'What is the correct evaluation of this crowded two-Ruea position?',
         options: [
           {
             id: 'immediate-draw',
-            label: 'Immediate draw, because the Sak Mak start count already exceeds the two-Rua limit.',
+            label: 'Immediate draw, because the Sak Mak start count already exceeds the two-Ruea limit.',
             correct: true,
             feedback: 'Exactly. Makruk counting can erase a huge material edge immediately if the entry count is already too high.',
           },

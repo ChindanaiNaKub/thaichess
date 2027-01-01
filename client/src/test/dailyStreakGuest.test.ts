@@ -22,6 +22,7 @@ describe('guest daily streak', () => {
     resetDailyStreakCache();
     setDailyStreakSignedIn(null);
     sessionStorage.clear();
+    localStorage.clear();
     vi.stubGlobal('fetch', vi.fn());
   });
 
@@ -30,6 +31,7 @@ describe('guest daily streak', () => {
     resetDailyStreakCache();
     setDailyStreakSignedIn(null);
     sessionStorage.clear();
+    localStorage.clear();
   });
 
   it('does not call /api/streak for guests', async () => {
@@ -38,6 +40,18 @@ describe('guest daily streak', () => {
 
     expect(result).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps a guest daily streak in localStorage without calling the API', async () => {
+    setDailyStreakSignedIn(false);
+
+    const first = await qualifyDailyActivity('daily_puzzle', '2026-12-28');
+    expect(first).toMatchObject({ currentStreak: 1, lastDay: '2026-12-28', qualifiedToday: true });
+    expect(fetch).not.toHaveBeenCalled();
+
+    const nextDay = await qualifyDailyActivity('daily_puzzle', '2026-12-29');
+    expect(nextDay).toMatchObject({ currentStreak: 2, lastDay: '2026-12-29' });
+    expect(localStorage.getItem('thaichess:guest-daily-streak')).toContain('"currentStreak":2');
   });
 
   it('loads the streak for a signed-in user even without a sessionStorage cache', async () => {

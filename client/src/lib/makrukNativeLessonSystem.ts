@@ -433,7 +433,7 @@ const FOUNDATIONS_LESSONS: NativeLessonOutline[] = [
     level: 'beginner',
     coreIdea: 'Makruk starts faster because pawns begin on the third rank and most major pieces are short-range.',
     coachGoal: 'Help the learner see why shape matters earlier in Makruk than in western chess.',
-    makrukTerms: ['Khun', 'Met', 'Khon', 'Ma', 'Rua', 'Bia'],
+    makrukTerms: ['Khun', 'Met', 'Khon', 'Ma', 'Ruea', 'Bia'],
     previewScene: scene('battlefield-preview', createInitialBoard(), 'white', 'The start position already points the fight toward the center.', {
       highlights: [
         highlight('d3', 'focus'),
@@ -661,9 +661,9 @@ const MIDDLEGAME_PRESSURE_LESSONS: NativeLessonOutline[] = [
     title: 'Stacked Rooks And Lane Pressure',
     shortTitle: 'Rook Stack',
     level: 'advanced',
-    coreIdea: 'Two Rua on one lane can convert a positional edge without forcing immediate mate.',
+    coreIdea: 'Two Ruea on one lane can convert a positional edge without forcing immediate mate.',
     coachGoal: 'Show that rook stacking is a pressure plan, not just a tactic trigger.',
-    makrukTerms: ['Rua', 'lane pressure'],
+    makrukTerms: ['Ruea', 'lane pressure'],
     previewScene: scene('stacked-rooks-preview', stackedRooksBoard, 'white', 'The rooks are lined up to weigh on one file until the target bends.', {
       highlights: [
         highlight('d1', 'support'),
@@ -786,7 +786,7 @@ const THAI_TERM_LESSONS: NativeLessonOutline[] = [
     level: 'advanced',
     coreIdea: 'Once the learner can name Makruk shapes, they can choose plans from them more quickly.',
     coachGoal: 'Turn vocabulary into decision-making speed.',
-    makrukTerms: ['Ma phuk', 'Bia sung', 'Rua', 'target lane'],
+    makrukTerms: ['Ma phuk', 'Bia sung', 'Ruea', 'target lane'],
     previewScene: scene('review-preview', reviewBoard, 'white', 'The review lesson asks the player to plan from named shapes.', {
       highlights: [
         highlight('d2', 'focus'),

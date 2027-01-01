@@ -51,7 +51,7 @@ describe('KramnikMakrukPage', () => {
     localStorage.setItem('thaichess-lang', 'th');
     render(<KramnikMakrukPage />, { wrapper });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'ครามนิกเล่นหมากรุกไทย' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'ครัมนิกเล่นหมากรุกไทย' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'ช่วง “หนังผิดเรื่อง”' })).toBeInTheDocument();
   });
 });

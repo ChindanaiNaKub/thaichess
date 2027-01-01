@@ -135,9 +135,11 @@ export default function DailyPuzzlePage() {
 
   const sideToMoveLabel = (puzzle?.sideToMove ?? 'white') === 'white' ? t('common.white') : t('common.black');
   const puzzleTitle = getDailyPuzzleTitle(puzzle, t);
-  const puzzleTask = puzzle?.objective
-    ? translatePuzzleContent(puzzle.objective, t)
-    : t('puzzle.find_best', { color: sideToMoveLabel });
+  const puzzleTask = game.status === 'playing'
+    ? t('puzzle.find_best', { color: sideToMoveLabel })
+    : puzzle?.objective
+      ? translatePuzzleContent(puzzle.objective, t)
+      : t('puzzle.find_best', { color: sideToMoveLabel });
 
   return (
     <div className="bg-surface flex min-h-screen flex-col">

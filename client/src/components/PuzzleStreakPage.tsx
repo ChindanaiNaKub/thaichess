@@ -506,8 +506,11 @@ function usePuzzleStreakPageScreen() {
     ? translatePuzzleContent(getPublicPuzzleTitle(currentPuzzle.title), t)
     : feedbackTitle;
   const streakIdentityBadges = currentPuzzle ? getCompactPuzzleIdentityBadges(currentPuzzle, t) : [];
-  const streakTask = currentPuzzle?.objective
+  const puzzleObjective = currentPuzzle?.objective
     ? translatePuzzleContent(currentPuzzle.objective, t)
+    : t('puzzle.find_best', { color: currentTurnLabel });
+  const streakTask = feedback.tone === 'failed'
+    ? puzzleObjective
     : t('puzzle.find_best', { color: currentTurnLabel });
   const activeHint = revealedHints[revealedHints.length - 1]?.text ?? null;
   const streakMessage = feedback.tone === 'failed'

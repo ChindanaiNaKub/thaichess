@@ -144,7 +144,7 @@ const GUIDE_CONTENT: Record<Language, Record<GuideSlug, GuideContent>> = {
           ],
           bullets: [
             'Khun (king): one square in any direction',
-            'Rua (rook): any number of squares horizontally or vertically',
+            'Ruea (rook): any number of squares horizontally or vertically',
             'Ma (knight): same L-shape as chess',
             'Met: one square diagonally',
             'Khon: one square diagonally or one square forward',

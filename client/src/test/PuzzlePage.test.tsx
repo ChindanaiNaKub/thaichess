@@ -786,7 +786,7 @@ describe('Puzzle surfaces', () => {
 
     expect(screen.getByText('Checking Rua')).toBeInTheDocument();
     expect(screen.getByText(/Mate preparation/)).toBeInTheDocument();
-    expect(screen.getByText(/Close the mating net before you grab material\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Close the mating net before you grab material\./)).not.toBeInTheDocument();
     expect(screen.queryByText('Coach note')).not.toBeInTheDocument();
     expect(screen.queryByText('Task')).not.toBeInTheDocument();
     expect(screen.queryByText('Tempting mistake')).not.toBeInTheDocument();

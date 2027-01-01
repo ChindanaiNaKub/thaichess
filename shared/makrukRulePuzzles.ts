@@ -106,7 +106,7 @@ export const MAKRUK_RULE_PUZZLE_SYSTEM: MakrukRulePuzzleSystem = {
       id: 'sak-mak-immediate-draw',
       title: 'Too Much Material To Count',
       goal: 'evaluate-counting-outcome',
-      prompt: 'Black has only the Khun left and no unpromoted pawns remain. White has two Rua and many extra pieces. What is the correct result right now under Sak Mak?',
+      prompt: 'Black has only the Khun left and no unpromoted pawns remain. White has two Ruea and many extra pieces. What is the correct result right now under Sak Mak?',
       board: board(
         ['a1', 'K', 'white'],
         ['b1', 'R', 'white'],
@@ -130,12 +130,12 @@ export const MAKRUK_RULE_PUZZLE_SYSTEM: MakrukRulePuzzleSystem = {
       },
       expectedAction: { type: 'evaluate', verdict: 'draw' },
       feedback: {
-        correct: 'Correct. With two Rua the Sak Mak limit is 8, and this position is already beyond that threshold, so the game is an immediate draw.',
+        correct: 'Correct. With two Ruea the Sak Mak limit is 8, and this position is already beyond that threshold, so the game is an immediate draw.',
         incorrect: 'The right answer comes from Makruk counting, not from raw material. Sak Mak can draw a position even when one side has far more pieces.',
       },
       evaluation: {
         result: 'draw',
-        reason: 'Immediate Sak Mak draw because the start count is already beyond the two-Rua limit.',
+        reason: 'Immediate Sak Mak draw because the start count is already beyond the two-Ruea limit.',
       },
       tags: ['counting', 'sak-mak', 'evaluation', 'draw'],
     },

@@ -127,8 +127,8 @@ export const MAKRUK_STRATEGY_COPY: Record<'en' | 'th', StrategyCopy> = {
         { piece: 'M', name: { en: 'Met — เม็ด', th: 'เม็ด' }, desc: { en: 'One square diagonally. A support piece; promoted pawns move the same way.', th: 'เดิน diagonally หนึ่งช่อง เป็นตัวสนับสนุน และเป็นท่าเดินของเบี้ยหงาย' } },
         { piece: 'S', name: { en: 'Khon — โคน', th: 'โคน' }, desc: { en: 'One square forward or diagonally. Never sideways or straight back, so it traps easily.', th: 'เดินหนึ่งช่องหรือไปข้างหน้า หนึ่งช่อง ถอยหลังตรง ๆ หรือ sideways ไม่ได้ จึงติดกับง่าย' } },
         { piece: 'N', name: { en: 'Ma — ม้า', th: 'ม้า' }, desc: { en: 'The chess knight — your strongest attacker and main forking piece.', th: 'เหมือนม้าในหมากรุกสากล เป็นตัวรุกที่แข็งแรงที่สุดและเป็นตัวหลักในการแยกกิน' } },
-        { piece: 'R', name: { en: 'Rua (Rook) — เรือ', th: 'เรือ' }, desc: { en: 'The rook: the only long-range piece, and the one that delivers most mates.', th: 'ตัวเดินไกลตัวเดียว และเป็นตัวที่ปิดเกมส่วนใหญ่' } },
-        { piece: 'K', name: { en: 'Khun — ขุน', th: 'ขุน' }, desc: { en: 'King — one square any direction. No castling; it hides behind khon, met and pawns.', th: 'เดินหนึ่งช่องทุกทิศ ไม่มีการกรอก ขุนจะซ่อนอยู่หลังโคน เม็ด และแผงเบี้ย' } },
+        { piece: 'R', name: { en: 'Ruea (Rook) — เรือ', th: 'เรือ' }, desc: { en: 'The rook: the only long-range piece, and the one that delivers most mates.', th: 'ตัวเดินไกลตัวเดียว และเป็นตัวที่ปิดเกมส่วนใหญ่' } },
+        { piece: 'K', name: { en: 'Khun — ขุน', th: 'ขุน' }, desc: { en: 'King — one square any direction. No castling; it hides behind khon, met and pawns.', th: 'เดินหนึ่งช่องทุกทิศ ไม่มีการเข้าป้อม ขุนจะซ่อนอยู่หลังโคน เม็ด และแผงเบี้ย' } },
         { piece: 'P', name: { en: 'Bia — เบี้ย', th: 'เบี้ย' }, desc: { en: 'One step forward, captures diagonally forward. Promotes on rank 6.', th: 'เดินหน้าหนึ่งช่อง กินทแยงหน้า หงายที่แถว 6' } },
       ],
       valuesTitle: 'What each piece is worth',
@@ -252,9 +252,9 @@ export const MAKRUK_STRATEGY_COPY: Record<'en' | 'th', StrategyCopy> = {
     ],
     shift: {
       title: 'จุดเปลี่ยนสำคัญ',
-      intro: 'ครามนิก (Kramnik) เคยกล่าวว่าหมากรุกไทยเทียบได้กับ “เกมท้ายของหมากรุกสากลที่ต้องวางแผนอย่างรอบคอบ” ทุกอย่างในเกมนี้ตามมาจากแนวคิดนั้น',
+      intro: 'ครัมนิก (Kramnik) เคยกล่าวว่าหมากรุกไทยเทียบได้กับ “เกมท้ายของหมากรุกสากลที่ต้องวางแผนอย่างรอบคอบ” ทุกอย่างในเกมนี้ตามมาจากแนวคิดนั้น',
       paragraphs: [
-        'ในหมากรุกสากล ควีนโจมตีจากคนละฟากกระดานได้ และเกมอาจจบในยี่สิบตา แต่ในหมากรุกไทย เม็ดเดินได้ครั้งละหนึ่งช่อง โคนเดินได้หนึ่งช่องหรือไปข้างหน้า มีแต่ม้ากับเรือที่ให้ความรู้สึกเหมือนหมากรุกสากล เบี้ยปะทะกันในไม่กี่ตา และไม่มีการกรอกเพื่อหนีการโจมตี',
+        'ในหมากรุกสากล ควีนโจมตีจากคนละฟากกระดานได้ และเกมอาจจบในยี่สิบตา แต่ในหมากรุกไทย เม็ดเดินได้ครั้งละหนึ่งช่อง โคนเดินได้หนึ่งช่องหรือไปข้างหน้า มีแต่ม้ากับเรือที่ให้ความรู้สึกเหมือนหมากรุกสากล เบี้ยปะทะกันในไม่กี่ตา และไม่มีการเข้าป้อมเพื่อหนีการโจมตี',
         'เป้าหมายจึงไม่ใช่การบุกเร็ว แต่คือการสร้างรูปหมากที่ดีกว่า — แผงเบี้ยที่ติดกัน ตำแหน่งหมากใหญ่ที่วางอยู่ข้างหลัง และช่องทางขยายตัว — แล้วบีบคู่ต่อสู้ให้ออกจากช่องที่ดี จนเบี้ยทะลุหรือเรือบุกเข้าไปได้ ตำราหมากรุกไทยนิยามความได้เปรียบไว้แบบนี้เหมือนกัน: โครงสร้างหน้าเบี้ย ตำแหน่งหมากใหญ่ และแนวทางการขยายตัว',
       ],
       stats: [
@@ -270,8 +270,8 @@ export const MAKRUK_STRATEGY_COPY: Record<'en' | 'th', StrategyCopy> = {
         { piece: 'M', name: { en: 'Met — เม็ด', th: 'เม็ด' }, desc: { en: 'One square diagonally. A support piece; promoted pawns move the same way.', th: 'เดินทแยงหนึ่งช่อง เป็นตัวสนับสนุน และเป็นท่าเดินของเบี้ยหงาย' } },
         { piece: 'S', name: { en: 'Khon — โคน', th: 'โคน' }, desc: { en: 'One square forward or diagonally. Never sideways or straight back, so it traps easily.', th: 'เดินหนึ่งช่องหรือไปข้างหน้า ถอยหลังตรง ๆ หรือด้านข้างไม่ได้ จึงติดกับง่าย' } },
         { piece: 'N', name: { en: 'Ma — ม้า', th: 'ม้า' }, desc: { en: 'The chess knight — your strongest attacker and main forking piece.', th: 'เหมือนม้าในหมากรุกสากล เป็นตัวรุกที่แข็งแรงที่สุดและเป็นตัวหลักในการแยกกิน' } },
-        { piece: 'R', name: { en: 'Rua (Rook) — เรือ', th: 'เรือ' }, desc: { en: 'The rook: the only long-range piece, and the one that delivers most mates.', th: 'ตัวเดินไกลตัวเดียว และเป็นตัวที่ปิดเกมส่วนใหญ่' } },
-        { piece: 'K', name: { en: 'Khun — ขุน', th: 'ขุน' }, desc: { en: 'King — one square any direction. No castling; it hides behind khon, met and pawns.', th: 'เดินหนึ่งช่องทุกทิศ ไม่มีการกรอก ขุนจะซ่อนอยู่หลังโคน เม็ด และแผงเบี้ย' } },
+        { piece: 'R', name: { en: 'Ruea (Rook) — เรือ', th: 'เรือ' }, desc: { en: 'The rook: the only long-range piece, and the one that delivers most mates.', th: 'ตัวเดินไกลตัวเดียว และเป็นตัวที่ปิดเกมส่วนใหญ่' } },
+        { piece: 'K', name: { en: 'Khun — ขุน', th: 'ขุน' }, desc: { en: 'King — one square any direction. No castling; it hides behind khon, met and pawns.', th: 'เดินหนึ่งช่องทุกทิศ ไม่มีการเข้าป้อม ขุนจะซ่อนอยู่หลังโคน เม็ด และแผงเบี้ย' } },
         { piece: 'P', name: { en: 'Bia — เบี้ย', th: 'เบี้ย' }, desc: { en: 'One step forward, captures diagonally forward. Promotes on rank 6.', th: 'เดินหน้าหนึ่งช่อง กินทแยงหน้า หงายที่แถว 6' } },
       ],
       valuesTitle: 'ค่าของตัวหมากแต่ละตัว',

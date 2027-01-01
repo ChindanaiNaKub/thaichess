@@ -305,7 +305,9 @@ function usePuzzleLessonsPageScreen() {
                             </span>
                           )}
                         </p>
-                        <p className="mt-1 text-sm text-text-dim">{translatePuzzleContent(puzzle.description, t)}</p>
+                        {isCompleted && (
+                          <p className="mt-1 text-sm text-text-dim">{translatePuzzleContent(puzzle.description, t)}</p>
+                        )}
                         <p className="mt-1 text-xs text-text-dim">
                           {t(`puzzle.${puzzle.difficulty}`)}
                           {' · '}

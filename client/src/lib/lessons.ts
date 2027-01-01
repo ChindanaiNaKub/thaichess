@@ -1098,7 +1098,7 @@ const LESSON_RULE_CONTEXTS: Record<string, LessonRuleContext> = {
   },
   'endgame-fundamentals': {
     dependsOnCounting: true,
-    ruleImpact: 'Counting matters here. In the counted Rua-versus-bare-Khun scene, Sak Mak starts automatically at count 3 and White only gets 16 counted moves with one Rua. If White delays with harmless checks or king shuffles, Black holds a draw after White spends the final attacking move without mate. So the position is not automatically winning just because White has a rook; it is winning only if White can finish before the count closes.',
+    ruleImpact: 'Counting matters here. In the counted Ruea-versus-bare-Khun scene, Sak Mak starts automatically at count 3 and White only gets 16 counted moves with one Ruea. If White delays with harmless checks or king shuffles, Black holds a draw after White spends the final attacking move without mate. So the position is not automatically winning just because White has a rook; it is winning only if White can finish before the count closes.',
   },
   'strategic-planning': {
     dependsOnCounting: false,
@@ -1135,7 +1135,7 @@ const MODULE_DRAFTS: LessonModuleDraft[] = [
         title: 'Board and Battlefield',
         shortTitle: 'Board',
         objective: 'See how Makruk starts and why the center matters from move one.',
-        conceptExplanation: 'Makruk uses the same 8x8 board as chess, but the army has traditional names: Khun, Met, Khon, Ma, Rua, and Bia. The Bia already stand on the third rank, so the fight for d4, e4, d5, and e5 starts quickly and the opening feels active right away.',
+        conceptExplanation: 'Makruk uses the same 8x8 board as chess, but the army has traditional names: Khun, Met, Khon, Ma, Ruea, and Bia. The Bia already stand on the third rank, so the fight for d4, e4, d5, and e5 starts quickly and the opening feels active right away.',
         summary: 'Learn the board first, then look at the center. In Makruk, the center is where your pieces start to breathe.',
         estimatedMinutes: 4,
         concepts: ['board', 'opening'],
@@ -1176,13 +1176,13 @@ const MODULE_DRAFTS: LessonModuleDraft[] = [
           {
             id: 'board-piece-names',
             title: 'Learn the traditional names',
-            instruction: 'The royal pair is Khun and Met. The long pieces are Rua, the jumpers are Ma, the short diagonal helpers are Khon, and the pawns are Bia.',
+            instruction: 'The royal pair is Khun and Met. The long pieces are Ruea, the jumpers are Ma, the short diagonal helpers are Khon, and the pawns are Bia.',
             coachTip: 'Using the Makruk names early makes later study much easier.',
             scene: scene(createInitialBoard(), 'white', {
               annotations: [
                 annotation('d1', 'Khun', '#7cb342'),
                 annotation('e1', 'Met', '#607d8b'),
-                annotation('a1', 'Rua', '#ffca28'),
+                annotation('a1', 'Ruea', '#ffca28'),
                 annotation('b1', 'Ma', '#26c6da'),
                 annotation('c1', 'Khon', '#29b6f6'),
                 annotation('d3', 'Bia', '#8bc34a'),
@@ -1427,7 +1427,7 @@ const MODULE_DRAFTS: LessonModuleDraft[] = [
         title: 'Rook Activity and Open Files',
         shortTitle: 'Rook',
         objective: 'Use the rook as your strongest attacking and finishing piece.',
-        conceptExplanation: 'The rook, or Rua, moves any number of squares along ranks and files. In Makruk it is usually the most powerful practical piece, especially once a file opens or the king gets exposed.',
+        conceptExplanation: 'The rook, or Ruea, moves any number of squares along ranks and files. In Makruk it is usually the most powerful practical piece, especially once a file opens or the king gets exposed.',
         summary: 'Rooks love open files. If a file clears, look at it immediately.',
         estimatedMinutes: 4,
         concepts: ['movement', 'coordination', 'opening'],
@@ -1668,7 +1668,7 @@ const MODULE_DRAFTS: LessonModuleDraft[] = [
         title: 'Values, Captures, and Safety',
         shortTitle: 'Safety',
         objective: 'Learn simple relative values and stop hanging pieces for free.',
-        conceptExplanation: 'You do not need perfect numbers, but relative strength matters. Rua is usually your strongest practical piece, Ma and Khon are valuable helpers, the Met is useful but smaller, and Bia are the smallest units. Before every move, ask what is attacked, what is defended, and what can be taken safely.',
+        conceptExplanation: 'You do not need perfect numbers, but relative strength matters. Ruea is usually your strongest practical piece, Ma and Khon are valuable helpers, the Met is useful but smaller, and Bia are the smallest units. Before every move, ask what is attacked, what is defended, and what can be taken safely.',
         summary: 'Count attackers, count defenders, and do not leave a piece unsupported. Traditional players call that a loose piece.',
         estimatedMinutes: 5,
         concepts: ['piece-values', 'safety'],
@@ -2543,7 +2543,7 @@ const MODULE_DRAFTS: LessonModuleDraft[] = [
         title: 'Endgame Fundamentals',
         shortTitle: 'Endgames',
         objective: 'Activate the king, convert promotion carefully, and understand the traditional counting rule.',
-        conceptExplanation: 'Makruk endgames are technical because activity alone is not enough. The king must step toward the fight, promotion only creates a Met, and some endings are judged by counting. In the counted Rua-versus-bare-Khun scene shown later in this lesson, White starts at count 3 and only has 16 counted moves to finish. If White delays, the position that looks winning by material becomes a draw by rule.',
+        conceptExplanation: 'Makruk endgames are technical because activity alone is not enough. The king must step toward the fight, promotion only creates a Met, and some endings are judged by counting. In the counted Ruea-versus-bare-Khun scene shown later in this lesson, White starts at count 3 and only has 16 counted moves to finish. If White delays, the position that looks winning by material becomes a draw by rule.',
         summary: 'In Makruk endgames, improve the king and pawn play quickly, then ask whether the count still leaves enough moves to prove a win.',
         estimatedMinutes: 6,
         concepts: ['endgame', 'planning', 'safety'],
@@ -2589,8 +2589,8 @@ const MODULE_DRAFTS: LessonModuleDraft[] = [
           {
             id: 'endgame-counting',
             title: 'Know when counting starts',
-            instruction: 'In this exact scene, White has a lone Rua against a bare black Khun and there are no unpromoted Bia left. That means Sak Mak starts automatically right now at count 3, and White has a 16-move limit for this one-Rua case.',
-            coachTip: 'If White spends those counted moves without mate, the game is drawn. In this codebase the Sak Mak limits are 8 for two Rua, 16 for one Rua, 22 for two Khon, 32 for two Ma, 44 for one Khon, and 64 for the remaining minor-piece cases.',
+            instruction: 'In this exact scene, White has a lone Ruea against a bare black Khun and there are no unpromoted Bia left. That means Sak Mak starts automatically right now at count 3, and White has a 16-move limit for this one-Ruea case.',
+            coachTip: 'If White spends those counted moves without mate, the game is drawn. In this codebase the Sak Mak limits are 8 for two Ruea, 16 for one Ruea, 22 for two Khon, 32 for two Ma, 44 for one Khon, and 64 for the remaining minor-piece cases.',
             scene: scene(countingRuleBoard, 'white', {
               highlights: [
                 highlight('c3', 'rgba(79, 195, 247, 0.28)'),

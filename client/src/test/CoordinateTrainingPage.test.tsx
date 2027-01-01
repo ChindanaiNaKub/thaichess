@@ -93,11 +93,14 @@ describe('CoordinateTrainingPage', () => {
   it('ends a timed round and keeps the last score', async () => {
     renderPage();
     await startFindRound();
+    expect(screen.getByTestId('coordinate-stop')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /find square/i })).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('board-square-0-0'));
     await act(async () => {
       vi.advanceTimersByTime(30_000);
     });
     expect(screen.getByTestId('coordinate-start')).toBeInTheDocument();
+    expect(screen.getByTestId('coordinate-result')).toBeInTheDocument();
     expect(screen.getByTestId('coordinate-score').textContent).toMatch(/^[0-9]+$/);
   });
 });

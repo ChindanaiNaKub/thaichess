@@ -101,12 +101,14 @@ function CoordinateBoardPanel({
         squareHighlights={highlights}
       />
       {playing?.mode === 'findSquare' && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <div className="text-6xl font-black tracking-tight text-text-bright drop-shadow" data-testid="coordinate-current">
-            {formatSquareLabel(playing.current, lang)}
-          </div>
-          <div className="mt-2 text-2xl font-semibold text-text-dim" data-testid="coordinate-next">
-            {formatSquareLabel(playing.next, lang)}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="flex flex-col items-center rounded-2xl border border-border bg-surface-alt/95 px-5 py-3 shadow-lg">
+            <div className="text-5xl font-black tracking-tight text-text-bright" data-testid="coordinate-current">
+              {formatSquareLabel(playing.current, lang)}
+            </div>
+            <div className="mt-1 text-sm font-semibold text-text-dim" data-testid="coordinate-next">
+              {formatSquareLabel(playing.next, lang)}
+            </div>
           </div>
         </div>
       )}
@@ -132,6 +134,7 @@ function CoordinateScorePanel({
   remaining,
   timeUrgent,
   bestScore,
+  currentTarget,
 }: {
   t: TranslateFn;
   score: number;
@@ -142,6 +145,7 @@ function CoordinateScorePanel({
   remaining: number;
   timeUrgent: boolean;
   bestScore: number;
+  currentTarget: string | null;
 }) {
   return (
     <div className="rounded-xl border border-border bg-surface-alt p-4">
@@ -152,12 +156,20 @@ function CoordinateScorePanel({
       >
         {score}
       </div>
-      <div className="mt-1 text-sm text-text-dim" data-testid="coordinate-best">
-        {bestScore}
+      <div className="mt-1 text-sm text-text-dim">
+        {t('coordinate.best')}: <span data-testid="coordinate-best">{bestScore}</span>
       </div>
+      {playing?.mode === 'findSquare' && currentTarget && (
+        <p className="mt-3 rounded-control border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-bright" data-testid="coordinate-prompt">
+          {t('coordinate.target', { square: currentTarget })}
+        </p>
+      )}
       {playing?.timeControl === 'thirtySeconds' && (
-        <div className={`mt-3 text-2xl font-semibold ${timeUrgent ? 'text-orange-500' : 'text-text-bright'}`} data-testid="coordinate-time">
-          {formatTenths(remaining)}
+        <div className="mt-3">
+          <div className="text-xs uppercase tracking-wide text-text-dim">{t('coordinate.time_left')}</div>
+          <div className={`text-2xl font-semibold ${timeUrgent ? 'text-orange-500' : 'text-text-bright'}`} data-testid="coordinate-time">
+            {formatTenths(remaining)}
+          </div>
         </div>
       )}
       {!idle && (
@@ -177,6 +189,7 @@ function CoordinatePreferencesPanel({
   onPreferences,
   onToggleAxis,
   onStart,
+  active,
 }: {
   t: TranslateFn;
   preferences: CoordinateTrainingPreferences;
@@ -185,6 +198,7 @@ function CoordinatePreferencesPanel({
   onPreferences: (updater: (current: CoordinateTrainingPreferences) => CoordinateTrainingPreferences) => void;
   onToggleAxis: (axis: 'files' | 'ranks', index: number) => void;
   onStart: () => void;
+  active: boolean;
 }) {
   const selectedFiles = new Set(preferences.files ?? []);
   const selectedRanks = new Set(preferences.ranks ?? []);
@@ -308,7 +322,7 @@ function CoordinatePreferencesPanel({
         {t('coordinate.show_pieces')}
       </label>
       <button type="button" className="ui-btn-primary min-h-11 px-4 py-2" onClick={onStart} data-testid="coordinate-start">
-        {t('coordinate.start')}
+        {active ? t('coordinate.restart') : t('coordinate.start')}
       </button>
     </div>
   );
@@ -576,6 +590,9 @@ function useCoordinateTrainingScreen() {
     remaining,
     timeUrgent,
     bestScore: preferences.mode === 'findSquare' ? stats.bestFindSquareTimedScore : stats.bestNameSquareTimedScore,
+    ended: round.status === 'ended',
+    result: round.status === 'ended' ? round.result : null,
+    currentTarget: playing ? formatSquareLabel(playing.current, lang) : null,
     nameInput,
     inputRef,
     announcement,
@@ -588,6 +605,39 @@ function useCoordinateTrainingScreen() {
     setMode,
     toggleAxis,
   };
+}
+
+function CoordinateResultPanel({
+  t,
+  correct,
+  wrong,
+  bestScore,
+  onPlayAgain,
+}: {
+  t: TranslateFn;
+  correct: number;
+  wrong: number;
+  bestScore: number;
+  onPlayAgain: () => void;
+}) {
+  const total = correct + wrong;
+  const accuracy = total === 0 ? 0 : Math.round((correct / total) * 100);
+  return (
+    <div className="rounded-xl border border-border bg-surface-alt p-4" data-testid="coordinate-result">
+      <h2 className="text-base font-bold text-text-bright">{t('coordinate.round_result')}</h2>
+      <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+        <dt className="text-text-dim">{t('coordinate.score')}</dt>
+        <dd className="text-right font-semibold text-text-bright">{correct}</dd>
+        <dt className="text-text-dim">{t('coordinate.accuracy')}</dt>
+        <dd className="text-right font-semibold text-text-bright">{accuracy}%</dd>
+        <dt className="text-text-dim">{t('coordinate.best')}</dt>
+        <dd className="text-right font-semibold text-text-bright">{bestScore}</dd>
+      </dl>
+      <button type="button" className="ui-btn-primary mt-3 min-h-11 w-full px-4 py-2" onClick={onPlayAgain}>
+        {t('coordinate.play_again')}
+      </button>
+    </div>
+  );
 }
 
 export default function CoordinateTrainingPage() {
@@ -618,18 +668,47 @@ export default function CoordinateTrainingPage() {
             remaining={screen.remaining}
             timeUrgent={screen.timeUrgent}
             bestScore={screen.bestScore}
+            currentTarget={screen.currentTarget}
           />
-          {screen.idle && (
-            <CoordinatePreferencesPanel
+          {screen.ended && screen.result && (
+            <CoordinateResultPanel
               t={screen.t}
-              preferences={screen.preferences}
-              files={screen.files}
-              onMode={screen.setMode}
-              onPreferences={screen.setPreferences}
-              onToggleAxis={screen.toggleAxis}
-              onStart={screen.startRound}
+              correct={screen.result.correct}
+              wrong={screen.result.wrong}
+              bestScore={screen.bestScore}
+              onPlayAgain={screen.startRound}
             />
           )}
+          {!screen.idle && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="ui-btn-secondary min-h-11 flex-1 px-4 py-2"
+                onClick={screen.endRound}
+                data-testid="coordinate-stop"
+              >
+                {screen.t('coordinate.stop')}
+              </button>
+              <button
+                type="button"
+                className="ui-btn-secondary min-h-11 flex-1 px-4 py-2"
+                onClick={screen.startRound}
+                data-testid="coordinate-restart"
+              >
+                {screen.t('coordinate.restart')}
+              </button>
+            </div>
+          )}
+          <CoordinatePreferencesPanel
+            t={screen.t}
+            preferences={screen.preferences}
+            files={screen.files}
+            onMode={screen.setMode}
+            onPreferences={screen.setPreferences}
+            onToggleAxis={screen.toggleAxis}
+            onStart={screen.startRound}
+            active={!screen.idle}
+          />
           {(screen.idle || screen.playing?.mode === 'nameSquare' || screen.delaying) && screen.preferences.mode === 'nameSquare' && (
             <CoordinateNamePanel
               t={screen.t}
@@ -642,11 +721,6 @@ export default function CoordinateTrainingPage() {
               onFileButton={screen.onFileButton}
               onRankButton={screen.onRankButton}
             />
-          )}
-          {!screen.idle && screen.preferences.timeControl === 'untimed' && (
-            <button type="button" className="ui-btn-secondary min-h-11 px-4 py-2" onClick={screen.endRound} data-testid="coordinate-back">
-              {screen.t('coordinate.back')}
-            </button>
           )}
         </aside>
       </main>

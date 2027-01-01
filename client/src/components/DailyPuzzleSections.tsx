@@ -76,26 +76,26 @@ function DailyPuzzleSolvedSide({ puzzleNumber, copied, isGuest, onShare, onPlayS
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={onShare}
-          className="button-accent-contrast min-h-11 px-3 py-2 text-sm font-semibold"
-        >
-          {copied ? t('daily.share_again') : t('daily.share')}
-        </button>
-        <button
-          type="button"
           onClick={onPlayStreak}
-          className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
+          className="button-accent-contrast min-h-11 px-3 py-2 text-sm font-semibold"
         >
           {t('daily.play_streak')}
         </button>
+        <button
+          type="button"
+          onClick={onShare}
+          className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
+        >
+          {copied ? t('daily.share_again') : t('daily.share')}
+        </button>
       </div>
       {isGuest ? (
-        <div className="rounded-xl border border-gold/25 bg-gold/10 p-4 text-left">
+        <div className="rounded-xl border border-border bg-surface-alt p-4 text-left">
           <p className="text-sm leading-5 text-text-dim">{t('daily.signin_body')}</p>
           <button
             type="button"
             onClick={() => onSignIn('daily_puzzle_solved')}
-            className="mt-3 block w-full button-accent-contrast min-h-11 px-3 py-2 text-center text-sm font-semibold"
+            className="mt-3 block w-full ui-btn-secondary min-h-11 px-3 py-2 text-center text-sm font-semibold"
           >
             {t('daily.signin_cta')}
           </button>

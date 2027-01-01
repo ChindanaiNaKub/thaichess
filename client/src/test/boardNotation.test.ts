@@ -28,7 +28,9 @@ describe('board notation', () => {
     expect(formatCoordinateMove({ from: { row: 0, col: 0 }, to: { row: 7, col: 7 } }, 'th')).toBe('ก1-ญ8');
     expect(formatCoordinateMove({ from: { row: 0, col: 0 }, to: { row: 7, col: 7 } }, 'en')).toBe('a1-h8');
     expect(localizeMoveNotation('a3-d4', 'th')).toBe('ก3-ง4');
-    expect(localizeMoveNotation('Nf3+', 'th')).toBe('Nฉ3+');
+    expect(localizeMoveNotation('Nf3+', 'th')).toBe('ม้า ฉ3+');
+    expect(localizeMoveNotation('dxe4', 'th')).toBe('ง กิน จ4');
+    expect(localizeMoveNotation('e4', 'th')).toBe('จ4');
     expect(localizeMoveNotation('a3-d4', 'en')).toBe('a3-d4');
   });
 });
