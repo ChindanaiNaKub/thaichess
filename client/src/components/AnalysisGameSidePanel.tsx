@@ -282,7 +282,7 @@ export function AnalysisGameSidePanel({
               onClick={review.enterAnalysis}
               disabled={!review.canEnterAnalysis}
               data-testid="analysis-enter-analysis"
-              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-light disabled:opacity-50"
+              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-action transition-colors hover:bg-primary-light disabled:opacity-50"
             >
               {reviewT('review.enter_analysis')}
             </button>

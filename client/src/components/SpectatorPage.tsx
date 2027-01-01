@@ -190,7 +190,7 @@ export default function SpectatorPage() {
             <div className="text-4xl mb-4">⚠️</div>
             <h2 className="text-lg sm:text-xl font-bold text-danger mb-2">{t('game.error')}</h2>
             <p className="text-text-dim mb-4 text-sm sm:text-base">{error}</p>
-            <button type="button" onClick={() => navigate(routes.home)} className="px-6 py-2 bg-primary text-white rounded-lg font-semibold text-sm sm:text-base">
+            <button type="button" onClick={() => navigate(routes.home)} className="px-6 py-2 bg-primary text-on-action rounded-lg font-semibold text-sm sm:text-base">
               {t('common.back_home')}
             </button>
           </div>

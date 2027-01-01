@@ -167,7 +167,7 @@ export default function LeaderboardPage() {
             <p className="text-danger">{error?.message || t('error.generic')}</p>
             <button type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 px-4 py-2 bg-primary text-white rounded-lg"
+              className="mt-4 px-4 py-2 bg-primary text-on-action rounded-lg"
             >
               {t('common.retry')}
             </button>
@@ -185,7 +185,7 @@ export default function LeaderboardPage() {
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button type="button"
                 onClick={() => navigate(routes.quickPlay)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-primary text-white font-semibold hover:bg-primary-light transition-colors"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-primary text-on-action font-semibold hover:bg-primary-light transition-colors"
               >
                 {t('home.find_opponent')}
               </button>
