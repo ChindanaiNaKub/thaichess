@@ -42,6 +42,25 @@ describe('MatchmakingQueue', () => {
     expect(queue.findMatch('socket-a')?.socketId).toBe('socket-b');
   });
 
+  it('widens the clock window in tiers so a thin queue matches before the bot fallback', () => {
+    const queue = new MatchmakingQueue();
+    const fast = { initial: 600, increment: 0 };
+
+    queue.addToQueue('socket-a', blitz, { playerId: 'player-a', displayName: 'Player A' });
+    queue.addToQueue('socket-b', nearbyFlexible, { playerId: 'player-b', displayName: 'Player B' });
+    queue.addToQueue('socket-c', fast, { playerId: 'player-c', displayName: 'Player C' });
+
+    expect(queue.findMatch('socket-a')).toBeNull();
+
+    vi.advanceTimersByTime(3_001);
+    expect(queue.findMatch('socket-a')?.socketId).toBe('socket-b');
+
+    expect(queue.findMatch('socket-c')).toBeNull();
+
+    vi.advanceTimersByTime(4_000);
+    expect(queue.findMatch('socket-c')?.socketId).toBe('socket-a');
+  });
+
   it('replaces an existing queue entry for the same socket and removes stale entries', () => {
     const queue = new MatchmakingQueue();
 
@@ -52,7 +71,7 @@ describe('MatchmakingQueue', () => {
     expect(queue.getQueueSize()).toBe(2);
     expect(queue.getEntry('socket-a')?.timeControl).toEqual(rapid);
 
-    vi.advanceTimersByTime(300_001);
+    vi.advanceTimersByTime(MatchmakingQueue.STALE_ENTRY_MS + 1);
     queue.cleanupStale();
 
     expect(queue.getQueueSize()).toBe(0);

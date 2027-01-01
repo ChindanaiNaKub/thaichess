@@ -183,7 +183,7 @@ export const SOCKET_RATE_LIMITS = {
   presence_heartbeat: { windowMs: 60 * 1000, max: 90 },
 } as const;
 
-interface SocketHandlerDeps {
+export interface SocketHandlerDeps {
   io: IoLike;
   gameManager: GameManager;
   matchmaking: MatchmakingQueue;
@@ -195,8 +195,10 @@ interface SocketHandlerDeps {
 }
 
 function emitQueueStatusForEntry(io: IoLike, matchmaking: MatchmakingQueue, entry: QueueEntry) {
+  // Widened matching means any queued player can become an opponent, so report
+  // the whole pool instead of only players who picked the identical clock.
   io.to(entry.socketId).emit('queue_status', {
-    playersInQueue: matchmaking.getQueueSizeForTimeControl(entry.timeControl),
+    playersInQueue: matchmaking.getQueueSize(),
   });
 }
 
@@ -310,8 +312,9 @@ function enforceFindGameRateLimit(socket: ServerSocket, deps: SocketHandlerDeps)
   return true;
 }
 
-function tryMatchmakeQueue(deps: SocketHandlerDeps) {
+export function tryMatchmakeQueue(deps: SocketHandlerDeps): number {
   dropQueuedPlayersAlreadyInGame(deps);
+  let matched = 0;
   let foundMatch = true;
 
   while (foundMatch) {
@@ -341,9 +344,14 @@ function tryMatchmakeQueue(deps: SocketHandlerDeps) {
       const blackId = whiteId === entry.socketId ? match.socketId : entry.socketId;
       const whiteEntry = whiteId === entry.socketId ? entryStillQueued : matchStillQueued;
       const blackEntry = blackId === entry.socketId ? entryStillQueued : matchStillQueued;
+      // A widened match can pair two different clocks; give the player who has
+      // been waiting longer the clock they actually asked for.
+      const roomTimeControl = entryStillQueued.joinedAt <= matchStillQueued.joinedAt
+        ? entryStillQueued.timeControl
+        : matchStillQueued.timeControl;
       let room;
       try {
-        room = deps.gameManager.startMatchedGame(entryStillQueued.timeControl, {
+        room = deps.gameManager.startMatchedGame(roomTimeControl, {
           white: {
             socketId: whiteId,
             playerId: whiteEntry.playerId,
@@ -364,6 +372,7 @@ function tryMatchmakeQueue(deps: SocketHandlerDeps) {
         continue;
       }
       deps.monitoring.increment('matchmakingMatched');
+      matched += 1;
 
       logInfo('match_found', { whiteId, blackId, gameId: room.id });
 
@@ -375,6 +384,8 @@ function tryMatchmakeQueue(deps: SocketHandlerDeps) {
       break;
     }
   }
+
+  return matched;
 }
 
 export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
