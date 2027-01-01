@@ -7,6 +7,13 @@ const LEGACY_PATH_REDIRECTS: Record<string, string> = {
   '/learn': '/lessons',
   '/course': '/lessons',
   '/course-path': '/lessons',
+  '/settings': '/settings/board-pieces',
+  '/settings/appearance': '/settings/board-pieces',
+  '/guides': '/how-to-play-makruk',
+  '/import': '/analysis?mode=editor',
+  '/kramnik': '/kramnik-plays-makruk',
+  '/guides/kramnik': '/kramnik-plays-makruk',
+  '/makruk-kramnik': '/kramnik-plays-makruk',
 };
 
 const LEGACY_SEGMENT_REDIRECT = /^\/(learn|course)\/([^/]+)$/;
