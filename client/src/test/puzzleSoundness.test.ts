@@ -51,11 +51,13 @@ describe('puzzleSoundness', () => {
 
   it('rejects a draw puzzle whose accepted move throws the draw away', () => {
     const source = puzzleById(9118);
+    const losingMove = source.commonWrongMove;
+    if (!losingMove) throw new Error('Puzzle 9118 needs a common wrong move for this test.');
     const broken: Puzzle = {
       ...source,
-      acceptedMoves: [{ ...source.acceptedMoves[0], move: source.commonWrongMove }],
-      solutionLines: [{ ...source.solutionLines[0], moves: [source.commonWrongMove] }],
-      solution: [source.commonWrongMove],
+      acceptedMoves: [{ ...source.acceptedMoves[0], move: losingMove }],
+      solutionLines: [{ ...source.solutionLines[0], moves: [losingMove] }],
+      solution: [losingMove],
     };
 
     const assessment = assessPuzzleSoundness(broken);
