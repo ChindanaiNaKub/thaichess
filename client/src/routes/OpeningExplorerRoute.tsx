@@ -6,6 +6,7 @@ import { createInitialGameState, getLegalMoves, makeMove } from '@shared/engine'
 import { analysisPositionHash, uciToMove } from '@shared/engineAdapter';
 import { findKing } from '@shared/utils/guards';
 import { useTranslation } from '../lib/i18n';
+import { playMoveOutcomeSound } from '../lib/sounds';
 import { routes } from '../lib/routes';
 import { openingStatsQueryOptions, openingGamesQueryOptions } from '../queries/games';
 import Header from '../components/Header';
@@ -157,6 +158,11 @@ export default function OpeningExplorerRoute() {
           promotion: newState.moveHistory[newState.moveHistory.length - 1]?.promotion ?? null,
         };
         dispatch({ type: 'applyMove', state: newState, move });
+        playMoveOutcomeSound({
+          captured: Boolean(move.capturedPiece),
+          isCheck: newState.isCheck,
+          isCheckmate: newState.isCheckmate,
+        });
       }
       return;
     }
@@ -183,6 +189,11 @@ export default function OpeningExplorerRoute() {
         promotion: newState.moveHistory[newState.moveHistory.length - 1]?.promotion ?? null,
       };
       dispatch({ type: 'applyMove', state: newState, move });
+      playMoveOutcomeSound({
+        captured: Boolean(move.capturedPiece),
+        isCheck: newState.isCheck,
+        isCheckmate: newState.isCheckmate,
+      });
     }
   }, [currentState]);
 
@@ -201,6 +212,11 @@ export default function OpeningExplorerRoute() {
         promotion: newState.moveHistory[newState.moveHistory.length - 1]?.promotion ?? null,
       };
       dispatch({ type: 'applyMove', state: newState, move });
+      playMoveOutcomeSound({
+        captured: Boolean(move.capturedPiece),
+        isCheck: newState.isCheck,
+        isCheckmate: newState.isCheckmate,
+      });
     }
   }, [currentState]);
 
@@ -215,6 +231,14 @@ export default function OpeningExplorerRoute() {
     for (const move of newHistory) {
       const next = makeMove(state, move.from, move.to);
       if (next) state = next;
+    }
+    const undoneLastMove = newHistory[newHistory.length - 1];
+    if (undoneLastMove) {
+      playMoveOutcomeSound({
+        captured: Boolean(undoneLastMove.capturedPiece),
+        isCheck: state.isCheck,
+        isCheckmate: state.isCheckmate,
+      });
     }
     dispatch({ type: 'undo', state, moveHistory: newHistory });
   }, [moveHistory]);

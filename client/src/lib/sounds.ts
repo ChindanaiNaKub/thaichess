@@ -66,6 +66,24 @@ export function playMoveSound() {
   playPieceSound('move');
 }
 
+export type MoveSoundOutcome = {
+  captured?: boolean;
+  isCheck?: boolean;
+  isCheckmate?: boolean;
+};
+
+export function playMoveOutcomeSound({ captured, isCheck, isCheckmate }: MoveSoundOutcome) {
+  if (isCheckmate) {
+    playGameOverSound();
+  } else if (isCheck) {
+    playCheckSound();
+  } else if (captured) {
+    playCaptureSound();
+  } else {
+    playMoveSound();
+  }
+}
+
 export function playCaptureSound() {
   playPieceSound('capture');
 }

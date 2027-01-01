@@ -13,6 +13,7 @@ import {
 } from '../lib/boardSession';
 import { routes } from '../lib/routes';
 import { useBoardNavKeyboard } from '../hooks/useBoardNavKeyboard';
+import { useScrubMoveSound } from '../hooks/useScrubMoveSound';
 import type { Arrow } from './Board';
 import Header from './Header';
 import { SpectatorActiveView } from './SpectatorActiveView';
@@ -29,6 +30,7 @@ export default function SpectatorPage() {
   const [boardOrientation, setBoardOrientation] = useState<PieceColor>('white');
   const [viewMoveIndex, setViewMoveIndex] = useState<number | null>(null);
   const [arrows, setArrows] = useState<Arrow[]>([]);
+  useScrubMoveSound(gameState, viewMoveIndex);
   const joinedRef = useRef(false);
   const latestGameStateRef = useRef<ClientGameState | null>(null);
   const latestTRef = useRef(t);

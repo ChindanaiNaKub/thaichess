@@ -116,6 +116,12 @@ vi.mock('../lib/sounds', () => ({
   playCheckSound: playCheckSoundMock,
   playGameOverSound: playGameOverSoundMock,
   playGameStartSound: playGameStartSoundMock,
+  playMoveOutcomeSound: (outcome: { captured?: boolean; isCheck?: boolean; isCheckmate?: boolean }) => {
+    if (outcome.isCheckmate) playGameOverSoundMock();
+    else if (outcome.isCheck) playCheckSoundMock();
+    else if (outcome.captured) playCaptureSoundMock();
+    else playMoveSoundMock();
+  },
   playLowTimeSound: vi.fn(),
 }));
 
