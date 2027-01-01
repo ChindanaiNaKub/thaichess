@@ -175,12 +175,12 @@ function SidePanelEndgameExtras({
         </div>
       ) : null}
       {!shareOpen && !reviewOpen ? (
-        <>
+        <div className={reviewActive ? 'grid grid-cols-2 gap-2' : 'grid gap-2'}>
           <button
             type="button"
             data-testid="post-game-share-expand"
             onClick={onShareOpen}
-            className="ui-btn-secondary w-full px-3 py-2 text-xs font-semibold"
+            className="ui-btn-secondary w-full px-3 text-xs font-semibold"
           >
             {t('game.show_share')}
           </button>
@@ -189,12 +189,12 @@ function SidePanelEndgameExtras({
               type="button"
               data-testid="post-game-review-expand"
               onClick={onReviewOpen}
-              className="ui-btn-secondary w-full px-3 py-2 text-xs font-semibold"
+              className="ui-btn-secondary w-full px-3 text-xs font-semibold"
             >
               {t('game.show_review')}
             </button>
           ) : null}
-        </>
+        </div>
       ) : null}
     </>
   );
@@ -256,27 +256,27 @@ export function BotGameSidePanel({
           </div>
         ) : null
       ) : (
-        <div className="rounded-card border border-border bg-surface-alt/90 p-4">
+        <div className="shrink-0 rounded-card border border-border bg-surface-alt p-3.5">
           <div className="flex items-start gap-3">
-            <BotAvatar avatar={selectedBot.avatar} size={56} className="shrink-0" />
+            <BotAvatar avatar={selectedBot.avatar} size={48} className="shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="text-lg font-semibold text-text-bright">{selectedBot.name}</div>
               <div className="truncate text-xs text-text-dim sm:text-sm">{getBotTranslation(t, selectedBot.id, 'title') || selectedBot.title}</div>
-              <div className="mt-2 flex flex-wrap gap-1.5 text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">
+              <div className="mt-1.5 flex flex-wrap gap-1.5 text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">
                 <span className="ui-chip">{levelLabel}</span>
                 <span className="ui-chip">{difficultyLabel}</span>
               </div>
             </div>
           </div>
 
-          <p className="mt-3 text-sm font-medium italic text-text">
+          <p className="mt-2.5 text-sm font-medium italic text-text">
             "{hook}"
           </p>
 
           <button
             type="button"
             onClick={() => setShowLore((current) => !current)}
-            className="mt-2 text-xs font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
+            className="mt-1.5 text-xs font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
             aria-expanded={showLore}
           >
             {showLore ? t('bot.hide_details') : t('bot.learn_more')} {selectedBot.name}
@@ -311,7 +311,7 @@ export function BotGameSidePanel({
       )}
 
       {!gameState.gameOver && counting.label && (
-        <div className={`${countingPanelClass} px-4 py-3`}>
+        <div className={`shrink-0 ${countingPanelClass} px-4 py-3`}>
           <div className={`mb-1 ${countingTitleClass}`}>{t('game.counting_title')}</div>
           <div className={countingLabelClass}>{counting.label}</div>
           {counting.start ? <CountingStartConsequence t={t} /> : null}
@@ -371,7 +371,7 @@ export function BotGameSidePanel({
       {/* Pin resign above history so long games don't bury the exit.
           During counting, demote behind leave (same contract as the board strip). */}
       {!gameState.gameOver && showHighStakesActions && (
-        <div data-testid="side-panel-high-stakes">
+        <div data-testid="side-panel-high-stakes" className="shrink-0">
           {counting.label ? (
             <CountingLeaveDisclosure
               t={t}
@@ -386,7 +386,7 @@ export function BotGameSidePanel({
                 resignLabelKey="bot.resign"
                 confirmMessageKey="bot.resign_confirm"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
+                className="ui-btn-secondary w-full px-3 text-sm hover:border-danger/40 hover:bg-danger/15 hover:text-danger"
               />
             </CountingLeaveDisclosure>
           ) : (
@@ -395,7 +395,7 @@ export function BotGameSidePanel({
               resignLabelKey="bot.resign"
               confirmMessageKey="bot.resign_confirm"
               fullWidth
-              className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
+              className="ui-btn-secondary w-full px-3 text-sm hover:border-danger/40 hover:bg-danger/15 hover:text-danger"
             />
           )}
         </div>
@@ -416,15 +416,13 @@ export function BotGameSidePanel({
         initialBoard={createInitialBoard()}
         currentMoveIndex={reviewActive ? review.selectedMainLineMoveIndex : viewMoveIndex ?? undefined}
         onMoveClick={reviewActive ? review.jumpToMainLine : onMoveClick}
+        fill
+        hint={
+          shouldShowMoveNavHint(gameState.moveHistory.length, gameState.gameOver, viewMoveIndex != null)
+            ? t('game.nav_hint')
+            : null
+        }
       />
-
-      {shouldShowMoveNavHint(
-        gameState.moveHistory.length,
-        gameState.gameOver,
-        viewMoveIndex != null,
-      ) && (
-        <div className="text-center text-micro text-text-dim">{t('game.nav_hint')}</div>
-      )}
 
       {/* Mid-play: escape lives in the header only — don't undercut resign confirm. */}
       {!playing ? (
@@ -432,7 +430,7 @@ export function BotGameSidePanel({
           type="button"
           onClick={onHome}
           data-testid="bot-side-panel-home"
-          className="w-full py-2.5 px-4 rounded-xl border border-border bg-surface-alt/85 text-text text-sm font-semibold transition-colors hover:bg-surface-hover"
+          className="ui-btn-secondary w-full shrink-0 px-4 text-sm"
         >
           {t('common.back_home')}
         </button>

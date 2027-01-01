@@ -1118,7 +1118,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'game.hide_review': 'ซ่อนการทบทวน',
   'game.endgame_more_tools': 'เพิ่มเติมเกี่ยวกับเกมนี้',
   'game.endgame_hide_tools': 'ซ่อนเพิ่มเติม',
-  'game.endgame_study': 'รีวิวเกม',
+  'game.endgame_study': 'ศึกษาเกมนี้',
   'game.endgame_hide_study': 'ซ่อนการศึกษา',
   'game.side_title': 'แผงข้อมูลเกม',
   'game.you_label': 'คุณ',

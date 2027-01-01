@@ -657,7 +657,7 @@ function useLocalGameScreen() {
                       </div>
                     ) : null}
                     {!shareOpen && !reviewOpen ? (
-                      <>
+                      <div className={reviewActive ? 'grid grid-cols-2 gap-2' : 'grid gap-2'}>
                         <button
                           type="button"
                           data-testid="post-game-share-expand"
@@ -665,7 +665,7 @@ function useLocalGameScreen() {
                             setReviewOpen(false);
                             setShareOpen(true);
                           }}
-                          className="ui-btn-secondary w-full px-3 py-2 text-xs font-semibold"
+                          className="ui-btn-secondary w-full px-3 text-xs font-semibold"
                         >
                           {t('game.show_share')}
                         </button>
@@ -677,12 +677,12 @@ function useLocalGameScreen() {
                               setShareOpen(false);
                               setReviewOpen(true);
                             }}
-                            className="ui-btn-secondary w-full px-3 py-2 text-xs font-semibold"
+                            className="ui-btn-secondary w-full px-3 text-xs font-semibold"
                           >
                             {t('game.show_review')}
                           </button>
                         ) : null}
-                      </>
+                      </div>
                     ) : null}
                   </>
                 }
@@ -692,7 +692,7 @@ function useLocalGameScreen() {
             {/* Pin resign above history — same desktop high-stakes lane as live/bot.
                 During counting, demote behind leave (same contract as the board strip). */}
             {!gameState.gameOver && lgUp ? (
-              <div data-testid="side-panel-high-stakes">
+              <div data-testid="side-panel-high-stakes" className="shrink-0">
                 {countingLabel ? (
                   <CountingLeaveDisclosure
                     t={t}
@@ -707,7 +707,7 @@ function useLocalGameScreen() {
                       resignLabelKey="game.resign"
                       confirmMessageKey="game.resign_confirm"
                       fullWidth
-                      className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
+                      className="ui-btn-secondary w-full px-3 text-sm hover:border-danger/40 hover:bg-danger/15 hover:text-danger"
                     />
                   </CountingLeaveDisclosure>
                 ) : (
@@ -716,7 +716,7 @@ function useLocalGameScreen() {
                     resignLabelKey="game.resign"
                     confirmMessageKey="game.resign_confirm"
                     fullWidth
-                    className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
+                    className="ui-btn-secondary w-full px-3 text-sm hover:border-danger/40 hover:bg-danger/15 hover:text-danger"
                   />
                 )}
               </div>
@@ -736,17 +736,13 @@ function useLocalGameScreen() {
               initialBoard={createInitialBoard()}
               currentMoveIndex={reviewActive ? review.selectedMainLineMoveIndex : viewMoveIndex ?? undefined}
               onMoveClick={reviewActive ? review.jumpToMainLine : handleMoveClick}
+              fill
+              hint={
+                shouldShowMoveNavHint(gameState.moveHistory.length, gameState.gameOver, viewMoveIndex != null)
+                  ? t('game.nav_hint')
+                  : null
+              }
             />
-
-            {shouldShowMoveNavHint(
-              gameState.moveHistory.length,
-              gameState.gameOver,
-              viewMoveIndex != null,
-            ) && (
-              <div className="text-center text-micro text-text-dim">
-                {t('game.nav_hint')}
-              </div>
-            )}
 
             {/* Mid-play leave: text link under history — not a twin of Piece Guide help. */}
             {!gameState.gameOver ? (

@@ -1,17 +1,53 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, type ReactNode } from 'react';
 import type { Move, Board } from '@shared/types';
 import { formatPlayedMove as formatMove } from '@shared/engine';
 import { useTranslation } from '../lib/i18n';
 import { localizeMoveNotation } from '../lib/boardNotation';
+import { MakrukChromeIcon } from './MakrukChromeIcon';
 
 interface MoveHistoryProps {
   moves: Move[];
   initialBoard: Board;
   currentMoveIndex?: number;
   onMoveClick?: (index: number) => void;
+  /** Quiet helper line pinned under the move list (e.g. arrow-key hint). */
+  hint?: ReactNode;
+  /** Let the card take the rail's leftover height so the column bottom lines up with the board. */
+  fill?: boolean;
 }
 
-export default function MoveHistory({ moves, currentMoveIndex, onMoveClick }: MoveHistoryProps) {
+/** Rail card shared by every side-panel block: one radius, one surface. */
+const RAIL_CARD_CLASS =
+  'flex flex-col overflow-hidden rounded-card border border-border bg-surface-alt';
+
+function MoveNavIcon({ kind }: { kind: 'first' | 'previous' | 'next' | 'last' }) {
+  return (
+    <MakrukChromeIcon size={14} className="shrink-0">
+      {kind === 'first' && (
+        <>
+          <path d="M22 22v36" />
+          <path d="M54 24L28 40l26 16" />
+        </>
+      )}
+      {kind === 'previous' && <path d="M50 22L26 40l24 18" />}
+      {kind === 'next' && <path d="M30 22l24 18-24 18" />}
+      {kind === 'last' && (
+        <>
+          <path d="M58 22v36" />
+          <path d="M26 24l26 16-26 16" />
+        </>
+      )}
+    </MakrukChromeIcon>
+  );
+}
+
+export default function MoveHistory({
+  moves,
+  currentMoveIndex,
+  onMoveClick,
+  hint = null,
+  fill = false,
+}: MoveHistoryProps) {
   const { t, lang } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeMoveRef = useRef<HTMLButtonElement>(null);
@@ -52,28 +88,39 @@ export default function MoveHistory({ moves, currentMoveIndex, onMoveClick }: Mo
 
   return (
     <div
-      className="bg-surface-alt rounded-lg border border-border overflow-hidden flex flex-col"
+      className={`${RAIL_CARD_CLASS} ${fill ? 'min-h-[150px] grow' : 'shrink-0'}`}
       style={{ overflowAnchor: 'none' }}
     >
-      <div className="px-3 py-2 border-b border-border">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
         <h3 className="text-sm font-semibold text-text-bright">{t('moves.title')}</h3>
+        {movePairs.length > 0 ? (
+          <span className="ui-chip tabular-nums" aria-hidden="true">
+            {moves.length}
+          </span>
+        ) : null}
       </div>
       <div
         ref={scrollRef}
-        className="h-[208px] min-h-[208px] max-h-[208px] overflow-y-auto p-1 lg:h-[152px] lg:min-h-[152px] lg:max-h-[152px]"
+        className={`overflow-y-auto px-1.5 py-1.5 ${
+          fill ? 'min-h-0 flex-1 bg-surface/40' : 'max-h-[176px] min-h-[104px] lg:max-h-[168px]'
+        }`}
         style={{ overflowAnchor: 'none' }}
       >
         {movePairs.length === 0 ? (
-          <div className="text-text-dim text-sm text-center py-4">{t('moves.empty')}</div>
+          <div className="flex min-h-[92px] items-center justify-center text-xs text-text-dim">
+            {t('moves.empty')}
+          </div>
         ) : (
-          <div className="grid grid-cols-[22px_minmax(0,1fr)_minmax(0,1fr)] gap-x-2 text-sm lg:text-[13px]">
+          <div className="grid grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-1 text-sm lg:text-[13px]">
             {movePairs.map(({ num, white, black, whiteIdx, blackIdx }) => (
               <div key={num} className="contents">
-                <span className="text-text-dim px-1.5 py-0.5 text-right">{num}.</span>
+                <span className="px-1 text-right text-micro font-semibold tabular-nums text-text-dim">
+                  {num}.
+                </span>
                 <button
                   type="button"
                   ref={activeIndex === whiteIdx ? activeMoveRef : undefined}
-                  className={`bg-transparent border-0 text-left text-text-bright px-2 py-0.5 font-mono truncate whitespace-nowrap ${
+                  className={`bg-transparent border-0 px-2 py-1 text-left font-mono text-text-bright truncate whitespace-nowrap transition-colors ${
                     activeIndex === whiteIdx ? 'move-active' : 'move-clickable'
                   }`}
                   onClick={() => onMoveClick?.(whiteIdx)}
@@ -84,7 +131,7 @@ export default function MoveHistory({ moves, currentMoveIndex, onMoveClick }: Mo
                 <button
                   type="button"
                   ref={activeIndex === blackIdx ? activeMoveRef : undefined}
-                  className={`bg-transparent border-0 text-left text-text-bright px-2 py-0.5 font-mono truncate whitespace-nowrap ${
+                  className={`bg-transparent border-0 px-2 py-1 text-left font-mono text-text-bright truncate whitespace-nowrap transition-colors ${
                     black
                       ? activeIndex === blackIdx ? 'move-active' : 'move-clickable'
                       : ''
@@ -102,43 +149,57 @@ export default function MoveHistory({ moves, currentMoveIndex, onMoveClick }: Mo
       </div>
 
       {onMoveClick && (
-        <div className="flex min-h-[45px] items-center justify-center gap-1 px-3 py-2 border-t border-border lg:min-h-[38px] lg:py-1.5">
+        <div className="grid grid-cols-4 gap-1.5 border-t border-border px-2.5 py-2">
           {moves.length > 0 ? (
             <>
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => onMoveClick(-1)}
-                className="px-2.5 py-1 text-xs rounded bg-surface hover:bg-surface-hover text-text-dim hover:text-text-bright transition-colors"
+                className="ui-icon-btn"
                 title={t('moves.first_position')}
+                aria-label={t('moves.first_position')}
               >
-                ⏮
+                <MoveNavIcon kind="first" />
               </button>
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => onMoveClick(Math.max(-1, activeIndex - 1))}
-                className="px-2.5 py-1 text-xs rounded bg-surface hover:bg-surface-hover text-text-dim hover:text-text-bright transition-colors"
+                className="ui-icon-btn"
                 title={t('moves.previous_move')}
+                aria-label={t('moves.previous_move')}
               >
-                ◀
+                <MoveNavIcon kind="previous" />
               </button>
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => onMoveClick(Math.min(moves.length - 1, activeIndex + 1))}
-                className="px-2.5 py-1 text-xs rounded bg-surface hover:bg-surface-hover text-text-dim hover:text-text-bright transition-colors"
+                className="ui-icon-btn"
                 title={t('moves.next_move')}
+                aria-label={t('moves.next_move')}
               >
-                ▶
+                <MoveNavIcon kind="next" />
               </button>
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => onMoveClick(moves.length - 1)}
-                className="px-2.5 py-1 text-xs rounded bg-surface hover:bg-surface-hover text-text-dim hover:text-text-bright transition-colors"
+                className="ui-icon-btn"
                 title={t('moves.last_move')}
+                aria-label={t('moves.last_move')}
               >
-                ⏭
+                <MoveNavIcon kind="last" />
               </button>
             </>
           ) : (
-            <div aria-hidden="true" className="h-6 w-full" />
+            <div aria-hidden="true" className="col-span-4 h-10" />
           )}
         </div>
       )}
+
+      {hint ? (
+        <div className="border-t border-border px-3 py-1.5 text-center text-micro text-text-dim">
+          {hint}
+        </div>
+      ) : null}
     </div>
   );
 }
