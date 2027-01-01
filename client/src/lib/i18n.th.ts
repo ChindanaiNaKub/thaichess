@@ -2,6 +2,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   // Common
   'app.name': 'หมากรุก',
   'app.skip_to_content': 'ข้ามไปยังเนื้อหาหลัก',
+  'app.offline_banner': 'คุณออฟไลน์อยู่ บางฟีเจอร์อาจใช้งานไม่ได้',
   'app.tagline': 'หมากรุกไทย — เล่นได้ทันที',
   'nav.play': 'เล่น',
   'nav.watch': 'ชมสด',
@@ -202,7 +203,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'home.daily_streak_kept': 'สตรีค {count} วัน · วันนี้ทำแล้ว',
   'home.daily_streak_waiting': 'สตรีค {count} วัน · ทำโจทย์วันนี้เพื่อรักษาไว้',
   'home.play_makruk': 'เล่นหมากรุก',
-  'home.train_weak_spots': 'ฝึกตามจุดอ่อน',
+  'home.train_weak_spots': 'สตรีคโจทย์',
   'home.ways_title': 'วิธีเล่นอื่น ๆ',
   'home.glance_title': 'หมากทั้งหกของหมากรุกไทย',
   'home.glance_desc': 'ชื่อหมากและการเดินของแต่ละตัว ไม่ต้องลืมของเดิมถ้าเคยเล่นหมากรุกสากล',
@@ -1761,6 +1762,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'leaderboard.empty_pace': 'ยังไม่มีเกม{pace}แบบจัดอันดับ',
   'leaderboard.empty_pace_desc': 'เล่นควิกเพลย์แบบจัดอันดับในเวลา{pace}ให้จบ แล้วชื่อจะขึ้นที่นี่',
   'leaderboard.count': 'ผู้เล่นติดอันดับ {count} คน',
+  'leaderboard.count_one': 'ผู้เล่นติดอันดับ 1 คน',
   'leaderboard.empty': 'ยังไม่มีผู้เล่นจัดอันดับ',
   'leaderboard.empty_desc': 'เล่นควิกเพลย์แบบจัดอันดับให้จบสักเกม แล้วชื่อจะขึ้นที่นี่',
   'leaderboard.col_rank': 'อันดับ',
@@ -1937,6 +1939,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'common.more': 'เพิ่มเติม',
   'common.less': 'ย่อ',
   'board.aria_label': 'กระดานหมากรุกไทย',
+  'board.legal_move': 'เดินได้',
   'board.selected': 'เลือก',
   'board.deselected': 'ยกเลิกการเลือกแล้ว',
   'board.move': 'เดิน {from} ไป {to}',
@@ -1993,6 +1996,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'two_factor.failed': 'ยืนยันไม่สำเร็จ',
   'two_factor.invalid_code': 'รหัสไม่ถูกต้อง ลองตรวจสอบแอปแล้วกรอกอีกครั้ง',
   'two_factor.challenge_expired': 'เซสชันยืนยันตัวตนหมดอายุแล้ว กลับไปหน้าเข้าสู่ระบบแล้วลองใหม่อีกครั้ง',
+  'two_factor.back_to_sign_in': 'กลับไปหน้าเข้าสู่ระบบ',
 
   // Footer Links
   'footer.privacy': 'นโยบายความเป็นส่วนตัว',

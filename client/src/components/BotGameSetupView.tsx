@@ -97,7 +97,7 @@ function DesktopRosterPanel({
   onSelectBot: (botId: string) => void;
 }) {
   return (
-    <div className="rounded-card border border-border bg-surface/45 p-4 sm:p-5">
+    <div className="scroll-mt-24 rounded-card border border-border bg-surface/45 p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-text-dim">{t('bot.roster')}</h2>
         <div className="flex flex-wrap gap-2">
@@ -511,7 +511,7 @@ export function BotGameSetupView({
             </div>
 
             {/* Mobile: bottom sheet owns Start; upper half stages the opponent when roster is closed */}
-            <div data-testid="bot-mobile-setup" className={`md:hidden ${showRoster ? 'pb-[18rem]' : 'pb-[13rem]'} [@media(max-height:520px)]:pb-24`}>
+            <div data-testid="bot-mobile-setup" className={`scroll-mt-20 md:hidden ${showRoster ? 'pb-[18rem]' : 'pb-[13rem]'} [@media(max-height:520px)]:pb-24`}>
               <GuestNameField className="px-4 pt-4" collapsible />
               {showRoster ? (
                 <>

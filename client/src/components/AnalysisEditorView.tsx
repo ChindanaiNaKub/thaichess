@@ -139,6 +139,7 @@ export function AnalysisEditorView({
         ) : undefined}
       />
 
+      <h1 className="sr-only">{t('analysis.editor.label')}</h1>
       <main id="main-content" className="flex-1 flex items-start justify-center px-4 py-4 overflow-y-auto">
         <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4 sm:gap-6 w-full max-w-[1200px]">
           <div className="flex w-full min-w-0 lg:flex-1 lg:max-w-[calc(100vh-140px)] max-w-[720px] lg:sticky lg:top-4 lg:self-start">

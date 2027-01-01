@@ -172,7 +172,7 @@ export default function GameDatabaseRoute() {
         <div className="ui-card mb-4 px-4 py-4 sm:mb-6 sm:px-5 sm:py-5">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <h2 className="ui-title text-xl sm:text-2xl">{t('database.title')}</h2>
+              <h1 className="ui-title text-xl sm:text-2xl">{t('database.title')}</h1>
               <div className="flex gap-2">
                 <button type="button"
                   onClick={() => navigate(routes.openingExplorer)}
