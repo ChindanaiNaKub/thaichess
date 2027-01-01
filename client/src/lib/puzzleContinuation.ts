@@ -24,6 +24,18 @@ const CATEGORY_ORDER: PuzzleStrategyId[] = [
 
 const AUTO_CONTINUE_STORAGE_KEY = 'thaichess-puzzle-auto-continue';
 
+function byDifficulty(left: Puzzle, right: Puzzle): number {
+  if (left.difficultyScore !== right.difficultyScore) {
+    return left.difficultyScore - right.difficultyScore;
+  }
+
+  return left.id - right.id;
+}
+
+function sortByDifficulty(puzzles: Puzzle[]): Puzzle[] {
+  return [...puzzles].sort(byDifficulty);
+}
+
 function rotateAfterPuzzle(puzzles: Puzzle[], currentPuzzleId: number): Puzzle[] {
   const currentIndex = puzzles.findIndex(puzzle => puzzle.id === currentPuzzleId);
   if (currentIndex < 0) return [...puzzles];
@@ -37,7 +49,7 @@ export function getPuzzleCategoryProgress(
 ): PuzzleCategoryProgress[] {
   const progressByCategory = new Map<PuzzleStrategyId, PuzzleCategoryProgress>();
 
-  for (const puzzle of puzzles) {
+  for (const puzzle of sortByDifficulty(puzzles)) {
     const categoryId = getPuzzleStrategyId(puzzle.theme);
     const progress = progressByCategory.get(categoryId) ?? {
       id: categoryId,
@@ -67,8 +79,7 @@ export function getPuzzleContinueTarget(
   completedPuzzleSet: Set<number>,
   puzzles: Puzzle[] = PUZZLES,
 ): PuzzleContinueTarget | null {
-  const orderedPool = rotateAfterPuzzle(puzzles, currentPuzzle.id)
-    .filter(puzzle => puzzle.id !== currentPuzzle.id);
+  const orderedPool = sortByDifficulty(puzzles.filter(puzzle => puzzle.id !== currentPuzzle.id));
   if (!orderedPool.length) return null;
 
   const currentCategoryId = getPuzzleStrategyId(currentPuzzle.theme);
@@ -95,14 +106,21 @@ export function getPuzzleNextCategoryTarget(
   puzzles: Puzzle[] = PUZZLES,
 ): PuzzleContinueTarget | null {
   const currentCategoryId = getPuzzleStrategyId(currentPuzzle.theme);
-  const target = rotateAfterPuzzle(puzzles, currentPuzzle.id).find(puzzle =>
-    puzzle.id !== currentPuzzle.id
-    && !completedPuzzleSet.has(puzzle.id)
-    && getPuzzleStrategyId(puzzle.theme) !== currentCategoryId,
-  );
+  const sortedPool = sortByDifficulty(puzzles.filter(puzzle => puzzle.id !== currentPuzzle.id));
+  const categoryRotation = rotateAfterPuzzle(puzzles, currentPuzzle.id)
+    .map(puzzle => getPuzzleStrategyId(puzzle.theme))
+    .filter(categoryId => categoryId !== currentCategoryId);
 
-  if (!target) return null;
-  return { puzzle: target, categoryId: getPuzzleStrategyId(target.theme), reason: 'next-category' };
+  for (const categoryId of categoryRotation) {
+    const target = sortedPool.find(puzzle =>
+      !completedPuzzleSet.has(puzzle.id) && getPuzzleStrategyId(puzzle.theme) === categoryId,
+    );
+    if (target) {
+      return { puzzle: target, categoryId, reason: 'next-category' };
+    }
+  }
+
+  return null;
 }
 
 export function readPuzzleAutoContinue(): boolean {
