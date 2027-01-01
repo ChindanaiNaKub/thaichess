@@ -273,6 +273,24 @@ export default memo(function Board({
   const previousBoardRef = useRef<BoardType | null>(null);
   const skipDragSlideRef = useRef(false);
   const slideTimerRef = useRef<number | null>(null);
+  const animationTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+
+  useEffect(() => () => {
+    animationTimersRef.current.forEach((timerId) => clearTimeout(timerId));
+    animationTimersRef.current.clear();
+  }, []);
+
+  const clearPieceAnimationLater = useCallback((key: string, delayMs: number) => {
+    const timerId = setTimeout(() => {
+      animationTimersRef.current.delete(timerId);
+      setPieceAnimations(prev => {
+        const newMap = new Map(prev);
+        newMap.delete(key);
+        return newMap;
+      });
+    }, delayMs);
+    animationTimersRef.current.add(timerId);
+  }, []);
   const lastAnimatedMoveKeyRef = useRef<string | null>(null);
 
   const arrows = externalArrows ?? internalArrows;
@@ -414,14 +432,10 @@ export default memo(function Board({
     if (piece && (allowAnyPieceDrag || piece.color === draggableColor)) {
       setDragPiece({ row, col });
       setPieceAnimations(prev => new Map(prev).set(`${row}-${col}`, 'lift'));
-      setTimeout(() => setPieceAnimations(prev => {
-        const newMap = new Map(prev);
-        newMap.delete(`${row}-${col}`);
-        return newMap;
-      }), 150);
+      clearPieceAnimationLater(`${row}-${col}`, 150);
       onSquareClick({ row, col });
     }
-  }, [arrows, setArrows, disabled, board, allowAnyPieceDrag, draggableColor, onSquareClick, clickOnly]);
+  }, [arrows, setArrows, disabled, board, allowAnyPieceDrag, draggableColor, onSquareClick, clickOnly, clearPieceAnimationLater]);
 
   const handleMouseMove = (e: MouseEvent) => {
     if (rightClickStart && boardRef.current) {
@@ -490,11 +504,7 @@ export default memo(function Board({
         }
         onPieceDrop(dragPiece, { row: targetRow, col: targetCol });
         setPieceAnimations(prev => new Map(prev).set(`${targetRow}-${targetCol}`, 'settle'));
-        setTimeout(() => setPieceAnimations(prev => {
-          const newMap = new Map(prev);
-          newMap.delete(`${targetRow}-${targetCol}`);
-          return newMap;
-        }), 200);
+        clearPieceAnimationLater(`${targetRow}-${targetCol}`, 200);
       }
     }
 

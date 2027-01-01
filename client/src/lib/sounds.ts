@@ -100,7 +100,7 @@ function getAudioContext(): AudioContext | null {
   const Ctor: AudioContextConstructor | undefined = window.AudioContext
     ?? (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext;
   if (!Ctor) return null;
-  if (!audioCtx) {
+  if (!audioCtx || audioCtx.state === 'closed') {
     preferMediaAudioSession();
     try {
       audioCtx = new Ctor({ latencyHint: 'interactive' });
@@ -152,10 +152,13 @@ function warmOutput(ctx: AudioContext): void {
 }
 
 function resumeContext(ctx: AudioContext): void {
-  if (ctx.state !== 'suspended') {
+  if (ctx.state === 'running') {
     warmOutput(ctx);
     return;
   }
+  // Safari parks a context on 'interrupted' after a call, Siri, or another app
+  // taking the audio session; only an explicit resume() brings it back, so any
+  // state short of running has to be resumed or the board stays silent.
   void Promise.resolve(ctx.resume())
     .then(() => warmOutput(ctx))
     .catch(() => {});
@@ -207,7 +210,11 @@ function playNamedSound(name: SoundName): void {
       return;
     }
     void loadBuffer(ctx, name).then((loaded) => {
-      if (loaded) startBuffer(ctx, name, loaded);
+      if (loaded) {
+        startBuffer(ctx, name, loaded);
+        return;
+      }
+      playFallback(name);
     });
   } catch {
     // Audio may be unavailable; ignore playback failures.

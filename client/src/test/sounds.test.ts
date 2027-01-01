@@ -197,4 +197,53 @@ describe('sound effects', () => {
     playLocalMoveSound(board, { row: 4, col: 0 }, { row: 3, col: 0 });
     expect(ctx.starts).toBe(startedBefore + 1);
   });
+
+  it('resumes a context Safari parked on interrupted after another app took the audio session', async () => {
+    const FakeAudio = stubWebAudio();
+    vi.resetModules();
+    const fresh = await import('../lib/sounds');
+    fresh.preloadBoardSounds();
+    await flush();
+    const ctx = FakeAudio.instances.at(-1)!;
+
+    ctx.state = 'interrupted';
+    ctx.resume.mockClear();
+
+    fresh.playMoveSound();
+    await flush();
+
+    expect(ctx.resume).toHaveBeenCalled();
+    expect(ctx.state).toBe('running');
+  });
+
+  it('builds a fresh context when the browser closed the old one', async () => {
+    const FakeAudio = stubWebAudio();
+    vi.resetModules();
+    const fresh = await import('../lib/sounds');
+    fresh.preloadBoardSounds();
+    await flush();
+    const first = FakeAudio.instances.at(-1)!;
+
+    first.state = 'closed';
+
+    fresh.playMoveSound();
+    await flush();
+
+    const second = FakeAudio.instances.at(-1)!;
+    expect(second).not.toBe(first);
+    expect(second.starts).toBe(1);
+  });
+
+  it('falls back to an audio element when a cue cannot be fetched', async () => {
+    vi.stubGlobal('AudioContext', CountingAudioContext);
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503 })));
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.resetModules();
+    const fresh = await import('../lib/sounds');
+
+    fresh.playMoveSound();
+    await flush();
+
+    expect(playSpy).toHaveBeenCalled();
+  });
 });
