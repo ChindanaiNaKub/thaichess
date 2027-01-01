@@ -6,6 +6,7 @@ type QuickPlaySearchingPanelProps = {
   searchTime: number;
   queueSize: number;
   showBotFallback: boolean;
+  botAutoStartIn: number | null;
   onPlayBot: () => void;
   onKeepSearching: () => void;
   onCancel: () => void;
@@ -16,6 +17,7 @@ export default function QuickPlaySearchingPanel({
   searchTime,
   queueSize,
   showBotFallback,
+  botAutoStartIn,
   onPlayBot,
   onKeepSearching,
   onCancel,
@@ -41,6 +43,11 @@ export default function QuickPlaySearchingPanel({
         <div className="mt-5 rounded-lg border border-accent/30 bg-accent/10 px-4 py-3 text-left">
           <h3 className="text-sm font-semibold text-text-bright">{t('quick.fallback_title')}</h3>
           <p className="mt-1 text-xs leading-5 text-text-dim">{t('quick.fallback_desc')}</p>
+          {botAutoStartIn !== null && botAutoStartIn > 0 && (
+            <p className="mt-2 text-xs font-semibold text-text-bright" data-testid="bot-autostart-countdown">
+              {t('quick.bot_autostart_in', { count: botAutoStartIn })}
+            </p>
+          )}
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <button
               type="button"
