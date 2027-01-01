@@ -139,7 +139,7 @@ export function assessPuzzleSoundness(
         `material claim refuted: best defense leaves ${materialSwingAfterBestDefense} swing, below ${minimumSwing}`,
       );
     }
-  } else if (puzzle.goal.kind === 'promotion') {
+  } else if (puzzle.goal.kind === 'promotion' || puzzle.goal.kind === 'draw') {
     if (!accepted) {
       reasons.push('accepted move is missing from the search result');
     } else if (best && best.score - accepted.score > MOVE_GAP_TOLERANCE_CP) {

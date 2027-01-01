@@ -40,6 +40,30 @@ describe('puzzleSoundness', () => {
     expect(assessment.materialSwingAfterBestDefense).toBe(0);
   });
 
+  it('accepts the authored stalemate and counting draw puzzles as sound', () => {
+    const stalemate = assessPuzzleSoundness(puzzleById(9116));
+    const counting = assessPuzzleSoundness(puzzleById(9118));
+
+    expect(stalemate.reasons).toEqual([]);
+    expect(counting.reasons).toEqual([]);
+    expect(stalemate.sound && counting.sound).toBe(true);
+  });
+
+  it('rejects a draw puzzle whose accepted move throws the draw away', () => {
+    const source = puzzleById(9118);
+    const broken: Puzzle = {
+      ...source,
+      acceptedMoves: [{ ...source.acceptedMoves[0], move: source.commonWrongMove }],
+      solutionLines: [{ ...source.solutionLines[0], moves: [source.commonWrongMove] }],
+      solution: [source.commonWrongMove],
+    };
+
+    const assessment = assessPuzzleSoundness(broken);
+
+    expect(assessment.sound).toBe(false);
+    expect(assessment.reasons.join(' ')).toContain('engine prefers');
+  });
+
   it('keeps every live puzzle sound', () => {
     expect(findUnsoundPuzzles(PUZZLES).map(assessment => assessment.puzzleId)).toEqual([]);
   }, 60000);
