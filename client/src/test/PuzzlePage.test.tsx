@@ -304,6 +304,7 @@ vi.mock('../lib/sounds', () => ({
   playCaptureSound: vi.fn(),
   playCheckSound: vi.fn(),
   playGameOverSound: vi.fn(),
+  playLowTimeSound: vi.fn(),
 }));
 
 vi.mock('../lib/i18n', () => ({

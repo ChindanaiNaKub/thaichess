@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { BotAvatarDefinition } from '@shared/botPersonas';
 import type { PieceColor, PieceType } from '@shared/types';
 import { useTranslation } from '../lib/i18n';
+import { playLowTimeSound } from '../lib/sounds';
 import BotAvatar from './BotAvatar';
 import InlineCapturedSummary from './InlineCapturedSummary';
 import { CLOCK_CRITICAL_MS } from './gamePageHelpers';
@@ -12,6 +13,8 @@ const EMPTY_CAPTURED_PIECES: Array<{ type: PieceType; count: number; capturedCol
 const LATENCY_DEGRADED_MS = 150;
 /** Stronger wash when connection is clearly struggling. */
 const LATENCY_POOR_MS = 300;
+/** Low-time warning ticks start here and repeat every second down to zero. */
+const LOW_TIME_WARNING_SECONDS = 10;
 
 interface ClockProps {
   time: number;
@@ -97,6 +100,18 @@ export default function Clock({
 
   const isLow = displayTime < 30000;
   const isCritical = displayTime < CLOCK_CRITICAL_MS;
+  // Gentle wooden tick once per second through the final ten seconds on the clock.
+  const warnedSecond = useRef<number | null>(null);
+  useEffect(() => {
+    const secondsLeft = Math.ceil(displayTime / 1000);
+    if (!isActive || secondsLeft <= 0 || secondsLeft > LOW_TIME_WARNING_SECONDS) {
+      warnedSecond.current = null;
+      return;
+    }
+    if (warnedSecond.current === secondsLeft) return;
+    warnedSecond.current = secondsLeft;
+    playLowTimeSound();
+  });
   const effectiveStatus = status ?? (isActive ? 'active' : 'online');
   const displayName = playerName.trim() || t('common.guest');
   const initials = getInitials(displayName, color);
