@@ -985,6 +985,11 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   // Quick Play / Matchmaking
   'quick.title': 'Quick Play',
   'quick.desc': 'Find a human Makruk game. If nobody is around, switch to a bot without waiting.',
+  'practice_queue.desc': 'Searching for a real opponent ({time}) — we will switch you over the moment one appears.',
+  'practice_queue.paused_desc': 'Search paused because this tab was in the background. Resume whenever you are ready.',
+  'practice_queue.paused_title': 'Search paused',
+  'practice_queue.resume': 'Keep searching',
+  'practice_queue.title': 'Still looking for a real opponent',
   'quick.fallback_desc': 'No opponent yet. Play a bot, challenge a friend, try the daily puzzle, or keep searching.',
   'quick.fallback_title': 'No opponent yet',
   'quick.searching': 'Finding opponent...',

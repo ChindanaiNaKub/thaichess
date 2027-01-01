@@ -1,15 +1,11 @@
 import type { Move } from '../../shared/types';
 import { createInitialGameState, getAllPieces, getLegalMoves, isInCheck, makeMove } from '../../shared/engine';
 import {
-  classifyMove,
   computeAccuracy,
+  computeReviewMoveQuality,
   createEmptySummary,
   evaluatePosition,
   findBestMove,
-  getMoveQualityWinPercents,
-  getMoveWinPercents,
-  moveAccuracyFromWinPercent,
-  refineMoveClassification,
   type AnalyzedMove,
   type GameAnalysis,
   type GameAnalysisRequest,
@@ -38,7 +34,7 @@ import { isBotSearchPoolEnabled, runLocalBotSearchInWorker } from './botSearchPo
 import { createSearchableState } from './localBotSearch';
 
 const SERVICE_URL = process.env.FAIRY_STOCKFISH_SERVICE_URL?.trim() || '';
-const GAME_ANALYSIS_CACHE_VERSION = 3;
+const GAME_ANALYSIS_CACHE_VERSION = 4;
 const POSITION_ANALYSIS_CACHE_MAX = 1200;
 
 const BOT_LEVEL_MOVETIMES_MS = [50, 60, 70, 80, 95, 110, 130, 450, 700, 900, 1050, 1150] as const;
@@ -557,8 +553,14 @@ export function resolvePositionAnalysisResult(
     return buildLocalPositionAnalysis(snapshot, search);
   }
 
+  const evalCp = result.mate === null || result.mate === undefined
+    ? result.evalCp
+    : result.mate > 0
+      ? 100000 - Math.abs(result.mate)
+      : -100000 + Math.abs(result.mate);
+
   return {
-    evaluation: normalizeEngineEvaluation(result.evalCp, snapshot.turn),
+    evaluation: normalizeEngineEvaluation(evalCp, snapshot.turn),
     mate: normalizeEngineMate(result.mate, snapshot.turn),
     bestMove: resolved.move,
     principalVariation: result.pvUci ?? [],
@@ -570,23 +572,6 @@ export function resolvePositionAnalysisResult(
       nps: result.nps ?? undefined,
     },
   };
-}
-
-function getBestEvalForPosition(
-  state: ReturnType<typeof createStateFromSnapshot>,
-  bestMove: { from: { row: number; col: number }; to: { row: number; col: number } } | null,
-  fallbackEval: number,
-): number {
-  if (!bestMove) {
-    return fallbackEval;
-  }
-
-  const bestState = makeMove(state, bestMove.from, bestMove.to);
-  if (!bestState) {
-    return fallbackEval;
-  }
-
-  return evaluatePosition(bestState.board, 'white');
 }
 
 export async function analyzePositionWithEngine(
@@ -747,52 +732,43 @@ async function analyzeGameWithEngineUncached(
     const after = currentAnalysis;
     usedLocalFallback = usedLocalFallback || before.stats.source === 'local' || after.stats.source === 'local';
 
-    const bestEval = getBestEvalForPosition(state, before.bestMove, after.evaluation);
-
-    evaluations.push(after.evaluation);
-
-    const evalDelta = color === 'white'
-      ? bestEval - after.evaluation
-      : after.evaluation - bestEval;
-
     const isExactBestMove = !!before.bestMove
       && before.bestMove.from.row === move.from.row
       && before.bestMove.from.col === move.from.col
       && before.bestMove.to.row === move.to.row
       && before.bestMove.to.col === move.to.col;
 
-    const { before: winPercentBefore, after: winPercentAfter } = getMoveWinPercents(before.evaluation, after.evaluation, color);
-    const { best: bestWinPercent, played: playedWinPercent } = getMoveQualityWinPercents(bestEval, after.evaluation, color);
-    const moveAccuracy = isExactBestMove ? 100 : moveAccuracyFromWinPercent(bestWinPercent, playedWinPercent);
-    const classification = refineMoveClassification(classifyMove(moveAccuracy, isExactBestMove), {
+    const quality = computeReviewMoveQuality({
+      color,
+      evalBeforeWhite: before.evaluation,
+      afterEvalWhite: after.evaluation,
+      isCheckmateAfter: nextState.isCheckmate,
+      isTerminalDrawAfter: nextState.isDraw || nextState.isStalemate,
       isExactBestMove,
-      winPercentBefore,
-      winPercentAfter,
-      bestWinPercent,
-      playedWinPercent,
     });
+    evaluations.push(quality.playedEvalWhite);
 
     evaluatedMoves.push({
       move,
       moveIndex,
       evalBefore: before.evaluation,
-      evalAfter: after.evaluation,
-      evalDelta,
-      winPercentBefore,
-      winPercentAfter,
-      moveAccuracy,
+      evalAfter: quality.playedEvalWhite,
+      evalDelta: quality.evalDelta,
+      winPercentBefore: quality.winPercentBefore,
+      winPercentAfter: quality.winPercentAfter,
+      moveAccuracy: quality.moveAccuracy,
       bestMove: before.bestMove,
-      bestEval,
-      classification,
+      bestEval: quality.bestEvalWhite,
+      classification: quality.classification,
       color,
       principalVariation: before.principalVariation,
       engine: before.stats,
     });
 
     if (color === 'white') {
-      whiteSummary[classification] += 1;
+      whiteSummary[quality.classification] += 1;
     } else {
-      blackSummary[classification] += 1;
+      blackSummary[quality.classification] += 1;
     }
 
     state = nextState;

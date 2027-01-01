@@ -177,7 +177,8 @@ describe('analysis accuracy model', () => {
     expect(callCount).toBe(3);
     expect(analysis.moves).toHaveLength(2);
     expect(analysis.moves[0].classification).toBe('best');
-    expect(analysis.moves[0].moveAccuracy).toBe(100);
+    expect(analysis.moves[0].moveAccuracy).toBeGreaterThan(80);
+    expect(analysis.moves[0].moveAccuracy).toBeLessThan(100);
     expect(analysis.engine).toMatchObject({
       label: 'Browser Fairy-Stockfish',
       source: 'local',

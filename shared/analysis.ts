@@ -53,9 +53,9 @@ export interface GameAnalysis {
 }
 
 const WIN_PERCENT_CP_FACTOR = 0.00368208;
-const ACCURACY_SCALE = 103.1668;
-const ACCURACY_DECAY = 0.04354;
-const ACCURACY_OFFSET = 3.1669;
+const ACCURACY_SCALE = 103.1668100711649;
+const ACCURACY_DECAY = 0.04354415386753951;
+const ACCURACY_OFFSET = 3.166924740191411;
 const WIN_PERCENT_CP_CLAMP = 1000;
 
 
@@ -228,8 +228,10 @@ export function centipawnToWinPercent(rawEval: number): number {
 }
 
 export function moveAccuracyFromWinPercent(winPercentBefore: number, winPercentAfter: number): number {
-  const drop = Math.max(0, winPercentBefore - winPercentAfter);
-  return clampPercent(ACCURACY_SCALE * Math.exp(-ACCURACY_DECAY * drop) - ACCURACY_OFFSET);
+  if (winPercentAfter >= winPercentBefore) return 100;
+  const drop = winPercentBefore - winPercentAfter;
+  const raw = ACCURACY_SCALE * Math.exp(-ACCURACY_DECAY * drop) - ACCURACY_OFFSET;
+  return clampPercent(raw + 1);
 }
 
 export function getMoveWinPercents(
@@ -306,6 +308,57 @@ export function refineMoveClassification(
   return baseClassification;
 }
 
+export function computeReviewMoveQuality(params: {
+  color: PieceColor;
+  evalBeforeWhite: number;
+  afterEvalWhite: number;
+  isCheckmateAfter: boolean;
+  isTerminalDrawAfter: boolean;
+  isExactBestMove: boolean;
+}): {
+  playedEvalWhite: number;
+  bestEvalWhite: number;
+  evalDelta: number;
+  winPercentBefore: number;
+  winPercentAfter: number;
+  moveAccuracy: number;
+  classification: MoveClassification;
+} {
+  const { color, evalBeforeWhite, afterEvalWhite, isCheckmateAfter, isTerminalDrawAfter, isExactBestMove } = params;
+  const playedEvalWhite = isCheckmateAfter
+    ? (color === 'white' ? REVIEW_MATE_SCORE : -REVIEW_MATE_SCORE)
+    : isTerminalDrawAfter
+      ? 0
+      : afterEvalWhite;
+  const bestEvalWhite = evalBeforeWhite;
+  const evalDelta = color === 'white'
+    ? evalBeforeWhite - playedEvalWhite
+    : playedEvalWhite - evalBeforeWhite;
+  const perspective = color === 'white' ? 1 : -1;
+  const winPercentBefore = centipawnToWinPercent(evalBeforeWhite * perspective);
+  const winPercentAfter = centipawnToWinPercent(playedEvalWhite * perspective);
+  const moveAccuracy = winPercentAfter >= winPercentBefore
+    ? 100
+    : moveAccuracyFromWinPercent(winPercentBefore, winPercentAfter);
+  const classification = refineMoveClassification(classifyMove(moveAccuracy, isExactBestMove), {
+    isExactBestMove,
+    winPercentBefore,
+    winPercentAfter,
+    bestWinPercent: winPercentBefore,
+    playedWinPercent: winPercentAfter,
+  });
+
+  return {
+    playedEvalWhite,
+    bestEvalWhite,
+    evalDelta,
+    winPercentBefore,
+    winPercentAfter,
+    moveAccuracy,
+    classification,
+  };
+}
+
 export function getClassificationColor(classification: MoveClassification): string {
   switch (classification) {
     case 'brilliant': return '#e4c15a';
@@ -354,9 +407,8 @@ export function createEmptySummary(): Record<MoveClassification, number> {
 
 function harmonicMean(values: number[]): number {
   if (values.length === 0) return 100;
-  if (values.some(value => value <= 0)) return 0;
 
-  const denominator = values.reduce((sum, value) => sum + (1 / value), 0);
+  const denominator = values.reduce((sum, value) => sum + (1 / Math.max(1, value)), 0);
   return denominator === 0 ? 100 : values.length / denominator;
 }
 
@@ -404,15 +456,11 @@ function volatilityWeightedMean(moveAccuracies: number[], winSeries: number[]): 
   const weighted = moveAccuracies.map((accuracy, index) => {
     const pointIndex = index + 1;
     const { start, end } = getWindowBounds(pointIndex, winSeries.length, windowSize);
-    const weight = standardDeviation(winSeries.slice(start, end));
+    const weight = Math.min(12, Math.max(0.5, standardDeviation(winSeries.slice(start, end))));
     return { accuracy, weight };
   });
 
   const totalWeight = weighted.reduce((sum, entry) => sum + entry.weight, 0);
-  if (totalWeight === 0) {
-    return arithmeticMean(moveAccuracies);
-  }
-
   return weighted.reduce((sum, entry) => sum + (entry.accuracy * entry.weight), 0) / totalWeight;
 }
 
@@ -534,19 +582,6 @@ export function analyzeGame(
   };
 }
 
-function getBestEvalForAnalyzedPosition(
-  state: GameState,
-  bestMove: { from: Position; to: Position } | null,
-  fallbackEval: number,
-): number {
-  if (!bestMove) return fallbackEval;
-
-  const bestState = makeMove(state, bestMove.from, bestMove.to);
-  if (!bestState) return fallbackEval;
-
-  return evaluatePosition(bestState.board, 'white');
-}
-
 /**
  * Build a full-game review from an async position analyzer (WASM / binary / service).
  * Mirrors server `analyzeGameWithEngineUncached` classification math.
@@ -589,51 +624,43 @@ export async function analyzeGameWithPositionEngine(
     });
     const after = currentAnalysis;
 
-    const bestEval = getBestEvalForAnalyzedPosition(state, before.bestMove, after.evaluation);
-    evaluations.push(after.evaluation);
-
-    const evalDelta = color === 'white'
-      ? bestEval - after.evaluation
-      : after.evaluation - bestEval;
-
     const isExactBestMove = Boolean(before.bestMove)
       && before.bestMove!.from.row === move.from.row
       && before.bestMove!.from.col === move.from.col
       && before.bestMove!.to.row === move.to.row
       && before.bestMove!.to.col === move.to.col;
 
-    const { before: winPercentBefore, after: winPercentAfter } = getMoveWinPercents(before.evaluation, after.evaluation, color);
-    const { best: bestWinPercent, played: playedWinPercent } = getMoveQualityWinPercents(bestEval, after.evaluation, color);
-    const moveAccuracy = isExactBestMove ? 100 : moveAccuracyFromWinPercent(bestWinPercent, playedWinPercent);
-    const classification = refineMoveClassification(classifyMove(moveAccuracy, isExactBestMove), {
+    const quality = computeReviewMoveQuality({
+      color,
+      evalBeforeWhite: before.evaluation,
+      afterEvalWhite: after.evaluation,
+      isCheckmateAfter: nextState.isCheckmate,
+      isTerminalDrawAfter: nextState.isStalemate || nextState.isDraw,
       isExactBestMove,
-      winPercentBefore,
-      winPercentAfter,
-      bestWinPercent,
-      playedWinPercent,
     });
+    evaluations.push(quality.playedEvalWhite);
 
     evaluatedMoves.push({
       move,
       moveIndex,
       evalBefore: before.evaluation,
-      evalAfter: after.evaluation,
-      evalDelta,
-      winPercentBefore,
-      winPercentAfter,
-      moveAccuracy,
+      evalAfter: quality.playedEvalWhite,
+      evalDelta: quality.evalDelta,
+      winPercentBefore: quality.winPercentBefore,
+      winPercentAfter: quality.winPercentAfter,
+      moveAccuracy: quality.moveAccuracy,
       bestMove: before.bestMove,
-      bestEval,
-      classification,
+      bestEval: quality.bestEvalWhite,
+      classification: quality.classification,
       color,
       principalVariation: before.principalVariation,
       engine: before.stats as EngineStats,
     });
 
     if (color === 'white') {
-      whiteSummary[classification] += 1;
+      whiteSummary[quality.classification] += 1;
     } else {
-      blackSummary[classification] += 1;
+      blackSummary[quality.classification] += 1;
     }
 
     state = nextState;

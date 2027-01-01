@@ -191,7 +191,7 @@ describe('shared game review cache DB helpers', () => {
   it('uses the moves_hash index only on shared cache lookup SQL (bounded Turso row scans)', async () => {
     await client.execute({
       sql: 'INSERT INTO game_analyses (cache_key, moves_hash, engine_label, engine_source, analysis_json) VALUES (?, ?, ?, ?, ?)',
-      args: ['game-review:v1:legacy-playok:0-deadbeef', '0-deadbeef', 'Browser', 'local', '{"moves":[],"evaluations":[]}'],
+      args: ['game-review:v2:legacy-playok:0-deadbeef', '0-deadbeef', 'Browser', 'local', '{"moves":[],"evaluations":[]}'],
     });
     const suffix = ':legacy-playok:0-deadbeef';
     const plan = await client.execute({
