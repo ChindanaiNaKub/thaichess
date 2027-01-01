@@ -289,6 +289,22 @@ export function playAfterMoveSound(options: {
   playMoveSound();
 }
 
+export function playMoveOutcomeSound(
+  state: { isCheck?: boolean; isCheckmate?: boolean },
+  move: { captured?: unknown; promoted?: boolean },
+): void {
+  if (state.isCheckmate) {
+    playGameOverSound();
+    return;
+  }
+
+  playAfterMoveSound({
+    isCheck: state.isCheck,
+    captured: move.captured,
+    promoted: Boolean(move.promoted),
+  });
+}
+
 /** Sound for a move the local player has just made, before the server confirms it. */
 export function playLocalMoveSound(board: Board, from: Position, to: Position): void {
   const piece = board[from.row]?.[from.col];

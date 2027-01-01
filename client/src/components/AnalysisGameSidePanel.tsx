@@ -27,7 +27,8 @@ type AnalysisGameSidePanelProps = {
   viewAs: PieceColor;
   showBestMove: boolean;
   currentPlyIndex: number;
-  highlightedMainLineMoveIndex: number;
+  activeMainLineMoveIndex: number | null;
+  branchAnchorMoveIndex: number | null;
   currentEval: number;
   currentMate: number | null;
   currentWinningChances: { white: number; black: number };
@@ -40,7 +41,7 @@ type AnalysisGameSidePanelProps = {
   analysisElapsedSeconds: number;
   movePairs: MovePair[];
   scrollRef: Ref<HTMLDivElement>;
-  setActiveMoveElement: (node: HTMLElement | null) => void;
+  sidePanelRef: Ref<HTMLDivElement>;
   onShowBestMoveChange: (show: boolean) => void;
   onMoveClick: (index: number) => void;
   onNavigateToStart: () => void;
@@ -64,7 +65,8 @@ export function AnalysisGameSidePanel({
   viewAs,
   showBestMove,
   currentPlyIndex,
-  highlightedMainLineMoveIndex,
+  activeMainLineMoveIndex,
+  branchAnchorMoveIndex,
   currentEval,
   currentMate,
   currentWinningChances,
@@ -77,7 +79,7 @@ export function AnalysisGameSidePanel({
   analysisElapsedSeconds,
   movePairs,
   scrollRef,
-  setActiveMoveElement,
+  sidePanelRef,
   onShowBestMoveChange,
   onMoveClick,
   onNavigateToStart,
@@ -103,7 +105,6 @@ export function AnalysisGameSidePanel({
     return (
       <div key={`variation-${rootMoveIndex}`} className="col-span-3 pb-1">
         <VariationLine
-          ref={isActiveVariation && review.selectedAnalysisMoveIndex >= 0 ? setActiveMoveElement : undefined}
           rootMoveIndex={rootMoveIndex}
           analysisLine={analysisLine}
           selectedMoveIndex={isActiveVariation ? review.selectedAnalysisMoveIndex : -1}
@@ -115,7 +116,7 @@ export function AnalysisGameSidePanel({
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 w-full max-w-[760px] lg:h-[calc(100dvh-6rem)] lg:self-start lg:sticky lg:top-4 lg:overflow-y-auto lg:pr-1">
+    <div ref={sidePanelRef} className="flex min-w-0 flex-col gap-2 w-full max-w-[760px] lg:h-[calc(100dvh-6rem)] lg:self-start lg:sticky lg:top-4 lg:overflow-y-auto lg:pr-1">
       {hasReview ? (
         <div className="shrink-0" data-testid="analysis-game-review-report">
           <GameReviewReport
@@ -207,10 +208,15 @@ export function AnalysisGameSidePanel({
                   <span className="text-text px-2 py-1 text-right">{num}.</span>
                   <button
                     type="button"
-                    ref={highlightedMainLineMoveIndex === whiteIdx ? setActiveMoveElement : undefined}
                     data-testid={`analysis-main-move-${whiteIdx}`}
+                    data-analysis-active-move={activeMainLineMoveIndex === whiteIdx ? 'true' : undefined}
+                    aria-current={activeMainLineMoveIndex === whiteIdx ? 'step' : undefined}
                     className={`bg-transparent border-0 text-left px-2 py-1 font-mono rounded cursor-pointer transition-colors ${
-                      highlightedMainLineMoveIndex === whiteIdx ? 'move-active shadow-[inset_0_0_0_1px_rgba(134,204,99,0.2)]' : 'move-clickable'
+                      activeMainLineMoveIndex === whiteIdx
+                        ? 'move-active shadow-[inset_0_0_0_1px_rgba(134,204,99,0.2)]'
+                        : branchAnchorMoveIndex === whiteIdx
+                          ? 'move-clickable bg-primary/10 shadow-[inset_0_0_0_1px_rgba(134,204,99,0.16)]'
+                          : 'move-clickable'
                     }`}
                     onClick={() => onMoveClick(whiteIdx)}
                   >
@@ -226,11 +232,16 @@ export function AnalysisGameSidePanel({
                   </button>
                   <button
                     type="button"
-                    ref={highlightedMainLineMoveIndex === blackIdx ? setActiveMoveElement : undefined}
                     data-testid={black ? `analysis-main-move-${blackIdx}` : undefined}
+                    data-analysis-active-move={activeMainLineMoveIndex === blackIdx ? 'true' : undefined}
+                    aria-current={activeMainLineMoveIndex === blackIdx ? 'step' : undefined}
                     className={`bg-transparent border-0 text-left px-2 py-1 font-mono rounded ${
                       black
-                        ? highlightedMainLineMoveIndex === blackIdx ? 'move-active cursor-pointer shadow-[inset_0_0_0_1px_rgba(134,204,99,0.2)]' : 'move-clickable cursor-pointer'
+                        ? activeMainLineMoveIndex === blackIdx
+                          ? 'move-active cursor-pointer shadow-[inset_0_0_0_1px_rgba(134,204,99,0.2)]'
+                          : branchAnchorMoveIndex === blackIdx
+                            ? 'move-clickable cursor-pointer bg-primary/10 shadow-[inset_0_0_0_1px_rgba(134,204,99,0.16)]'
+                            : 'move-clickable cursor-pointer'
                         : ''
                     }`}
                     onClick={() => black && onMoveClick(blackIdx)}

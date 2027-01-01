@@ -3,6 +3,10 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { Position, Move, GameState } from '@shared/types';
 import { getLegalMoves, makeMove } from '@shared/engine';
 import { ALL_PUZZLES, PUZZLES } from '@shared/puzzlesRuntime';
+import {
+  PUZZLE_DIFFICULTY_LEVEL_COUNT,
+  derivePuzzleDifficultyLevel,
+} from '@shared/puzzleCalibration';
 import { createGameStateFromPuzzle, getForcingMoves, getPliesRemaining, isThemeSatisfied } from '@shared/puzzleSolver';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
 import { useTranslation } from '../lib/i18n';
@@ -10,6 +14,7 @@ import { useCelebration } from '../lib/celebration';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
 import { getPuzzleStrategyId } from '../lib/puzzleStrategies';
+import { useScrubMoveSound } from '../hooks/useScrubMoveSound';
 import {
   getPuzzleCategoryProgress,
   getPuzzleContinueTarget,
@@ -81,6 +86,7 @@ function usePuzzlePlayerScreen() {
   const [failureDetail, setFailureDetail] = useState<string | null>(null);
   const [wrongAttemptDetail, setWrongAttemptDetail] = useState<string | null>(null);
   const [reviewMoveIndex, setReviewMoveIndex] = useState<number | null>(null);
+  useScrubMoveSound(gameState, reviewMoveIndex);
   const [randomNextPuzzleId, setRandomNextPuzzleId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -656,6 +662,12 @@ function usePuzzlePlayerScreen() {
                 {goalSummary.label}
                 {' · '}
                 {t('puzzle.goal_moves', { moves: goalSummary.moves })}
+              </p>
+              <p className="mt-1.5 text-xs text-text-dim">
+                {t('puzzle.difficulty_level', {
+                  level: derivePuzzleDifficultyLevel(puzzle.difficultyScore),
+                  total: PUZZLE_DIFFICULTY_LEVEL_COUNT,
+                })}
               </p>
 
               <div className="mt-5 space-y-4">

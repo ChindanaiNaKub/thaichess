@@ -10,6 +10,7 @@ import {
 import { PIECE_VALUES } from './makrukEval';
 import { finalizePuzzle } from './puzzleCatalog';
 import { buildPuzzlePositionKey, derivePuzzleTags } from './puzzleMetadata';
+import { assessPuzzleSoundness } from './puzzleSoundness';
 import { validatePuzzle } from './puzzleValidation';
 import type { Puzzle, PuzzleCandidateDraft } from './puzzleTypes';
 import type { Board, GameState, Move, PieceColor } from './types';
@@ -417,6 +418,11 @@ function createMinedPuzzle(args: {
 
   const validation = validatePuzzle(puzzle);
   if (validation.errors.length > 0) {
+    return null;
+  }
+
+  const soundness = assessPuzzleSoundness(puzzle);
+  if (!soundness.sound) {
     return null;
   }
 

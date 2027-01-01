@@ -58,6 +58,7 @@ export const VariationLine = forwardRef<HTMLDivElement, {
               type="button"
               onClick={() => onSelectMove(token.moveIndex)}
               data-testid={token.isSelected ? 'analysis-active-variation-move' : undefined}
+              data-analysis-active-move={token.isSelected ? 'true' : undefined}
               aria-current={token.isSelected ? 'step' : undefined}
               className={`rounded px-1.5 py-0.5 text-left transition-colors ${
                 token.isSelected

@@ -104,7 +104,7 @@ export function GamePageSidePanel({
   return (
     <>
       {!gameState.gameOver && countingLabel && (
-        <div className={`${countingPanelClass} px-4 py-3`}>
+        <div className={`shrink-0 ${countingPanelClass} px-4 py-3`}>
           <div className={`mb-1 ${countingTitleClass}`}>
             {t('game.counting_title')}
           </div>
@@ -219,7 +219,7 @@ export function GamePageSidePanel({
                 </div>
               ) : null}
               {!shareOpen && !reviewOpen ? (
-                <>
+                <div className={playerColor && reviewActive ? 'grid grid-cols-2 gap-2' : 'grid gap-2'}>
                   {playerColor ? (
                     <button
                       type="button"
@@ -228,7 +228,7 @@ export function GamePageSidePanel({
                         setReviewOpen(false);
                         setShareOpen(true);
                       }}
-                      className="ui-btn-secondary w-full px-3 py-2 text-xs font-semibold"
+                      className="ui-btn-secondary w-full px-3 text-xs font-semibold"
                     >
                       {t('game.show_share')}
                     </button>
@@ -241,12 +241,12 @@ export function GamePageSidePanel({
                         setShareOpen(false);
                         setReviewOpen(true);
                       }}
-                      className="ui-btn-secondary w-full px-3 py-2 text-xs font-semibold"
+                      className="ui-btn-secondary w-full px-3 text-xs font-semibold"
                     >
                       {t('game.show_review')}
                     </button>
                   ) : null}
-                </>
+                </div>
               ) : null}
             </>
           }
@@ -256,7 +256,7 @@ export function GamePageSidePanel({
       {/* Pin high-stakes above history so long games don't bury draw/resign.
           During counting, demote exits behind leave (same contract as the board strip). */}
       {!gameState.gameOver && gameState.status === 'playing' && showHighStakesActions && (
-        <div data-testid="side-panel-high-stakes">
+        <div data-testid="side-panel-high-stakes" className="shrink-0">
           {countingLabel ? (
             <CountingLeaveDisclosure
               t={t}
@@ -273,14 +273,14 @@ export function GamePageSidePanel({
                 confirmActionKey="game.offer_draw_confirm_action"
                 tone="neutral"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-card border border-border transition-colors"
+                className="ui-btn-secondary w-full px-3 text-sm"
               />
               <ResignConfirmControls
                 onConfirm={onResign}
                 resignLabelKey="game.resign"
                 confirmMessageKey="game.resign_confirm"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-card border border-border transition-colors"
+                className="ui-btn-secondary w-full px-3 text-sm hover:border-danger/40 hover:bg-danger/15 hover:text-danger"
               />
             </CountingLeaveDisclosure>
           ) : (
@@ -292,14 +292,14 @@ export function GamePageSidePanel({
                 confirmActionKey="game.offer_draw_confirm_action"
                 tone="neutral"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-card border border-border transition-colors"
+                className="ui-btn-secondary w-full px-3 text-sm"
               />
               <ResignConfirmControls
                 onConfirm={onResign}
                 resignLabelKey="game.resign"
                 confirmMessageKey="game.resign_confirm"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-card border border-border transition-colors"
+                className="ui-btn-secondary w-full px-3 text-sm hover:border-danger/40 hover:bg-danger/15 hover:text-danger"
               />
             </div>
           )}
@@ -321,17 +321,13 @@ export function GamePageSidePanel({
         initialBoard={createInitialBoard()}
         currentMoveIndex={gameState.gameOver ? review.selectedMainLineMoveIndex : viewMoveIndex ?? undefined}
         onMoveClick={gameState.gameOver ? review.jumpToMainLine : onMoveClick}
+        fill
+        hint={
+          shouldShowMoveNavHint(gameState.moveHistory.length, gameState.gameOver, viewMoveIndex != null)
+            ? t('game.nav_hint')
+            : null
+        }
       />
-
-      {shouldShowMoveNavHint(
-        gameState.moveHistory.length,
-        gameState.gameOver,
-        viewMoveIndex != null,
-      ) && (
-        <div className="text-center text-micro text-text-dim">
-          {t('game.nav_hint')}
-        </div>
-      )}
     </>
   );
 }

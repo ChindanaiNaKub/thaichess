@@ -1,13 +1,21 @@
 import { Router, type RequestHandler } from 'express';
 import type { AuthUser } from '../database';
-import { recordFairPlayEvent } from '../database';
+import { getSharedGameReview, recordFairPlayEvent, saveSharedGameReview } from '../database';
 import { getAuthenticatedPlayer, getAuthenticatedUser } from '../auth';
 import { analyzeGameWithEngine, analyzePositionWithEngine, getBotMoveWithEngine } from '../engineGateway';
 import type { GameManager } from '../gameManager';
 import { logError, logWarn } from '../logger';
-import { deserializeAnalysisPosition } from '../../../shared/engineAdapter';
+import { analyzeGameWithPositionEngine } from '../../../shared/analysis';
+import { analysisPositionHash, deserializeAnalysisPosition, type PositionAnalysisResult } from '../../../shared/engineAdapter';
+import { buildReviewPositionSnapshots, DEFAULT_BULK_REVIEW_MOVETIME_MS } from '../../../shared/gameAnalysisCache';
 import type { Move } from '../../../shared/types';
-import { AnalyzeGameSchema, AnalyzePositionSchema, BotMoveSchema } from '../../../shared/validation';
+import {
+  AnalyzeGameSchema,
+  AnalyzePositionSchema,
+  BotMoveSchema,
+  LookupGameReviewCacheSchema,
+  SaveGameReviewCacheSchema,
+} from '../../../shared/validation';
 import { requireUser } from './authGuards';
 import { asyncRoute } from './asyncRoute';
 
@@ -92,6 +100,84 @@ export function createAnalysisRouter(deps: AnalysisRouterDeps): Router {
       });
       res.status(503).json({ error: 'Analysis failed. Please try again later.' });
     }
+  }));
+
+  router.post('/api/analysis/game/cache/lookup', asyncRoute(async (req, res) => {
+    const parseResult = LookupGameReviewCacheSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({ error: 'Invalid review cache lookup.' });
+      return;
+    }
+    if (await enforceAnalysisFairPlayPolicy(gameManager, req, res)) return;
+
+    const { moves } = parseResult.data;
+    const rulesProfile = parseResult.data.rulesProfile ?? 'legacy-playok';
+    // Lookup is read-only against rows written after legality validation;
+    // getSharedGameReview verifies exact move equality before returning anything.
+    const analysis = await getSharedGameReview({
+      moves: moves as Move[],
+      rulesProfile,
+    });
+    res.json({ analysis: analysis ?? null });
+  }));
+
+  router.post('/api/analysis/game/cache', requireTrustedWriteOriginMiddleware, analysisLimiter, asyncRoute(async (req, res) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    if (await enforceAnalysisFairPlayPolicy(gameManager, req, res, user)) return;
+
+    const parseResult = SaveGameReviewCacheSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({ error: 'Invalid review cache payload.' });
+      return;
+    }
+
+    const { analysisId, moves, positions } = parseResult.data;
+    const rulesProfile = parseResult.data.rulesProfile ?? 'legacy-playok';
+    const movetimeMs = parseResult.data.movetimeMs ?? DEFAULT_BULK_REVIEW_MOVETIME_MS;
+    const replay = buildReviewPositionSnapshots(moves as Move[], rulesProfile);
+    if (replay.moves.length !== moves.length || replay.snapshots.length !== positions.length) {
+      res.status(400).json({ error: 'Moves must form a legal game sequence.' });
+      return;
+    }
+
+    const positionMap = new Map<string, PositionAnalysisResult>();
+    for (let index = 0; index < replay.snapshots.length; index += 1) {
+      const item = positions[index];
+      positionMap.set(analysisPositionHash(replay.snapshots[index]), {
+        evaluation: item.evaluation,
+        mate: item.mate ?? null,
+        bestMove: item.bestMove,
+        principalVariation: item.principalVariation ?? [],
+        stats: item.stats ?? { source: 'local' },
+      });
+    }
+
+    // Derived fields are rebuilt on server so client math cannot inject arbitrary classifications or summaries.
+    const fallbackPosition: PositionAnalysisResult = {
+      evaluation: 0,
+      mate: null,
+      bestMove: null,
+      principalVariation: [],
+      stats: { source: 'local' },
+    };
+    const analysis = await analyzeGameWithPositionEngine(
+      replay.moves,
+      snapshot => Promise.resolve(positionMap.get(analysisPositionHash(snapshot)) ?? fallbackPosition),
+      undefined,
+      { label: 'Browser Fairy-Stockfish', source: 'local', confidence: 'authoritative' },
+      rulesProfile,
+    );
+
+    await saveSharedGameReview({
+      gameId: analysisId ?? null,
+      moves: replay.moves,
+      rulesProfile,
+      movetimeMs,
+      analysis,
+    });
+
+    res.json({ ok: true });
   }));
 
   router.post('/api/analysis/game/stream', analysisLimiter, gameReviewLimiter, asyncRoute(async (req, res) => {

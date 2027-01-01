@@ -30,7 +30,8 @@ type AnalysisGameViewProps = {
   viewAs: PieceColor;
   showBestMove: boolean;
   currentPlyIndex: number;
-  highlightedMainLineMoveIndex: number;
+  activeMainLineMoveIndex: number | null;
+  branchAnchorMoveIndex: number | null;
   currentEval: number;
   currentMate: number | null;
   currentWinningChances: { white: number; black: number };
@@ -46,7 +47,7 @@ type AnalysisGameViewProps = {
   analysisAnnotations: SquareAnnotation[];
   arrows: Arrow[];
   scrollRef: Ref<HTMLDivElement>;
-  setActiveMoveElement: (node: HTMLElement | null) => void;
+  sidePanelRef: Ref<HTMLDivElement>;
   onViewAsChange: (color: PieceColor) => void;
   onShowBestMoveChange: (show: boolean) => void;
   onArrowsChange: (arrows: Arrow[]) => void;
@@ -73,7 +74,8 @@ export function AnalysisGameView({
   viewAs,
   showBestMove,
   currentPlyIndex,
-  highlightedMainLineMoveIndex,
+  activeMainLineMoveIndex,
+  branchAnchorMoveIndex,
   currentEval,
   currentMate,
   currentWinningChances,
@@ -89,7 +91,7 @@ export function AnalysisGameView({
   analysisAnnotations,
   arrows,
   scrollRef,
-  setActiveMoveElement,
+  sidePanelRef,
   onViewAsChange,
   onShowBestMoveChange,
   onArrowsChange,
@@ -220,7 +222,8 @@ export function AnalysisGameView({
             viewAs={viewAs}
             showBestMove={showBestMove}
             currentPlyIndex={currentPlyIndex}
-            highlightedMainLineMoveIndex={highlightedMainLineMoveIndex}
+            activeMainLineMoveIndex={activeMainLineMoveIndex}
+            branchAnchorMoveIndex={branchAnchorMoveIndex}
             currentEval={currentEval}
             currentMate={currentMate}
             currentWinningChances={currentWinningChances}
@@ -233,7 +236,7 @@ export function AnalysisGameView({
             analysisElapsedSeconds={analysisElapsedSeconds}
             movePairs={movePairs}
             scrollRef={scrollRef}
-            setActiveMoveElement={setActiveMoveElement}
+            sidePanelRef={sidePanelRef}
             onShowBestMoveChange={onShowBestMoveChange}
             onMoveClick={onMoveClick}
             onNavigateToStart={onNavigateToStart}

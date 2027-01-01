@@ -6,6 +6,7 @@ import {
   calibratePuzzleDifficulty,
   computePuzzleCalibrations,
   deriveDifficultyLabel,
+  derivePuzzleDifficultyLevel,
   formatCalibrationSnippet,
   getPuzzleSolveRate,
   scoreFromSolveRate,
@@ -24,6 +25,14 @@ describe('puzzleCalibration', () => {
     expect(deriveDifficultyLabel(900)).toBe('beginner');
     expect(deriveDifficultyLabel(1250)).toBe('intermediate');
     expect(deriveDifficultyLabel(1700)).toBe('advanced');
+  });
+
+  it('spreads scores across six progression levels', () => {
+    expect(derivePuzzleDifficultyLevel(990)).toBe(1);
+    expect(derivePuzzleDifficultyLevel(1250)).toBe(2);
+    expect(derivePuzzleDifficultyLevel(1380)).toBe(3);
+    expect(derivePuzzleDifficultyLevel(1840)).toBe(5);
+    expect(derivePuzzleDifficultyLevel(2140)).toBe(6);
   });
 
   it('ignores puzzles without enough recorded attempts', () => {

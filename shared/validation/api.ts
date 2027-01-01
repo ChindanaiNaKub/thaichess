@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MakrukRulesProfileSchema, MoveSchema, TimeControlSchema } from './types';
+import { MakrukRulesProfileSchema, MoveSchema, PositionSchema, TimeControlSchema } from './types';
 
 /**
  * API Endpoint Validation Schemas
@@ -185,6 +185,47 @@ export const BotMoveSchema = z.object({
   botId: z.string().min(1).max(100).optional(),
 });
 export type BotMovePayload = z.infer<typeof BotMoveSchema>;
+
+const GameAnalysisIdSchema = z.string()
+  .min(1)
+  .max(100)
+  .regex(/^[A-Za-z0-9:_-]+$/, 'Invalid analysis ID format')
+  .optional()
+  .nullable();
+
+export const ReviewCacheMoveListSchema = z.array(MoveSchema).min(1).max(240);
+
+export const ReviewCachedPositionSchema = z.object({
+  evaluation: z.number().finite().min(-110000).max(110000),
+  mate: z.number().int().min(-999).max(999).nullable().optional(),
+  bestMove: z.object({ from: PositionSchema, to: PositionSchema }).nullable(),
+  principalVariation: z.array(z.string().regex(/^[a-h][1-8][a-h][1-8][a-z]?$/i)).max(12).optional(),
+  stats: z.object({
+    source: z.enum(['service', 'binary', 'local']),
+    depth: z.number().int().min(0).max(256).optional(),
+    selDepth: z.number().int().min(0).max(512).optional(),
+    nodes: z.number().int().min(0).max(1e10).optional(),
+    nps: z.number().int().min(0).max(1e10).optional(),
+  }).optional(),
+});
+
+export const LookupGameReviewCacheSchema = z.object({
+  analysisId: GameAnalysisIdSchema,
+  moves: ReviewCacheMoveListSchema,
+  rulesProfile: MakrukRulesProfileSchema.optional(),
+  movetimeMs: z.number().int().min(50).max(1500).optional(),
+});
+
+export const SaveGameReviewCacheSchema = z.object({
+  analysisId: GameAnalysisIdSchema,
+  moves: ReviewCacheMoveListSchema,
+  positions: z.array(ReviewCachedPositionSchema).min(2).max(241),
+  rulesProfile: MakrukRulesProfileSchema.optional(),
+  movetimeMs: z.number().int().min(50).max(1500).optional(),
+}).refine(
+  (data) => data.positions.length === data.moves.length + 1,
+  { message: 'Positions count must equal moves count plus one.', path: ['positions'] },
+);
 
 // ============================================
 // Puzzle Progress Endpoints

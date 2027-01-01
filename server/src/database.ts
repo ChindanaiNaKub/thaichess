@@ -63,6 +63,8 @@ export {
 export {
   getCachedGameAnalysis,
   saveCachedGameAnalysis,
+  getSharedGameReview,
+  saveSharedGameReview,
   type GameAnalysisCacheRecord,
 } from './database/analysisCache';
 

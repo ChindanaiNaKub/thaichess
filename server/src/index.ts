@@ -75,6 +75,14 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string,
 });
 
 app.use(cors(corsOptions));
+// Larger route-scoped parser for verified review payloads; must precede 32kb default parser.
+app.use('/api/analysis/game/cache', (req, res, next) => {
+  if (req.path === '/') {
+    express.json({ limit: '256kb' })(req, res, next);
+    return;
+  }
+  next();
+});
 app.use(express.json({ limit: '32kb' }));
 
 const CORRELATION_ID_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;

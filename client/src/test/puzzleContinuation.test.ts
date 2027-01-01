@@ -9,8 +9,14 @@ import {
   writePuzzleAutoContinue,
 } from '../lib/puzzleContinuation';
 
-function puzzleFixture(id: number, theme: string): Puzzle {
-  return { ...(PUZZLES[0] as Puzzle), id, theme } as Puzzle;
+function puzzleFixture(id: number, theme: string, difficultyScore?: number): Puzzle {
+  const base = PUZZLES[0] as Puzzle;
+  return {
+    ...base,
+    id,
+    theme,
+    difficultyScore: difficultyScore ?? base.difficultyScore,
+  } as Puzzle;
 }
 
 const pool: Puzzle[] = [
@@ -70,6 +76,32 @@ describe('puzzleContinuation', () => {
     expect(pin?.nextPuzzle?.id).toBe(2);
     expect(fork?.nextPuzzle?.id).toBe(3);
     expect(progress.find(entry => entry.id === 'mate')?.nextPuzzle?.id).toBe(4);
+  });
+
+  it('walks a category from the easiest unsolved puzzle instead of array order', () => {
+    const scored: Puzzle[] = [
+      puzzleFixture(11, 'MateIn3', 2140),
+      puzzleFixture(12, 'MateIn1', 1000),
+      puzzleFixture(13, 'MateIn2', 1380),
+    ];
+
+    const first = getPuzzleContinueTarget(scored[1], new Set([12]), scored);
+    expect(first?.puzzle.id).toBe(13);
+
+    const second = getPuzzleContinueTarget(scored[2], new Set([12, 13]), scored);
+    expect(second?.puzzle.id).toBe(11);
+  });
+
+  it('offers the easiest unsolved puzzle of the next category', () => {
+    const scored: Puzzle[] = [
+      puzzleFixture(21, 'Pin', 1200),
+      puzzleFixture(22, 'Fork', 1900),
+      puzzleFixture(23, 'Fork', 1250),
+    ];
+
+    const target = getPuzzleNextCategoryTarget(scored[0], new Set([21]), scored);
+    expect(target?.categoryId).toBe('fork');
+    expect(target?.puzzle.id).toBe(23);
   });
 
   it('stores the auto-advance preference', () => {

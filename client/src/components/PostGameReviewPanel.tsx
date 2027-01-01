@@ -8,7 +8,7 @@ import { useGameAnalysis } from '../hooks/useGameAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { localizeMoveNotation } from '../lib/boardNotation';
 import { useReviewCopy } from '../lib/reviewCopy';
-import { MakrukChromeIcon } from './MakrukChromeIcon';
+import { MoveNavIcon } from './MoveNavIcon';
 const GameReviewReport = lazy(() => import('./GameReviewReport'));
 
 const NO_MOVES: Move[] = [];
@@ -54,27 +54,6 @@ function formatBranchAnchor(moveIndex: number | null, t: (key: string, params?: 
 
 const navButtonClass =
   'inline-flex h-8 min-w-8 items-center justify-center rounded-control border border-border bg-surface px-2 text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright disabled:opacity-50';
-
-function BranchNavIcon({ kind }: { kind: 'root' | 'prev' | 'next' | 'leaf' }) {
-  return (
-    <MakrukChromeIcon size={14} className="shrink-0">
-      {kind === 'root' && (
-        <>
-          <path d="M22 22v36" />
-          <path d="M54 24L28 40l26 16" />
-        </>
-      )}
-      {kind === 'prev' && <path d="M50 22L26 40l24 18" />}
-      {kind === 'next' && <path d="M30 22l24 18-24 18" />}
-      {kind === 'leaf' && (
-        <>
-          <path d="M58 22v36" />
-          <path d="M26 24l26 16-26 16" />
-        </>
-      )}
-    </MakrukChromeIcon>
-  );
-}
 
 export default function PostGameReviewPanel({
   mode,
@@ -202,7 +181,7 @@ export default function PostGameReviewPanel({
               title={reviewT('review.branch_root')}
               aria-label={reviewT('review.branch_root')}
             >
-              <BranchNavIcon kind="root" />
+              <MoveNavIcon kind="first" />
             </button>
             <button type="button"
               onClick={onStepBackward}
@@ -211,7 +190,7 @@ export default function PostGameReviewPanel({
               title={reviewT('review.branch_prev')}
               aria-label={reviewT('review.branch_prev')}
             >
-              <BranchNavIcon kind="prev" />
+              <MoveNavIcon kind="previous" />
             </button>
             <button type="button"
               onClick={onStepForward}
@@ -220,7 +199,7 @@ export default function PostGameReviewPanel({
               title={reviewT('review.branch_next')}
               aria-label={reviewT('review.branch_next')}
             >
-              <BranchNavIcon kind="next" />
+              <MoveNavIcon kind="next" />
             </button>
             <button type="button"
               onClick={onJumpToEnd}
@@ -228,7 +207,7 @@ export default function PostGameReviewPanel({
               title={reviewT('review.branch_leaf')}
               aria-label={reviewT('review.branch_leaf')}
             >
-              <BranchNavIcon kind="leaf" />
+              <MoveNavIcon kind="last" />
             </button>
           </div>
 

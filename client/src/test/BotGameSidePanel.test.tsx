@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { createInitialGameState } from '@shared/engine';
 import { getBotPersonaById } from '@shared/botPersonas';
@@ -7,7 +8,7 @@ import { BotGameSidePanel, type ReviewControls, type ReviewEngineControls } from
 import type { BotChatMessage } from '../lib/botDialogue';
 
 vi.mock('../components/MoveHistory', () => ({
-  default: () => <div data-testid="move-history" />,
+  default: ({ hint }: { hint?: ReactNode }) => <div data-testid="move-history">{hint}</div>,
 }));
 
 vi.mock('../components/BotAvatar', () => ({

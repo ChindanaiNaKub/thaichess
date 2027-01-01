@@ -1,7 +1,12 @@
 import type { Move } from '@shared/types';
 import { formatPlayedMove as formatReviewMove } from '@shared/engine';
 import type { GameAnalysis, MoveClassification } from '@shared/analysis';
-import { DEFAULT_GAME_ANALYSIS_MOVETIME_MS, getGameAnalysisCacheKey, readCachedGameAnalysis, writeCachedGameAnalysis } from '../lib/analysisCache';
+import {
+  DEFAULT_GAME_ANALYSIS_MOVETIME_MS,
+  getContentGameAnalysisCacheKey,
+  readCachedGameAnalysis,
+  writeCachedGameAnalysis,
+} from '../lib/analysisCache';
 import { localizeMoveNotation } from '../lib/boardNotation';
 import type { GameAnalysisData } from '../queries/analysis';
 import type { EditorTool } from './AnalysisEditorLogic';
@@ -17,9 +22,9 @@ export const REVIEW_MOVETIME_MS = DEFAULT_GAME_ANALYSIS_MOVETIME_MS;
 export const QUICK_ANALYSIS_MAIN_LINE: Move[] = [];
 
 export function getAnalysisCacheKey(gameData: GameAnalysisData, movetimeMs: number): string {
-  return getGameAnalysisCacheKey({
-    analysisId: gameData.id,
+  return getContentGameAnalysisCacheKey({
     moves: gameData.moves,
+    rulesProfile: gameData.rulesProfile,
     movetimeMs,
   });
 }
