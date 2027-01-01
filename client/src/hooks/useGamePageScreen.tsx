@@ -25,6 +25,7 @@ import { REQUEST_PENDING_TIMEOUT_MS } from '../components/quickPlayTimePresets';
 import { useBoardNavKeyboard } from './useBoardNavKeyboard';
 import { useGameInteraction } from './useGameInteraction';
 import { usePostGameReview } from './usePostGameReview';
+import { useScrubMoveSound } from './useScrubMoveSound';
 import { useReviewEngineAnalysis } from './useReviewEngineAnalysis';
 import { useReportFairPlayMutation } from '../queries/fairPlay';
 import { gameQueryOptions } from '../queries/analysis';
@@ -90,6 +91,7 @@ export function useGamePageScreen() {
 
   // Keyboard navigation state
   const [viewMoveIndex, setViewMoveIndex] = useState<number | null>(null);
+  useScrubMoveSound(gameState, viewMoveIndex);
   useUnloadWarning(gameState?.status === 'playing' && !gameOverInfo);
   const containerRef = useRef<HTMLDivElement>(null);
 

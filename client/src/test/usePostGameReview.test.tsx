@@ -1,9 +1,15 @@
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Move } from '@shared/types';
 import { createInitialGameState, makeMove } from '@shared/engine';
 import { serializeBoardPosition } from '@shared/engineAdapter';
 import { usePostGameReview } from '../hooks/usePostGameReview';
+
+const soundMocks = vi.hoisted(() => ({
+  playMoveOutcomeSound: vi.fn(),
+}));
+
+vi.mock('../lib/sounds', () => soundMocks);
 
 const EMPTY_MAIN_LINE: Move[] = [];
 
@@ -201,5 +207,42 @@ describe('usePostGameReview', () => {
     expect(result.current.analysisLine).toHaveLength(0);
     expect(result.current.analysisVariations).toHaveLength(0);
     expect(result.current.currentMoveHistory).toHaveLength(afterWhite.moveHistory.length);
+  });
+
+  it('plays a piece sound whenever reviewing a move, in both directions', () => {
+    const { finalState } = createSampleGame();
+    soundMocks.playMoveOutcomeSound.mockClear();
+
+    const { result } = renderHook(() => usePostGameReview({
+      enabled: true,
+      mainLine: finalState.moveHistory,
+      finalState,
+    }));
+
+    expect(soundMocks.playMoveOutcomeSound).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current.jumpToMainLine(0);
+    });
+
+    expect(soundMocks.playMoveOutcomeSound).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.stepForward();
+    });
+
+    expect(soundMocks.playMoveOutcomeSound).toHaveBeenCalledTimes(2);
+
+    act(() => {
+      result.current.stepBackward();
+    });
+
+    expect(soundMocks.playMoveOutcomeSound).toHaveBeenCalledTimes(3);
+
+    act(() => {
+      result.current.jumpToStart();
+    });
+
+    expect(soundMocks.playMoveOutcomeSound).toHaveBeenCalledTimes(3);
   });
 });

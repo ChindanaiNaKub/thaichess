@@ -23,6 +23,7 @@ import { consumePendingStudySave, markPendingStudySave } from '../lib/studySaveI
 import { warmBrowserEngine } from '../lib/browserEngineAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
+import { playMoveSound } from '../lib/sounds';
 import { resolveAnalysisRouteMode } from '../lib/analysisMode';
 import { useBoardNavKeyboard } from './useBoardNavKeyboard';
 import { usePostGameReview } from './usePostGameReview';
@@ -609,6 +610,7 @@ export function useAnalysisPageScreen() {
     }
 
     commitEditorChange(movePieceOnBoard(editorBoard, editorSelectedSquare, pos), editorTurn);
+    playMoveSound();
   }, [commitEditorChange, editorBoard, editorSelectedSquare, editorTool, editorTurn]);
 
   const handleEditorSquareRightClick = useCallback((pos: Position) => {
@@ -619,6 +621,7 @@ export function useAnalysisPageScreen() {
   const handleEditorPieceDrop = useCallback((from: Position, to: Position) => {
     commitEditorChange(movePieceOnBoard(editorBoard, from, to), editorTurn);
     setEditorTool(DEFAULT_EDITOR_TOOL);
+    playMoveSound();
   }, [commitEditorChange, editorBoard, editorTurn]);
 
   const reportEditorCopy = useCallback((target: 'position' | 'link' | 'failed') => {

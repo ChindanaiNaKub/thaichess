@@ -26,6 +26,7 @@ import { getCountingLabel } from '../lib/countingLabel';
 import { useBoardNavKeyboard } from '../hooks/useBoardNavKeyboard';
 import { useLgUp } from '../hooks/useLgUp';
 import { usePostGameReview } from '../hooks/usePostGameReview';
+import { useScrubMoveSound } from '../hooks/useScrubMoveSound';
 import { useReviewEngineAnalysis } from '../hooks/useReviewEngineAnalysis';
 import { useSaveLocalGameMutation } from '../queries/localGames';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
@@ -103,6 +104,7 @@ function useLocalGameScreen() {
     mainLine: gameState.moveHistory,
     finalState: gameState,
   });
+  useScrubMoveSound(gameState, viewMoveIndex);
   const reviewEngine = useReviewEngineAnalysis({
     enabled: gameState.gameOver,
     snapshot: gameState.gameOver
