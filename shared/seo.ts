@@ -505,7 +505,7 @@ export function getPublicSeoRoute(
           },
           {
             question: 'หมากรุกไทยต่างจากหมากรุกสากลอย่างไร?',
-            answer: 'หมากรุกไทยไม่มีการกรอก ไม่กินหมากผ่านทาง และมีกฎการหงายกับกฎการนับที่เป็นเอกลักษณ์ ทำให้จังหวะและแผนการเล่นต่างจากหมากรุกสากล',
+            answer: 'หมากรุกไทยไม่มีการเข้าป้อม ไม่กินหมากผ่านทาง และมีกฎการหงายกับกฎการนับที่เป็นเอกลักษณ์ ทำให้จังหวะและแผนการเล่นต่างจากหมากรุกสากล',
           },
         ]),
       ],
@@ -550,8 +550,8 @@ export function getPublicSeoRoute(
         },
         buildFaqSchema([
           {
-            question: 'หมากรุกไทยมีการกรอกหรือกินหมากผ่านทางไหม?',
-            answer: 'ไม่มี หมากรุกไทยไม่มีการกรอก ไม่มีการกินหมากผ่านทาง และเบี้ยเดินหนึ่งช่องตลอด',
+            question: 'หมากรุกไทยมีการเข้าป้อมหรือกินหมากผ่านทางไหม?',
+            answer: 'ไม่มี หมากรุกไทยไม่มีการเข้าป้อม ไม่มีการกินหมากผ่านทาง และเบี้ยเดินหนึ่งช่องตลอด',
           },
           {
             question: 'กฎการนับคืออะไร?',
@@ -650,7 +650,7 @@ export function getPublicSeoRoute(
         'World Chess Champion Vladimir Kramnik played Makruk for the first time in 2004. Replay his annotated game against René Gralla and the “Great Blockade”, with ThaiChess commentary.',
       path: '/kramnik-plays-makruk',
       lang: 'en',
-      keywords: [...defaultKeywords, 'Kramnik Makruk', 'Kramnik plays Makruk', 'Makruk classic games', 'Thai chess annotated games', 'หมากรุกไทย ครามนิก'],
+      keywords: [...defaultKeywords, 'Kramnik Makruk', 'Kramnik plays Makruk', 'Makruk classic games', 'Thai chess annotated games', 'หมากรุกไทย ครัมนิก'],
       type: 'article',
       image: defaultImage,
       structuredData: [

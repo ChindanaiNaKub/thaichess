@@ -159,7 +159,9 @@ function useStructuredLessonPlayerScreen() {
       setGameState(nextState);
       setFeedback({
         tone: 'success',
-        message: ('successMessage' in activeStep && activeStep.successMessage) ? activeStep.successMessage : t('lessons.player.default_correct'),
+        message: ('successMessage' in activeStep && activeStep.successMessage)
+          ? localizeText(activeStep.successMessage)
+          : t('lessons.player.default_correct'),
       });
       setSelectedSquare(null);
       setLegalMoves([]);
@@ -176,7 +178,7 @@ function useStructuredLessonPlayerScreen() {
     setFeedback({
       tone: 'error',
       message: ('wrongMoveMessage' in activeStep && activeStep.wrongMoveMessage)
-        ? activeStep.wrongMoveMessage
+        ? localizeText(activeStep.wrongMoveMessage)
         : t('lessons.player.default_wrong'),
     });
     setSelectedSquare(null);
@@ -334,6 +336,12 @@ function useStructuredLessonPlayerScreen() {
                 </p>
               )}
 
+              {phase === 'guided' && !expectsMove && (
+                <p className="mt-3 rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-text-dim">
+                  {t('lessons.player.board_inert_hint')}
+                </p>
+              )}
+
               {activeStep?.coachTip && (
                 <p className="mt-3 text-sm leading-relaxed text-text-dim">{localizeText(activeStep.coachTip)}</p>
               )}
@@ -347,7 +355,7 @@ function useStructuredLessonPlayerScreen() {
                 </>
               )}
 
-              {phase === 'practice' && activeStep && 'teaching' in activeStep && (
+              {resolved && phase === 'practice' && activeStep && 'teaching' in activeStep && (
                 <div className="mt-5 space-y-3 text-sm">
                   <p className="leading-relaxed text-text-dim">
                     <span className="font-medium text-text-bright">{t('lessons.player.problem')}: </span>
@@ -369,7 +377,7 @@ function useStructuredLessonPlayerScreen() {
                 </div>
               )}
 
-              {phase === 'practice' && activeStep && 'candidateMoves' in activeStep && (
+              {resolved && phase === 'practice' && activeStep && 'candidateMoves' in activeStep && (
                 <ul className="mt-5 divide-y divide-surface-hover/70 border-y border-border">
                   {activeStep.candidateMoves.map((candidate) => (
                     <li
@@ -432,7 +440,7 @@ function useStructuredLessonPlayerScreen() {
                 )}
               </div>
 
-              <p className="mt-8 text-sm leading-relaxed text-text-dim">{lesson.summary}</p>
+              <p className="mt-8 text-sm leading-relaxed text-text-dim">{localizeText(lesson.summary)}</p>
 
               <section className="mt-8">
                   <h3 className="text-base font-semibold text-text-bright">

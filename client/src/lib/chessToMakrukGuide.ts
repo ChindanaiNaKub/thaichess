@@ -102,7 +102,7 @@ export const GUIDE_PIECE_TRANSLATIONS: PieceTranslation[] = [
   },
   {
     from: { en: 'Rook', th: 'รูค' },
-    to: { en: 'Rua', th: 'เรือ' },
+    to: { en: 'Ruea', th: 'เรือ' },
     piece: 'R',
     move: { en: 'Same as chess', th: 'เหมือนหมากรุกสากล' },
   },
@@ -125,8 +125,8 @@ export const GUIDE_QUIZ_OPTIONS: Localized[] = [
 export const GUIDE_QUIZ_CORRECT = new Set([0, 1, 2]);
 
 export const GUIDE_COUNTING_LIMITS: Array<{ pieces: Localized; moves: number }> = [
-  { pieces: { en: '2 Rua', th: '2 เรือ' }, moves: 8 },
-  { pieces: { en: '1 Rua', th: '1 เรือ' }, moves: 16 },
+  { pieces: { en: '2 Ruea', th: '2 เรือ' }, moves: 8 },
+  { pieces: { en: '1 Ruea', th: '1 เรือ' }, moves: 16 },
   { pieces: { en: '2 Khon', th: '2 โคน' }, moves: 22 },
   { pieces: { en: '2 Ma', th: '2 ม้า' }, moves: 32 },
   { pieces: { en: '1 Khon', th: '1 โคน' }, moves: 44 },
@@ -146,7 +146,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     ],
     bullets: [
       {
-        en: 'Khun (King) and Rua (Rook) move exactly as you remember.',
+        en: 'Khun (King) and Ruea (Rook) move exactly as you remember.',
         th: 'ขุน (King) และเรือ (Rook) เดินเหมือนเดิมทุกอย่าง',
       },
       {
@@ -308,8 +308,8 @@ export const GUIDE_STEPS: GuideStep[] = [
         th: 'เมื่อไม่มีเบี้ยเหลือทั้งสองฝ่ายและฝ่ายหนึ่งได้เปรียบกว่ามาก เกมจะเข้าสู่การนับ ฝ่ายที่แข็งกว่าจะมีตาเดินจำกัดเพื่อบังคับรุกจนหรือได้หมากเพิ่ม ถ้าหมดก่อนเกมจะเสมอ',
       },
       {
-        en: 'This is why converting an advantage is a real skill in Makruk. Winning a piece is not the same as winning the game.',
-        th: 'นี่คือเหตุผลที่การเปลี่ยนความได้เปรียบเป็นชัยชนะเป็นทักษะสำคัญในหมากรุกไทย การกินหมากได้ไม่เท่ากับชนะเกม',
+        en: 'This is why converting an advantage is a real skill in Makruk. Winning a piece is not the same as winning the game. The counting race is called Sak Mak (ศักดิ์หมาก); the minor-piece version with only Khon and Ma is called Sak Kradan (ศักดิ์กระดาน).',
+        th: 'นี่คือเหตุผลที่การเปลี่ยนความได้เปรียบเป็นชัยชนะเป็นทักษะสำคัญในหมากรุกไทย การกินหมากได้ไม่เท่ากับชนะเกม การนับนี้เรียกว่าศักดิ์หมาก (Sak Mak) และแบบที่เหลือแต่โคนกับม้าเรียกว่าศักดิ์กระดาน (Sak Kradan)',
       },
     ],
     tip: {

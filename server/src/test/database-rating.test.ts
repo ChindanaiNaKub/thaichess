@@ -720,7 +720,7 @@ describe('database rated game persistence', () => {
     expect(reviewedCases[0]?.user_id).toBe('suspect-user');
   });
 
-  it('ranks established players before provisional players and exposes the provisional flag', async () => {
+  it('ranks players by rating and exposes the provisional flag', async () => {
     const database = await import('../database');
     await database.initDatabase();
     const { db } = await import('../database/connection');
@@ -757,13 +757,13 @@ describe('database rated game persistence', () => {
     const leaderboard = await database.getLeaderboard(10, 0);
 
     expect(leaderboard.map((entry) => entry.id)).toEqual([
+      'provisional-player',
       'established-player',
       'threshold-player',
-      'provisional-player',
     ]);
-    expect(leaderboard[0]).toMatchObject({ rating: 1505, rated_games: 10, provisional: false });
-    expect(leaderboard[1]).toMatchObject({ rating: 1400, rated_games: 5, provisional: false });
-    expect(leaderboard[2]).toMatchObject({ rating: 1513, rated_games: 1, provisional: true });
+    expect(leaderboard[0]).toMatchObject({ rating: 1513, rated_games: 1, provisional: true });
+    expect(leaderboard[1]).toMatchObject({ rating: 1505, rated_games: 10, provisional: false });
+    expect(leaderboard[2]).toMatchObject({ rating: 1400, rated_games: 5, provisional: false });
   });
 
   it('tracks last played and 30-day recent games for both colors and active players', async () => {

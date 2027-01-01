@@ -5,13 +5,14 @@ export function registerServiceWorker(): void {
 
   const container = navigator.serviceWorker;
   const hadController = Boolean(container.controller);
+  const RELOAD_KEY = 'thaichess:sw-reload-attempted';
 
   const activateWaiting = (registration: ServiceWorkerRegistration) => {
     registration.waiting?.postMessage('SKIP_WAITING');
   };
 
   const start = () => {
-    void container.register('/sw.js').then((registration) => {
+    void container.register('/sw.js', { updateViaCache: 'none' }).then((registration) => {
       activateWaiting(registration);
       registration.addEventListener('updatefound', () => {
         const installing = registration.installing;
@@ -25,7 +26,8 @@ export function registerServiceWorker(): void {
   };
 
   container.addEventListener('controllerchange', () => {
-    if (!hadController) return;
+    if (!hadController || window.sessionStorage.getItem(RELOAD_KEY)) return;
+    window.sessionStorage.setItem(RELOAD_KEY, '1');
     window.location.reload();
   });
 

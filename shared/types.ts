@@ -31,7 +31,7 @@ export type MakrukRulesProfile = 'legacy-playok' | 'federation-2569';
 
 export type PieceType = 'K' | 'M' | 'S' | 'R' | 'N' | 'P' | 'PM';
 // K = Khun (King), M = Met (Queen), S = Khon (Bishop/Silver)
-// R = Rua (Rook), N = Ma (Knight), P = Bia (Pawn), PM = Bia Ngai (Promoted Pawn = Met)
+// R = Ruea (Rook), N = Ma (Knight), P = Bia (Pawn), PM = Bia Ngai (Promoted Pawn = Met)
 
 export interface Piece {
   type: PieceType;

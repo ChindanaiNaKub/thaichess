@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ShareLinkButton from '../components/ShareLinkButton';
+import { ToastProvider } from '../lib/toast';
 
 vi.mock('../lib/i18n', () => ({
   useTranslation: () => ({
@@ -9,6 +10,10 @@ vi.mock('../lib/i18n', () => ({
 }));
 
 const originalShare = navigator.share;
+
+function renderButton(ui: React.ReactElement) {
+  return render(<ToastProvider>{ui}</ToastProvider>);
+}
 
 describe('ShareLinkButton', () => {
   beforeEach(() => {
@@ -22,9 +27,10 @@ describe('ShareLinkButton', () => {
   it('uses the native share sheet when available', async () => {
     const share = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'share', { configurable: true, value: share });
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
 
-    render(<ShareLinkButton url="/game/abc123" title="ThaiChess" text="Join me" />);
+    renderButton(<ShareLinkButton url="/game/abc123" title="ThaiChess" text="Join me" />);
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
 
     expect(share).toHaveBeenCalledWith({
@@ -32,21 +38,18 @@ describe('ShareLinkButton', () => {
       title: 'ThaiChess',
       text: 'Join me',
     });
-    expect(open).not.toHaveBeenCalled();
+    expect(writeText).not.toHaveBeenCalled();
   });
 
-  it('falls back to a LINE share link when native sharing is unavailable', () => {
+  it('copies the link and shows a toast when native sharing is unavailable', async () => {
     Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
 
-    render(<ShareLinkButton url="/game/abc123" text="Join me" />);
+    renderButton(<ShareLinkButton url="/game/abc123" />);
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
 
-    expect(open).toHaveBeenCalledTimes(1);
-    const [target, , features] = open.mock.calls[0];
-    expect(String(target)).toBe(
-      `https://line.me/R/msg/text/?${encodeURIComponent('Join me http://localhost/game/abc123')}`,
-    );
-    expect(features).toContain('noopener');
+    expect(writeText).toHaveBeenCalledWith('http://localhost/game/abc123');
+    expect(await screen.findByText('common.link_copied')).toBeInTheDocument();
   });
 });

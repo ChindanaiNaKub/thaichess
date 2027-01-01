@@ -70,6 +70,21 @@ describe('ErrorBoundary', () => {
     expect(reportClientErrorMock).not.toHaveBeenCalled();
   });
 
+  it('does not reload again for a different failing chunk inside the cooldown', () => {
+    const boundary = new ErrorBoundary({ children: null });
+    boundary.componentDidCatch(
+      new Error('Failed to fetch dynamically imported module: https://thaichess.dev/assets/A-1.js'),
+      errorInfo,
+    );
+    expect(reloadMock).toHaveBeenCalledTimes(1);
+
+    boundary.componentDidCatch(
+      new Error('Failed to fetch dynamically imported module: https://thaichess.dev/assets/B-2.js'),
+      errorInfo,
+    );
+    expect(reloadMock).toHaveBeenCalledTimes(1);
+  });
+
   it('shows a helpful message after the automatic reload was already attempted', async () => {
     const error = new Error('Failed to fetch dynamically imported module');
     window.sessionStorage.setItem('thaichess:chunk-reload-attempted', error.message);

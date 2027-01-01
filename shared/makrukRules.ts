@@ -79,7 +79,7 @@ export const MAKRUK_PIECE_RULES: MakrukPieceRule[] = [
   },
   {
     piece: 'R',
-    englishName: 'Rua',
+    englishName: 'Ruea',
     thaiName: 'เรือ',
     movement: 'Any number of squares orthogonally.',
   },
