@@ -32,7 +32,7 @@ export function SpectatorResultCard({
     : '';
 
   return (
-    <div className="rounded-xl border border-border bg-surface-alt/95 px-4 py-3 shadow-[0_12px_28px_rgba(0,0,0,0.14)]">
+    <div className="rounded-card border border-border bg-surface-alt/95 px-4 py-3 shadow-[0_12px_28px_rgba(0,0,0,0.14)]">
       <div className="flex items-center justify-between gap-3">
         <div>
           <div className="text-micro font-semibold uppercase tracking-eyebrow text-text-dim">

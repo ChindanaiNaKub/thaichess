@@ -53,7 +53,7 @@ export default function PieceGuide({ show, onClose }: PieceGuideProps) {
 
         <div className="space-y-3">
           {PIECES.map(({ type, nameKey, thai, moveKey }) => (
-            <div key={type} className="flex items-center gap-3 p-3 rounded-lg bg-surface hover:bg-surface-hover transition-colors">
+            <div key={type} className="flex items-center gap-3 p-3 rounded-control bg-surface hover:bg-surface-hover transition-colors">
               <div className="flex gap-1 flex-shrink-0">
                 <PieceSVG type={type} color="white" size={36} />
                 <PieceSVG type={type} color="black" size={36} />

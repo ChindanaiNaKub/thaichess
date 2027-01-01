@@ -70,7 +70,7 @@ export default function AppearanceCustomizePanel({
           />
         </div>
         {boardThemeId === 'custom' && (
-          <div className="mt-3 rounded-xl border border-border bg-surface-alt/70 px-3 py-2 text-xs text-text-dim">
+          <div className="mt-3 rounded-card border border-border bg-surface-alt/70 px-3 py-2 text-xs text-text-dim">
             {t('appearance.grid_contrast')}: {' '}
             <span className="font-semibold text-text-bright">{boardTheme.validation.gridContrast.toFixed(2)}:1</span>
             {' · '}
@@ -107,7 +107,7 @@ export default function AppearanceCustomizePanel({
           {t('appearance.display_options')}
         </h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt/60 px-3 py-3">
             <div>
               <div className="text-sm font-medium text-text-bright">{t('appearance.show_coordinates')}</div>
               <div className="mt-0.5 text-xs text-text-dim">{t('appearance.show_coordinates_desc')}</div>
@@ -125,7 +125,7 @@ export default function AppearanceCustomizePanel({
               />
             </button>
           </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt/60 px-3 py-3">
             <div>
               <div className="text-sm font-medium text-text-bright">{t('appearance.piece_animation')}</div>
               <div className="mt-0.5 text-xs text-text-dim">{t('appearance.piece_animation_desc')}</div>
@@ -143,7 +143,7 @@ export default function AppearanceCustomizePanel({
               />
             </button>
           </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt/60 px-3 py-3">
             <div>
               <div className="text-sm font-medium text-text-bright">{t('appearance.sound_enabled')}</div>
               <div className="mt-0.5 text-xs text-text-dim">{t('appearance.sound_enabled_desc')}</div>
@@ -161,7 +161,7 @@ export default function AppearanceCustomizePanel({
               />
             </button>
           </div>
-          <div className="rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
+          <div className="rounded-card border border-border bg-surface-alt/60 px-3 py-3">
             <div className="flex items-center justify-between gap-3">
               <div className="text-sm font-medium text-text-bright">{t('appearance.sound_volume')}</div>
               <span className="font-mono text-xs text-text-dim">{Math.round(soundVolume * 100)}%</span>
@@ -178,7 +178,7 @@ export default function AppearanceCustomizePanel({
             />
             <div className="mt-1 text-xs text-text-dim">{t('appearance.sound_volume_desc')}</div>
           </div>
-          <div className="rounded-xl border border-border bg-surface-alt/60 px-3 py-3">
+          <div className="rounded-card border border-border bg-surface-alt/60 px-3 py-3">
             <div className="flex items-center justify-between gap-3">
               <div className="text-sm font-medium text-text-bright">{t('appearance.piece_size')}</div>
               <span className="font-mono text-xs text-text-dim">{pieceScale}%</span>

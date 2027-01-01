@@ -182,7 +182,7 @@ function usePuzzleLessonsPageScreen() {
                     type="button"
                     onClick={() => setStrategyFilter(active ? 'all' : summary.id)}
                     aria-pressed={active}
-                    className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                    className={`rounded-card border px-3 py-2.5 text-left transition-colors ${
                       active
                         ? 'border-accent/50 bg-accent/12'
                         : 'border-surface-hover bg-surface-alt/70 hover:border-accent/30 hover:bg-surface-hover/40'
@@ -278,7 +278,7 @@ function usePuzzleLessonsPageScreen() {
           </h2>
 
           {filteredPuzzles.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-border px-5 py-8 text-center">
+            <div className="mt-4 rounded-card border border-dashed border-border px-5 py-8 text-center">
               <p className="text-lg font-semibold text-text-bright">{emptyTitle}</p>
               <p className="mt-2 text-sm text-text-dim">{emptyDesc}</p>
             </div>

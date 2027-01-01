@@ -32,7 +32,7 @@ export default function AwardsSection() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {AWARD_CATEGORIES.map(category => (
-          <div key={category} className="rounded-xl border border-border bg-surface/55 p-4">
+          <div key={category} className="rounded-card border border-border bg-surface/55 p-4">
             <h3 className="text-sm font-semibold text-text-bright">{t(`awards.category.${category}`)}</h3>
             <ul className="mt-3 space-y-2">
               {data.awards.filter(award => award.category === category).map(award => (

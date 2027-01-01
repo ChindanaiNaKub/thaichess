@@ -30,16 +30,16 @@ export type BackdropFloater = {
 };
 
 /**
- * Scattered along the edges so the drifting pieces never sit behind body copy.
+ * Five watermarks pinned to the page margins. Fewer, larger pieces read as a
+ * deliberate motif instead of scattered confetti, and the CSS mask fades the
+ * centre out so they never sit behind hero copy, cards or the board.
  */
 export const BACKDROP_FLOATERS: readonly BackdropFloater[] = [
-  { type: 'K', left: '3%', top: '16%', size: 112, duration: 34, delay: 0, tilt: '-9deg' },
-  { type: 'S', left: '88%', top: '9%', size: 88, duration: 28, delay: 6, tilt: '12deg' },
-  { type: 'M', left: '76%', top: '66%', size: 104, duration: 38, delay: 11, tilt: '6deg' },
-  { type: 'R', left: '7%', top: '74%', size: 92, duration: 30, delay: 3, tilt: '-14deg' },
-  { type: 'N', left: '93%', top: '42%', size: 76, duration: 26, delay: 14, tilt: '9deg' },
-  { type: 'P', left: '42%', top: '88%', size: 72, duration: 32, delay: 8, tilt: '-5deg' },
-  { type: 'P', left: '18%', top: '46%', size: 62, duration: 24, delay: 18, tilt: '16deg' },
+  { type: 'K', left: '2%', top: '14%', size: 148, duration: 42, delay: 0, tilt: '-6deg' },
+  { type: 'S', left: '89%', top: '8%', size: 116, duration: 36, delay: 6, tilt: '6deg' },
+  { type: 'M', left: '88%', top: '62%', size: 132, duration: 46, delay: 11, tilt: '4deg' },
+  { type: 'R', left: '3%', top: '68%', size: 124, duration: 40, delay: 3, tilt: '-7deg' },
+  { type: 'N', left: '6%', top: '40%', size: 96, duration: 34, delay: 14, tilt: '5deg' },
 ];
 
 export function normalizeBackdropEffect(value: unknown): BackdropEffectId {

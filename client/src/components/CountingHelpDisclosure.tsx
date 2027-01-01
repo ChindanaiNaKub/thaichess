@@ -17,7 +17,7 @@ export default function CountingHelpDisclosure({ t }: { t: TranslateFn }) {
         {open ? t('game.counting_what_hide') : t('game.counting_what')}
       </button>
       {open ? (
-        <div className="mt-2 space-y-2 rounded-lg border border-border bg-surface/50 px-3 py-2 text-xs leading-5 text-text-dim">
+        <div className="mt-2 space-y-2 rounded-control border border-border bg-surface/50 px-3 py-2 text-xs leading-5 text-text-dim">
           <p>{t('game.counting_explain')}</p>
           <a
             href={routes.howToPlayMakruk}

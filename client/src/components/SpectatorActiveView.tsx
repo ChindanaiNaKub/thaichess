@@ -187,7 +187,7 @@ export function SpectatorActiveView({
         }
         sidePanel={
           <>
-            <div className="rounded-xl border border-border bg-surface-alt/90 px-4 py-3 shadow-[0_12px_28px_rgba(0,0,0,0.14)]">
+            <div className="rounded-card border border-border bg-surface-alt/90 px-4 py-3 shadow-[0_12px_28px_rgba(0,0,0,0.14)]">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="text-micro font-semibold uppercase tracking-eyebrow text-primary-light">
@@ -216,7 +216,7 @@ export function SpectatorActiveView({
             </div>
 
             {!gameState.gameOver && (
-              <div className="rounded-xl border border-border bg-surface-alt/90 px-4 py-3 text-sm text-text-dim">
+              <div className="rounded-card border border-border bg-surface-alt/90 px-4 py-3 text-sm text-text-dim">
                 <div className="font-semibold text-text-bright">{t('game.spectator_controls_hidden')}</div>
                 <div className="mt-1">{t('game.live_position_locked')}</div>
               </div>

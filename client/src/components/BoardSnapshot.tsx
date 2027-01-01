@@ -80,7 +80,7 @@ export default function BoardSnapshot({
   return (
     <div
       aria-hidden="true"
-      className={`relative aspect-square overflow-hidden rounded-board bg-[#14100d] shadow-[0_10px_28px_rgba(0,0,0,0.16)] ${className ?? ''}`}
+      className={`relative aspect-square overflow-hidden rounded-board bg-[#14100d] shadow-board ${className ?? ''}`}
       style={size ? { width: `${size}px`, height: `${size}px` } : undefined}
     >
       <div

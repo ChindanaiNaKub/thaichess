@@ -34,7 +34,7 @@ export default function MobileBottomSheet({
                 type="button"
                 onClick={() => onSideChange('white')}
                 aria-pressed={sideChoice === 'white'}
-                className={`flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2 font-medium transition-colors ${compactSideButtonClass} ${sideButtonClass(sideChoice === 'white')}`}
+                className={`flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-card border px-2 py-2 font-medium transition-colors ${compactSideButtonClass} ${sideButtonClass(sideChoice === 'white')}`}
               >
                 <span className={compactIconClass}>
                   <PieceSVG type="K" color="white" size={28} />
@@ -45,7 +45,7 @@ export default function MobileBottomSheet({
                 type="button"
                 onClick={() => onSideChange('random')}
                 aria-pressed={sideChoice === 'random'}
-                className={`flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2 font-medium transition-colors ${compactSideButtonClass} ${sideButtonClass(sideChoice === 'random')}`}
+                className={`flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-card border px-2 py-2 font-medium transition-colors ${compactSideButtonClass} ${sideButtonClass(sideChoice === 'random')}`}
               >
                 <span className={`text-2xl ${compactIconClass}`} aria-hidden="true">?</span>
                 <span className={`text-sm ${compactLabelClass}`}>{t('bot.random')}</span>
@@ -54,7 +54,7 @@ export default function MobileBottomSheet({
                 type="button"
                 onClick={() => onSideChange('black')}
                 aria-pressed={sideChoice === 'black'}
-                className={`flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2 font-medium transition-colors ${compactSideButtonClass} ${sideButtonClass(sideChoice === 'black')}`}
+                className={`flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-card border px-2 py-2 font-medium transition-colors ${compactSideButtonClass} ${sideButtonClass(sideChoice === 'black')}`}
               >
                 <span className={compactIconClass}>
                   <PieceSVG type="K" color="black" size={28} />

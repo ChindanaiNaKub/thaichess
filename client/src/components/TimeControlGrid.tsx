@@ -47,7 +47,7 @@ function TimeControlGrid({
             role="radio"
             aria-checked={isSelected}
             className={`
-              relative py-3 px-2 rounded-xl text-center font-medium
+              relative py-3 px-2 rounded-card text-center font-medium
               transition-all duration-200 ease-out
               focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2
               ${

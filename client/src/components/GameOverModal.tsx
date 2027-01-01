@@ -166,7 +166,7 @@ export default function GameOverModal({
         {onClose && (
           <button type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-text-dim hover:text-text-bright hover:bg-surface-hover transition-colors text-lg"
+            className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-control text-text-dim hover:text-text-bright hover:bg-surface-hover transition-colors text-lg"
             aria-label={t('common.close')}
           >
             ✕
@@ -280,7 +280,7 @@ export default function GameOverModal({
                       </button>
                     )}
                     {reportStatusMessage && (
-                      <div className="rounded-lg border border-border bg-surface px-3 py-2 text-center text-sm text-text-dim">
+                      <div className="rounded-control border border-border bg-surface px-3 py-2 text-center text-sm text-text-dim">
                         {reportStatusMessage}
                       </div>
                     )}

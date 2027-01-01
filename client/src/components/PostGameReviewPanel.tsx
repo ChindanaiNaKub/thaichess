@@ -53,7 +53,7 @@ function formatBranchAnchor(moveIndex: number | null, t: (key: string, params?: 
 }
 
 const navButtonClass =
-  'inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-border bg-surface px-2 text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright disabled:opacity-50';
+  'inline-flex h-8 min-w-8 items-center justify-center rounded-control border border-border bg-surface px-2 text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright disabled:opacity-50';
 
 export default function PostGameReviewPanel({
   mode,
@@ -96,7 +96,7 @@ export default function PostGameReviewPanel({
   const resolvedBlackName = blackPlayerName?.trim() || t('common.black');
 
   return (
-    <div className="rounded-xl border border-border bg-surface-alt/90 p-3">
+    <div className="rounded-card border border-border bg-surface-alt/90 p-3">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
@@ -214,7 +214,7 @@ export default function PostGameReviewPanel({
           <div className="mt-3 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
             {reviewT('review.current_variation')}
           </div>
-          <div className="mt-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text">
+          <div className="mt-2 rounded-control border border-border bg-surface px-3 py-2 text-xs text-text">
             {analysisLine.length > 0 ? analysisLine.map((move) => localizeMoveNotation(formatMove(move), lang)).join(' ') : reviewT('review.variation_empty')}
           </div>
         </>
@@ -223,7 +223,7 @@ export default function PostGameReviewPanel({
       <div className="mt-3 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
         {reviewT('review.engine')}
       </div>
-      <div className="mt-2 rounded-lg border border-border bg-surface px-3 py-3">
+      <div className="mt-2 rounded-control border border-border bg-surface px-3 py-3">
         {engineAnalyzing ? (
           <div className="text-sm text-text-dim">{reviewT('review.engine_loading')}</div>
         ) : engineError ? (
@@ -253,7 +253,7 @@ export default function PostGameReviewPanel({
                 <div className="mb-1 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
                   {t('analysis.editor.pv')}
                 </div>
-                <div className="rounded-lg border border-border bg-surface-alt px-3 py-2 font-mono text-xs text-text">
+                <div className="rounded-control border border-border bg-surface-alt px-3 py-2 font-mono text-xs text-text">
                   {engineAnalysis.principalVariation.join(' ')}
                 </div>
               </div>

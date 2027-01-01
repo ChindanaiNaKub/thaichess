@@ -20,7 +20,7 @@ export function BotRecordLine({ stats, t }: { stats?: BotRecordStats; t: Transla
 export function BotRecordPanel({ stats, t }: { stats?: BotRecordStats; t: TranslateFn }) {
   if (!stats || stats.gamesCount === 0) {
     return (
-      <div className="mt-4 rounded-xl border border-border bg-surface/60 px-3 py-3">
+      <div className="mt-4 rounded-card border border-border bg-surface/60 px-3 py-3">
         <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.record_title')}</div>
         <p className="mt-1 text-xs leading-5 text-text-dim">{t('bot.record_no_games')}</p>
       </div>
@@ -41,7 +41,7 @@ export function BotRecordPanel({ stats, t }: { stats?: BotRecordStats; t: Transl
   ];
 
   return (
-    <div className="mt-4 rounded-xl border border-border bg-surface/60 px-3 py-3">
+    <div className="mt-4 rounded-card border border-border bg-surface/60 px-3 py-3">
       <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('bot.record_title')}</div>
       <div className="mt-2 grid grid-cols-4 gap-2">
         {items.map((item) => (

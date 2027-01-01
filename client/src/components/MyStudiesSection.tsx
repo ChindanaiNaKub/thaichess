@@ -26,7 +26,7 @@ export default function MyStudiesSection() {
       </div>
 
       {query.isPending && (
-        <div className="h-16 animate-pulse rounded-lg bg-surface-alt" aria-hidden="true" />
+        <div className="h-16 animate-pulse rounded-control bg-surface-alt" aria-hidden="true" />
       )}
 
       {query.isError && (

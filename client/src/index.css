@@ -28,9 +28,11 @@
   --color-board-lastmove: oklch(0.80 0.12 100);
   --color-board-check: oklch(0.74 0.09 85);
 
-  /* Surfaces — cloth dark (ADR --surface-base) */
+  /* Surfaces — cloth dark (ADR --surface-base). Four levels, one ladder:
+     sunken (wells) < alt (cards, header) < surface (canvas) < hover. */
   --color-surface: oklch(0.22 0.015 65);
   --color-surface-alt: oklch(0.19 0.015 65);
+  --color-surface-sunken: oklch(0.16 0.015 65);
   --color-surface-hover: oklch(0.26 0.015 65);
 
   /* Brand — one warm amber hue drives every chrome accent so board, pieces
@@ -41,6 +43,9 @@
   /* Text/icon colour that sits on a solid amber surface (7.1:1) */
   --color-on-action: oklch(0.20 0.015 65);
   --color-accent: oklch(0.70 0.14 70);
+  /* Filled-action hover. Light themes override it with a darker amber so
+     cream button text never drops below 4.5:1. */
+  --color-accent-hover: color-mix(in oklab, oklch(0.70 0.14 70) 88%, white);
   /* Play Amber as small text on cloth (4.87:1 on surface) */
   --color-accent-text: oklch(0.80 0.13 75);
   /* Antique gold — turn / check / puzzle-solved / counting (not CTAs) */
@@ -68,6 +73,8 @@
   --radius-card: 0.9rem;
   --radius-panel: 1.25rem;
   --radius-board: 1.1rem;
+  /* Board tray: concentric with --radius-board + its 12px padding. */
+  --radius-frame: 1.85rem;
 
   /* Spacing — 4px grid, semantic steps for layouts and controls */
   --spacing-page: 1rem;
@@ -83,6 +90,11 @@
   --shadow-raised: 0 10px 30px oklch(0.08 0.02 65 / 0.26);
   --shadow-panel: 0 24px 70px oklch(0.08 0.02 65 / 0.32);
   --shadow-overlay: 0 24px 80px oklch(0.06 0.02 65 / 0.42);
+  /* Board tray: sits a level above cards, never a black halo. */
+  --shadow-board: 0 2px 4px oklch(0.08 0.02 65 / 0.3), 0 18px 44px -16px oklch(0.08 0.02 65 / 0.55);
+  /* Inset top highlight — the "second border" that keeps a 1px hairline from
+     reading as a hard cut. Light themes override it with a white edge. */
+  --highlight-top: inset 0 1px 0 oklch(1 0 0 / 0.06);
 
   /* Type — semantic steps below text-xs */
   --text-micro: 0.6875rem;
@@ -94,6 +106,21 @@
 
   --font-display: "Chakra Petch", "IBM Plex Sans Thai", sans-serif;
   --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+}
+
+/* ─── Light tone elevation ───────────────────────────────────────────
+   Light themes swap the dark ladder for warm ink-tinted shadows: vertical
+   offset only, negative spread, one shadow per level (Radix / Sable / Stripe
+   all tint the shadow with the surface hue — neutral black reads as dirt on a
+   coloured page). Cards get a white top highlight instead of a drop shadow.
+   ──────────────────────────────────────────────────────────────────── */
+
+html[data-site-tone='light'] {
+  --shadow-raised: 0 1px 2px rgb(74 54 28 / 0.05), 0 8px 20px -12px rgb(74 54 28 / 0.16);
+  --shadow-panel: 0 2px 4px rgb(74 54 28 / 0.06), 0 20px 44px -22px rgb(74 54 28 / 0.24);
+  --shadow-overlay: 0 6px 16px -6px rgb(74 54 28 / 0.14), 0 28px 64px -24px rgb(74 54 28 / 0.26);
+  --shadow-board: 0 1px 2px rgb(74 54 28 / 0.08), 0 10px 22px -10px rgb(74 54 28 / 0.18), 0 30px 60px -30px rgb(74 54 28 / 0.26);
+  --highlight-top: inset 0 1px 0 rgb(255 255 255 / 0.85);
 }
 
 /* ─── Base Layer ─────────────────────────────────────────────────────
@@ -165,7 +192,7 @@
   }
 
   ::selection {
-    background: oklch(0.58 0.16 135 / 0.35);
+    background: color-mix(in oklab, var(--color-accent) 32%, transparent);
     color: var(--color-text-bright);
   }
 
@@ -173,7 +200,7 @@
   :focus-visible {
     outline: 2px solid var(--color-primary-light);
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px oklch(0.58 0.16 135 / 0.2);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary-light) 24%, transparent);
   }
 
   :focus:not(:focus-visible) {
@@ -492,6 +519,16 @@
     animation: home-hero-fade 420ms ease-out;
   }
 
+  /* Board tray: one hairline, a concentric radius and the board shadow token.
+     Replaces the one-off black halo that muddied every light theme. */
+  .home-demo-frame {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-frame);
+    background: var(--color-surface-alt);
+    box-shadow: var(--shadow-board), var(--highlight-top);
+    padding: 0.75rem;
+  }
+
   .home-hero-title {
     line-height: 1.1;
     text-wrap: balance;
@@ -569,6 +606,7 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background: color-mix(in oklab, var(--color-surface-alt) 92%, transparent);
+    box-shadow: var(--highlight-top);
     padding: var(--spacing-card);
   }
 
@@ -576,7 +614,39 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-control);
     background: color-mix(in oklab, var(--color-surface) 88%, transparent);
+    box-shadow: var(--highlight-top);
     padding: var(--spacing-card-sm);
+  }
+
+  /* Interactive tile — a card that is itself the control (home ways, lesson
+     rows, theme cards). Hover moves fill and border only; the light in the
+     room never moves, so the shadow stays put. */
+  .ui-tile {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-alt);
+    box-shadow: var(--highlight-top);
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ui-tile:hover {
+      border-color: var(--color-border-strong);
+      background: color-mix(in oklab, var(--color-surface-alt) 86%, var(--color-surface-hover));
+    }
+  }
+
+  .ui-tile:active {
+    transform: scale(0.99);
+  }
+
+  /* Well — a recessed tile inside a card for piece icons, thumbnails and
+     inline fields. One step below the canvas so it never reads as white on
+     white in light themes. */
+  .ui-well {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-sunken);
   }
 
   /* Page gutter — max-w-6xl with the shared 16/24px rhythm */
@@ -798,21 +868,21 @@
   .ui-btn-accent,
   .button-accent-contrast {
     background: var(--color-accent);
-    color: var(--color-surface);
+    color: var(--color-on-action);
     font-weight: 700;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .ui-btn-accent:hover:not(:disabled),
     .button-accent-contrast:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--color-accent) 88%, white);
+      background: var(--color-accent-hover);
     }
   }
 
   .ui-btn-solid,
   .button-primary-contrast {
     background: var(--color-primary);
-    color: var(--color-surface);
+    color: var(--color-on-action);
     font-weight: 700;
   }
 
@@ -1042,6 +1112,17 @@ html[data-site-tone='light'] ::-webkit-scrollbar-thumb:hover {
    a compact two-column layout so the board, headings, and controls share the
    first viewport instead of stacking below a full-width square board. */
 @media (orientation: landscape) and (max-height: 520px) {
+  /* Short landscape phones: the in-game header keeps its compact 32px row so
+     the board still fits the first viewport when the player info wraps. */
+  .game-header-row {
+    padding-block: 0.375rem;
+  }
+
+  .game-header-row button {
+    height: 2rem;
+    min-height: 2rem;
+  }
+
   .game-table-compact {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1578,12 +1659,16 @@ html[data-site-backdrop='true'] #root .min-h-screen.bg-surface {
 .site-backdrop-pieces {
   position: absolute;
   inset: 0;
+  /* Keep the drifting pieces at the edges of the page: the mask opens the
+     centre up so they never sit behind hero copy, cards or the board. */
+  -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 46%, transparent 34%, black 76%);
+  mask-image: radial-gradient(ellipse 92% 84% at 50% 46%, transparent 34%, black 76%);
 }
 
 .site-backdrop-piece {
   position: absolute;
   display: block;
-  opacity: 0.11;
+  opacity: 0.08;
   animation-name: site-backdrop-drift;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -1591,7 +1676,12 @@ html[data-site-backdrop='true'] #root .min-h-screen.bg-surface {
 }
 
 html[data-site-tone='light'] .site-backdrop-piece {
-  opacity: 0.09;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+}
+
+html[data-site-tone='light'] .site-backdrop-glow {
+  opacity: 0.3;
 }
 
 .site-backdrop-piece svg,
@@ -1603,9 +1693,9 @@ html[data-site-tone='light'] .site-backdrop-piece {
 
 @keyframes site-backdrop-drift {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--piece-tilt, 0deg)); }
-  25% { transform: translate3d(10px, -22px, 0) rotate(calc(var(--piece-tilt, 0deg) + 3deg)); }
-  50% { transform: translate3d(-8px, -34px, 0) rotate(calc(var(--piece-tilt, 0deg) - 3deg)); }
-  75% { transform: translate3d(-14px, -12px, 0) rotate(calc(var(--piece-tilt, 0deg) + 2deg)); }
+  25% { transform: translate3d(4px, -10px, 0) rotate(calc(var(--piece-tilt, 0deg) + 1.2deg)); }
+  50% { transform: translate3d(-3px, -16px, 0) rotate(calc(var(--piece-tilt, 0deg) - 1.2deg)); }
+  75% { transform: translate3d(-5px, -6px, 0) rotate(calc(var(--piece-tilt, 0deg) + 0.8deg)); }
 }
 
 @keyframes error-float {
@@ -1737,14 +1827,14 @@ html[data-site-tone='light'] .site-backdrop-piece {
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1;
-  color: #d7cbb8;
+  color: var(--color-text-dim);
 }
 
 .captured-summary-divider {
   width: 1px;
   height: 14px;
   flex: 0 0 auto;
-  background: rgb(228 214 189 / 0.35);
+  background: var(--color-border);
 }
 
 .captured-summary-advantage {
@@ -1752,7 +1842,7 @@ html[data-site-tone='light'] .site-backdrop-piece {
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
-  color: #e8aa4e;
+  color: var(--color-accent-text);
   white-space: nowrap;
 }
 
@@ -1764,11 +1854,11 @@ html[data-site-tone='light'] .site-backdrop-piece {
   min-width: 12.5rem;
   max-width: min(18rem, 80vw);
   padding: 0.65rem 0.75rem;
-  border: 1px solid rgb(228 214 189 / 0.18);
-  border-radius: 10px;
-  background: #201913;
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
-  color: #f2eadb;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-alt);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-text-bright);
 }
 
 .captured-summary-popover-above {
@@ -1788,7 +1878,7 @@ html[data-site-tone='light'] .site-backdrop-piece {
   list-style: none;
   font-size: 0.75rem;
   line-height: 1.45;
-  color: #d7cbb8;
+  color: var(--color-text-dim);
 }
 
 .captured-summary-popover-ahead {
@@ -1796,13 +1886,13 @@ html[data-site-tone='light'] .site-backdrop-piece {
   font-family: "Chakra Petch", var(--font-display, sans-serif);
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #e8aa4e;
+  color: var(--color-accent-text);
 }
 
 .captured-summary-popover-values {
   font-size: 0.6875rem;
   line-height: 1.4;
-  color: #b7aa98;
+  color: var(--color-text-dim);
 }
 
 @media (min-width: 1024px) {

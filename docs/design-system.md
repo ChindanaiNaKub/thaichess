@@ -227,3 +227,94 @@ Still to follow when touching those controls:
 - Never mix a Bia icon and a Lucide icon inside the same control or row of controls.
 
 Both consultations are additive; none of the changes applied above depend on them.
+
+## Theme surfaces and elevation (January 2027)
+
+Changing the site colour used to break the page: cards and the canvas sat one
+shade apart with invisible hairlines, the board tray cast a black halo, borders
+flashed dark on first paint, and mixed radii (`rounded-xl`, `rounded-2xl`,
+`rounded-panel`) made the same row of boxes look hand-cut. This pass rebuilds
+the light themes as a proper surface ladder and puts every box on one ladder of
+tokens.
+
+### What other sites do
+
+| Source | Principle taken | Where it landed |
+|--------|-----------------|-----------------|
+| [Radix Colors — understanding the scale](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) | 12 steps: 1–2 canvas, 3–5 component fills, 6–8 borders, 9–10 solid, 11–12 text | `buildLightPalette` — canvas = preset, cards = near-white, sunken wells, hairline/strong border pair |
+| [Material 3 — surface containers](https://m3.material.io/styles/color/roles) | Containers are a tone ladder, not one flat colour: background vs container vs container-high | `--color-surface`, `--color-surface-sunken`, `--color-surface-alt`, `--color-surface-hover` |
+| [Sable — elevation](https://www.sableui.com/elevation), [Northbridge — borders & elevation](https://brand.northbridgelogic.com/elevation), [Björk UI — surfaces](https://ui.isaiahbjork.com/docs/design-skill) | Shadows are cast in the theme's ink, never black; vertical offset only with negative spread; one shadow per level; a card usually wants a hairline + top highlight, not a shadow; hover moves fill and border, never the shadow | `html[data-site-tone='light']` shadow ladder (`rgb(74 54 28 / …)`), `--highlight-top`, `.ui-tile` hover |
+| Stripe's measured shadows (navy-tinted, per the sources above) | A neutral shadow on a coloured page reads as dirt | Warm ink tint on every light-theme shadow |
+| [shadcn/ui — theming](https://ui.shadcn.com/docs/theming) | Semantic pairs (`on-action` on `accent`) instead of raw palette classes | `.ui-btn-accent` now paints `--color-on-action`; cream text on amber clears 4.5:1 |
+| chess.com / lichess chrome conventions | One control height and one radius in the top bar; a single amber CTA per view; nav state expressed as a filled pill, not a floating underline | Header: every control is 40px tall on `--radius-control`; the board tray is the only elevated object in the hero |
+
+### Light surface ladder
+
+`buildLightPalette(surface)` keeps the preset swatch as the page canvas and
+derives the rest from the same hue (floors enforced in
+`client/src/test/siteTheme.test.ts`):
+
+| Role | Mix | Use |
+|------|-----|-----|
+| `--color-surface` | preset swatch | Page canvas, hero background |
+| `--color-surface-alt` | canvas → white 78% | Cards, header, board tray, tiles |
+| `--color-surface-sunken` | canvas → line ink 5% | Wells (piece icons, thumbnails, recessed bars) |
+| `--color-surface-hover` | canvas → line ink 11% | Hover fill on canvas-level controls |
+| `--color-border` | canvas → line ink 24% | Hairline (≥ 1.3:1 on canvas, ≥ 1.6:1 on cards) |
+| `--color-border-strong` | canvas → line ink 40% | Hover / selected edge |
+| `--color-accent` / `--color-accent-hover` | `#9c5d0d` / `#874f0a` | Filled CTA and its hover (cream text ≥ 4.5:1 on both) |
+| `--color-on-action` | `#fff8ec` | Text/icons on any solid action |
+
+`client/public/theme-boot.js` mirrors this table verbatim so the pre-paint
+palette equals the one React applies; `themeBoot.test.ts` compares the two
+variable by variable for every preset and for a custom colour.
+
+### Elevation ladder
+
+| Token | Dark (cloth) | Light tones |
+|-------|--------------|-------------|
+| `--highlight-top` | `inset 0 1px 0 oklch(1 0 0 / .06)` | `inset 0 1px 0 rgb(255 255 255 / .85)` |
+| `--shadow-raised` | existing dark ladder | `0 1px 2px` + `0 8px 20px -12px` warm ink |
+| `--shadow-panel` | existing dark ladder | `0 2px 4px` + `0 20px 44px -22px` warm ink |
+| `--shadow-overlay` | existing dark ladder | `0 6px 16px -6px` + `0 28px 64px -24px` warm ink |
+| `--shadow-board` | `0 2px 4px` + `0 18px 44px -16px` dark ink | three warm-ink layers, `-10px`/`-30px` spread |
+
+Rules:
+- Cards use a hairline plus `--highlight-top`. Shadows belong to floating UI
+  and to the board tray only.
+- The board tray is `.home-demo-frame`: `1px` border, `--radius-frame`
+  (concentric with `--radius-board` + its 12px padding), `--shadow-board`.
+- Hover changes fill and border; it never changes elevation.
+- No `rgba(0, 0, 0, …)` shadows in light themes. `siteTheme.test.ts` greps for
+  both the tray recipe and the light shadow ladder.
+
+### One radius ladder
+
+`rounded-lg` (0.5rem), `rounded-xl` (0.75rem) and `rounded-2xl` (1rem) were
+still in 272 places across `client/src/components` and `client/src/routes`,
+so the same row of boxes could show three corner sizes. All of them now map to
+the ladder:
+
+| Was | Now | Use |
+|-----|-----|-----|
+| `rounded-lg` | `rounded-control` (0.6rem) | Controls, wells, nested soft cards |
+| `rounded-xl`, `rounded-2xl` | `rounded-card` (0.9rem) | Cards, tiles, menus, previews |
+| `rounded-panel` (1.25rem) | unchanged | Modals, popovers, page-level panels |
+| — | `rounded-frame` (1.85rem) | Board tray only |
+
+New recipes: `.ui-tile` (a card that is itself the control: ways row, lesson
+rows, progress tiles, theme cards — hairline, highlight, hover fill + border)
+and `.ui-well` (recessed piece/thumbnail tile, `--color-surface-sunken`).
+Light themes render piece artwork in the wells with dark ink
+(`getSiteThemeTone(...) === 'light'`), so a white piece never sits on white
+paper.
+
+### Backdrop rules
+
+- `pieces` is a watermark motif, not confetti: five large pieces pinned to the
+  page margins, 8% opacity (7% + `multiply` on light), slow 34–46s drift, and a
+  radial mask that clears the centre column so nothing drifts behind copy,
+  cards or the board.
+- `grid` stays masked to the page edges; `glow` drops to 0.3 opacity on light
+  tones.
+- All three keep `prefers-reduced-motion` off.

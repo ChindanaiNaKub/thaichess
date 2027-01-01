@@ -168,7 +168,7 @@ export default function CookieConsent() {
             </span>
             <a
               href="/privacy"
-              className="text-primary hover:text-primary-bright underline underline-offset-2 transition-colors"
+              className="text-primary hover:text-primary-light underline underline-offset-2 transition-colors"
             >
               {t('footer.privacy')}
             </a>

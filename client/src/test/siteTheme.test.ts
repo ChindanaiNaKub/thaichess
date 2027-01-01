@@ -47,6 +47,41 @@ describe('site background themes', () => {
     expect(normalizeCustomSurfaceColor('not-a-color')).toMatch(/^#[0-9a-f]{6}$/);
   });
 
+  it('keeps every light palette on one readable surface ladder', () => {
+    const selections = [
+      ...SITE_THEMES.filter((theme) => theme.tone === 'light').map((theme) => ({
+        id: theme.id,
+        customColor: '#ffffff',
+      })),
+      { id: 'custom' as const, customColor: '#5b8def' },
+      { id: 'custom' as const, customColor: '#f4c542' },
+    ];
+
+    for (const selection of selections) {
+      const palette = getSiteThemePalette(selection)!;
+
+      // Ladder: wells sink below the canvas, cards lift above it.
+      expect(relativeLuminance(palette.surfaceAlt)).toBeGreaterThan(relativeLuminance(palette.surface));
+      expect(relativeLuminance(palette.surfaceSunken)).toBeLessThan(relativeLuminance(palette.surface));
+      expect(relativeLuminance(palette.surfaceHover)).toBeLessThan(relativeLuminance(palette.surface));
+
+      // Hairlines stay visible on both the canvas and the cards.
+      expect(contrastRatio(palette.border, palette.surface)).toBeGreaterThan(1.3);
+      expect(contrastRatio(palette.border, palette.surfaceAlt)).toBeGreaterThan(1.6);
+      expect(contrastRatio(palette.borderStrong, palette.border)).toBeGreaterThan(1.15);
+
+      // Copy stays readable on the cards it actually sits on.
+      expect(contrastRatio(palette.text, palette.surfaceAlt)).toBeGreaterThan(8);
+      expect(contrastRatio(palette.textDim, palette.surfaceAlt)).toBeGreaterThan(4.5);
+      expect(contrastRatio(palette.textDim, palette.surface)).toBeGreaterThan(4.5);
+
+      // Cream action text clears 4.5:1 on the fill and on its hover.
+      expect(contrastRatio(palette.onAction, palette.accent)).toBeGreaterThan(4.5);
+      expect(contrastRatio(palette.onAction, palette.accentHover)).toBeGreaterThan(4.5);
+      expect(contrastRatio(palette.onAction, palette.primary)).toBeGreaterThan(4.5);
+    }
+  });
+
   it('pairs a board tone that matches the page surface', () => {
     expect(recommendBoardThemeId({ id: 'sky', customColor: '#ffffff' })).toBe('slate');
     expect(recommendBoardThemeId({ id: 'mint', customColor: '#ffffff' })).toBe('jade');
@@ -81,5 +116,29 @@ describe('site background themes', () => {
     expect(rule).toContain('linear-gradient(180deg, var(--color-surface), var(--color-surface-alt))');
     expect(rule).toContain('border: 1px solid var(--color-border)');
     expect(rule).not.toContain('oklch(');
+  });
+
+  it('keeps card, tile and board-tray elevation on the shared tokens', () => {
+    const clientRoot = fs.existsSync(path.resolve(process.cwd(), 'src'))
+      ? process.cwd()
+      : path.resolve(process.cwd(), 'client');
+    const css = fs.readFileSync(path.join(clientRoot, 'src/index.css'), 'utf8').replace(/\s+/g, ' ');
+
+    const frame = css.match(/\.home-demo-frame \{ ([^}]*) \}/)?.[1] ?? '';
+    expect(frame).toContain('border: 1px solid var(--color-border)');
+    expect(frame).toContain('box-shadow: var(--shadow-board), var(--highlight-top)');
+    expect(frame).not.toContain('rgba(0, 0, 0');
+
+    const lightTone = css.match(/html\[data-site-tone='light'\] \{ ([^}]*) \}/)?.[1] ?? '';
+    // Light elevation is warm ink-tinted, never neutral black.
+    expect(lightTone).toContain('--shadow-board');
+    expect(lightTone).toContain('rgb(74 54 28');
+    expect(lightTone).not.toContain('rgba(0, 0, 0');
+
+    const cta = css.match(/\.ui-btn-accent, \.button-accent-contrast \{ ([^}]*) \}/)?.[1] ?? '';
+    expect(cta).toContain('color: var(--color-on-action)');
+
+    expect(css).toContain('.ui-tile {');
+    expect(css).toContain('.ui-well {');
   });
 });

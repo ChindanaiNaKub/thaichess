@@ -142,7 +142,7 @@ function ConflictBanner({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="mt-3 flex flex-col gap-2 rounded-xl border border-danger/50 bg-surface-alt p-3 text-sm" role="alert">
+    <div className="mt-3 flex flex-col gap-2 rounded-card border border-danger/50 bg-surface-alt p-3 text-sm" role="alert">
       <p className="font-semibold text-text-bright">
         {remoteUpdate ? t('studies.updated_by', { username: remoteUpdate.username }) : t('studies.editor_conflict_title')}
       </p>

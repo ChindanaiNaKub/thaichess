@@ -4,6 +4,7 @@ import { useTranslation } from '../lib/i18n';
 import { useBoardAppearance } from '../lib/pieceStyle';
 import { routes } from '../lib/routes';
 import { localizeBoardThemeLabel, localizePieceThemeLabel } from '../lib/themeLabels';
+import { getSiteThemePalette, type SiteThemeId } from '../themes/siteTheme';
 
 interface AppearanceSettingsButtonProps {
   compact?: boolean;
@@ -18,10 +19,10 @@ interface AppearanceSettingsButtonProps {
 type PanelTab = 'boards' | 'pieces' | 'background';
 
 const triggerClass = (compact: boolean, className: string) =>
-  `inline-flex items-center justify-center rounded-md border border-border bg-surface px-2.5 text-xs font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright ${compact ? 'h-7' : 'h-9'} ${className}`.trim();
+  `inline-flex items-center justify-center rounded-control border border-border bg-surface font-semibold text-text-dim transition-colors hover:border-border-strong hover:bg-surface-hover hover:text-text-bright ${compact ? 'h-10 px-3 text-xs' : 'h-11 px-4 text-sm'} ${className}`.trim();
 
 const optionClass = (active: boolean) =>
-  `flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors ${
+  `flex w-full items-center gap-2.5 rounded-control border px-2.5 py-2 text-left text-xs transition-colors ${
     active
       ? 'border-primary/45 bg-primary/10 text-text-bright'
       : 'border-transparent text-text-dim hover:border-border hover:bg-surface hover:text-text-bright'
@@ -143,7 +144,7 @@ export default function AppearanceSettingsButton({
   }
 
   if (mode === 'theme-menu') {
-    const chooseTheme = (themeId: 'cloth' | 'paper') => {
+    const chooseTheme = (themeId: SiteThemeId) => {
       setSiteThemeId(themeId);
       setOpen(false);
     };
@@ -172,27 +173,56 @@ export default function AppearanceSettingsButton({
             id={panelId}
             aria-label={t('appearance.open')}
             data-testid="theme-menu"
-            className="absolute left-auto right-0 top-full z-40 m-0 mt-1 w-56 rounded-xl border border-border bg-surface-alt/95 p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+            className="absolute left-auto right-0 top-full z-40 m-0 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-panel border border-border bg-surface-alt p-3 shadow-overlay"
             open
           >
-            <div className="space-y-1">
-              <button type="button" onClick={() => chooseTheme('cloth')} className={optionClass(siteThemeId === 'cloth')}>
-                {t('appearance.theme_dark')}
-              </button>
-              <button type="button" onClick={() => chooseTheme('paper')} className={optionClass(siteThemeId === 'paper')}>
-                {t('appearance.theme_light')}
-              </button>
-              <button type="button" onClick={chooseSystem} className={optionClass(false)}>
-                {t('appearance.theme_system')}
-              </button>
+            <p className="px-1 pb-2 text-eyebrow font-bold uppercase tracking-eyebrow text-text-dim">
+              {t('appearance.site_theme_title')}
+            </p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {siteThemes.map((theme) => {
+                const isActive = theme.id === siteThemeId;
+                const palette = getSiteThemePalette({ id: theme.id, customColor: customSiteColor });
+
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => chooseTheme(theme.id)}
+                    aria-pressed={isActive}
+                    className={`flex items-center gap-2 rounded-control border px-2 py-2 text-left text-xs font-semibold transition-colors ${
+                      isActive
+                        ? 'border-primary/45 bg-primary/10 text-text-bright'
+                        : 'border-transparent text-text-dim hover:border-border hover:bg-surface hover:text-text-bright'
+                    }`}
+                  >
+                    <span
+                      className="h-5 w-5 shrink-0 rounded-full border"
+                      style={{
+                        background: palette ? palette.surface : 'linear-gradient(140deg, #3a332c, #1b1611)',
+                        borderColor: palette ? palette.borderStrong : '#4a4238',
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{t(theme.labelKey)}</span>
+                  </button>
+                );
+              })}
             </div>
+            <button
+              type="button"
+              onClick={chooseSystem}
+              className="mt-2 flex w-full items-center justify-between rounded-control border border-border bg-surface px-2.5 py-2 text-left text-xs font-semibold text-text-dim transition-colors hover:border-border-strong hover:text-text-bright"
+            >
+              <span>{t('appearance.theme_system')}</span>
+            </button>
             <button
               type="button"
               onClick={() => {
                 setOpen(false);
                 void navigate(routes.appearanceSettings);
               }}
-              className="mt-2 flex w-full items-center justify-between rounded-lg border border-border bg-surface px-2.5 py-2 text-left text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
+              className="mt-1.5 flex w-full items-center justify-between rounded-control border border-border bg-surface px-2.5 py-2 text-left text-xs font-semibold text-text-dim transition-colors hover:border-border-strong hover:text-text-bright"
             >
               <span>{t('appearance.board_pieces_link')}</span>
               <span aria-hidden>→</span>
@@ -223,7 +253,7 @@ export default function AppearanceSettingsButton({
           id={panelId}
           aria-label={t('appearance.board_and_pieces')}
           data-testid="appearance-popover"
-          className="absolute left-auto right-0 top-full z-40 m-0 mt-1 w-[min(18.5rem,calc(100vw-1.5rem))] max-w-[calc(100vw-1rem)] max-h-none rounded-xl border border-border bg-surface-alt/95 p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+          className="absolute left-auto right-0 top-full z-40 m-0 mt-2 w-[min(18.5rem,calc(100vw-1.5rem))] max-w-[calc(100vw-1rem)] max-h-none rounded-panel border border-border bg-surface-alt p-2 shadow-overlay"
           open
         >
           <div className="mb-2 flex gap-1 border-b border-border pb-2" role="tablist" aria-label={t('appearance.board_and_pieces')}>
@@ -232,7 +262,7 @@ export default function AppearanceSettingsButton({
               role="tab"
               aria-selected={tab === 'boards'}
               onClick={() => setTab('boards')}
-              className={`flex-1 rounded-md px-2 py-1.5 text-eyebrow font-semibold uppercase tracking-[0.14em] transition-colors ${
+              className={`flex-1 rounded-control px-2 py-1.5 text-eyebrow font-semibold uppercase tracking-[0.14em] transition-colors ${
                 tab === 'boards'
                   ? 'bg-primary/15 text-primary-light'
                   : 'text-text-dim hover:bg-surface hover:text-text-bright'
@@ -245,7 +275,7 @@ export default function AppearanceSettingsButton({
               role="tab"
               aria-selected={tab === 'pieces'}
               onClick={() => setTab('pieces')}
-              className={`flex-1 rounded-md px-2 py-1.5 text-eyebrow font-semibold uppercase tracking-[0.14em] transition-colors ${
+              className={`flex-1 rounded-control px-2 py-1.5 text-eyebrow font-semibold uppercase tracking-[0.14em] transition-colors ${
                 tab === 'pieces'
                   ? 'bg-primary/15 text-primary-light'
                   : 'text-text-dim hover:bg-surface hover:text-text-bright'
@@ -258,7 +288,7 @@ export default function AppearanceSettingsButton({
               role="tab"
               aria-selected={tab === 'background'}
               onClick={() => setTab('background')}
-              className={`flex-1 rounded-md px-2 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] transition-colors ${
+              className={`flex-1 rounded-control px-2 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] transition-colors ${
                 tab === 'background'
                   ? 'bg-primary/15 text-primary-light'
                   : 'text-text-dim hover:bg-surface hover:text-text-bright'
@@ -296,7 +326,7 @@ export default function AppearanceSettingsButton({
                       </button>
                     );
                   })}
-                  <label className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-left text-xs text-text-dim transition-colors hover:border-surface-hover hover:bg-surface hover:text-text-bright">
+                  <label className="flex w-full cursor-pointer items-center gap-2.5 rounded-control border border-transparent px-2.5 py-2 text-left text-xs text-text-dim transition-colors hover:border-surface-hover hover:bg-surface hover:text-text-bright">
                     <input
                       type="color"
                       value={/^#[0-9a-f]{6}$/i.test(customSiteColor) ? customSiteColor : '#f6eedd'}
@@ -385,7 +415,7 @@ export default function AppearanceSettingsButton({
               setOpen(false);
               void navigate(routes.appearanceSettings);
             }}
-            className="mt-2 flex w-full items-center justify-between rounded-lg border border-border bg-surface px-2.5 py-2 text-left text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
+            className="mt-2 flex w-full items-center justify-between rounded-control border border-border bg-surface px-2.5 py-2 text-left text-xs font-semibold text-text-dim transition-colors hover:border-primary/40 hover:text-text-bright"
           >
             <span>{t('appearance.customize_tab')}</span>
             <span aria-hidden>→</span>

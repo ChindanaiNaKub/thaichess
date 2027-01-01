@@ -44,31 +44,31 @@ export default function PlayerProfilePage() {
             <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
         ) : isError ? (
-          <div className="text-center py-16 rounded-2xl border border-danger/30 bg-danger/10 px-6">
+          <div className="text-center py-16 rounded-card border border-danger/30 bg-danger/10 px-6">
             <p className="text-danger">{t('player.load_failed')}: {error?.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 px-4 py-2 bg-primary text-on-action rounded-lg"
+              className="mt-4 px-4 py-2 bg-primary text-on-action rounded-control"
             >
               {t('common.retry')}
             </button>
           </div>
         ) : !player ? (
-          <div className="text-center py-16 rounded-2xl border border-surface-hover bg-surface-alt px-6">
+          <div className="text-center py-16 rounded-card border border-surface-hover bg-surface-alt px-6">
             <p className="text-5xl font-bold text-primary mb-3">404</p>
             <h1 className="text-xl font-semibold text-text-bright mb-2">{t('player.not_found_title')}</h1>
             <p className="text-text-dim text-sm mb-6">{t('player.not_found_desc')}</p>
             <Link
               to={routes.leaderboard}
-              className="inline-flex px-5 py-2.5 rounded-lg bg-primary text-on-action font-semibold hover:bg-primary-light transition-colors"
+              className="inline-flex px-5 py-2.5 rounded-control bg-primary text-on-action font-semibold hover:bg-primary-light transition-colors"
             >
               {t('player.back_leaderboard')}
             </Link>
           </div>
         ) : (
           <>
-            <section className="rounded-2xl border border-surface-hover bg-surface-alt/80 px-4 py-4 sm:px-5 sm:py-5 mb-6">
+            <section className="rounded-card border border-surface-hover bg-surface-alt/80 px-4 py-4 sm:px-5 sm:py-5 mb-6">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-light">{t('player.title')}</p>
               <h1 className="text-2xl sm:text-3xl font-bold text-text-bright mt-2">{player.display_name}</h1>
               <p className="text-xs text-text-dim mt-1">
@@ -94,7 +94,7 @@ export default function PlayerProfilePage() {
               </div>
             </section>
 
-            <section aria-labelledby="player-recent-games-title" className="rounded-2xl border border-surface-hover bg-surface-alt overflow-hidden">
+            <section aria-labelledby="player-recent-games-title" className="rounded-card border border-surface-hover bg-surface-alt overflow-hidden">
               <div className="px-4 py-4 sm:px-5">
                 <h2 id="player-recent-games-title" className="text-lg font-bold text-text-bright">
                   {t('player.recent_games')}

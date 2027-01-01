@@ -12,7 +12,7 @@ export function AnalysisPgnImport({ t, onImportPgn, className = '' }: AnalysisPg
   const [invalid, setInvalid] = useState(false);
 
   return (
-    <div className={`rounded-xl border border-border bg-surface p-3 shadow-raised ${className}`}>
+    <div className={`rounded-card border border-border bg-surface p-3 shadow-raised ${className}`}>
       <label
         htmlFor="analysis-pgn-input"
         className="mb-2 block text-sm font-semibold text-text-bright"

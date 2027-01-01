@@ -203,7 +203,7 @@ function ActiveViewBanners({
           <button
             type="button"
             onClick={onDismissLiveError}
-            className="shrink-0 rounded-lg border border-danger/30 px-2.5 py-1 text-xs font-semibold text-danger transition-colors hover:bg-danger/10"
+            className="shrink-0 rounded-control border border-danger/30 px-2.5 py-1 text-xs font-semibold text-danger transition-colors hover:bg-danger/10"
             aria-label={t('common.close')}
           >
             {t('common.close')}
@@ -232,7 +232,7 @@ function ActiveViewBanners({
             <button
               type="button"
               onClick={() => onRespondDraw(false)}
-              className="rounded-lg border border-border bg-transparent px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright"
+              className="rounded-control border border-border bg-transparent px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright"
             >
               {t('game.decline')}
             </button>

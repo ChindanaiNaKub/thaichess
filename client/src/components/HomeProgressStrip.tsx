@@ -42,74 +42,84 @@ export function HomeProgressStrip({ navigate, dailyPuzzleDone, streak }: HomePro
     })}`
     : t('home.progress_lesson_label', { order: 1, total: totalLessons });
   const hasProgress = hasStartedLessons || dailyPuzzleDone || streakCount > 0;
-
-  if (!hasProgress) {
-    return (
-      <section
-        data-testid="home-progress-strip"
-        aria-label={t('home.progress_title')}
-        className="rounded-card border border-border bg-surface-alt/70 p-3 shadow-raised"
-      >
-        <button
-          type="button"
-          data-testid="home-progress-lesson"
-          onClick={() => navigate(lessonRoute(continueLessonId))}
-          className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2.5 text-left transition-colors hover:border-accent/40 hover:bg-surface-hover/40"
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold text-text-bright">
-              {t('home.progress_start_lesson')}
-            </span>
-            <span className="block text-xs leading-5 text-text-dim">{lessonMeta}</span>
-          </span>
-          <span className="shrink-0 text-text" aria-hidden="true">→</span>
-        </button>
-        <p className="mt-1 text-xs text-text-dim">{t('home.progress_local_note')}</p>
-      </section>
-    );
-  }
+  const lessonAction = hasStartedLessons && continueLesson
+    ? t('home.progress_continue_lesson')
+    : t('home.progress_start_lesson');
+  const streakLine = streakCount > 0
+    ? t('home.progress_streak', { count: streakCount })
+    : t('home.progress_streak_none');
+  const streakMeta = streakCount > 0
+    ? (streak?.qualifiedToday
+      ? t('home.daily_streak_kept', { count: streakCount })
+      : t('home.daily_streak_waiting', { count: streakCount }))
+    : t('home.progress_daily_cta');
 
   return (
     <section
       data-testid="home-progress-strip"
       aria-label={t('home.progress_title')}
-      className="rounded-card border border-border bg-surface-alt/70 p-3 shadow-raised"
+      className="ui-card p-4 sm:p-5"
     >
-      <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-text-dim">
-        {t('home.progress_title')}
-      </h2>
-      <p className="mt-1 text-xs text-text-dim">{t('home.progress_local_note')}</p>
-      <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 className="ui-eyebrow text-text-dim">{t('home.progress_title')}</h2>
+        <p className="text-xs text-text-dim">{t('home.progress_local_note')}</p>
+      </div>
+
+      {hasProgress ? (
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          <button
+            type="button"
+            data-testid="home-progress-lesson"
+            onClick={() => navigate(lessonRoute(continueLessonId))}
+            className="ui-tile group flex h-full min-w-0 items-center justify-between gap-3 px-4 py-3.5 text-left"
+          >
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold leading-5 text-text-bright">
+                {lessonAction}
+              </span>
+              <span className="mt-0.5 block text-xs leading-5 text-text-dim">{lessonMeta}</span>
+            </span>
+            <span
+              className="shrink-0 text-text-dim transition-colors group-hover:text-accent"
+              aria-hidden="true"
+            >
+              →
+            </span>
+          </button>
+
+          <div
+            data-testid="home-progress-streak"
+            className="ui-tile flex h-full min-w-0 items-center gap-3 px-4 py-3.5"
+          >
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold leading-5 text-text-bright">
+                {streakLine}
+              </span>
+              <span className="mt-0.5 block text-xs leading-5 text-text-dim">{streakMeta}</span>
+            </span>
+          </div>
+        </div>
+      ) : (
         <button
           type="button"
           data-testid="home-progress-lesson"
           onClick={() => navigate(lessonRoute(continueLessonId))}
-          className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-border bg-surface px-3 py-2.5 text-left transition-colors hover:border-accent/40 hover:bg-surface-hover/40"
+          className="ui-tile group mt-3 flex w-full min-w-0 items-center justify-between gap-3 px-4 py-3.5 text-left"
         >
-          <span className="text-sm font-semibold text-text-bright">
-            {hasStartedLessons && continueLesson
-              ? t('home.progress_continue_lesson')
-              : t('home.progress_start_lesson')}
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold leading-5 text-text-bright">
+              {t('home.progress_start_lesson')}
+            </span>
+            <span className="mt-0.5 block text-xs leading-5 text-text-dim">{lessonMeta}</span>
           </span>
-          <span className="block text-xs leading-5 text-text-dim">{lessonMeta}</span>
+          <span
+            className="shrink-0 text-text-dim transition-colors group-hover:text-accent"
+            aria-hidden="true"
+          >
+            →
+          </span>
         </button>
-
-        <div
-          data-testid="home-progress-streak"
-          className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-border bg-surface px-3 py-2.5"
-        >
-          <span className="text-sm font-semibold text-text-bright">
-            {streakCount > 0 ? t('home.progress_streak', { count: streakCount }) : t('home.progress_streak_none')}
-          </span>
-          <span className="block text-xs leading-5 text-text-dim">
-            {streakCount > 0
-              ? (streak?.qualifiedToday
-                ? t('home.daily_streak_kept', { count: streakCount })
-                : t('home.daily_streak_waiting', { count: streakCount }))
-              : t('home.progress_daily_cta')}
-          </span>
-        </div>
-      </div>
+      )}
     </section>
   );
 }

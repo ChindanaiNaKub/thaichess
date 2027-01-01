@@ -23,7 +23,7 @@ export function EditorPieceBank({ color, selectedTool, onSelectTool, label }: Ed
     <div
       role="group"
       aria-label={bankLabel}
-      className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-hover/70 bg-surface-alt px-3 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.14)]"
+      className="flex w-full items-center justify-center gap-2 rounded-card border border-surface-hover/70 bg-surface-alt px-3 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.14)]"
     >
       <span className="sr-only">{bankLabel}</span>
       {EDITOR_PIECE_ORDER.map(type => {
@@ -43,7 +43,7 @@ export function EditorPieceBank({ color, selectedTool, onSelectTool, label }: Ed
             type="button"
             aria-label={labelText}
             onClick={() => onSelectTool(tool)}
-            className={`flex h-10 w-10 items-center justify-center rounded-lg border transition-colors ${contrastClass} ${
+            className={`flex h-10 w-10 items-center justify-center rounded-control border transition-colors ${contrastClass} ${
               selected
                 ? 'border-primary text-primary-light ring-2 ring-primary/30'
                 : 'border-border text-text hover:border-primary/60'

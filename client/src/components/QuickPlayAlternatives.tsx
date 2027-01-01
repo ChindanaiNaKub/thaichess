@@ -22,7 +22,7 @@ export default function QuickPlayAlternatives({
   return (
     <div
       data-testid="quick-play-alternatives"
-      className="mt-5 rounded-lg border border-accent/30 bg-accent/10 px-4 py-3 text-left"
+      className="mt-5 rounded-control border border-accent/30 bg-accent/10 px-4 py-3 text-left"
     >
       <h3 className="text-sm font-semibold text-text-bright">{title}</h3>
       <p className="mt-1 text-xs leading-5 text-text-dim">{description}</p>

@@ -70,7 +70,7 @@ function GuestFeedbackForm() {
               type="button"
               onClick={() => setType(option)}
               aria-pressed={type === option}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors min-h-11 ${
+              className={`rounded-control border px-3 py-1.5 text-sm font-medium transition-colors min-h-11 ${
                 type === option
                   ? 'border-primary bg-primary text-on-action'
                   : 'border-border bg-surface text-text-dim hover:text-text-bright'
@@ -184,7 +184,7 @@ export default function FeedbackMessagesPage() {
       key={type}
       onClick={() => setFilter(type)}
       className={`
-        px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors duration-150 min-h-11 inline-flex items-center
+        px-3 py-1.5 rounded-control text-xs sm:text-sm font-medium transition-colors duration-150 min-h-11 inline-flex items-center
         ${filter === type
           ? 'bg-primary text-on-action shadow-sm'
           : 'bg-surface-alt border border-border text-text-dim hover:text-text-bright hover:bg-surface-hover'
@@ -234,7 +234,7 @@ export default function FeedbackMessagesPage() {
                 return (
                   <div
                     key={item.id}
-                    className="bg-surface-alt rounded-xl border border-border p-4 hover:border-border transition-colors duration-150 cursor-pointer"
+                    className="bg-surface-alt rounded-card border border-border p-4 hover:border-border transition-colors duration-150 cursor-pointer"
                   >
                     <button
                       type="button"
@@ -279,7 +279,7 @@ export default function FeedbackMessagesPage() {
                             // Error is handled by the delete function's error state
                           }
                         }}
-                        className="px-3 py-1.5 rounded-lg border border-danger/40 text-danger text-xs font-medium"
+                        className="px-3 py-1.5 rounded-control border border-danger/40 text-danger text-xs font-medium"
                       >
                         {t('feedback_page.delete')}
                       </button>

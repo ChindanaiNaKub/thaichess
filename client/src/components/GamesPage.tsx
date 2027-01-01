@@ -262,15 +262,15 @@ export default function GamesPage() {
 
           {filter === 'bot' && (
             <div className="grid gap-2 sm:grid-cols-3">
-              <div className="rounded-xl border border-border bg-surface/55 px-3 py-3">
+              <div className="rounded-card border border-border bg-surface/55 px-3 py-3">
                 <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('games.bot_games')}</div>
                 <div className="mt-1 text-lg font-semibold text-text-bright">{botStats.gamesCount}</div>
               </div>
-              <div className="rounded-xl border border-border bg-surface/55 px-3 py-3">
+              <div className="rounded-card border border-border bg-surface/55 px-3 py-3">
                 <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('games.bot_win_rate')}</div>
                 <div className="mt-1 text-lg font-semibold text-text-bright">{botStats.winRate}%</div>
               </div>
-              <div className="rounded-xl border border-border bg-surface/55 px-3 py-3">
+              <div className="rounded-card border border-border bg-surface/55 px-3 py-3">
                 <div className="text-eyebrow font-semibold uppercase tracking-eyebrow text-text-dim">{t('games.bot_highest_level')}</div>
                 <div className="mt-1 text-lg font-semibold text-text-bright">
                   {botStats.highestBotLevelDefeated ? `Lv.${botStats.highestBotLevelDefeated}` : '-'}
@@ -340,18 +340,18 @@ export default function GamesPage() {
         ) : (
           <>
             {highlightedGames.length > 0 ? (
-              <div className="mb-3 rounded-xl border border-border bg-surface/45 px-4 py-3 sm:px-5">
+              <div className="mb-3 rounded-card border border-border bg-surface/45 px-4 py-3 sm:px-5">
                 <p className="text-sm font-semibold text-text-bright">{t('games.featured_title')}</p>
                 <p className="mt-1 text-xs sm:text-sm text-text-dim">{t('games.featured_desc')}</p>
               </div>
             ) : (
-              <div className="mb-3 rounded-xl border border-border bg-surface/45 px-4 py-3 sm:px-5">
+              <div className="mb-3 rounded-card border border-border bg-surface/45 px-4 py-3 sm:px-5">
                 <p className="text-sm font-semibold text-text-bright">{t('games.no_featured_title')}</p>
                 <p className="mt-1 text-xs sm:text-sm text-text-dim">{t('games.no_featured_desc')}</p>
               </div>
             )}
 
-            <div className="overflow-x-auto rounded-xl border border-border bg-surface-alt/70">
+            <div className="overflow-x-auto rounded-card border border-border bg-surface-alt/70">
               <table className="w-full text-sm min-w-[320px]">
                 <thead>
                   <tr className="border-b border-border text-text-dim text-left">
@@ -370,7 +370,7 @@ export default function GamesPage() {
             </div>
 
             {lowSignalGames.length > 0 && (
-              <div className="mt-4 rounded-xl border border-border bg-surface/45">
+              <div className="mt-4 rounded-card border border-border bg-surface/45">
                 <div className="border-b border-border px-4 py-3 sm:px-5">
                   <p className="text-sm font-semibold text-text-bright">{t('games.low_signal_title')}</p>
                   <p className="mt-1 text-xs sm:text-sm text-text-dim">{t('games.low_signal_desc')}</p>

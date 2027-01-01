@@ -28,7 +28,7 @@ export default function ChessToMakrukCountingPanel({
   const countdownDone = countdown === 0;
   return (
     <div className="mt-6">
-      <div className="overflow-hidden rounded-xl border border-border">
+      <div className="overflow-hidden rounded-card border border-border">
         <div className="border-b border-border bg-surface/60 px-4 py-3">
           <p className="text-sm font-semibold text-text-bright">{copy.countingTableTitle}</p>
           <p className="mt-0.5 text-xs text-text-dim">{copy.countingTableNote}</p>
@@ -43,7 +43,7 @@ export default function ChessToMakrukCountingPanel({
         </ul>
       </div>
 
-      <div className="mt-5 rounded-xl border border-border bg-surface/40 p-4">
+      <div className="mt-5 rounded-card border border-border bg-surface/40 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-text-bright">{getCountdownMessage(countdown, copy)}</p>
           <button

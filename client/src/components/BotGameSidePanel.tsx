@@ -299,7 +299,7 @@ export function BotGameSidePanel({
           {showBotChat && botChat ? (
             <div
               data-testid="bot-chat-toast"
-              className={`mt-2 rounded-xl border border-border bg-surface/70 px-3 py-2 text-sm leading-5 text-text transition-opacity duration-300 ${botChatFading ? 'opacity-0' : 'opacity-100'}`}
+              className={`mt-2 rounded-card border border-border bg-surface/70 px-3 py-2 text-sm leading-5 text-text transition-opacity duration-300 ${botChatFading ? 'opacity-0' : 'opacity-100'}`}
             >
               <div className="mb-0.5 text-eyebrow font-semibold uppercase tracking-[0.16em] text-text-dim">
                 {botChat.category === 'thinking' ? t('bot.chat_thinking') : selectedBot.name}

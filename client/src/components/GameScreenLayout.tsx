@@ -3,7 +3,7 @@ import { useTranslation } from '../lib/i18n';
 
 /** Felt plane under the board — soft lift off cloth, not a SaaS card shell. */
 const GAME_BOARD_FRAME_CLASS =
-  'rounded-xl border border-border bg-surface/45 p-1 shadow-[0_10px_24px_oklch(0.10_0.02_65_/_0.14)]';
+  'rounded-card border border-border bg-surface/45 p-1 shadow-raised';
 
 interface GameScreenLayoutProps {
   topPanel: ReactNode;

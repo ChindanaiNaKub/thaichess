@@ -41,7 +41,7 @@ function TimePresetButton({
       type="button"
       onClick={() => onSelect(preset)}
       aria-pressed={selected}
-      className={`ui-choice rounded-lg px-1 py-2 text-center text-sm font-medium ${
+      className={`ui-choice rounded-control px-1 py-2 text-center text-sm font-medium ${
         selected ? 'ui-choice-selected' : ''
       }`}
     >
@@ -93,7 +93,7 @@ export default function QuickPlayLobbyPanel({
       <div className="quick-play-intro mb-4 flex flex-col items-center text-center">
         <div
           data-testid="quick-play-makruk-mark"
-          className="quick-play-mark mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface/70 text-text-bright"
+          className="quick-play-mark mb-3 flex h-12 w-12 items-center justify-center rounded-card border border-border bg-surface/70 text-text-bright"
           aria-hidden
         >
           <BrandLogo size={28} />
@@ -205,7 +205,7 @@ export default function QuickPlayLobbyPanel({
       </div>
 
       {error && (
-        <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p className="mt-3 rounded-control border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
@@ -213,7 +213,7 @@ export default function QuickPlayLobbyPanel({
       <button
         type="button"
         onClick={onBackHome}
-        className="quick-play-back mt-3 min-h-11 w-full rounded-lg px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/50 hover:text-text-bright"
+        className="quick-play-back mt-3 min-h-11 w-full rounded-control px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/50 hover:text-text-bright"
       >
         {t('common.back_home')}
       </button>

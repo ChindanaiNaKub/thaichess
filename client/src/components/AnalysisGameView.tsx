@@ -129,7 +129,7 @@ export function AnalysisGameView({
 
             <div className="flex flex-col items-center gap-2 flex-1 min-w-0">
               {/* View controls */}
-              <div className="flex flex-wrap items-center gap-2 text-sm w-full justify-between rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5">
+              <div className="flex flex-wrap items-center gap-2 text-sm w-full justify-between rounded-control border border-border bg-surface-alt/80 px-2.5 py-1.5">
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <span className="text-text-dim text-xs">{t('local.view_as')}</span>
                   <button type="button"
@@ -173,7 +173,7 @@ export function AnalysisGameView({
               </BoardErrorBoundary>
 
               {/* Nav buttons */}
-              <div className="flex items-center justify-center gap-1 rounded-lg border border-border bg-surface-alt/80 px-2 py-1.5">
+              <div className="flex items-center justify-center gap-1 rounded-control border border-border bg-surface-alt/80 px-2 py-1.5">
                 <button type="button"
                   onClick={onNavigateToStart}
                   className="px-3 py-1.5 text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"

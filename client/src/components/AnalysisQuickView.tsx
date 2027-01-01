@@ -108,7 +108,7 @@ export function AnalysisQuickView({
             <EvalBar eval={currentEval} mate={currentMate} />
 
             <div className="flex flex-col items-center gap-2 flex-1 min-w-0">
-              <div className="analysis-view-as-row flex flex-wrap items-center gap-2 text-sm w-full justify-between rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5">
+              <div className="analysis-view-as-row flex flex-wrap items-center gap-2 text-sm w-full justify-between rounded-control border border-border bg-surface-alt/80 px-2.5 py-1.5">
                 <div className="analysis-view-as-group flex flex-wrap items-center gap-2 min-w-0">
                   <span className="analysis-view-as-label text-text-dim text-xs">{t('local.view_as')}</span>
                   <button type="button"
@@ -148,7 +148,7 @@ export function AnalysisQuickView({
                 />
               </BoardErrorBoundary>
 
-              <div className="analysis-nav-row flex flex-wrap items-center justify-center gap-1 rounded-lg border border-border bg-surface-alt/80 px-2 py-1.5">
+              <div className="analysis-nav-row flex flex-wrap items-center justify-center gap-1 rounded-control border border-border bg-surface-alt/80 px-2 py-1.5">
                 <button type="button"
                   onClick={onNavigateToStart}
                   className="inline-flex h-11 w-11 items-center justify-center text-sm rounded bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright border border-border transition-colors"

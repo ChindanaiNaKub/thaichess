@@ -11,7 +11,7 @@ function SiteThemeSwatch({ themeId, customColor }: { themeId: SiteThemeId; custo
   if (!palette) {
     return (
       <div
-        className="h-16 rounded-xl border"
+        className="h-16 rounded-control border"
         style={{ background: 'linear-gradient(140deg, #3a332c, #1b1611)', borderColor: '#4a4238' }}
       />
     );
@@ -19,12 +19,12 @@ function SiteThemeSwatch({ themeId, customColor }: { themeId: SiteThemeId; custo
 
   return (
     <div
-      className="flex h-16 gap-2 rounded-xl border p-2"
-      style={{ background: palette.surface, borderColor: palette.surfaceHover }}
+      className="flex h-16 gap-2 rounded-control border p-2"
+      style={{ background: palette.surface, borderColor: palette.border }}
     >
       <div
-        className="flex-1 rounded-md"
-        style={{ background: palette.surfaceAlt, boxShadow: `inset 0 0 0 1px ${palette.surfaceHover}` }}
+        className="flex-1 rounded-[0.35rem]"
+        style={{ background: palette.surfaceAlt, boxShadow: `inset 0 0 0 1px ${palette.border}` }}
       />
       <div className="flex w-2/5 flex-col justify-center gap-1.5">
         <span className="h-1.5 w-full rounded-full" style={{ background: palette.textBright }} />
@@ -39,7 +39,7 @@ function BackdropEffectPreview({ effect }: { effect: BackdropEffectId }) {
   if (effect === 'grid') {
     return (
       <div
-        className="h-14 rounded-xl border border-border bg-surface"
+        className="h-14 rounded-control border border-border bg-surface-sunken"
         style={{
           backgroundImage:
             'linear-gradient(to right, color-mix(in oklab, var(--color-text-dim) 22%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in oklab, var(--color-text-dim) 22%, transparent) 1px, transparent 1px)',
@@ -51,7 +51,7 @@ function BackdropEffectPreview({ effect }: { effect: BackdropEffectId }) {
 
   if (effect === 'glow') {
     return (
-      <div className="relative h-14 overflow-hidden rounded-xl border border-border bg-surface">
+      <div className="relative h-14 overflow-hidden rounded-control border border-border bg-surface-sunken">
         <span
           className="absolute -left-4 -top-6 h-16 w-16 rounded-full blur-md"
           style={{ background: 'color-mix(in oklab, var(--color-accent) 45%, transparent)' }}
@@ -66,7 +66,7 @@ function BackdropEffectPreview({ effect }: { effect: BackdropEffectId }) {
 
   if (effect === 'pieces') {
     return (
-      <div className="relative h-14 overflow-hidden rounded-xl border border-border bg-surface">
+      <div className="relative h-14 overflow-hidden rounded-control border border-border bg-surface-sunken">
         <span className="absolute left-3 top-1 text-xl opacity-25" aria-hidden>♞</span>
         <span className="absolute right-3 top-5 text-lg opacity-20" aria-hidden>♜</span>
         <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-base opacity-20" aria-hidden>♟</span>
@@ -74,7 +74,7 @@ function BackdropEffectPreview({ effect }: { effect: BackdropEffectId }) {
     );
   }
 
-  return <div className="h-14 rounded-xl border border-border bg-surface" />;
+  return <div className="h-14 rounded-control border border-border bg-surface-sunken" />;
 }
 
 export default function AppearanceBackgroundPanel() {
@@ -118,7 +118,7 @@ export default function AppearanceBackgroundPanel() {
   return (
     <div className="mt-5 space-y-6">
       <section>
-        <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-text-dim">
+        <h3 className="ui-eyebrow text-text-dim">
           {t('appearance.site_theme_title')}
         </h3>
         <p className="mt-2 max-w-2xl text-sm text-text-dim">{t('appearance.site_theme_desc')}</p>
@@ -132,12 +132,12 @@ export default function AppearanceBackgroundPanel() {
                 key={theme.id}
                 onClick={() => setSiteThemeId(theme.id)}
                 aria-pressed={isActive}
-                className={`group rounded-2xl border p-3 text-left transition-[border-color,box-shadow,background-color] duration-200 ${isActive ? 'border-primary/45 bg-primary/10 shadow-raised' : 'border-border bg-surface hover:border-primary/30 hover:bg-surface-hover'}`}
+                className={`group rounded-card border p-3 text-left transition-[border-color,background-color] duration-200 ${isActive ? 'border-primary/45 bg-primary/10' : 'border-border bg-surface-alt hover:border-border-strong hover:bg-surface-hover/40'}`}
               >
                 <SiteThemeSwatch themeId={theme.id} customColor={customSiteColor} />
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-text-bright">{t(theme.labelKey)}</span>
-                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] font-bold ${isActive ? 'border-primary bg-primary text-on-action' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
+                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-micro font-bold ${isActive ? 'border-primary bg-primary text-on-action' : 'border-border bg-surface text-text-dim group-hover:border-border-strong'}`}>
                     {isActive ? '✓' : ''}
                   </span>
                 </div>
@@ -151,10 +151,10 @@ export default function AppearanceBackgroundPanel() {
         </p>
       </section>
 
-      <section className="rounded-2xl border border-border bg-surface p-4">
+      <section className="ui-card p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-text-dim">
+            <h3 className="ui-eyebrow text-text-dim">
               {t('appearance.site_theme_custom_title')}
             </h3>
             <p className="mt-2 max-w-2xl text-sm text-text-dim">{t('appearance.site_theme_custom_desc')}</p>
@@ -171,7 +171,7 @@ export default function AppearanceBackgroundPanel() {
             aria-label={t('appearance.site_theme_custom_label')}
             value={/^#[0-9a-f]{6}$/i.test(customSiteColor) ? customSiteColor : '#f6eedd'}
             onChange={(event) => setCustomSiteColor(event.target.value)}
-            className="h-10 w-14 cursor-pointer rounded-lg border border-border bg-surface p-1"
+            className="h-10 w-14 cursor-pointer rounded-control border border-border bg-surface p-1"
           />
           <input
             type="text"
@@ -186,10 +186,10 @@ export default function AppearanceBackgroundPanel() {
             onBlur={() => {
               if (!customDraftIsValid) setCustomHexDraft(customSiteColor);
             }}
-            className="w-32 rounded-lg border border-border bg-surface-alt px-3 py-2 font-mono text-sm text-text-bright outline-none"
+            className="w-32 rounded-control border border-border bg-surface-alt px-3 py-2 font-mono text-sm text-text-bright outline-none"
           />
           <div
-            className="h-10 min-w-[6rem] flex-1 rounded-lg border"
+            className="h-10 min-w-[6rem] flex-1 rounded-control border"
             style={{
               background: getSiteThemePalette({ id: 'custom', customColor: customSiteColor })?.surface ?? customSiteColor,
               borderColor: 'var(--color-border)',
@@ -200,7 +200,7 @@ export default function AppearanceBackgroundPanel() {
       </section>
 
       <section>
-        <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-text-dim">
+        <h3 className="ui-eyebrow text-text-dim">
           {t('appearance.backdrop_title')}
         </h3>
         <p className="mt-2 max-w-2xl text-sm text-text-dim">{t('appearance.backdrop_desc')}</p>
@@ -214,12 +214,12 @@ export default function AppearanceBackgroundPanel() {
                 key={effect.id}
                 onClick={() => setBackdropEffect(effect.id)}
                 aria-pressed={isActive}
-                className={`group rounded-2xl border p-3 text-left transition-[border-color,box-shadow,background-color] duration-200 ${isActive ? 'border-primary/45 bg-primary/10 shadow-raised' : 'border-border bg-surface hover:border-primary/30 hover:bg-surface-hover'}`}
+                className={`group rounded-card border p-3 text-left transition-[border-color,background-color] duration-200 ${isActive ? 'border-primary/45 bg-primary/10' : 'border-border bg-surface-alt hover:border-border-strong hover:bg-surface-hover/40'}`}
               >
                 <BackdropEffectPreview effect={effect.id} />
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-text-bright">{t(effect.labelKey)}</span>
-                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] font-bold ${isActive ? 'border-primary bg-primary text-on-action' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
+                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-micro font-bold ${isActive ? 'border-primary bg-primary text-on-action' : 'border-border bg-surface text-text-dim group-hover:border-border-strong'}`}>
                     {isActive ? '✓' : ''}
                   </span>
                 </div>
@@ -229,13 +229,13 @@ export default function AppearanceBackgroundPanel() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-surface p-4">
-        <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-text-dim">
+      <section className="ui-card p-4">
+        <h3 className="ui-eyebrow text-text-dim">
           {t('appearance.backdrop_image_title')}
         </h3>
         <p className="mt-2 max-w-2xl text-sm text-text-dim">{t('appearance.backdrop_image_desc')}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center rounded-lg border border-border bg-surface-alt px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:border-primary/40 hover:bg-surface-hover">
+          <label className="ui-btn-secondary inline-flex cursor-pointer items-center px-4 text-sm">
             <input type="file" accept="image/*" className="sr-only" onChange={handleBackdropImagePick} />
             {backdropImage ? t('appearance.backdrop_image_replace') : t('appearance.backdrop_image_choose')}
           </label>
@@ -243,7 +243,7 @@ export default function AppearanceBackgroundPanel() {
             <button
               type="button"
               onClick={() => setBackdropImage(null)}
-              className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-dim transition-colors hover:border-danger/40 hover:text-danger"
+              className="ui-btn-secondary px-4 text-sm text-text-dim hover:border-danger/40 hover:text-danger"
             >
               {t('appearance.backdrop_image_remove')}
             </button>
@@ -257,7 +257,7 @@ export default function AppearanceBackgroundPanel() {
             <img
               src={backdropImage}
               alt=""
-              className="h-20 w-32 rounded-xl border border-border object-cover"
+              className="h-20 w-32 rounded-card border border-border object-cover"
             />
             <label className="flex min-w-[12rem] flex-1 items-center gap-3 text-xs text-text-dim">
               <span className="whitespace-nowrap">{t('appearance.backdrop_image_veil')}</span>

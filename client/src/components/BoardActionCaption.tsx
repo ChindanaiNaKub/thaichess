@@ -35,7 +35,7 @@ export default function BoardActionCaption({ caption }: { caption: BoardActionCa
       className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4"
     >
       <div
-        className={`board-action-caption flex max-w-full flex-col items-center rounded-xl border px-5 py-2.5 text-center shadow-[0_14px_36px_oklch(0.08_0.02_65_/_0.45)] backdrop-blur-md ${
+        className={`board-action-caption flex max-w-full flex-col items-center rounded-card border px-5 py-2.5 text-center shadow-[0_14px_36px_oklch(0.08_0.02_65_/_0.45)] backdrop-blur-md ${
           shown.tone === 'state'
             ? 'border-gold/45 bg-surface/90'
             : 'border-border bg-surface/92'

@@ -9,6 +9,8 @@ import {
   loadQuickPlayRoute,
 } from '../lib/routePrefetch';
 import { useTranslation } from '../lib/i18n';
+import { useBoardAppearance } from '../lib/pieceStyle';
+import { getSiteThemeTone } from '../themes/siteTheme';
 import HomeHeroBoard from './HomeHeroBoard';
 import { HomeFriendPanel } from './HomeFriendPanel';
 import PieceSVG from './PieceSVG';
@@ -59,6 +61,8 @@ export function HomeHeroSection({
   handleJoinGame,
 }: HomeHeroSectionProps) {
   const { t } = useTranslation();
+  const { siteThemeId, customSiteColor } = useBoardAppearance();
+  const pieceColor = getSiteThemeTone({ id: siteThemeId, customColor: customSiteColor }) === 'light' ? 'black' : 'white';
   const streakCount = dailyStreak?.currentStreak ?? 0;
 
   const ways: Array<{
@@ -92,7 +96,7 @@ export function HomeHeroSection({
   ];
 
   return (
-    <section className="home-hero relative overflow-x-clip border-b border-border">
+    <section className="home-hero relative overflow-x-clip">
       <div className="home-hero-grid mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-10 lg:pb-14 lg:pt-16">
         <div className="home-hero-copy min-w-0 lg:col-start-1 lg:row-start-1">
           <p className="ui-eyebrow flex items-center gap-2 text-accent-text">
@@ -131,7 +135,7 @@ export function HomeHeroSection({
               onClick={() => navigate(routes.dailyPuzzle)}
               onMouseEnter={() => void loadDailyPuzzleRoute()}
               onFocus={() => void loadDailyPuzzleRoute()}
-              className="ui-btn-secondary inline-flex min-h-12 w-full items-center justify-center px-4 py-3 text-base"
+              className="ui-btn-secondary inline-flex min-h-14 w-full items-center justify-center px-4 py-4 text-base"
             >
               {t('home.daily_secondary', { number: dailyPuzzleNumber })}
             </button>
@@ -160,16 +164,16 @@ export function HomeHeroSection({
         </div>
 
         <figure className="home-hero-board mx-auto w-full min-w-0 max-w-[min(100%,25rem,calc(100dvh-10rem))] self-center lg:col-start-2 lg:row-start-1 lg:max-w-[min(30rem,calc(100dvh-10rem))] lg:justify-self-end">
-          <div className="home-demo-frame rounded-panel border border-border bg-surface-alt/70 p-2.5 shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.35)] sm:p-3">
+          <div className="home-demo-frame">
             <HomeHeroBoard />
           </div>
-          <figcaption className="mt-3 px-1 text-xs text-text">
+          <figcaption className="mt-3 px-1 text-xs text-text-dim">
             {t('home.hero_demo_caption')}
           </figcaption>
         </figure>
 
         <div id="home-ways" className="min-w-0 lg:col-span-2 lg:row-start-2">
-          <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-text">
+          <h2 className="ui-eyebrow text-text-dim">
             {t('home.ways_title')}
           </h2>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
@@ -180,14 +184,14 @@ export function HomeHeroSection({
                 onClick={way.onClick}
                 onMouseEnter={way.key === 'local' ? () => void loadLocalGameRoute() : undefined}
                 onFocus={way.key === 'local' ? () => void loadLocalGameRoute() : undefined}
-                className="group flex items-center gap-3 rounded-xl border border-border bg-surface-alt/70 px-4 py-3 text-left transition-colors hover:border-accent/40 hover:bg-surface-hover/40"
+                className="ui-tile group flex h-full items-center gap-3 px-4 py-3.5 text-left"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface">
-                  <PieceSVG type={way.piece} color="white" size={32} />
+                <span className="ui-well flex h-11 w-11 shrink-0 items-center justify-center">
+                  <PieceSVG type={way.piece} color={pieceColor} size={32} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-text-bright">{way.title}</span>
-                  <span className="mt-0.5 block text-xs leading-5 text-text">{way.desc}</span>
+                  <span className="block text-sm font-semibold leading-5 text-text-bright">{way.title}</span>
+                  <span className="mt-0.5 block text-xs leading-5 text-text-dim">{way.desc}</span>
                 </span>
               </button>
             ))}

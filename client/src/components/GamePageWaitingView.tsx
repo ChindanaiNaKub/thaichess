@@ -34,13 +34,13 @@ export function GamePageWaitingView({
       <Header active="play" />
 
       <main id="main-content" className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md animate-slideUp rounded-xl border border-border bg-surface-alt p-6 text-center sm:p-8">
+        <div className="w-full max-w-md animate-slideUp rounded-card border border-border bg-surface-alt p-6 text-center sm:p-8">
           <div className="mx-auto mb-6 h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
           <h2 className="mb-2 text-xl font-bold text-text-bright sm:text-2xl">{t('game.waiting_title')}</h2>
           <p className="mb-4 text-sm text-text-dim sm:text-base">{t('game.waiting_desc')}</p>
           <p className="mb-6 text-xs leading-5 text-text-dim">{t('game.waiting_help')}</p>
 
-          <div className="mb-4 rounded-xl border border-border bg-surface px-4 py-3 text-left">
+          <div className="mb-4 rounded-card border border-border bg-surface px-4 py-3 text-left">
             <div className="text-eyebrow uppercase tracking-eyebrow text-text-dim">{t('game.playing_as_label')}</div>
             <div className="mt-2 flex items-center justify-between gap-3">
               <div>
@@ -55,7 +55,7 @@ export function GamePageWaitingView({
             </div>
           </div>
 
-          <div className="mb-4 rounded-lg bg-surface p-2">
+          <div className="mb-4 rounded-control bg-surface p-2">
             <div
               aria-label={t('game.share')}
               className="mb-2 break-all px-2 py-1 font-mono text-xs text-text-bright"
@@ -66,7 +66,7 @@ export function GamePageWaitingView({
               <button
                 type="button"
                 onClick={onCopyGameLink}
-                className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+                className={`rounded-control px-4 py-2 text-sm font-semibold transition-colors ${
                   copied
                     ? 'button-accent-contrast'
                     : 'bg-surface-hover text-text-bright hover:bg-surface'
@@ -90,7 +90,7 @@ export function GamePageWaitingView({
             href={spectatorPath}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+            className="inline-flex items-center justify-center rounded-control border border-border bg-surface px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
           >
             {t('game.open_spectator')}
           </a>
@@ -114,7 +114,7 @@ export function GamePageWaitingView({
             <button
               type="button"
               onClick={onNewGame}
-              className="w-full rounded-xl border border-border bg-surface px-5 py-2.5 font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+              className="w-full rounded-card border border-border bg-surface px-5 py-2.5 font-semibold text-text-bright transition-colors hover:bg-surface-hover"
             >
               {t('common.back_home')}
             </button>
