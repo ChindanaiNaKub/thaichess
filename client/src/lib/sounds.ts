@@ -1,3 +1,5 @@
+import { moveGivesCheck, shouldPromotePawn } from '@shared/engine';
+import type { Board, Position } from '@shared/types';
 import { readLocalStorage, writeLocalStorage } from './safeStorage';
 
 export const SOUND_ENABLED_STORAGE_KEY = 'thaichess-sound-enabled';
@@ -220,6 +222,17 @@ export function playAfterMoveSound(options: {
     return;
   }
   playMoveSound();
+}
+
+/** Sound for a move the local player has just made, before the server confirms it. */
+export function playLocalMoveSound(board: Board, from: Position, to: Position): void {
+  const piece = board[from.row]?.[from.col];
+  if (!piece) return;
+  playAfterMoveSound({
+    isCheck: moveGivesCheck(board, from, to),
+    captured: board[to.row]?.[to.col] ?? null,
+    promoted: shouldPromotePawn(piece, to),
+  });
 }
 
 export function resetLowTimeWarning(): void {

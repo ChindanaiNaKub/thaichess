@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createInitialBoard } from '@shared/engine';
 import {
   SOUND_ENABLED_STORAGE_KEY,
   isSoundEnabled,
@@ -7,6 +8,7 @@ import {
   playCheckSound,
   playGameOverSound,
   playGameStartSound,
+  playLocalMoveSound,
   playLowTimeSound,
   playMoveSound,
   preloadBoardSounds,
@@ -125,6 +127,21 @@ describe('sound effects', () => {
 
     const startedBefore = ctx.starts;
     playMoveSound();
+    expect(ctx.starts).toBe(startedBefore + 1);
+  });
+
+  it('sounds a local move as soon as it is played, before the server confirms it', async () => {
+    const FakeAudio = stubWebAudio();
+    preloadBoardSounds();
+    await flush();
+    const ctx = FakeAudio.instances[0];
+    const board = createInitialBoard();
+    const startedBefore = ctx.starts;
+
+    playLocalMoveSound(board, { row: 2, col: 4 }, { row: 3, col: 4 });
+    expect(ctx.starts).toBe(startedBefore + 1);
+
+    playLocalMoveSound(board, { row: 4, col: 0 }, { row: 3, col: 0 });
     expect(ctx.starts).toBe(startedBefore + 1);
   });
 });
