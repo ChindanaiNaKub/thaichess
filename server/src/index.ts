@@ -435,7 +435,7 @@ app.use(createFeedbackRouter({ requireTrustedWriteOriginMiddleware }));
 app.use(createStudiesRouter({ requireTrustedWriteOriginMiddleware }));
 
 // SPA fallback (must be last before error handler)
-app.use(createSpaRouter({ clientDist }));
+app.use(createSpaRouter({ clientDist, gameManager }));
 
 // Global error handler for Express (must be after all routes)
 app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {

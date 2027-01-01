@@ -8,6 +8,9 @@ export interface GameAnalysisData {
   resultReason: string;
   rulesProfile?: MakrukRulesProfile;
   moveCount: number;
+  whiteName?: string;
+  blackName?: string;
+  finishedAt?: number | null;
 }
 
 export interface GameApiResponse {
@@ -18,6 +21,9 @@ export interface GameApiResponse {
   resultReason?: string;
   rulesProfile?: MakrukRulesProfile;
   moveCount?: number;
+  whiteName?: string;
+  blackName?: string;
+  finishedAt?: number | null;
   timeControl?: {
     initial: number;
     increment: number;

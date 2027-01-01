@@ -53,6 +53,13 @@ describe('getLegacyRedirectPath', () => {
     expect(getLegacyRedirectPath('/course-path')).toBe('/lessons');
     expect(getLegacyRedirectPath('/learn/rook-activity')).toBe('/lessons/rook-activity');
     expect(getLegacyRedirectPath('/course/rook-activity')).toBe('/lessons/rook-activity');
+    expect(getLegacyRedirectPath('/settings')).toBe('/settings/board-pieces');
+    expect(getLegacyRedirectPath('/settings/appearance')).toBe('/settings/board-pieces');
+    expect(getLegacyRedirectPath('/guides')).toBe('/how-to-play-makruk');
+    expect(getLegacyRedirectPath('/import')).toBe('/analysis?mode=editor');
+    expect(getLegacyRedirectPath('/kramnik')).toBe('/kramnik-plays-makruk');
+    expect(getLegacyRedirectPath('/guides/kramnik')).toBe('/kramnik-plays-makruk');
+    expect(getLegacyRedirectPath('/makruk-kramnik')).toBe('/kramnik-plays-makruk');
   });
 
   it('leaves canonical paths and nested unknown paths untouched', () => {

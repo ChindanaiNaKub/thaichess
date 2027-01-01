@@ -3,6 +3,7 @@ import type { BoardThemeConfig } from '../../themes/boards';
 import type { PieceThemeConfig, PieceThemeId } from '../../themes/pieces';
 import AppearancePieceLineup from './AppearancePieceLineup';
 import AppearanceThemeCard from './AppearanceThemeCard';
+import { localizePieceThemeDescription, localizePieceThemeLabel } from '../../lib/themeLabels';
 
 export type PieceFilter = 'all' | 'vector' | 'sprite';
 
@@ -61,8 +62,8 @@ export default function AppearancePieceGallery({
           <AppearanceThemeCard
             key={theme.id}
             isActive={theme.id === activeThemeId}
-            label={theme.label}
-            description={theme.description}
+            label={localizePieceThemeLabel(theme, t)}
+            description={localizePieceThemeDescription(theme, t)}
             activeLabel={t('appearance.active_badge')}
             onSelect={() => onSelect(theme.id)}
             onHover={() => onHover(theme.id)}

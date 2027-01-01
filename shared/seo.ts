@@ -892,8 +892,19 @@ export function getPublicSeoRoute(
       return getNotFoundSeoRoute(cleanPath);
     }
     const puzzle = puzzles?.findById(id);
+    if (!puzzle) {
+      return {
+        title: `Puzzle ${id} | ThaiChess`,
+        description: 'Interactive ThaiChess puzzle.',
+        path: cleanPath,
+        lang: 'en',
+        keywords: [...defaultKeywords, 'interactive puzzle', 'โจทย์หมากรุกไทย'],
+        image: defaultImage,
+        robots: 'noindex, follow',
+      };
+    }
     const indexable = Boolean(puzzles?.isIndexable(id));
-    const puzzleTitle = puzzle ? getPublicPuzzleSeoTitle(puzzle.title) : `Puzzle ${id}`;
+    const puzzleTitle = getPublicPuzzleSeoTitle(puzzle.title);
     const puzzleDescription = puzzle?.description ?? 'Interactive ThaiChess puzzle.';
 
     const bullets: SeoTextBlock[] = [];

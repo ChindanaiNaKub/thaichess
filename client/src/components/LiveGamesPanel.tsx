@@ -4,6 +4,7 @@ import type { PublicLiveGameSummary } from '@shared/types';
 import { routes, spectatorGameRoute } from '../lib/routes';
 import { useTranslation } from '../lib/i18n';
 import { formatTimeControl } from '../lib/gamePresentation';
+import { localizeGuestDisplayName } from '../lib/guestProfile';
 
 interface LiveGamesPanelProps {
   games: PublicLiveGameSummary[];
@@ -52,9 +53,9 @@ function MetaChip({ children, tone = 'neutral' }: { children: ReactNode; tone?: 
   );
 }
 
-function formatPlayerLabel(name: string | null, rating: number | null, fallback: string) {
-  const displayName = name?.trim() || fallback;
-  return typeof rating === 'number' ? `${displayName} (${rating})` : displayName;
+function formatPlayerLabel(name: string | null, rating: number | null, fallback: string, t: ReturnType<typeof useTranslation>['t']) {
+  const displayName = name?.trim() ? localizeGuestDisplayName(name, t) : fallback;
+  return typeof rating === 'number' ? `${displayName} (${Math.round(rating)})` : displayName;
 }
 
 export default function LiveGamesPanel({
@@ -130,9 +131,9 @@ export default function LiveGamesPanel({
             >
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-text-bright">
-                  <span>{formatPlayerLabel(game.whitePlayerName, game.whiteRating, t('common.white'))}</span>
+                  <span>{formatPlayerLabel(game.whitePlayerName, game.whiteRating, t('common.white'), t)}</span>
                   <span className="mx-2 font-normal text-text-dim">vs</span>
-                  <span>{formatPlayerLabel(game.blackPlayerName, game.blackRating, t('common.black'))}</span>
+                  <span>{formatPlayerLabel(game.blackPlayerName, game.blackRating, t('common.black'), t)}</span>
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <MetaChip tone={game.status === 'playing' ? 'live' : 'neutral'}>

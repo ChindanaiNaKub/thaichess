@@ -24,7 +24,7 @@ import PieceGuide from './PieceGuide';
 import PostGameSharePanel from './PostGameSharePanel';
 import { BotGameSidePanel } from './BotGameSidePanel';
 import type { ReviewControls, ReviewEngineControls } from './BotGameSidePanel';
-import { BOT_GAME_TIME_CONTROL, type BotTranslationFields, type TranslateFn } from './botGameHelpers';
+import type { BotTranslationFields, TranslateFn } from './botGameHelpers';
 import { CLOCK_CRITICAL_MS, gameMetaChipClass, gameMetaChipInteractiveClass, shouldOfferPieceGuideStatusHelp } from './gamePageHelpers';
 import { MoveAnnouncer } from './MoveAnnouncer';
 import PieceGuideStatusHelp from './PieceGuideStatusHelp';
@@ -47,6 +47,7 @@ export type BotGameActiveViewProps = {
   difficultyLabel: string;
   estimatedEloLabel: string;
   botClockSubtitle: string;
+  timeControl: { initial: number; increment: number };
   statusText: string;
   moveCount: number;
   counting: {
@@ -103,6 +104,7 @@ export function BotGameActiveView({
   difficultyLabel,
   estimatedEloLabel,
   botClockSubtitle,
+  timeControl,
   statusText,
   moveCount,
   counting,
@@ -223,7 +225,7 @@ export function BotGameActiveView({
         moveCount={moveCount}
         isViewingHistory={viewingHistory}
         showCheckBadge={showCheck}
-        tableMeta={`${formatTimeControl(BOT_GAME_TIME_CONTROL.initial, BOT_GAME_TIME_CONTROL.increment)} · ${levelLabel}`}
+        tableMeta={`${formatTimeControl(timeControl.initial, timeControl.increment)} · ${levelLabel}`}
         boardCaption={<BoardActionCaption caption={actionCaption} />}
         statusHelp={
           !reviewActive
@@ -295,6 +297,7 @@ export function BotGameActiveView({
             levelLabel={levelLabel}
             difficultyLabel={difficultyLabel}
             estimatedEloLabel={estimatedEloLabel}
+            timeControl={timeControl}
             counting={showCounting && lgUp ? counting : { label: null, start: null, stop: null }}
             currentGameId={currentGameId}
             gameOverInfo={gameOverInfo}
@@ -358,7 +361,7 @@ export function BotGameActiveView({
                   winner={modalGameOverInfo.winner}
                   resultReason={modalGameOverInfo.reason}
                   gameMode="bot"
-                  timeControl={BOT_GAME_TIME_CONTROL}
+                  timeControl={timeControl}
                   promoteShare={isPersonalWin}
                 />
               </div>

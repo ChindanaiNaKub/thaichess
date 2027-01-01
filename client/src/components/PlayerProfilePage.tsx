@@ -3,8 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import Header from './Header';
 import Footer from './Footer';
 import { useTranslation } from '../lib/i18n';
-import { formatTimeAgo, formatWholeMinuteTimeControl } from '../lib/gamePresentation';
+import { formatTimeAgo, formatWholeMinuteTimeControl, getResultReasonLabel } from '../lib/gamePresentation';
 import { routes, savedGameAnalysisRoute } from '../lib/routes';
+import { localizeGuestDisplayName } from '../lib/guestProfile';
 import { playerProfileQueryOptions, type PublicPlayerProfile } from '../queries/player';
 
 function getWinRate(player: PublicPlayerProfile): string {
@@ -76,7 +77,7 @@ export default function PlayerProfilePage() {
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div>
                   <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('player.rating')}</div>
-                  <div className="mt-1 text-2xl font-bold text-text-bright">{player.rating}</div>
+                  <div className="mt-1 text-2xl font-bold text-text-bright">{Math.round(player.rating)}</div>
                 </div>
                 <div>
                   <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-text-dim">{t('player.rated_games')}</div>
@@ -124,9 +125,8 @@ export default function PlayerProfilePage() {
                           <tr key={game.id} className="border-b border-surface-hover/50 last:border-0">
                             <td className="px-4 py-3">
                               <div className="flex flex-col gap-0.5">
-                                <span className="font-mono text-xs text-text-dim">{game.id}</span>
                                 <span className="text-text-bright">
-                                  {game.white_name} {t('player.vs')} {game.black_name}
+                                  {localizeGuestDisplayName(game.white_name, t)} {t('player.vs')} {localizeGuestDisplayName(game.black_name, t)}
                                 </span>
                               </div>
                             </td>
@@ -136,7 +136,9 @@ export default function PlayerProfilePage() {
                             <td className="px-4 py-3">
                               <div className="flex flex-col gap-0.5">
                                 <span className={`font-bold ${result.color}`}>{result.text}</span>
-                                <span className="text-xs text-text-dim">{game.result_reason}</span>
+                                <span className="text-xs text-text-dim">
+                                  {getResultReasonLabel(game.result_reason, t) ?? t('games.reason_unknown')}
+                                </span>
                               </div>
                             </td>
                             <td className="hidden px-4 py-3 text-text-dim md:table-cell">{game.move_count}</td>

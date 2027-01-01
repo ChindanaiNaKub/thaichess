@@ -27,7 +27,7 @@ export function AnalysisPgnImport({ t, onImportPgn, className = '' }: AnalysisPg
           setInvalid(false);
         }}
         spellCheck={false}
-        placeholder="1. e4 e5 2. ..."
+        placeholder={t('analysis.import_pgn_placeholder')}
         className="ui-input min-h-20 w-full font-mono text-xs"
       />
       <p className="mt-1 text-xs text-text-dim">

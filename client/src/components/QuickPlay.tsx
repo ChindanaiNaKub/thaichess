@@ -16,8 +16,6 @@ import {
   TIME_PRESETS,
 } from './quickPlayTimePresets';
 
-const AUTO_BOT_FALLBACK_SECONDS = BOT_FALLBACK_SECONDS + 10;
-
 export default function QuickPlay() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,7 +36,6 @@ export default function QuickPlay() {
   const latestTRef = useRef(t);
   const findGameSentRef = useRef(false);
   const pendingTimeControlRef = useRef<TimeControl | null>(null);
-  const autoFallbackRef = useRef(false);
 
   const failPendingRequest = (message?: string) => {
     findGameSentRef.current = false;
@@ -171,14 +168,6 @@ export default function QuickPlay() {
   const handleFindGame = () => {
     if (searching || requestPending) return;
 
-    // Nobody else in the lobby: skip the empty queue and land in a bot game right away.
-    if (lobbyStatus && lobbyStatus.onlinePlayers <= 1) {
-      autoFallbackRef.current = true;
-      handlePlayBotFallback();
-      return;
-    }
-
-    autoFallbackRef.current = false;
     setRequestPending(true);
     setFallbackDismissed(false);
     setError(null);
@@ -246,19 +235,11 @@ export default function QuickPlay() {
     void navigate(routes.dailyPuzzle);
   };
 
-  // First tap must always land in a game: when matchmaking stalls, start a bot
-  // game automatically instead of waiting for another click.
-  useEffect(() => {
-    if (!searching || fallbackDismissed) return;
-    if (searchTime < AUTO_BOT_FALLBACK_SECONDS) return;
-    if (autoFallbackRef.current) return;
-    autoFallbackRef.current = true;
-    handlePlayBotFallback();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fallbackDismissed, searchTime, searching]);
-
   const ratedEligible = user?.fair_play_status === 'clear';
-  const showBotFallback = searching && searchTime >= BOT_FALLBACK_SECONDS && !fallbackDismissed;
+  const nobodyOnline = Boolean(lobbyStatus && lobbyStatus.onlinePlayers <= 1);
+  const showBotFallback = searching
+    && !fallbackDismissed
+    && (nobodyOnline || searchTime >= BOT_FALLBACK_SECONDS);
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">

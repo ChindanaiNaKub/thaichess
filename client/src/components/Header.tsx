@@ -311,7 +311,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
   const editorPath = `${routes.analysisRoot}?mode=editor`;
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface-alt/95 sm:bg-surface-alt/88">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface-alt">
       <div className="@container">
       <div className="ui-page flex min-h-14 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 py-1.5 @min-[64rem]:gap-x-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -367,7 +367,29 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                 }}
                 onMouseLeave={() => setToolsMenuOpen(false)}
               >
-                {navItem('tools', editorPath, t('nav.tools'))}
+                <button
+                  type="button"
+                  onClick={() => setToolsMenuOpen((open) => !open)}
+                  onFocus={() => setToolsMenuOpen(true)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') setToolsMenuOpen(false);
+                  }}
+                  aria-haspopup="menu"
+                  aria-expanded={toolsMenuOpen}
+                  aria-current={active === 'tools' || active === 'watch' ? 'page' : undefined}
+                  className={`
+                    relative inline-flex min-h-11 items-center px-1 text-sm transition-colors duration-150
+                    ${active === 'tools' || active === 'watch'
+                      ? 'text-primary font-semibold'
+                      : 'text-text-dim hover:text-text-bright'
+                    }
+                  `}
+                >
+                  {t('nav.tools')}
+                  {(active === 'tools' || active === 'watch') && (
+                    <span className="absolute -bottom-2.5 left-0 right-0 h-0.5 bg-primary rounded-full" />
+                  )}
+                </button>
                 {toolsMenuOpen && (
                   <div className="absolute left-0 top-full z-50 min-w-[200px] pt-2">
                     <div className="overflow-hidden rounded-xl border border-border bg-surface-alt shadow-xl">
@@ -420,7 +442,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
               )
             )}
 
-            <AppearanceSettingsButton compact />
+            <AppearanceSettingsButton compact mode="theme-menu" />
 
             <button type="button"
               onClick={() => setLang(lang === 'en' ? 'th' : 'en')}

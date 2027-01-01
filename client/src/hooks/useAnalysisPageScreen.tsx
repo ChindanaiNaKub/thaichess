@@ -245,6 +245,9 @@ export function useAnalysisPageScreen() {
           resultReason: apiGameData.resultReason || '',
           rulesProfile: apiGameData.rulesProfile,
           moveCount: apiGameData.moveCount || apiGameData.moves.length,
+          whiteName: apiGameData.whiteName,
+          blackName: apiGameData.blackName,
+          finishedAt: apiGameData.finishedAt,
         });
       } else {
         setError(t('analysis.no_moves'));

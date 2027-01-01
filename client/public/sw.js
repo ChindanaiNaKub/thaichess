@@ -51,9 +51,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response.status === 200 && response.type === 'basic') {
             const copy = response.clone();
-            void caches.open(CACHE_VERSION).then((cache) => cache.put('/', copy));
+            void caches
+              .open(CACHE_VERSION)
+              .then((cache) => cache.put('/', copy))
+              .catch(() => undefined);
           }
           return response;
         })
@@ -74,8 +77,8 @@ self.addEventListener('fetch', (event) => {
         const cached = await cache.match(request);
         if (cached) return cached;
         const response = await fetch(request);
-        if (response.ok && response.type === 'basic') {
-          cache.put(request, response.clone());
+        if (response.status === 200 && response.type === 'basic') {
+          void cache.put(request, response.clone()).catch(() => undefined);
         }
         return response;
       })

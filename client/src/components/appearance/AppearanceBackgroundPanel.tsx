@@ -147,7 +147,7 @@ export default function AppearanceBackgroundPanel() {
         </div>
         <p className="mt-3 text-xs text-text-dim">
           {t('appearance.site_theme_board_pair')}{' '}
-          <span className="font-semibold text-text-bright">{boardTheme.label}</span>
+          <span className="font-semibold text-text-bright">{t(`boardTheme.${boardTheme.id}.label`) === `boardTheme.${boardTheme.id}.label` ? boardTheme.label : t(`boardTheme.${boardTheme.id}.label`)}</span>
         </p>
       </section>
 

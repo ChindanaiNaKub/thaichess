@@ -213,6 +213,7 @@ export function GamePageSidePanel({
                     playerColor={playerColor}
                     whitePlayerName={whitePlayerName || t('common.white')}
                     blackPlayerName={blackPlayerName || t('common.black')}
+                    result={gameOverInfo ? (gameOverInfo.winner ?? 'draw') : null}
                     onJumpToMainLine={review.jumpToMainLine}
                   />
                 </div>

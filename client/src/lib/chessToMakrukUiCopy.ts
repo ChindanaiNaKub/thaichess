@@ -42,7 +42,7 @@ export const CHESS_TO_MAKRUK_COPY: Record<Language, ChessToMakrukCopy> = {
     title: 'From chess to Thai chess',
     intro:
       'You already know most of this game. This interactive guide skips the basics you bring from chess and teaches only what changes in Makruk, with a board to try each piece.',
-    badges: ['Interactive board', '6 short steps', 'About 6 minutes'],
+    badges: ['Interactive board', '7 short steps', 'About 6 minutes'],
     progress: 'Guide progress',
     stepLabel: 'Step {current} of {total}',
     boardTitle: 'Try it on the board',
@@ -78,7 +78,7 @@ export const CHESS_TO_MAKRUK_COPY: Record<Language, ChessToMakrukCopy> = {
     title: 'จากหมากรุกสากลสู่หมากรุกไทย',
     intro:
       'คุณรู้จักเกมนี้ไปแล้วเกือบทั้งหมด หน้านี้จะข้ามพื้นฐานที่คุณมีอยู่แล้ว และสอนเฉพาะสิ่งที่เปลี่ยนไปในหมากรุกไทย พร้อมกระดานให้ลองเดินจริงทุกตัว',
-    badges: ['กระดานแบบโต้ตอบ', '6 ขั้นสั้น ๆ', 'ประมาณ 6 นาที'],
+    badges: ['กระดานแบบโต้ตอบ', '7 ขั้นสั้น ๆ', 'ประมาณ 6 นาที'],
     progress: 'ความคืบหน้าของคู่มือ',
     stepLabel: 'ขั้น {current} จาก {total}',
     boardTitle: 'ลองเดินบนกระดาน',

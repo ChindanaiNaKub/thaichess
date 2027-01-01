@@ -8,7 +8,7 @@ import { canEditStudy } from '@shared/study';
 import { buildQuickAnalysisRoute } from '../lib/analysis';
 import { useAuth } from '../lib/auth';
 import { useTranslation } from '../lib/i18n';
-import { localizeMoveNotation } from '../lib/boardNotation';
+import { formatCoordinateMove } from '../lib/boardNotation';
 import {
   routes,
   studyChapterRoute,
@@ -84,10 +84,10 @@ function MoveList({
       {flat.map((entry) => {
         const isCurrent = pathsEqual(entry.path, selectedPath);
         const moveNumber = getMoveNumberAtPly(entry.ply, startingTurn);
-        const san = localizeMoveNotation(entry.node.san, lang);
+        const notation = formatCoordinateMove(entry.node, lang);
         const label = entry.isWhiteMove
-          ? `${moveNumber}. ${san}`
-          : `${moveNumber}... ${san}`;
+          ? `${moveNumber}. ${notation}`
+          : `${moveNumber}... ${notation}`;
         return (
           <li key={entry.node.id} style={{ marginLeft: `${entry.depth * 14}px` }}>
             <button
@@ -108,6 +108,34 @@ function MoveList({
       })}
     </ol>
   );
+}
+
+function localizeStudyTagKey(key: string, t: (key: string) => string): string {
+  const known: Record<string, string> = {
+    Annotator: 'studies.tag_annotator',
+    Event: 'studies.tag_event',
+    Date: 'studies.tag_date',
+    Result: 'studies.tag_result',
+    Opening: 'studies.tag_opening',
+    White: 'studies.tag_white',
+    Black: 'studies.tag_black',
+    Site: 'studies.tag_site',
+    Variant: 'studies.tag_variant',
+  };
+  const keyPath = known[key];
+  return keyPath ? t(keyPath) : key;
+}
+
+function localizeStudyTagValue(key: string, value: string, t: (key: string, params?: Record<string, string | number>) => string): string {
+  if (key === 'Result' || key === 'ResultReason') {
+    if (value === 'white') return '1-0';
+    if (value === 'black') return '0-1';
+    if (value === 'draw') return '1/2-1/2';
+  }
+  if (value === 'white' || value === 'black') {
+    return t(value === 'white' ? 'common.white' : 'common.black');
+  }
+  return value;
 }
 
 function MemberList({ members }: { members: StudyMember[] }) {
@@ -583,13 +611,13 @@ function ViewerDetailsAside({
         <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
           {tags.map(([key, value]) => (
             <div key={key}>
-              <dt className="text-text-dim">{key}</dt>
-              <dd className="truncate text-text-bright">{value}</dd>
+              <dt className="text-text-dim">{localizeStudyTagKey(key, t)}</dt>
+              <dd className="truncate text-text-bright">{localizeStudyTagValue(key, value, t)}</dd>
             </div>
           ))}
           <div>
             <dt className="text-text-dim">{t('studies.editor_orientation')}</dt>
-            <dd className="text-text-bright">{activeChapter.orientation}</dd>
+            <dd className="text-text-bright">{localizeStudyTagValue('Orientation', activeChapter.orientation, t)}</dd>
           </div>
         </dl>
       </div>

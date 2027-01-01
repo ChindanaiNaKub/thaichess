@@ -44,7 +44,10 @@ export type ReviewSummaryKind =
   | 'opponent_gift'
   | 'clean'
   | 'swing'
+  | 'loss'
   | 'empty';
+
+export type ReviewOutcome = 'win' | 'loss' | 'draw' | null;
 
 export interface ReviewSummary {
   kind: ReviewSummaryKind;
@@ -127,6 +130,7 @@ function findTopSetback(
 export function getReviewSummary(
   analysis: GameAnalysis,
   playerColor: PieceColor | null,
+  outcome: ReviewOutcome = null,
 ): ReviewSummary {
   if (analysis.moves.length === 0) {
     return { kind: 'empty', tone: 'neutral', moveIndex: null, classification: null };
@@ -134,6 +138,15 @@ export function getReviewSummary(
 
   const side = playerColor ?? 'white';
   const opponent = side === 'white' ? 'black' : 'white';
+  if (outcome === 'loss') {
+    const setback = findTopSetback(analysis.moves, side);
+    return {
+      kind: 'loss',
+      tone: 'warning',
+      moveIndex: setback?.moveIndex ?? null,
+      classification: setback?.classification ?? null,
+    };
+  }
   const topMoment = getKeyMoments(analysis, side, 1)[0];
 
   if (topMoment) {

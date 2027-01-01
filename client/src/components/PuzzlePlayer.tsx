@@ -36,6 +36,7 @@ import {
   getVerificationLabel,
   readRandomResultHistory,
   translatePuzzleContent,
+  translatePuzzleDetail,
   writeRandomResultHistory,
   type PuzzleStatus,
   type RandomResultEntry,
@@ -541,7 +542,7 @@ function usePuzzlePlayerScreen() {
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
       <Header
         active="puzzles"
-        subtitle={t('puzzle.lessons_nav')}
+        subtitle={t('puzzle.lessons_title')}
       />
 
       <main id="main-content" className="flex-1 min-h-0 px-4 py-4 lg:overflow-hidden">
@@ -676,9 +677,9 @@ function usePuzzlePlayerScreen() {
                 ? t('puzzle.wrong')
                 : status === 'success' ? t('puzzle.correct') : status === 'failed' ? t('puzzle.wrong') : null}
               body={status === 'failed'
-                ? (failureDetail ? translatePuzzleContent(failureDetail, t) : t('puzzle.wrong_desc'))
+                ? (failureDetail ? (translatePuzzleDetail(failureDetail, t, lang) || t('puzzle.wrong_desc')) : t('puzzle.wrong_desc'))
                 : showWrongAttempt
-                  ? translatePuzzleContent(wrongAttemptDetail ?? '', t)
+                  ? (translatePuzzleDetail(wrongAttemptDetail ?? '', t, lang) || t('puzzle.wrong_desc'))
                   : status === 'success'
                     ? (hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'))
                     : (isSolverTurn
@@ -755,7 +756,7 @@ function usePuzzlePlayerScreen() {
                 {puzzle.sourceLicense && (
                   <>
                     {' · '}
-                    {puzzle.sourceLicense}
+                    {translatePuzzleContent(puzzle.sourceLicense, t)}
                   </>
                 )}
                 {verificationLabel && (

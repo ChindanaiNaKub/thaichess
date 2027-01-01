@@ -28,6 +28,7 @@ import {
   getPuzzleFailureDetail,
   getPublicPuzzleTitle,
   translatePuzzleContent,
+  translatePuzzleDetail,
   type PuzzleStatus,
   type StreakFeedback,
   type StreakMilestoneTone,
@@ -38,7 +39,7 @@ export function PuzzleStreakPage() {
 }
 
 function usePuzzleStreakPageScreen() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { celebrate } = useCelebration();
   const { recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted } = usePuzzleProgress();
   const { recommendedDifficultyScore, attemptCount } = usePuzzleProgressSummary();
@@ -102,11 +103,11 @@ function usePuzzleStreakPageScreen() {
       setBoardCaption({
         id: captionCounterRef.current,
         title: t('puzzle.caption_failed'),
-        detail: feedback.detailText ? translatePuzzleContent(feedback.detailText, t) : null,
+        detail: feedback.detailText ? (translatePuzzleDetail(feedback.detailText, t, lang) || null) : null,
         tone: 'neutral',
       });
     }
-  }, [celebrate, status, t, feedback]);
+  }, [celebrate, status, t, lang, feedback]);
 
   const clearAutoReplyTimeout = useCallback(() => {
     if (autoReplyTimeoutRef.current !== null) {
@@ -499,7 +500,7 @@ function usePuzzleStreakPageScreen() {
 
   const feedbackTitle = t(feedback.titleKey);
   const feedbackDetail = feedback.detailText !== undefined
-    ? translatePuzzleContent(feedback.detailText, t)
+    ? (translatePuzzleDetail(feedback.detailText, t, lang) || t('puzzle.wrong_desc'))
     : t(feedback.detailKey ?? '', feedback.detailParams);
   const streakTitle = currentPuzzle
     ? translatePuzzleContent(getPublicPuzzleTitle(currentPuzzle.title), t)

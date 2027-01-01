@@ -2,6 +2,7 @@ import type { Move } from '@shared/types';
 import { formatPlayedMove as formatReviewMove } from '@shared/engine';
 import type { GameAnalysis, MoveClassification } from '@shared/analysis';
 import { DEFAULT_GAME_ANALYSIS_MOVETIME_MS, getGameAnalysisCacheKey, readCachedGameAnalysis, writeCachedGameAnalysis } from '../lib/analysisCache';
+import { localizeMoveNotation } from '../lib/boardNotation';
 import type { GameAnalysisData } from '../queries/analysis';
 import type { EditorTool } from './AnalysisEditorLogic';
 
@@ -41,7 +42,7 @@ export interface MovePair {
   blackClass?: MoveClassification;
 }
 
-export function buildMovePairs(moves: Move[], analysis: GameAnalysis | null): MovePair[] {
+export function buildMovePairs(moves: Move[], analysis: GameAnalysis | null, lang?: string): MovePair[] {
   const pairs: MovePair[] = [];
 
   for (let i = 0; i < moves.length; i += 2) {
@@ -50,8 +51,8 @@ export function buildMovePairs(moves: Move[], analysis: GameAnalysis | null): Mo
 
     pairs.push({
       num: Math.floor(i / 2) + 1,
-      white: formatReviewMove(whiteMove),
-      black: blackMove ? formatReviewMove(blackMove) : undefined,
+      white: localizeMoveNotation(formatReviewMove(whiteMove), lang),
+      black: blackMove ? localizeMoveNotation(formatReviewMove(blackMove), lang) : undefined,
       whiteIdx: i,
       blackIdx: i + 1,
       whiteClass: analysis?.moves[i]?.classification,
