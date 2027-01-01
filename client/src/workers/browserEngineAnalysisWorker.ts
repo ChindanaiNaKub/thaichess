@@ -41,7 +41,7 @@ function runEngineSearch(position: string, movetimeMs: number): Promise<Position
       resolve(normalizeBrowserAnalysisPerspective(parseBrowserEngineAnalysisLines(lines), position));
     };
 
-    postEngine('ucinewgame');
+    // Keep the hash table warm across positions; position fen resets board state.
     postEngine(`position fen ${normalizeEngineFen(position)}`);
     postEngine(`go movetime ${Math.max(50, Math.round(movetimeMs))}`);
   });

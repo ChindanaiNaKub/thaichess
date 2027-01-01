@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialBoard } from '@shared/engine';
 import { useReviewEngineAnalysis, clearReviewEngineRequestCache } from '../hooks/useReviewEngineAnalysis';
+import { writePositionAnalysisResult } from '../lib/positionAnalysisCache';
 
 const { requestPositionAnalysisMock, requestBrowserPositionAnalysisMock } = vi.hoisted(() => ({
   requestPositionAnalysisMock: vi.fn(),
@@ -108,6 +109,25 @@ describe('useReviewEngineAnalysis', () => {
     expect(result.current.analysis).toBeNull();
     expect(result.current.error).toBe('browser unavailable');
     expect(requestBrowserPositionAnalysisMock).toHaveBeenCalledTimes(1);
+    expect(requestPositionAnalysisMock).not.toHaveBeenCalled();
+  });
+
+  it('resolves from position cache without debounce or engine requests', async () => {
+    writePositionAnalysisResult(snapshot, 700, browserAnalysis);
+
+    const { result } = renderHook(() => useReviewEngineAnalysis({
+      enabled: true,
+      snapshot,
+    }));
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(result.current.analysis).toEqual(browserAnalysis);
+    expect(result.current.analyzing).toBe(false);
+    await flushReviewAnalysis();
+    expect(requestBrowserPositionAnalysisMock).not.toHaveBeenCalled();
     expect(requestPositionAnalysisMock).not.toHaveBeenCalled();
   });
 });

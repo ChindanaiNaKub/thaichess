@@ -52,6 +52,7 @@ export async function ensureEngineWorker(): Promise<void> {
 
       if (line.includes('uciok')) {
         worker.postMessage('setoption name UCI_Variant value makruk');
+        worker.postMessage('setoption name Hash value 64');
         worker.postMessage('isready');
       }
 

@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AnalysisProgress, GameAnalysis, GameAnalysisRequest } from '@shared/analysis';
-import { DEFAULT_GAME_ANALYSIS_MOVETIME_MS, getGameAnalysisCacheKey, readCachedGameAnalysis, writeCachedGameAnalysis } from '../lib/analysisCache';
+import {
+  DEFAULT_GAME_ANALYSIS_MOVETIME_MS,
+  getContentGameAnalysisCacheKey,
+  readCachedGameAnalysis,
+  writeCachedGameAnalysis,
+} from '../lib/analysisCache';
 import type { WorkerResponse } from '../workers/analysisWorker';
 
 interface UseGameAnalysisOptions extends GameAnalysisRequest {
@@ -31,13 +36,12 @@ export function useGameAnalysis(options: UseGameAnalysisOptions): UseGameAnalysi
   const [error, setError] = useState<string | null>(null);
 
   const cacheKey = useMemo(() => (
-    getGameAnalysisCacheKey({
-      analysisId,
+    getContentGameAnalysisCacheKey({
       moves,
-      movetimeMs,
       rulesProfile,
+      movetimeMs,
     })
-  ), [analysisId, movetimeMs, moves, rulesProfile]);
+  ), [movetimeMs, moves, rulesProfile]);
   const canUseWorker = typeof Worker !== 'undefined';
 
   useEffect(() => {
@@ -75,7 +79,7 @@ export function useGameAnalysis(options: UseGameAnalysisOptions): UseGameAnalysi
     }
 
     const cached = readCachedGameAnalysis(cacheKey);
-    if (cached) {
+    if (cached && cached.moves?.length === moves.length) {
       runKeyRef.current = cacheKey;
       setAnalysis(cached);
       setAnalyzing(false);

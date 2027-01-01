@@ -273,7 +273,7 @@ export function useAnalysisPageScreen() {
     setAnalysisStartedAt(Date.now());
     setAnalysisElapsedMs(0);
     const cached = readCachedAnalysis(cacheKey);
-    if (cached) {
+    if (cached && cached.moves?.length === gameData.moves.length) {
         setAnalysis(cached);
         setAnalyzing(false);
         setAnalysisStartedAt(null);
@@ -484,7 +484,7 @@ export function useAnalysisPageScreen() {
     analyzing: currentPositionAnalyzing,
     error: currentPositionError,
   } = useReviewEngineAnalysis({
-    enabled: (mode === 'game' && Boolean(gameData) && !authLoading) || mode === 'quick',
+    enabled: (mode === 'game' && Boolean(gameData) && !authLoading && !analyzing) || mode === 'quick',
     snapshot: currentReviewSnapshot,
     engineSource: 'browser-with-server-fallback',
     serverFallbackEnabled: Boolean(user) && !authLoading,

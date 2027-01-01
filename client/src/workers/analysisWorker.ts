@@ -1,6 +1,11 @@
 import type { AnalysisProgress, GameAnalysis, GameAnalysisRequest } from '@shared/analysis';
-import { DEFAULT_GAME_ANALYSIS_MOVETIME_MS } from '../lib/analysisCache';
-import type { WorkerResponse as BrowserEngineWorkerResponse } from '../lib/browserEngineAnalysisProtocol';
+import { isGameAnalysisForMoves } from '@shared/gameAnalysisCache';
+import {
+  DEFAULT_GAME_ANALYSIS_MOVETIME_MS,
+  getContentGameAnalysisCacheKey,
+  writeCachedGameAnalysis,
+} from '../lib/analysisCache';
+import { analyzeGameInBrowserPool, type BrowserPoolAnalysisResult } from '../lib/browserAnalysisPool';
 
 interface AnalyzeMessage extends GameAnalysisRequest {
   type: 'analyze';
@@ -23,53 +28,76 @@ interface ErrorMessage {
 
 type WorkerResponse = ProgressMessage | ResultMessage | ErrorMessage;
 
-async function requestBrowserGameAnalysis(payload: AnalyzeMessage): Promise<GameAnalysis> {
-  const movetimeMs = payload.movetimeMs ?? DEFAULT_GAME_ANALYSIS_MOVETIME_MS;
+const SERVER_LOOKUP_TIMEOUT_MS = 2500;
 
-  return await new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./browserEngineAnalysisWorker.ts', import.meta.url), { type: 'module' });
+function sanitizeMoveForPayload(move: BrowserPoolAnalysisResult['moves'][number]) {
+  return {
+    from: { row: move.from.row, col: move.from.col },
+    to: { row: move.to.row, col: move.to.col },
+    ...(move.promotion ? { promotion: move.promotion } : {}),
+    ...(move.promoted ? { promoted: true } : {}),
+  };
+}
 
-    const cleanup = () => {
-      worker.onmessage = null;
-      worker.onerror = null;
-      worker.terminate();
-    };
+async function requestSharedServerGameAnalysis(
+  payload: AnalyzeMessage,
+  movetimeMs: number,
+): Promise<GameAnalysis | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SERVER_LOOKUP_TIMEOUT_MS);
 
-    worker.onmessage = (event: MessageEvent<BrowserEngineWorkerResponse>) => {
-      const message = event.data;
-
-      if (message.type === 'game-progress') {
-        self.postMessage({ type: 'progress', progress: message.progress } satisfies ProgressMessage);
-        return;
-      }
-
-      if (message.type === 'game-result') {
-        cleanup();
-        resolve(message.analysis);
-        return;
-      }
-
-      if (message.type === 'error') {
-        cleanup();
-        reject(new Error(message.message));
-        return;
-      }
-
-      // Ignore single-position result messages on this channel.
-    };
-
-    worker.onerror = () => {
-      cleanup();
-      reject(new Error('Browser game analysis worker failed.'));
-    };
-
-    worker.postMessage({
-      type: 'browser-game-analysis',
-      moves: payload.moves,
-      movetimeMs,
-      rulesProfile: payload.rulesProfile,
+  try {
+    const response = await fetch('/api/analysis/game/cache/lookup', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        analysisId: payload.analysisId ?? null,
+        moves: payload.moves.map(sanitizeMoveForPayload),
+        rulesProfile: payload.rulesProfile,
+        movetimeMs,
+      }),
     });
-  });
+
+    if (!response.ok) return null;
+    const data = await response.json().catch(() => null) as { analysis?: GameAnalysis | null } | null;
+    const analysis = data?.analysis ?? null;
+    if (!isGameAnalysisForMoves(analysis, payload.moves)) return null;
+    return analysis;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function saveSharedServerGameAnalysis(
+  basePayload: AnalyzeMessage,
+  movetimeMs: number,
+  bundle: BrowserPoolAnalysisResult,
+): void {
+  const positions = bundle.positions.map((position) => ({
+    evaluation: position.evaluation,
+    mate: position.mate ?? null,
+    bestMove: position.bestMove ?? null,
+    principalVariation: Array.isArray(position.principalVariation) ? position.principalVariation.slice(0, 10) : [],
+    stats: position.stats ?? { source: 'local' },
+  }));
+
+  void fetch('/api/analysis/game/cache', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    keepalive: true,
+    body: JSON.stringify({
+      analysisId: basePayload.analysisId ?? null,
+      rulesProfile: basePayload.rulesProfile,
+      movetimeMs,
+      moves: bundle.moves.map(sanitizeMoveForPayload),
+      positions,
+    }),
+  }).catch(() => {});
 }
 
 async function requestGameAnalysisStream(payload: AnalyzeMessage): Promise<GameAnalysis> {
@@ -157,28 +185,58 @@ async function requestGameAnalysisStream(payload: AnalyzeMessage): Promise<GameA
 
 self.onmessage = async (event: MessageEvent<AnalyzeMessage>) => {
   if (event.data.type !== 'analyze') return;
+  const payload = event.data;
+  const movetimeMs = payload.movetimeMs ?? DEFAULT_GAME_ANALYSIS_MOVETIME_MS;
+  const rulesProfile = payload.rulesProfile ?? 'legacy-playok';
+  const localCacheKey = getContentGameAnalysisCacheKey({
+    moves: payload.moves,
+    movetimeMs,
+    rulesProfile,
+  });
+  let finalAnalysis: GameAnalysis | null = null;
 
   try {
-    let analysis: GameAnalysis;
+    const sharedHit = await requestSharedServerGameAnalysis(payload, movetimeMs);
+    if (sharedHit) {
+      finalAnalysis = sharedHit;
+      writeCachedGameAnalysis(localCacheKey, sharedHit);
+      self.postMessage({ type: 'result', analysis: sharedHit } satisfies ResultMessage);
+      return;
+    }
 
     try {
-      analysis = await requestBrowserGameAnalysis(event.data);
+      const bundle = await analyzeGameInBrowserPool({
+        moves: payload.moves,
+        rulesProfile,
+        movetimeMs,
+        onProgress: (progress) => {
+          self.postMessage({ type: 'progress', progress } satisfies ProgressMessage);
+        },
+      });
+      finalAnalysis = bundle.analysis;
+      writeCachedGameAnalysis(localCacheKey, bundle.analysis);
+      self.postMessage({ type: 'result', analysis: bundle.analysis } satisfies ResultMessage);
+      saveSharedServerGameAnalysis(payload, movetimeMs, bundle);
+      return;
     } catch {
       try {
-        analysis = await requestGameAnalysisStream(event.data);
+        finalAnalysis = await requestGameAnalysisStream(payload);
       } catch {
         const { requestGameAnalysis } = await import('../lib/analysis');
-        analysis = await requestGameAnalysis({
-          analysisId: event.data.analysisId,
-          moves: event.data.moves,
-          depth: event.data.depth,
-          movetimeMs: event.data.movetimeMs,
+        finalAnalysis = await requestGameAnalysis({
+          analysisId: payload.analysisId,
+          moves: payload.moves,
+          depth: payload.depth,
+          movetimeMs: payload.movetimeMs,
+          rulesProfile: payload.rulesProfile,
         });
       }
     }
 
-    const message: ResultMessage = { type: 'result', analysis };
-    self.postMessage(message);
+    if (finalAnalysis) {
+      writeCachedGameAnalysis(localCacheKey, finalAnalysis);
+    }
+    self.postMessage({ type: 'result', analysis: finalAnalysis } satisfies ResultMessage);
   } catch (error) {
     const message: ErrorMessage = {
       type: 'error',
