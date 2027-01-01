@@ -222,6 +222,22 @@ export function playAfterMoveSound(options: {
   playMoveSound();
 }
 
+export function playMoveOutcomeSound(
+  state: { isCheck?: boolean; isCheckmate?: boolean },
+  move: { captured?: unknown; promoted?: boolean },
+): void {
+  if (state.isCheckmate) {
+    playGameOverSound();
+    return;
+  }
+
+  playAfterMoveSound({
+    isCheck: state.isCheck,
+    captured: move.captured,
+    promoted: Boolean(move.promoted),
+  });
+}
+
 export function resetLowTimeWarning(): void {
   lowTimePlayed.clear();
   lastClockMs.clear();

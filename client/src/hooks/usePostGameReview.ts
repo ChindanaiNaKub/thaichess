@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameState, LastMove, MakrukRulesProfile, Move, Piece, PieceColor, Position, ResultReason } from '@shared/types';
 import type { ReviewMode } from '../lib/reviewControlTypes';
+import { playMoveOutcomeSound } from '../lib/sounds';
 import { cloneBoard, createInitialGameState, createPromotedPawn, getLegalMoves, hasAnyLegalMoves, isInCheck, makeMove } from '@shared/engine';
 import {
   emptyBoardSelection,
@@ -327,6 +328,26 @@ export function usePostGameReview(options: UsePostGameReviewOptions): UsePostGam
     setSelectedSquare(null);
     setLegalMoves([]);
   }
+
+  const plyMove = mode === 'analysis'
+    ? activeAnalysisNode?.move ?? null
+    : selectedMainLineMoveIndex >= 0
+      ? mainLine[selectedMainLineMoveIndex] ?? null
+      : null;
+  const plySoundKey = enabled ? navigationIdentity : null;
+  const lastPlySoundKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!plySoundKey) {
+      lastPlySoundKeyRef.current = null;
+      return;
+    }
+
+    const previousKey = lastPlySoundKeyRef.current;
+    lastPlySoundKeyRef.current = plySoundKey;
+    if (previousKey === null || previousKey === plySoundKey || !plyMove) return;
+
+    playMoveOutcomeSound(currentState, plyMove);
+  }, [currentState, plyMove, plySoundKey]);
 
   const jumpToMainLine = useCallback((moveIndex: number) => {
     const nextIndex = Math.max(-1, Math.min(latestMoveIndex, moveIndex));

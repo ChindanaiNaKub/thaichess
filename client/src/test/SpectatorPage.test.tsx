@@ -70,6 +70,12 @@ vi.mock('../lib/sounds', () => ({
   playCaptureSound: playCaptureSoundMock,
   playCheckSound: playCheckSoundMock,
   playGameOverSound: playGameOverSoundMock,
+  playMoveOutcomeSound: (state: { isCheck?: boolean; isCheckmate?: boolean }, move: { captured?: unknown; promoted?: boolean }) => {
+    if (state.isCheckmate) playGameOverSoundMock();
+    else if (state.isCheck) playCheckSoundMock();
+    else if (move.captured) playCaptureSoundMock();
+    else playMoveSoundMock();
+  },
 }));
 
 vi.mock('../lib/i18n', () => ({
