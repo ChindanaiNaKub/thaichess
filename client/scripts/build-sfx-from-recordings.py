@@ -46,12 +46,6 @@ SOURCES = {
         "author": "el_boss",
         "url": "https://freesound.org/people/el_boss/sounds/546121/",
     },
-    "placement": {
-        "file": "546119.wav",
-        "title": "Piece Placement",
-        "author": "el_boss",
-        "url": "https://freesound.org/people/el_boss/sounds/546119/",
-    },
 }
 
 _cache: dict[str, np.ndarray] = {}
@@ -120,7 +114,7 @@ def write_wav(name: str, signal: np.ndarray, target_rms: float = 0.075) -> None:
 
 def main() -> None:
     # Single piece set down on the wooden board.
-    write_wav("piece-move.wav", hit("placement", 0.004, 0.115, fade=0.045), target_rms=0.05)
+    write_wav("piece-move.wav", hit("close", 24.375, 0.20), target_rms=0.06)
 
     # Pawn takes pawn: one wooden piece knocks into another and lifts off the
     # board — two knocks 56 ms apart, both short, no ring or rattle.

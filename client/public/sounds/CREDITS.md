@@ -6,7 +6,7 @@ No attribution is required, but the sources are listed here for traceability.
 
 | File | Source recording | Author |
 | --- | --- | --- |
-| `piece-move.wav` | [Piece Placement](https://freesound.org/people/el_boss/sounds/546119/) | el_boss |
+| `piece-move.wav` | [Chess Pieces Move (Close)](https://freesound.org/people/JJTaynos/sounds/733927/) | JJTaynos |
 | `piece-check.wav` | Chess Pieces Move (Close) + [Chess Pieces Move (Far)](https://freesound.org/people/JJTaynos/sounds/733932/) | JJTaynos |
 | `piece-checkmate.wav` | Chess Pieces Move (Close) + [Forcefully knocking over chess piece, with roll](https://freesound.org/people/mht23SD/sounds/707342/) | JJTaynos, mht23SD |
 | `piece-capture.wav` | Chess Pieces Move (Close) — two knocks 56 ms apart | JJTaynos |
