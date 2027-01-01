@@ -130,6 +130,7 @@ export function getPuzzleGoalSummary(
 
 export function getPublicPuzzleTitle(title: string): string {
   return title
+    .replace(/\s*\([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\)/i, '')
     .replace(/\s*\([0-9a-f]{8}\s*@\s*ply\s*\d+\)$/i, '')
     .replace(/^Real-Game\s+/i, '')
     .trim();
@@ -188,6 +189,18 @@ export function translatePuzzleContent(
   if (generated) return generated;
 
   return text;
+}
+
+export function translatePuzzleDetail(
+  text: string,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  lang: string,
+): string {
+  const translated = translatePuzzleContent(text, t);
+  if (lang === 'th' && translated === text && /[A-Za-z]{4,}/.test(text)) {
+    return '';
+  }
+  return translated;
 }
 
 export function getPuzzleSourceLabel(

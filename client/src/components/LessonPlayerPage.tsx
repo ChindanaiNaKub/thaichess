@@ -14,6 +14,7 @@ import { getRelatedPuzzlesForLesson } from '../lib/lessonPuzzles';
 import { useLessonProgress } from '../lib/lessonProgress';
 import { isLessonUnlocked } from '../lib/lessonUnlock';
 import { useTranslation } from '../lib/i18n';
+import { localizeMoveNotation } from '../lib/boardNotation';
 import { useCelebration } from '../lib/celebration';
 import { getLocalizedLessonObjective, getLocalizedLessonTitle, localizeLesson } from '../lib/lessonCopy';
 import Header from './Header';
@@ -35,6 +36,7 @@ function useStructuredLessonPlayerScreen() {
   const rawLesson = getLessonById(id);
   const { completedLessonSet, visitLesson, completeLesson, saveLessonStep, getLessonStep } = useLessonProgress();
   const { t, lang } = useTranslation();
+  const localizeText = (text: string) => localizeMoveNotation(text, lang);
   const { celebrate } = useCelebration();
   const lesson = useMemo(() => (rawLesson ? localizeLesson(rawLesson, lang) : undefined), [rawLesson, lang]);
   const [phase, setPhase] = useState<'guided' | 'practice'>('guided');
@@ -328,19 +330,19 @@ function useStructuredLessonPlayerScreen() {
 
               {activeStep && (
                 <p className="mt-4 text-sm leading-relaxed text-text-bright">
-                  {'instruction' in activeStep ? activeStep.instruction : activeStep.prompt}
+                  {localizeText('instruction' in activeStep ? activeStep.instruction : activeStep.prompt)}
                 </p>
               )}
 
               {activeStep?.coachTip && (
-                <p className="mt-3 text-sm leading-relaxed text-text-dim">{activeStep.coachTip}</p>
+                <p className="mt-3 text-sm leading-relaxed text-text-dim">{localizeText(activeStep.coachTip)}</p>
               )}
 
               {phase === 'guided' && guidedIndex === 0 && (
                 <>
-                  <p className="mt-5 text-sm leading-relaxed text-text-dim">{lesson.conceptExplanation}</p>
+                  <p className="mt-5 text-sm leading-relaxed text-text-dim">{localizeText(lesson.conceptExplanation)}</p>
                   {lesson.ruleImpact && (
-                    <p className="mt-3 text-sm leading-relaxed text-text-dim">{lesson.ruleImpact}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-text-dim">{localizeText(lesson.ruleImpact)}</p>
                   )}
                 </>
               )}
@@ -349,19 +351,19 @@ function useStructuredLessonPlayerScreen() {
                 <div className="mt-5 space-y-3 text-sm">
                   <p className="leading-relaxed text-text-dim">
                     <span className="font-medium text-text-bright">{t('lessons.player.problem')}: </span>
-                    {activeStep.teaching.problem}
+                    {localizeText(activeStep.teaching.problem)}
                   </p>
                   <p className="leading-relaxed text-text-dim">
                     <span className="font-medium text-text-bright">{t('lessons.player.what_it_fixes')}: </span>
-                    {activeStep.teaching.fix}
+                    {localizeText(activeStep.teaching.fix)}
                   </p>
                   <p className="leading-relaxed text-text-dim">
                     <span className="font-medium text-text-bright">{t('lessons.player.new_threat')}: </span>
-                    {activeStep.teaching.threat}
+                    {localizeText(activeStep.teaching.threat)}
                   </p>
                   <ul className="space-y-2 text-text-dim">
                     {activeStep.teaching.visibleOutcomes.map((outcome) => (
-                      <li key={outcome} className="leading-relaxed">— {outcome}</li>
+                      <li key={outcome} className="leading-relaxed">— {localizeText(outcome)}</li>
                     ))}
                   </ul>
                 </div>
@@ -380,7 +382,7 @@ function useStructuredLessonPlayerScreen() {
                           {candidate.verdict === 'correct' ? t('lessons.player.best_move') : t('lessons.player.tempting_move')}
                         </span>
                       </p>
-                      <p className="mt-1 text-sm leading-relaxed text-text-dim">{candidate.explanation}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-text-dim">{localizeText(candidate.explanation)}</p>
                     </li>
                   ))}
                 </ul>

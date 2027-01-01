@@ -6,6 +6,7 @@ import { mapGameplayErrorMessage } from '../lib/gameplayErrors';
 import { routes, savedGameAnalysisRoute } from '../lib/routes';
 import { gamesQueryOptions, type GamesFilter, type GameEntry } from '../queries/games';
 import { formatTimeAgo as formatTimeAgoLabel, formatWholeMinuteTimeControl as formatTimeControl } from '../lib/gamePresentation';
+import { localizeGuestDisplayName } from '../lib/guestProfile';
 import Header from './Header';
 import Footer from './Footer';
 
@@ -20,7 +21,7 @@ function formatPlayerLabel(
   rating: number | null | undefined,
   t: ReturnType<typeof useTranslation>['t'],
 ): string {
-  const displayName = name.trim() || t('common.anonymous');
+  const displayName = name.trim() ? localizeGuestDisplayName(name, t) : t('common.anonymous');
   return typeof rating === 'number' ? `${displayName} (${rating})` : displayName;
 }
 

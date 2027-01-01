@@ -9,6 +9,7 @@ import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
 import type { Arrow, SquareHighlight, SquareAnnotation } from './Board';
 import Header from './Header';
+import { useCurrentLanguage } from '../lib/i18n';
 import { EvalBar } from './analysis/EvalBar';
 import { buildMovePairs, type TranslateFn } from './analysisPageHelpers';
 import type { usePostGameReview } from '../hooks/usePostGameReview';
@@ -102,7 +103,8 @@ export function AnalysisGameView({
   onCopyFen,
   copyFeedback,
 }: AnalysisGameViewProps) {
-  const movePairs = buildMovePairs(gameData.moves, analysis);
+  const lang = useCurrentLanguage();
+  const movePairs = buildMovePairs(gameData.moves, analysis, lang);
 
   return (
     <div data-testid="analysis-game-view" className="min-h-screen bg-surface flex flex-col" tabIndex={-1}>

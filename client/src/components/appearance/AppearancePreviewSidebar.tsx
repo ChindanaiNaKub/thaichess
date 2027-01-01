@@ -1,5 +1,6 @@
 import { useTranslation } from '../../lib/i18n';
 import type { BoardThemeConfig } from '../../themes/boards';
+import { localizeBoardThemeDescription, localizeBoardThemeLabel, localizePieceThemeDescription, localizePieceThemeLabel } from '../../lib/themeLabels';
 import type { PieceThemeConfig, PieceThemeId } from '../../themes/pieces';
 import AppearancePreviewBoard from './AppearancePreviewBoard';
 
@@ -46,13 +47,13 @@ export default function AppearancePreviewSidebar({
               <span className="h-3 w-3 rounded-full border border-border" style={{ background: boardTheme.gridColor }} />
             </div>
           </div>
-          <div className="mt-1 text-sm font-semibold text-text-bright">{boardTheme.label}</div>
-          <div className="mt-1 text-xs text-text-dim">{boardTheme.description}</div>
+          <div className="mt-1 text-sm font-semibold text-text-bright">{localizeBoardThemeLabel(boardTheme, t)}</div>
+          <div className="mt-1 text-xs text-text-dim">{localizeBoardThemeDescription(boardTheme, t)}</div>
         </div>
         <div className="rounded-card border border-border bg-surface px-4 py-3">
           <div className="text-micro font-semibold uppercase tracking-eyebrow text-text-dim">{t('appearance.preview_piece_theme')}</div>
-          <div className="mt-1 text-sm font-semibold text-text-bright">{pieceTheme.label}</div>
-          <div className="mt-1 text-xs text-text-dim">{pieceTheme.description}</div>
+          <div className="mt-1 text-sm font-semibold text-text-bright">{localizePieceThemeLabel(pieceTheme, t)}</div>
+          <div className="mt-1 text-xs text-text-dim">{localizePieceThemeDescription(pieceTheme, t)}</div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full border border-primary/20 bg-primary/8 px-3 py-1 text-micro font-semibold text-text-dim">

@@ -420,7 +420,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
               )
             )}
 
-            <AppearanceSettingsButton compact />
+            <AppearanceSettingsButton compact mode="theme-menu" />
 
             <button type="button"
               onClick={() => setLang(lang === 'en' ? 'th' : 'en')}

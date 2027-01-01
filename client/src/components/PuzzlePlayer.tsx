@@ -36,6 +36,7 @@ import {
   getVerificationLabel,
   readRandomResultHistory,
   translatePuzzleContent,
+  translatePuzzleDetail,
   writeRandomResultHistory,
   type PuzzleStatus,
   type RandomResultEntry,
@@ -676,9 +677,9 @@ function usePuzzlePlayerScreen() {
                 ? t('puzzle.wrong')
                 : status === 'success' ? t('puzzle.correct') : status === 'failed' ? t('puzzle.wrong') : null}
               body={status === 'failed'
-                ? (failureDetail ? translatePuzzleContent(failureDetail, t) : t('puzzle.wrong_desc'))
+                ? (failureDetail ? (translatePuzzleDetail(failureDetail, t, lang) || t('puzzle.wrong_desc')) : t('puzzle.wrong_desc'))
                 : showWrongAttempt
-                  ? translatePuzzleContent(wrongAttemptDetail ?? '', t)
+                  ? (translatePuzzleDetail(wrongAttemptDetail ?? '', t, lang) || t('puzzle.wrong_desc'))
                   : status === 'success'
                     ? (hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'))
                     : (isSolverTurn
@@ -755,7 +756,7 @@ function usePuzzlePlayerScreen() {
                 {puzzle.sourceLicense && (
                   <>
                     {' · '}
-                    {puzzle.sourceLicense}
+                    {translatePuzzleContent(puzzle.sourceLicense, t)}
                   </>
                 )}
                 {verificationLabel && (

@@ -154,7 +154,7 @@ const GUIDE_CONTENT: Record<Language, Record<GuideSlug, GuideContent>> = {
         {
           title: 'Promotion and winning',
           paragraphs: [
-            'When a pawn reaches the sixth rank, it promotes to a promoted Met. That matters because promotion is more modest than in western chess. You improve the piece, but you do not suddenly get a full queen.',
+            'When a pawn reaches the sixth rank, it promotes to Bia Ngai (Promoted), which moves like a Met. Promotion is more modest than in western chess: you improve the piece, but you do not suddenly get a full queen.',
             'You still win by checkmate. Draws can also happen through stalemate, agreement, insufficient material, or the counting rule in certain endgames.',
           ],
         },
@@ -457,10 +457,10 @@ const GUIDE_CONTENT: Record<Language, Record<GuideSlug, GuideContent>> = {
         {
           title: 'เริ่มจากโหมดไหนดี',
           paragraphs: [
-            'มี 3 ทางที่เริ่มได้ง่าย Quick Play ถ้าอยากเจอคนจริง บอทถ้าอยากฝึกทันที และโจทย์ถ้าอยากซ้อมสั้น ๆ แบบมีเป้าหมาย',
+            'มี 3 ทางที่เริ่มได้ง่าย เล่นด่วนถ้าอยากเจอคนจริง บอทถ้าอยากฝึกทันที และโจทย์ถ้าอยากซ้อมสั้น ๆ แบบมีเป้าหมาย',
           ],
           bullets: [
-            'Quick Play: เข้าแถวเจอคู่แข่งเมื่อมีคนออนไลน์',
+            'เล่นด่วน: เข้าแถวเจอคู่แข่งเมื่อมีคนออนไลน์',
             'เล่นกับบอท: เรียนการเดินหมากและจังหวะเกมแบบไม่กดดัน',
             'โจทย์: ฝึกแท็กติกและรูปแบบการรุกจนในช่วงสั้น ๆ',
           ],

@@ -6,6 +6,14 @@ import { routes, savedGameAnalysisRoute } from '../lib/routes';
 import { useTranslation } from '../lib/i18n';
 import { type OpeningMoveStat } from '../queries/games';
 import Board from '../components/Board';
+import { localizeMoveNotation } from '../lib/boardNotation';
+
+function formatUciMove(uci: string, lang: string): string {
+  if (lang !== 'th') return uci;
+  const match = uci.match(/^([a-h][1-8])([a-h][1-8])([qrbnQRBN]?)$/);
+  if (!match) return uci;
+  return localizeMoveNotation(`${match[1]}-${match[2]}${match[3] ?? ''}`, lang);
+}
 
 function formatResult(result: string): string {
   if (result === 'draw') return '½-½';
@@ -116,7 +124,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                       return (
                         <span key={pathKey}>
                           {isWhite && <span className="text-text-dim ml-1">{moveNum}.</span>}
-                          <span className="text-text-bright font-mono">{moveToUci(move)}</span>
+                          <span className="text-text-bright font-mono">{formatUciMove(moveToUci(move), lang)}</span>
                         </span>
                       );
                     })}
@@ -197,7 +205,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                       >
                         <div className="flex items-center justify-between mb-1">
                           <span className="font-mono text-sm font-semibold text-text-bright">
-                            {move.moveUci}
+                            {formatUciMove(move.moveUci, lang)}
                           </span>
                           <span className="text-xs text-text-dim">
                             {t('openings.games_count', { count: move.totalGames.toLocaleString() })}
@@ -234,7 +242,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
             {selectedMoveUci && (
               <div className="ui-card p-3 sm:p-4 mt-4">
                 <h3 className="text-sm font-semibold uppercase tracking-eyebrow text-text-dim mb-3">
-                  {t('openings.games_for_move', { move: selectedMoveUci })}
+                  {t('openings.games_for_move', { move: formatUciMove(selectedMoveUci, lang) })}
                 </h3>
 
                 {gamesLoading ? (

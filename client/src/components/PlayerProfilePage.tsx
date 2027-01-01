@@ -5,6 +5,7 @@ import Footer from './Footer';
 import { useTranslation } from '../lib/i18n';
 import { formatTimeAgo, formatWholeMinuteTimeControl, getResultReasonLabel } from '../lib/gamePresentation';
 import { routes, savedGameAnalysisRoute } from '../lib/routes';
+import { localizeGuestDisplayName } from '../lib/guestProfile';
 import { playerProfileQueryOptions, type PublicPlayerProfile } from '../queries/player';
 
 function getWinRate(player: PublicPlayerProfile): string {
@@ -125,7 +126,7 @@ export default function PlayerProfilePage() {
                             <td className="px-4 py-3">
                               <div className="flex flex-col gap-0.5">
                                 <span className="text-text-bright">
-                                  {game.white_name} {t('player.vs')} {game.black_name}
+                                  {localizeGuestDisplayName(game.white_name, t)} {t('player.vs')} {localizeGuestDisplayName(game.black_name, t)}
                                 </span>
                               </div>
                             </td>
