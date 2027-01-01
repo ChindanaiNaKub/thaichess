@@ -64,6 +64,17 @@ def load(source: str) -> np.ndarray:
     return _cache[source]
 
 
+def trim_lead(clip: np.ndarray, *, pre_roll: float = 0.001, floor_db: float = -34.0) -> np.ndarray:
+    """Start the clip on the knock itself so playback carries no dead air."""
+    peak = np.max(np.abs(clip)) or 1.0
+    threshold = peak * 10.0 ** (floor_db / 20.0)
+    audible = np.flatnonzero(np.abs(clip) >= threshold)
+    if audible.size == 0:
+        return clip
+    onset = max(0, int(audible[0]) - int(pre_roll * SR))
+    return clip[onset:]
+
+
 def hit(
     source: str,
     start: float,
@@ -84,6 +95,7 @@ def hit(
     highpass = butter(2, 110.0, btype="high", fs=SR, output="sos")
     lowpass = butter(2, lowpass_hz, btype="low", fs=SR, output="sos")
     clip = sosfilt(lowpass, sosfilt(highpass, clip))
+    clip = trim_lead(clip)
     head = max(1, int(attack * SR))
     clip[:head] *= np.linspace(0.0, 1.0, head)
     tail = min(len(clip), max(1, int(fade * SR)))
