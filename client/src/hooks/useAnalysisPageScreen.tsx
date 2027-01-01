@@ -23,6 +23,8 @@ import { consumePendingStudySave, markPendingStudySave } from '../lib/studySaveI
 import { warmBrowserEngine } from '../lib/browserEngineAnalysis';
 import { useTranslation } from '../lib/i18n';
 import { useReviewCopy } from '../lib/reviewCopy';
+import { getAnalysisMoveListState } from '../lib/analysisMoveListState';
+import { scrollActiveMoveIntoView } from '../lib/scrollActiveMoveIntoView';
 import { playMoveSound } from '../lib/sounds';
 import { resolveAnalysisRouteMode } from '../lib/analysisMode';
 import { useBoardNavKeyboard } from './useBoardNavKeyboard';
@@ -99,11 +101,8 @@ export function useAnalysisPageScreen() {
   const editorCopyTimerRef = useRef<number | null>(null);
   const copyFeedbackTimerRef = useRef<number | null>(null);
   const syncedEditorRouteRef = useRef<string | null>(null);
+  const sidePanelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const activeMoveRef = useRef<HTMLElement | null>(null);
-  const setActiveMoveElement = useCallback((node: HTMLElement | null) => {
-    activeMoveRef.current = node;
-  }, []);
 
   useEffect(() => {
     warmBrowserEngine();
@@ -367,10 +366,18 @@ export function useAnalysisPageScreen() {
     review.jumpToAnalysisRoot(-1);
   }, [mode, review]);
 
-  const currentPlyIndex = review.selectedMainLineMoveIndex;
-  const highlightedMainLineMoveIndex = review.mode === 'analysis'
-    ? review.analysisRootMoveIndex ?? review.selectedMainLineMoveIndex
-    : review.selectedMainLineMoveIndex;
+  const moveListState = useMemo(() => getAnalysisMoveListState({
+    mode: review.mode,
+    selectedMainLineMoveIndex: review.selectedMainLineMoveIndex,
+    analysisRootMoveIndex: review.analysisRootMoveIndex,
+    selectedAnalysisMoveIndex: review.selectedAnalysisMoveIndex,
+  }), [
+    review.analysisRootMoveIndex,
+    review.mode,
+    review.selectedAnalysisMoveIndex,
+    review.selectedMainLineMoveIndex,
+  ]);
+  const currentPlyIndex = moveListState.officialPlyIndex;
 
   const navigateBackward = useCallback(() => {
     if (review.mode === 'analysis' && review.selectedAnalysisMoveIndex < 0) {
@@ -441,32 +448,14 @@ export function useAnalysisPageScreen() {
       return;
     }
 
-    const el = activeMoveRef.current;
-    if (!el) return;
-
-    const frame = window.requestAnimationFrame(() => {
-      // Use bounding boxes (not offsetTop) to avoid incorrect math when
-      // grid/contents layout changes the offset parent.
-      const elRect = el.getBoundingClientRect();
-      const containerRect = container.getBoundingClientRect();
-
-      const topDelta = elRect.top - containerRect.top;
-      const bottomDelta = elRect.bottom - containerRect.bottom;
-
-      if (topDelta < 0) {
-        container.scrollTop += topDelta - 12;
-      } else if (bottomDelta > 0) {
-        container.scrollTop += bottomDelta + 12;
-      }
-    });
-
-    return () => window.cancelAnimationFrame(frame);
+    scrollActiveMoveIntoView(container);
+    if (sidePanelRef.current) {
+      scrollActiveMoveIntoView(sidePanelRef.current);
+    }
   }, [
     currentPlyIndex,
-    highlightedMainLineMoveIndex,
-    review.analysisLine.length,
+    moveListState.activeMoveScrollKey,
     review.mode,
-    review.selectedAnalysisMoveIndex,
   ]);
 
   const currentReviewSnapshot = useMemo<AnalysisPositionSnapshot | null>(() => (
@@ -909,7 +898,8 @@ export function useAnalysisPageScreen() {
         viewAs={viewAs}
         showBestMove={showBestMove}
         currentPlyIndex={currentPlyIndex}
-        highlightedMainLineMoveIndex={highlightedMainLineMoveIndex}
+        activeMainLineMoveIndex={moveListState.activeMainLineMoveIndex}
+        branchAnchorMoveIndex={moveListState.branchAnchorMoveIndex}
         currentEval={currentEval}
         currentMate={currentMate}
         currentWinningChances={currentWinningChances}
@@ -925,7 +915,7 @@ export function useAnalysisPageScreen() {
         analysisAnnotations={analysisAnnotations}
         arrows={arrows}
         scrollRef={scrollRef}
-        setActiveMoveElement={setActiveMoveElement}
+        sidePanelRef={sidePanelRef}
         onViewAsChange={setViewAs}
         onShowBestMoveChange={setShowBestMove}
         onArrowsChange={setArrows}
