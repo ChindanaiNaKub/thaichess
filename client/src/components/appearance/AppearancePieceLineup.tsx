@@ -14,7 +14,7 @@ export default function AppearancePieceLineup({
 }) {
   return (
     <div
-      className="grid grid-cols-7 overflow-hidden rounded-xl p-1.5"
+      className="grid grid-cols-7 overflow-hidden rounded-card p-1.5"
       style={{ background: boardTheme.surfaceBackground }}
     >
       {(['black', 'white'] as const).map((color) =>

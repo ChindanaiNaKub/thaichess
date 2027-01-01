@@ -707,7 +707,7 @@ function useLocalGameScreen() {
                       resignLabelKey="game.resign"
                       confirmMessageKey="game.resign_confirm"
                       fullWidth
-                      className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
+                      className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-card border border-border transition-colors"
                     />
                   </CountingLeaveDisclosure>
                 ) : (
@@ -716,7 +716,7 @@ function useLocalGameScreen() {
                     resignLabelKey="game.resign"
                     confirmMessageKey="game.resign_confirm"
                     fullWidth
-                    className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
+                    className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-card border border-border transition-colors"
                   />
                 )}
               </div>

@@ -52,7 +52,7 @@ export default function MoveHistory({ moves, currentMoveIndex, onMoveClick }: Mo
 
   return (
     <div
-      className="bg-surface-alt rounded-lg border border-border overflow-hidden flex flex-col"
+      className="bg-surface-alt rounded-control border border-border overflow-hidden flex flex-col"
       style={{ overflowAnchor: 'none' }}
     >
       <div className="px-3 py-2 border-b border-border">

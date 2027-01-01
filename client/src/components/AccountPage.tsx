@@ -460,7 +460,7 @@ function useAccountPageScreen() {
           {(user.fair_play_status === 'restricted' || authError) && (
             <div className="space-y-3">
               {user.fair_play_status === 'restricted' && (
-                <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-4 text-sm text-danger">
+                <div className="rounded-card border border-danger/30 bg-danger/10 px-4 py-4 text-sm text-danger">
                   <div className="font-semibold">{t('account.rated_restricted_title')}</div>
                   <p className="mt-1 text-danger/90">{t('account.rated_restricted_desc')}</p>
                   {user.rated_restriction_note && (
@@ -469,7 +469,7 @@ function useAccountPageScreen() {
                 </div>
               )}
               {authError && (
-                <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-4 text-sm text-danger">
+                <div className="rounded-card border border-danger/30 bg-danger/10 px-4 py-4 text-sm text-danger">
                   <div className="font-semibold">{t('auth.session_check_failed')}</div>
                   <p className="mt-1 text-danger/90">{t('auth.session_check_desc')}</p>
                   <button
@@ -638,7 +638,7 @@ function useAccountPageScreen() {
                           href={`#account-${section.id}`}
                           onClick={() => setActiveSection(section.id)}
                           aria-current={activeSection === section.id ? 'true' : undefined}
-                          className={`block whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition-colors lg:rounded-control ${
+                          className={`block whitespace-nowrap rounded-card px-3 py-2 text-sm font-semibold transition-colors lg:rounded-control ${
                             activeSection === section.id
                               ? 'bg-surface-hover text-text-bright'
                               : 'text-text-dim hover:bg-surface-hover/60 hover:text-text-bright'
@@ -741,7 +741,7 @@ function useAccountPageScreen() {
                     <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${puzzlePercent}%` }} />
                   </div>
 
-                  <div className="rounded-xl border border-border bg-surface/55 p-5">
+                  <div className="rounded-card border border-border bg-surface/55 p-5">
                     <h3 className="text-micro font-semibold text-text-dim">
                       {t('account.puzzle_next_label')}
                     </h3>
@@ -831,7 +831,7 @@ function useAccountPageScreen() {
                                 key={entry.puzzle.id}
                                 type="button"
                                 onClick={() => navigate(puzzleRoute(String(entry.puzzle.id)))}
-                                className="w-full rounded-xl border border-border bg-surface/65 px-4 py-3 text-left transition-colors hover:bg-surface-hover/60"
+                                className="w-full rounded-card border border-border bg-surface/65 px-4 py-3 text-left transition-colors hover:bg-surface-hover/60"
                               >
                                 <div className="font-medium text-text-bright">
                                   #{entry.puzzle.id} · {formatPuzzleTitle(entry.puzzle.title)}
@@ -923,7 +923,7 @@ function useAccountPageScreen() {
                             {sessions.map((session) => {
                               const isCurrent = session.token === currentSessionToken;
                               return (
-                                <div key={session.token} className="rounded-xl border border-border bg-surface/65 px-4 py-3">
+                                <div key={session.token} className="rounded-card border border-border bg-surface/65 px-4 py-3">
                                   <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
                                       <p className="flex flex-wrap items-center gap-2 font-medium text-text-bright">
@@ -971,7 +971,7 @@ function useAccountPageScreen() {
                       </div>
 
                       {user.role === 'admin' && (
-                        <div className="rounded-xl border border-border bg-surface-alt/70 p-5">
+                        <div className="rounded-card border border-border bg-surface-alt/70 p-5">
                           <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
                               <h3 className="text-lg font-bold text-text-bright">{t('account.admin_security_title')}</h3>
@@ -1011,11 +1011,11 @@ function useAccountPageScreen() {
                                   </button>
 
                                   {adminSetupUri ? (
-                                    <div className="space-y-4 rounded-xl border border-border bg-surface/70 p-4">
+                                    <div className="space-y-4 rounded-card border border-border bg-surface/70 p-4">
                                       <p className="text-sm text-text-dim">
                                         {t('account.admin_security_uri_help')}
                                       </p>
-                                      <code className="block overflow-x-auto rounded-xl bg-surface px-3 py-3 text-xs text-text-bright">
+                                      <code className="block overflow-x-auto rounded-card bg-surface px-3 py-3 text-xs text-text-bright">
                                         {adminSetupUri}
                                       </code>
                                       <form className="space-y-3" onSubmit={handleAdminMfaVerify}>
@@ -1044,11 +1044,11 @@ function useAccountPageScreen() {
                               ) : null}
 
                               {revealedAdminBackupCodes.length > 0 ? (
-                                <div className="rounded-xl border border-border bg-surface/70 p-4">
+                                <div className="rounded-card border border-border bg-surface/70 p-4">
                                   <p className="text-sm font-medium text-text-bright">{t('account.admin_security_backup')}</p>
                                   <ul className="mt-3 grid gap-2 text-sm text-text-bright sm:grid-cols-2">
                                     {revealedAdminBackupCodes.map((backupCode) => (
-                                      <li key={backupCode} className="rounded-xl bg-surface px-3 py-2 font-mono">
+                                      <li key={backupCode} className="rounded-card bg-surface px-3 py-2 font-mono">
                                         {backupCode}
                                       </li>
                                     ))}

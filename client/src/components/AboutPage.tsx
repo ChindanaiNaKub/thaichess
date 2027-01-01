@@ -37,38 +37,38 @@ export default function AboutPage() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <a
                     href={routes.quickPlay}
-                    className="inline-flex items-center rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-action transition-colors hover:bg-accent/85"
+                    className="inline-flex items-center rounded-card bg-accent px-5 py-3 text-sm font-bold text-on-action transition-colors hover:bg-accent/85"
                   >
                     {t('about.cta_play')}
                   </a>
                   <a
                     href={routes.puzzles}
-                    className="inline-flex items-center rounded-xl border border-border bg-surface/55 px-5 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+                    className="inline-flex items-center rounded-card border border-border bg-surface/55 px-5 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
                   >
                     {t('about.cta_puzzles')}
                   </a>
                 </div>
               </div>
 
-              <div className="rounded-card border border-accent/20 bg-surface/55 p-5 shadow-[0_18px_40px_rgba(0,0,0,0.16)]">
+              <div className="rounded-card border border-accent/20 bg-surface/55 p-5 shadow-raised">
                 <div className="text-micro font-semibold uppercase tracking-[0.22em] text-text-dim">{t('about.quick_facts')}</div>
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-border bg-surface-alt px-4 py-4">
+                  <div className="rounded-card border border-border bg-surface-alt px-4 py-4">
                     <div className="text-xs uppercase tracking-eyebrow text-text-dim">{t('about.fact_heritage_label')}</div>
                     <div className="mt-2 text-sm font-semibold text-text-bright">{t('about.fact_heritage_value')}</div>
                   </div>
-                  <div className="rounded-xl border border-border bg-surface-alt px-4 py-4">
+                  <div className="rounded-card border border-border bg-surface-alt px-4 py-4">
                     <div className="text-xs uppercase tracking-eyebrow text-text-dim">{t('about.fact_style_label')}</div>
                     <div className="mt-2 text-sm font-semibold text-text-bright">{t('about.fact_style_value')}</div>
                   </div>
                 </div>
                 {stats && stats.totalGames > 0 && (
                   <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-primary/20 bg-primary/10 px-4 py-4">
+                    <div className="rounded-card border border-primary/20 bg-primary/10 px-4 py-4">
                       <div className="text-xs uppercase tracking-eyebrow text-primary-light">{t('about.games_played')}</div>
                       <div className="mt-2 text-2xl font-bold text-text-bright">{stats.totalGames}</div>
                     </div>
-                    <div className="rounded-xl border border-border bg-surface-alt px-4 py-4">
+                    <div className="rounded-card border border-border bg-surface-alt px-4 py-4">
                       <div className="text-xs uppercase tracking-eyebrow text-text-dim">{t('about.total_moves')}</div>
                       <div className="mt-2 text-2xl font-bold text-text-bright">{stats.totalMoves}</div>
                     </div>
@@ -130,7 +130,7 @@ export default function AboutPage() {
               {pieceCards.map((piece) => (
                 <div key={piece.type} className="rounded-card border border-border bg-surface/50 px-4 py-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface-alt">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-card border border-border bg-surface-alt">
                       <PieceSVG type={piece.type} color="white" size={34} />
                     </div>
                     <div>

@@ -65,7 +65,7 @@ export function CompactEnginePanel({
     : reviewT('analysis.position_after_move', { move: currentPlyIndex + 1, total: moveCount });
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-2.5 shadow-raised">
+    <div className="rounded-card border border-border bg-surface p-2.5 shadow-raised">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
           <h3 className="text-sm font-semibold text-text-bright">{reviewT('review.engine')}</h3>
@@ -87,7 +87,7 @@ export function CompactEnginePanel({
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface-alt px-2.5 py-1 text-micro font-semibold text-text transition-colors hover:bg-surface-hover"
+            className="inline-flex min-h-11 items-center rounded-control border border-border bg-surface-alt px-2.5 py-1 text-micro font-semibold text-text transition-colors hover:bg-surface-hover"
           >
             {expanded ? t('common.less') : t('common.more')}
           </button>
@@ -95,11 +95,11 @@ export function CompactEnginePanel({
       </div>
 
       <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-lg border border-border bg-surface-hover/60 px-3 py-2">
+        <div className="rounded-control border border-border bg-surface-hover/60 px-3 py-2">
           <div className="text-micro text-text-dim">{t('analysis.editor.eval')}</div>
           <div className="font-mono text-lg font-semibold text-text-bright">{formatEval(currentEval, currentMate)}</div>
         </div>
-        <div className="rounded-lg border border-border bg-surface-hover/60 px-3 py-2">
+        <div className="rounded-control border border-border bg-surface-hover/60 px-3 py-2">
           <div className="text-micro text-text-dim">{t('analysis.editor.best_move')}</div>
           <div className="font-mono font-semibold text-text-bright truncate">
             {analyzing ? reviewT('review.engine_loading') : error || bestMoveText}
@@ -132,7 +132,7 @@ export function CompactEnginePanel({
       )}
 
       {!expanded && pvPreview && (
-        <div className="mt-2 rounded-lg border border-border bg-surface-hover/60 px-3 py-2">
+        <div className="mt-2 rounded-control border border-border bg-surface-hover/60 px-3 py-2">
           <div className="flex items-center gap-2 text-[0.625rem] font-semibold uppercase tracking-eyebrow text-text-dim">
             <span>PV</span>
             <span className="text-[0.625rem] normal-case tracking-normal text-text-dim">{pvPreview}</span>
@@ -141,7 +141,7 @@ export function CompactEnginePanel({
       )}
 
       {analyzingGame && (
-        <div className="mt-2 rounded-lg border border-border bg-surface-hover/60 px-3 py-2">
+        <div className="mt-2 rounded-control border border-border bg-surface-hover/60 px-3 py-2">
           <div className="flex items-center justify-between gap-2 text-micro text-text-dim">
             <span>{t('analysis.analyzing')}</span>
             <span>{progress ? `${progress.current}/${progress.total}` : t('analysis.elapsed', { seconds: analysisElapsedSeconds })}</span>
@@ -157,16 +157,16 @@ export function CompactEnginePanel({
 
       {expanded && (
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <div className="rounded-lg border border-border bg-surface-hover/60 px-3 py-2">
+          <div className="rounded-control border border-border bg-surface-hover/60 px-3 py-2">
             <div className="text-micro text-text-dim">{reviewT('analysis.turn_to_move')}</div>
             <div className="font-semibold text-text-bright">{t(turn === 'white' ? 'common.white' : 'common.black')}</div>
           </div>
-          <div className="rounded-lg border border-border bg-surface-hover/60 px-3 py-2">
+          <div className="rounded-control border border-border bg-surface-hover/60 px-3 py-2">
             <div className="text-micro text-text-dim">{reviewT('analysis.win_chances')}</div>
             <div className="font-semibold text-text-bright">{winningChances.white}% / {winningChances.black}%</div>
           </div>
           {pvText && (
-            <div className="sm:col-span-2 rounded-lg border border-border bg-surface-hover/60 px-3 py-2">
+            <div className="sm:col-span-2 rounded-control border border-border bg-surface-hover/60 px-3 py-2">
               <div className="mb-1 text-[0.625rem] font-semibold uppercase tracking-eyebrow text-text-dim">
                 PV
               </div>

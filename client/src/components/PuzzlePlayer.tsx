@@ -605,14 +605,14 @@ function usePuzzlePlayerScreen() {
                 type="button"
                 onClick={handleHint}
                 disabled={status !== 'playing' || isReviewingPosition}
-                className="min-h-11 rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent"
+                className="min-h-11 rounded-control border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent"
               >
                 {t('puzzle.hint')}
               </button>
               <button
                 type="button"
                 onClick={handleRetry}
-                className="min-h-11 rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text"
+                className="min-h-11 rounded-control border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text"
               >
                 ↺ {t('common.retry')}
               </button>
@@ -626,7 +626,7 @@ function usePuzzlePlayerScreen() {
                     onClick={() => openRandomResultPuzzle(entry.puzzleId)}
                     disabled={entry.puzzleId === puzzle.id}
                     title={`#${entry.puzzleId}`}
-                    className={`rounded-lg px-2.5 py-1 text-sm font-semibold ${
+                    className={`rounded-control px-2.5 py-1 text-sm font-semibold ${
                       entry.outcome === 'success'
                         ? 'bg-green-600 text-white'
                         : 'bg-red-600 text-white'
@@ -635,7 +635,7 @@ function usePuzzlePlayerScreen() {
                     {entry.outcome === 'success' ? '✓' : '✕'}
                   </button>
                 ))}
-                <span className="h-7 min-w-[30px] rounded-lg bg-amber-600/90 px-2.5 py-1 text-sm font-semibold text-transparent">
+                <span className="h-7 min-w-[30px] rounded-control bg-amber-600/90 px-2.5 py-1 text-sm font-semibold text-transparent">
                   0
                 </span>
               </div>
@@ -674,7 +674,7 @@ function usePuzzlePlayerScreen() {
                         type="button"
                         onClick={handleHint}
                         disabled={isReviewingPosition}
-                        className="min-h-11 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:border-accent/50 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="min-h-11 rounded-control border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:border-accent/50 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {hintStage === 0 ? t('puzzle.hint_show') : t('puzzle.hint_next')}
                       </button>
@@ -776,7 +776,7 @@ function usePuzzlePlayerScreen() {
                     <button
                       type="button"
                       onClick={() => navigate(getPuzzleUrl(nextCategoryTarget.puzzle.id))}
-                      className="min-h-11 rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
+                      className="min-h-11 rounded-control border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
                     >
                       {t('puzzle.continue_jump_category', { category: t(`strategy.${nextCategoryTarget.categoryId}`) })}
                     </button>
@@ -816,7 +816,7 @@ function usePuzzlePlayerScreen() {
                         onClick={() => target && navigate(getPuzzleUrl(target.id))}
                         disabled={!target || isCurrentPuzzle}
                         aria-current={isCurrentCategory ? 'true' : undefined}
-                        className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors disabled:cursor-default ${
+                        className={`min-h-11 rounded-control border px-3 py-2 text-xs font-semibold transition-colors disabled:cursor-default ${
                           isCurrentCategory
                             ? 'border-accent/40 bg-accent/15 text-text-bright'
                             : 'border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
@@ -838,7 +838,7 @@ function usePuzzlePlayerScreen() {
               <div className="flex flex-wrap gap-2">
                 <button type="button"
                   onClick={handleRetry}
-                  className="min-h-11 rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
+                  className="min-h-11 rounded-control border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"
                 >
                   ↺ {t('common.retry')}
                 </button>
@@ -858,21 +858,21 @@ function usePuzzlePlayerScreen() {
               {prevPuzzle && (
                 <button type="button"
                   onClick={() => navigate(puzzleRoute(String(prevPuzzle)))}
-                  className="flex min-h-11 flex-1 min-w-0 items-center justify-center py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
+                  className="flex min-h-11 flex-1 min-w-0 items-center justify-center py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-control border border-border transition-colors"
                 >
                   ← {t('puzzle.previous')}
                 </button>
               )}
               <button type="button"
                 onClick={() => navigate(routes.lessons)}
-                className="flex min-h-11 flex-1 min-w-0 items-center justify-center py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
+                className="flex min-h-11 flex-1 min-w-0 items-center justify-center py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-control border border-border transition-colors"
               >
                 {t('puzzle.all_lessons')}
               </button>
               {nextPuzzle && !showContinuePanel && (
                 <button type="button"
                   onClick={() => navigate(getPuzzleUrl(nextPuzzle))}
-                  className="flex min-h-11 flex-1 min-w-0 items-center justify-center py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-lg border border-border transition-colors"
+                  className="flex min-h-11 flex-1 min-w-0 items-center justify-center py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text text-sm rounded-control border border-border transition-colors"
                 >
                   {t('puzzle.next')} →
                 </button>

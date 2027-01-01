@@ -90,7 +90,7 @@ function DailyPuzzleSolvedSide({ puzzleNumber, copied, isGuest, onShare, onPlayS
         </button>
       </div>
       {isGuest ? (
-        <div className="rounded-xl border border-border bg-surface-alt p-4 text-left">
+        <div className="rounded-card border border-border bg-surface-alt p-4 text-left">
           <p className="text-sm leading-5 text-text-dim">{t('daily.signin_body')}</p>
           <button
             type="button"
@@ -265,7 +265,7 @@ export function DailyPuzzleCalendarSection({ days, completedDays, today, weekday
             <li
               key={calendarDay}
               className={`
-                flex flex-col items-center gap-1 rounded-lg border py-2 text-xs
+                flex flex-col items-center gap-1 rounded-control border py-2 text-xs
                 ${solved ? 'border-accent/40 bg-accent/10 text-text-bright' : 'border-border text-text-dim'}
                 ${isToday ? 'ring-1 ring-primary/50' : ''}
               `}

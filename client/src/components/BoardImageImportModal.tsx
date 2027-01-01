@@ -170,7 +170,7 @@ export default function BoardImageImportModal({ onClose, onApply }: BoardImageIm
     if (status === 'error') {
       return (
         <div className="space-y-3">
-          <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+          <p className="rounded-control border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
             {errorMessage ?? t('analysis.editor.import_image_failed')}
           </p>
           <div className="flex justify-end gap-2">

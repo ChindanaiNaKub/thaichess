@@ -21,11 +21,13 @@ export type SiteThemeSelection = {
 export type SiteThemePalette = {
   surface: string;
   surfaceAlt: string;
+  surfaceSunken: string;
   surfaceHover: string;
   text: string;
   textBright: string;
   textDim: string;
   accent: string;
+  accentHover: string;
   accentText: string;
   primary: string;
   primaryLight: string;
@@ -62,33 +64,42 @@ export const SITE_THEMES: readonly SiteThemeConfig[] = [
 type Rgb = { r: number; g: number; b: number };
 
 const WHITE: Rgb = { r: 255, g: 255, b: 255 };
-const INK: Rgb = { r: 27, g: 20, b: 13 };
-const BORDER_INK: Rgb = { r: 51, g: 41, b: 31 };
+/** Text ink on a light page: warm, never neutral grey. */
+const INK: Rgb = { r: 34, g: 26, b: 18 };
+/** Line ink for borders and wells: the hue shadows and hairlines are mixed from. */
+const LINE_INK: Rgb = { r: 62, g: 48, b: 32 };
 
 /**
  * Light site themes keep the same single accent family as the cloth theme:
  * amber for every chrome accent (action, eyebrow, state), with deep amber,
  * not green, carrying solid buttons. Green and red stay semantic.
+ *
+ * The fill amber is deeper than the dark theme's so cream button text clears
+ * 4.5:1, and hover darkens the fill instead of washing it out (a lighter amber
+ * under cream text drops below the floor).
  */
 const LIGHT_ACCENTS = {
-  accent: '#b4761c',
-  accentText: '#8b5a11',
-  primary: '#8a5a12',
-  primaryLight: '#6b4508',
-  onAction: '#fff8ee',
+  accent: '#9c5d0d',
+  accentHover: '#874f0a',
+  accentText: '#8a5510',
+  primary: '#8a5510',
+  primaryLight: '#6b4009',
+  onAction: '#fff8ec',
   gold: '#8c6a1f',
-  danger: '#b3261e',
-  success: '#1f7a3d',
+  danger: '#a8231c',
+  success: '#1c6f38',
 };
 
 const SITE_THEME_CSS_VARS = [
   '--color-surface',
   '--color-surface-alt',
+  '--color-surface-sunken',
   '--color-surface-hover',
   '--color-text',
   '--color-text-bright',
   '--color-text-dim',
   '--color-accent',
+  '--color-accent-hover',
   '--color-accent-text',
   '--color-primary',
   '--color-primary-light',
@@ -194,17 +205,26 @@ export function normalizeCustomSurfaceColor(value: string): string {
   return toHex(hslToRgb(h, surfaceSaturation, surfaceLightness));
 }
 
+/**
+ * Light themes follow the Radix surface ladder: the picked colour is the page
+ * canvas, cards lift to near-white paper, wells sink a step below the canvas,
+ * and hairlines are mixed from the same line ink so every edge shares one hue.
+ * Contrast floors: border ≥ 1.5:1 on the canvas and ≥ 1.75:1 on cards,
+ * body text ≥ 10:1 on cards, dim text ≥ 5:1 on the canvas.
+ */
 export function buildLightPalette(surfaceHex: string): SiteThemePalette {
   const base = parseHexColor(surfaceHex) ?? parseHexColor(DEFAULT_CUSTOM_SURFACE_COLOR)!;
 
   return {
     surface: toHex(base),
-    surfaceAlt: toHex(mix(base, WHITE, 0.55)),
-    surfaceHover: toHex(mix(base, BORDER_INK, 0.16)),
-    text: toHex(mix(base, INK, 0.82)),
-    textBright: toHex(mix(base, INK, 0.9)),
-    textDim: toHex(mix(base, INK, 0.66)),
+    surfaceAlt: toHex(mix(base, WHITE, 0.78)),
+    surfaceSunken: toHex(mix(base, LINE_INK, 0.05)),
+    surfaceHover: toHex(mix(base, LINE_INK, 0.11)),
+    text: toHex(mix(base, INK, 0.84)),
+    textBright: toHex(mix(base, INK, 0.92)),
+    textDim: toHex(mix(base, INK, 0.68)),
     accent: LIGHT_ACCENTS.accent,
+    accentHover: LIGHT_ACCENTS.accentHover,
     accentText: LIGHT_ACCENTS.accentText,
     primary: LIGHT_ACCENTS.primary,
     primaryLight: LIGHT_ACCENTS.primaryLight,
@@ -213,8 +233,8 @@ export function buildLightPalette(surfaceHex: string): SiteThemePalette {
     goldSoft: withAlpha(LIGHT_ACCENTS.gold, 0.55),
     danger: LIGHT_ACCENTS.danger,
     success: LIGHT_ACCENTS.success,
-    border: toHex(mix(base, BORDER_INK, 0.16)),
-    borderStrong: toHex(mix(base, BORDER_INK, 0.3)),
+    border: toHex(mix(base, LINE_INK, 0.24)),
+    borderStrong: toHex(mix(base, LINE_INK, 0.4)),
   };
 }
 
@@ -287,11 +307,13 @@ export function applySiteTheme(
 
   root.style.setProperty('--color-surface', palette.surface);
   root.style.setProperty('--color-surface-alt', palette.surfaceAlt);
+  root.style.setProperty('--color-surface-sunken', palette.surfaceSunken);
   root.style.setProperty('--color-surface-hover', palette.surfaceHover);
   root.style.setProperty('--color-text', palette.text);
   root.style.setProperty('--color-text-bright', palette.textBright);
   root.style.setProperty('--color-text-dim', palette.textDim);
   root.style.setProperty('--color-accent', palette.accent);
+  root.style.setProperty('--color-accent-hover', palette.accentHover);
   root.style.setProperty('--color-accent-text', palette.accentText);
   root.style.setProperty('--color-primary', palette.primary);
   root.style.setProperty('--color-primary-light', palette.primaryLight);

@@ -478,7 +478,7 @@ function SelectedMoveInsight({
               </div>
             </div>
             <span
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-[0.5625rem] font-semibold uppercase tracking-[0.1em]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-control border px-2 py-1 text-[0.5625rem] font-semibold uppercase tracking-[0.1em]"
               style={{
                 color: classificationColor,
                 backgroundColor: `${classificationColor}14`,
@@ -515,7 +515,7 @@ function SelectedMoveInsight({
       </div>
 
       {showBestMove && bestMove ? (
-        <div className="relative ml-12 mt-2.5 flex items-center gap-2 rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1.5 text-[0.625rem] text-text-dim">
+        <div className="relative ml-12 mt-2.5 flex items-center gap-2 rounded-control border border-border bg-surface-alt/80 px-2.5 py-1.5 text-[0.625rem] text-text-dim">
           <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-gold/70" />
           {t('review.best_was', { move: bestMove })}
         </div>
@@ -919,7 +919,7 @@ function KeyMoments({
                   data-testid={`review-moment-${moment.moveIndex}`}
                   aria-current={active ? 'true' : undefined}
                   onClick={() => onSelectMove(moment.moveIndex)}
-                  className={`min-w-0 rounded-xl border px-2 py-2 text-left transition-colors ${
+                  className={`min-w-0 rounded-card border px-2 py-2 text-left transition-colors ${
                     active
                       ? 'border-gold/45 bg-gold/[0.09]'
                       : 'border-border bg-surface-alt hover:border-border'
@@ -957,7 +957,7 @@ function KeyMoments({
                   data-testid={`review-moment-${moment.moveIndex}`}
                   aria-current={active ? 'true' : undefined}
                   onClick={() => onSelectMove(moment.moveIndex)}
-                  className={`group relative flex w-full items-center gap-2.5 overflow-hidden rounded-xl border px-2.5 py-2 text-left transition-all ${
+                  className={`group relative flex w-full items-center gap-2.5 overflow-hidden rounded-card border px-2.5 py-2 text-left transition-all ${
                     active
                       ? 'border-gold/35 bg-gold/[0.065]'
                       : 'border-transparent hover:border-border hover:bg-surface-hover/35'
@@ -1099,7 +1099,7 @@ function QualityBreakdown({ analysis }: { analysis: GameAnalysis }) {
                 return (
                   <div
                     key={row.classification}
-                    className="flex min-w-0 flex-col items-center rounded-xl border border-border bg-surface/55 px-1 py-2 text-center"
+                    className="flex min-w-0 flex-col items-center rounded-card border border-border bg-surface/55 px-1 py-2 text-center"
                   >
                     <QualitySeal classification={row.classification} size="md" />
                     <span
@@ -1212,7 +1212,7 @@ function ReviewError({ error }: { error: string | null }) {
           </div>
           <div className="mt-1 text-xs leading-relaxed text-text-dim">{t('review.error_body')}</div>
           {error ? (
-            <div className="mt-2 rounded-lg border border-danger/20 bg-surface/70 px-2.5 py-1.5 text-[0.625rem] text-danger">
+            <div className="mt-2 rounded-control border border-danger/20 bg-surface/70 px-2.5 py-1.5 text-[0.625rem] text-danger">
               {error}
             </div>
           ) : null}

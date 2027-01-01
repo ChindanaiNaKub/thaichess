@@ -159,7 +159,7 @@ function DiagramBoard({ board, className = '' }: { board: Board; className?: str
 
   return (
     <div
-      className={`relative aspect-square overflow-hidden rounded-xl border border-border shadow-[0_6px_18px_rgba(0,0,0,0.12)] ${className}`}
+      className={`relative aspect-square overflow-hidden rounded-card border border-border shadow-[0_6px_18px_rgba(0,0,0,0.12)] ${className}`}
       aria-hidden="true"
     >
       <div className="grid h-full w-full" style={{ gridTemplateColumns: 'repeat(8, minmax(0, 1fr))' }}>
@@ -229,7 +229,7 @@ export default function KramnikMakrukPage() {
           <section className="border-b border-border py-12">
             <div className="grid gap-6 sm:grid-cols-2">
               {copy.games.map((game) => (
-                <article key={game.chapterId} className="flex flex-col rounded-2xl border border-border bg-surface-alt/50 p-6">
+                <article key={game.chapterId} className="flex flex-col rounded-card border border-border bg-surface-alt/50 p-6">
                   <p className="ui-eyebrow text-accent-text">{pick(game.meta, lang)}</p>
                   <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-text-bright">
                     {pick(game.title, lang)}
@@ -237,7 +237,7 @@ export default function KramnikMakrukPage() {
                   <p className="mt-3 flex-1 text-sm leading-7 text-text-dim">{pick(game.body, lang)}</p>
                   <a
                     href={studyChapterRoute(KRAMNIK_STUDY_ID, game.chapterId)}
-                    className="mt-5 inline-flex w-fit items-center rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:border-accent hover:text-accent-text"
+                    className="mt-5 inline-flex w-fit items-center rounded-control border border-border px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:border-accent hover:text-accent-text"
                   >
                     {pick(game.cta, lang)}
                   </a>

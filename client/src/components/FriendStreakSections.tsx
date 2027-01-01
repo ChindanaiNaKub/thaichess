@@ -47,7 +47,7 @@ export function InviteActionCard({ inviteCode, isSignedIn, busy, onSignIn, onAcc
 
   if (!isSignedIn) {
     return (
-      <div className="mt-3 rounded-lg border border-gold/25 bg-gold/10 p-3">
+      <div className="mt-3 rounded-control border border-gold/25 bg-gold/10 p-3">
         <p className="text-xs leading-relaxed text-text-dim">{t('friends.guest_accept')}</p>
         <button
           type="button"
@@ -67,7 +67,7 @@ export function InviteActionCard({ inviteCode, isSignedIn, busy, onSignIn, onAcc
   if (!preview || preview.isOwnInvite || !preview.pending) return null;
 
   return (
-    <div className="mt-3 rounded-lg border border-accent/35 bg-accent/10 p-3" data-testid="friend-streak-invite-card">
+    <div className="mt-3 rounded-control border border-accent/35 bg-accent/10 p-3" data-testid="friend-streak-invite-card">
       <p className="text-xs leading-relaxed text-text-bright">
         {t('friends.invite_from', { name: preview.inviterLabel || t('common.guest') })}
       </p>
@@ -116,7 +116,7 @@ export function PendingInviteList({ invites, buildInviteLink, onCopy }: PendingI
   return (
     <ul className="mt-3 space-y-2">
       {invites.map(invite => (
-        <li key={invite.code} className="rounded-lg border border-border bg-surface/60 p-2">
+        <li key={invite.code} className="rounded-control border border-border bg-surface/60 p-2">
           <p className="text-xs text-text-dim">{t('friends.pending_hint')}</p>
           <div className="mt-1 flex flex-wrap gap-2">
             <input

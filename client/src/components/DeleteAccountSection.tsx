@@ -46,7 +46,7 @@ export function DeleteAccountSection() {
 
   if (deleted) {
     return (
-      <section className="rounded-xl border border-danger/30 bg-danger/5 p-5">
+      <section className="rounded-card border border-danger/30 bg-danger/5 p-5">
         <p className="text-sm font-medium text-danger">
           {t('account.delete_redirecting')}
         </p>
@@ -69,7 +69,7 @@ export function DeleteAccountSection() {
   }
 
   return (
-    <section className="rounded-xl border border-danger/30 bg-danger/5 p-5">
+    <section className="rounded-card border border-danger/30 bg-danger/5 p-5">
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-sm font-semibold text-danger">
           {t('account.delete_title')}
@@ -95,7 +95,7 @@ export function DeleteAccountSection() {
         <button
           type="button"
           onClick={() => setShowConfirm(true)}
-          className="w-full rounded-xl border border-danger/40 px-4 py-3 text-sm font-semibold text-danger transition-colors hover:bg-danger/10"
+          className="w-full rounded-card border border-danger/40 px-4 py-3 text-sm font-semibold text-danger transition-colors hover:bg-danger/10"
         >
           {t('account.delete_action')}
         </button>
@@ -109,7 +109,7 @@ export function DeleteAccountSection() {
               type="button"
               onClick={() => setShowConfirm(false)}
               disabled={deleting}
-              className="flex-1 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60 disabled:opacity-60"
+              className="flex-1 rounded-card border border-border bg-surface px-4 py-3 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60 disabled:opacity-60"
             >
               {t('common.cancel')}
             </button>
@@ -117,7 +117,7 @@ export function DeleteAccountSection() {
               type="button"
               onClick={() => void handleDeleteAccount()}
               disabled={deleting}
-              className="flex-1 rounded-xl bg-danger px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-danger-bright disabled:opacity-60"
+              className="flex-1 rounded-card bg-danger px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-danger-bright disabled:opacity-60"
             >
               {deleting ? t('account.delete_deleting') : t('account.delete_confirm')}
             </button>

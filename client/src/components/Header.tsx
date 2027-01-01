@@ -100,7 +100,7 @@ function MobileMenuSection({
                 {mobileNavItem('watch', routes.watch, t('nav.watch'))}
                 {mobileNavItem('tools', routes.analysisRoot, t('nav.tools_analysis'))}
               </div>
-              <div className="mt-2 overflow-hidden rounded-lg border border-border">
+              <div className="mt-2 overflow-hidden rounded-control border border-border">
                 <button
                   type="button"
                   onClick={() => setMobileMoreOpen((open) => !open)}
@@ -275,17 +275,14 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
       onTouchStart={() => routePrefetchHandlers(path).onTouchStart()}
       aria-current={isActive ? 'page' : undefined}
       className={`
-        relative inline-flex min-h-11 items-center px-0.5 text-sm transition-colors duration-150 @min-[64rem]:px-1
+        inline-flex h-10 items-center rounded-control px-3 text-sm transition-colors duration-150
         ${isActive
-          ? 'text-primary font-semibold'
-          : 'text-text-dim hover:text-text-bright'
+          ? 'bg-primary/12 font-semibold text-primary-light'
+          : 'text-text-dim hover:bg-surface-hover/60 hover:text-text-bright'
         }
       `}
     >
       {label}
-      {isActive && (
-        <span className="absolute -bottom-2.5 left-0 right-0 h-0.5 bg-primary rounded-full" />
-      )}
     </button>
     );
   };
@@ -311,14 +308,14 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
   const editorPath = `${routes.analysisRoot}?mode=editor`;
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface-alt">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface-alt/92 backdrop-blur-md">
       <div className="@container">
-      <div className="ui-page flex min-h-14 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 py-1.5 @min-[64rem]:gap-x-3">
+      <div className="ui-page flex min-h-14 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 py-1.5 @min-[64rem]:gap-x-4">
         <div className="flex min-w-0 items-center gap-3">
           <button type="button"
             onClick={() => handleNavigate('/')}
             {...routePrefetchHandlers('/')}
-            className="flex min-w-0 items-center gap-2 transition-opacity duration-150 hover:opacity-80 active:opacity-60"
+            className="flex h-10 min-w-0 items-center gap-2 rounded-control transition-opacity duration-150 hover:opacity-80 active:opacity-60"
           >
             <span className="shrink-0"><BrandLogo size={28} /></span>
             <span className="truncate text-base font-bold text-text-bright tracking-tight leading-none">
@@ -332,9 +329,9 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
           )}
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 @min-[48rem]:gap-3 @min-[64rem]:gap-5">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 @min-[48rem]:gap-2.5">
           {active !== undefined && (
-            <nav className="hidden @min-[48rem]:flex items-center gap-2 @min-[64rem]:gap-4 @min-[80rem]:gap-5">
+            <nav className="hidden @min-[48rem]:flex items-center gap-1 @min-[64rem]:gap-1.5">
               {navItem('play', routes.home, t('nav.play'), prefetchLeaderboard)}
               {navItem('lessons', routes.lessons, t('nav.lessons'))}
               {navItem('studies', routes.studies, t('nav.studies'))}
@@ -349,7 +346,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                 {navItem('puzzles', routes.puzzles, t('nav.puzzles'))}
                 {puzzleMenuOpen && (
                   <div className="absolute left-0 top-full z-50 min-w-[200px] pt-2">
-                    <div className="overflow-hidden rounded-xl border border-border bg-surface-alt shadow-xl">
+                    <div className="overflow-hidden rounded-card border border-border bg-surface-alt shadow-panel">
                       {dropdownMenuItem('daily', routes.dailyPuzzle, t('nav.puzzles_daily'))}
                       {dropdownMenuItem('practice', routes.puzzles, t('nav.puzzles_practice'))}
                       {dropdownMenuItem('random', routes.puzzleRandom, t('nav.puzzles_random'))}
@@ -378,21 +375,18 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                   aria-expanded={toolsMenuOpen}
                   aria-current={active === 'tools' || active === 'watch' ? 'page' : undefined}
                   className={`
-                    relative inline-flex min-h-11 items-center px-1 text-sm transition-colors duration-150
+                    inline-flex h-10 items-center rounded-control px-3 text-sm transition-colors duration-150
                     ${active === 'tools' || active === 'watch'
-                      ? 'text-primary font-semibold'
-                      : 'text-text-dim hover:text-text-bright'
+                      ? 'bg-primary/12 font-semibold text-primary-light'
+                      : 'text-text-dim hover:bg-surface-hover/60 hover:text-text-bright'
                     }
                   `}
                 >
                   {t('nav.tools')}
-                  {(active === 'tools' || active === 'watch') && (
-                    <span className="absolute -bottom-2.5 left-0 right-0 h-0.5 bg-primary rounded-full" />
-                  )}
                 </button>
                 {toolsMenuOpen && (
                   <div className="absolute left-0 top-full z-50 min-w-[200px] pt-2">
-                    <div className="overflow-hidden rounded-xl border border-border bg-surface-alt shadow-xl">
+                    <div className="overflow-hidden rounded-card border border-border bg-surface-alt shadow-panel">
                       {dropdownMenuItem('watch', routes.watch, t('nav.watch'))}
                       {dropdownMenuItem('editor', editorPath, t('nav.tools_editor'))}
                       {dropdownMenuItem('analysis', routes.analysisRoot, t('nav.tools_analysis'))}
@@ -409,6 +403,11 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
             {right}
           </div>
 
+          <span
+            className="hidden h-6 w-px shrink-0 bg-border @min-[64rem]:block"
+            aria-hidden="true"
+          />
+
           <div className="hidden @min-[48rem]:flex items-center gap-2">
             {!loading && (
               user ? (
@@ -417,7 +416,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                     <button type="button"
                       onClick={() => handleNavigate('/feedback')}
                       onMouseEnter={prefetchFeedback}
-                      className="ui-btn-secondary inline-flex h-7 items-center justify-center px-2.5 text-xs text-text-dim hover:text-text-bright"
+                      className="ui-btn-secondary inline-flex h-10 items-center justify-center px-3 text-xs text-text-dim hover:text-text-bright"
                     >
                       {t('header.admin')}
                     </button>
@@ -425,17 +424,17 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
                   <button type="button"
                     onClick={() => handleNavigate('/account')}
                     {...routePrefetchHandlers('/account')}
-                    className="ui-btn-secondary inline-flex h-7 items-center justify-center px-2.5 text-xs text-text-dim hover:text-text-bright"
+                    className="ui-btn-secondary inline-flex h-10 items-center justify-center px-3 text-xs text-text-dim hover:text-text-bright"
                   >
                     {user.username || user.email.split('@')[0]}
                   </button>
-                  <DailyStreakBadge className="h-7 px-2" />
+                  <DailyStreakBadge className="h-10 px-3" />
                 </>
               ) : (
                 <button type="button"
                   onClick={() => handleNavigate(routes.login)}
                   {...routePrefetchHandlers(routes.login)}
-                  className="ui-btn-secondary inline-flex h-7 items-center justify-center px-2.5 text-xs font-semibold tracking-wide text-text-dim hover:text-text-bright"
+                  className="ui-btn-secondary inline-flex h-10 items-center justify-center px-3 text-xs font-semibold text-text-dim hover:text-text-bright"
                 >
                   {t('header.sign_in')}
                 </button>
@@ -446,7 +445,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
 
             <button type="button"
               onClick={() => setLang(lang === 'en' ? 'th' : 'en')}
-              className="ui-btn-secondary inline-flex h-7 items-center justify-center px-2.5 text-xs tracking-wide text-text-dim hover:text-text-bright"
+              className="ui-btn-secondary inline-flex h-10 items-center justify-center px-3 text-xs text-text-dim hover:text-text-bright"
               title={lang === 'en' ? t('header.switch_to_th') : t('header.switch_to_en')}
             >
               {t('lang.switch')}

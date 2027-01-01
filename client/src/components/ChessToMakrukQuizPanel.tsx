@@ -48,13 +48,13 @@ export default function ChessToMakrukQuizPanel({
               type="button"
               onClick={() => onToggleQuiz(index)}
               aria-pressed={selected}
-              className={`flex min-h-12 items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${getOptionClass(selected, showCorrect, showWrong)}`}
+              className={`flex min-h-12 items-center gap-3 rounded-control border px-3 py-2.5 text-left text-sm transition-colors ${getOptionClass(selected, showCorrect, showWrong)}`}
             >
               <span
                 aria-hidden
                 className={[
                   'flex h-5 w-5 shrink-0 items-center justify-center rounded border text-micro font-bold',
-                  selected ? 'border-accent bg-accent text-surface' : 'border-border bg-surface',
+                  selected ? 'border-accent bg-accent text-on-action' : 'border-border bg-surface',
                 ].join(' ')}
               >
                 {selected ? '✓' : ''}
@@ -80,12 +80,12 @@ export default function ChessToMakrukQuizPanel({
       </div>
 
       {quizResult === 'success' && (
-        <div role="status" className="mt-4 rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-100">
+        <div role="status" className="mt-4 rounded-control border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-100">
           {copy.quizCorrect}
         </div>
       )}
       {quizResult === 'error' && (
-        <div role="alert" className="mt-4 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-100">
+        <div role="alert" className="mt-4 rounded-control border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-100">
           {copy.quizWrong}
         </div>
       )}

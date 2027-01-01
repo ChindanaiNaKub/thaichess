@@ -50,7 +50,7 @@ function ShareCardPreview({
   cardData: GameShareCardData;
 }) {
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
+    <div className="min-w-0 overflow-hidden rounded-card border border-border bg-surface">
       <div className="flex justify-center overflow-hidden p-3" style={{ height: `${PREVIEW_HEIGHT + 24}px` }}>
         <div
           className="relative shrink overflow-hidden"
@@ -256,7 +256,7 @@ export default function PostGameSharePanel({
   return (
     <div
       data-testid="post-game-share-panel"
-      className={`min-w-0 rounded-xl border border-border bg-surface-alt/90 p-4 ${TOAST_LIFT_CLASS}`}
+      className={`min-w-0 rounded-card border border-border bg-surface-alt/90 p-4 ${TOAST_LIFT_CLASS}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -329,7 +329,7 @@ export default function PostGameSharePanel({
       ) : null}
 
       {actionLabel && (
-        <div className="mt-3 rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-dim">
+        <div className="mt-3 rounded-control border border-border bg-surface px-3 py-2 text-xs text-text-dim">
           {actionLabel}
         </div>
       )}
@@ -412,7 +412,7 @@ function ShareStylesSection({
         <button type="button"
           onClick={onDownload}
           disabled={busyAction !== null}
-          className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright disabled:opacity-60"
+          className="rounded-control border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright disabled:opacity-60"
         >
           {busyAction === 'download' ? t('sharecard.exporting') : t('sharecard.download_png')}
         </button>

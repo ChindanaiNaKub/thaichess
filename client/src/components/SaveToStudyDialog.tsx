@@ -138,7 +138,7 @@ function SaveToStudyDialogContent({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-full max-w-lg rounded-xl border border-border bg-surface p-5 shadow-2xl backdrop:bg-black/60"
+      className="m-auto w-full max-w-lg rounded-card border border-border bg-surface p-5 shadow-2xl backdrop:bg-black/60"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="save-to-study-title" className="text-lg font-semibold text-text-bright">{t('studies.save_dialog_title')}</h2>

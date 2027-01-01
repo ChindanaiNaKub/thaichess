@@ -55,7 +55,7 @@ export default function ResignConfirmControls({
         onClick={() => setShowConfirm(true)}
         className={
           className
-          || 'py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors'
+          || 'py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-card border border-border transition-colors'
         }
         title={t(resignLabelKey)}
       >
@@ -69,12 +69,12 @@ export default function ResignConfirmControls({
     : 'border-primary/25 bg-primary/5';
   const messageClass = tone === 'danger' ? 'text-danger' : 'text-primary-light';
   const confirmClass = tone === 'danger'
-    ? 'flex-1 rounded-xl bg-danger px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger-bright'
+    ? 'flex-1 rounded-card bg-danger px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger-bright'
     : 'ui-btn-primary flex-1 px-3 py-2.5 text-sm';
 
   return (
     <div
-      className={`space-y-2 rounded-xl border p-3 ${panelClass} ${fullWidth ? 'w-full' : ''}`}
+      className={`space-y-2 rounded-card border p-3 ${panelClass} ${fullWidth ? 'w-full' : ''}`}
       role="group"
       aria-label={t(confirmMessageKey)}
     >
@@ -87,7 +87,7 @@ export default function ResignConfirmControls({
             restoreFocusRef.current = true;
             setShowConfirm(false);
           }}
-          className="flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60"
+          className="flex-1 rounded-card border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover/60"
         >
           {t('common.cancel')}
         </button>

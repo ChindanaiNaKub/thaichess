@@ -61,7 +61,7 @@ export default function GameOverPanel({
   return (
     <div
       data-testid="game-over-panel"
-      className="bg-surface-alt rounded-lg border border-border overflow-hidden"
+      className="bg-surface-alt rounded-control border border-border overflow-hidden"
     >
       <div className={`px-4 py-3 text-center border-b border-border ${
         celebratory ? 'bg-gold/10' : 'bg-danger/10'
@@ -105,7 +105,7 @@ export default function GameOverPanel({
 
       <div className="grid gap-2 p-2.5">
         {rematchNotice && (
-          <div className="rounded-lg border border-accent/25 bg-accent/10 px-3 py-2 text-center text-micro font-medium text-accent">
+          <div className="rounded-control border border-accent/25 bg-accent/10 px-3 py-2 text-center text-micro font-medium text-accent">
             {rematchNotice}
           </div>
         )}
@@ -123,7 +123,7 @@ export default function GameOverPanel({
           type="button"
           data-testid="game-over-panel-new-game"
           onClick={onNewGame}
-          className="w-full rounded-lg px-3 py-2 text-xs font-semibold text-text-dim transition-colors hover:bg-surface-hover/60 hover:text-text-bright"
+          className="w-full rounded-control px-3 py-2 text-xs font-semibold text-text-dim transition-colors hover:bg-surface-hover/60 hover:text-text-bright"
         >
           {t('common.new_game')}
         </button>
@@ -174,7 +174,7 @@ export default function GameOverPanel({
                   </button>
                 )}
                 {reportStatusMessage && (
-                  <div className="rounded-lg border border-border bg-surface px-3 py-2 text-center text-micro text-text-dim">
+                  <div className="rounded-control border border-border bg-surface px-3 py-2 text-center text-micro text-text-dim">
                     {reportStatusMessage}
                   </div>
                 )}

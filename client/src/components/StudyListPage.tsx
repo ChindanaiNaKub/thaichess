@@ -171,7 +171,7 @@ function CreateStudyDialog({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-full max-w-lg rounded-xl border border-border bg-surface p-5 shadow-2xl backdrop:bg-black/60"
+      className="m-auto w-full max-w-lg rounded-card border border-border bg-surface p-5 shadow-2xl backdrop:bg-black/60"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="create-study-title" className="text-lg font-semibold text-text-bright">
@@ -494,7 +494,7 @@ export default function StudyListPage() {
           </button>
         </div>
 
-        <div className="mt-5 flex flex-col gap-3 rounded-xl border border-border bg-surface-alt p-3 sm:flex-row sm:items-center">
+        <div className="mt-5 flex flex-col gap-3 rounded-card border border-border bg-surface-alt p-3 sm:flex-row sm:items-center">
           <label className="flex-1">
             <span className="sr-only">{t('studies.search_placeholder')}</span>
             <input

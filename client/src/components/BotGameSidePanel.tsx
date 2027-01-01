@@ -299,7 +299,7 @@ export function BotGameSidePanel({
           {showBotChat && botChat ? (
             <div
               data-testid="bot-chat-toast"
-              className={`mt-2 rounded-xl border border-border bg-surface/70 px-3 py-2 text-sm leading-5 text-text transition-opacity duration-300 ${botChatFading ? 'opacity-0' : 'opacity-100'}`}
+              className={`mt-2 rounded-card border border-border bg-surface/70 px-3 py-2 text-sm leading-5 text-text transition-opacity duration-300 ${botChatFading ? 'opacity-0' : 'opacity-100'}`}
             >
               <div className="mb-0.5 text-eyebrow font-semibold uppercase tracking-[0.16em] text-text-dim">
                 {botChat.category === 'thinking' ? t('bot.chat_thinking') : selectedBot.name}
@@ -386,7 +386,7 @@ export function BotGameSidePanel({
                 resignLabelKey="bot.resign"
                 confirmMessageKey="bot.resign_confirm"
                 fullWidth
-                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
+                className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-card border border-border transition-colors"
               />
             </CountingLeaveDisclosure>
           ) : (
@@ -395,7 +395,7 @@ export function BotGameSidePanel({
               resignLabelKey="bot.resign"
               confirmMessageKey="bot.resign_confirm"
               fullWidth
-              className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-xl border border-border transition-colors"
+              className="w-full py-2.5 px-3 bg-surface-alt hover:bg-danger/20 text-text hover:text-danger text-sm rounded-card border border-border transition-colors"
             />
           )}
         </div>
@@ -432,7 +432,7 @@ export function BotGameSidePanel({
           type="button"
           onClick={onHome}
           data-testid="bot-side-panel-home"
-          className="w-full py-2.5 px-4 rounded-xl border border-border bg-surface-alt/85 text-text text-sm font-semibold transition-colors hover:bg-surface-hover"
+          className="w-full py-2.5 px-4 rounded-card border border-border bg-surface-alt/85 text-text text-sm font-semibold transition-colors hover:bg-surface-hover"
         >
           {t('common.back_home')}
         </button>

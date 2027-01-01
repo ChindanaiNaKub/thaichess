@@ -186,11 +186,11 @@ export default function SpectatorPage() {
       <div className="min-h-screen bg-surface flex flex-col">
         <Header />
         <main id="main-content" className="flex-1 flex items-center justify-center p-4 sm:p-6">
-          <div className="bg-surface-alt border border-border rounded-xl p-6 sm:p-8 max-w-md w-full text-center">
+          <div className="bg-surface-alt border border-border rounded-card p-6 sm:p-8 max-w-md w-full text-center">
             <div className="text-4xl mb-4">⚠️</div>
             <h2 className="text-lg sm:text-xl font-bold text-danger mb-2">{t('game.error')}</h2>
             <p className="text-text-dim mb-4 text-sm sm:text-base">{error}</p>
-            <button type="button" onClick={() => navigate(routes.home)} className="px-6 py-2 bg-primary text-on-action rounded-lg font-semibold text-sm sm:text-base">
+            <button type="button" onClick={() => navigate(routes.home)} className="px-6 py-2 bg-primary text-on-action rounded-control font-semibold text-sm sm:text-base">
               {t('common.back_home')}
             </button>
           </div>

@@ -40,7 +40,7 @@ export default function BoardImageImportReview({
           : t('analysis.editor.import_image_clear')}
       </p>
       <p className="text-xs text-text-dim">{t('analysis.editor.import_image_cycle_hint')}</p>
-      <div className="mx-auto grid w-full max-w-[420px] grid-cols-8 overflow-hidden rounded-lg border border-border">
+      <div className="mx-auto grid w-full max-w-[420px] grid-cols-8 overflow-hidden rounded-control border border-border">
         {ROWS_TOP_TO_BOTTOM.flatMap(row => COLS.map(col => {
           const piece = board[row][col];
           const square = getOcrSquareName(row, col);
@@ -85,7 +85,7 @@ export default function BoardImageImportReview({
           </button>
         </div>
       </div>
-      <div className="rounded-lg border border-border bg-surface-alt px-3 py-2 font-mono text-xs text-text-dim break-all">
+      <div className="rounded-control border border-border bg-surface-alt px-3 py-2 font-mono text-xs text-text-dim break-all">
         {boardToOcrFen(board, turn)}
       </div>
       <div className="flex flex-wrap justify-end gap-2">

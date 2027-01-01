@@ -435,7 +435,7 @@ export default function AddChapterDialog({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-surface p-5 shadow-2xl backdrop:bg-black/60"
+      className="m-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-card border border-border bg-surface p-5 shadow-2xl backdrop:bg-black/60"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="add-chapter-title" className="text-lg font-semibold text-text-bright">{t('studies.editor_add_chapter_title')}</h2>

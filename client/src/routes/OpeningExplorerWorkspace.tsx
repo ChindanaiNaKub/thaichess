@@ -114,7 +114,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
 
               {/* Move path */}
               {moveHistory.length > 0 && (
-                <div className="mb-3 p-2 bg-surface-hover/30 rounded-lg overflow-x-auto">
+                <div className="mb-3 p-2 bg-surface-hover/30 rounded-control overflow-x-auto">
                   <div className="flex items-center gap-1 text-xs text-text-dim whitespace-nowrap">
                     <span className="font-semibold text-text-bright">{t('openings.moves')}</span>
                     {moveHistory.map((move, ply) => {
@@ -199,7 +199,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                           setGamesPage(0);
                           handleMoveFromStats(move.moveUci);
                         }}
-                        className={`w-full text-left p-2 rounded-lg transition-colors ${
+                        className={`w-full text-left p-2 rounded-control transition-colors ${
                           isSelected ? 'bg-primary/15 border border-primary/30' : 'hover:bg-surface-hover/30 border border-transparent'
                         }`}
                       >
@@ -256,7 +256,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                         <button type="button"
                           key={game.id}
                           onClick={() => navigate(savedGameAnalysisRoute(game.id))}
-                          className="w-full text-left p-2 rounded-lg hover:bg-surface-hover/30 transition-colors"
+                          className="w-full text-left p-2 rounded-control hover:bg-surface-hover/30 transition-colors"
                         >
                           <div className="flex items-center justify-between">
                             <span className="text-xs text-text-bright truncate">

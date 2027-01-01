@@ -35,7 +35,7 @@ function PieceTranslationList({ lang }: { lang: Language }) {
     <ul className="mt-4 space-y-2.5">
       {GUIDE_PIECE_TRANSLATIONS.map((entry) => (
         <li key={entry.piece} className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-surface">
             <PieceSVG type={entry.piece} color="white" size={30} />
           </span>
           <span className="min-w-0 flex-1">
@@ -117,12 +117,12 @@ export default function ChessToMakrukAside({
         <p className="mt-4 text-center text-sm leading-6 text-text">{pick(challenge.hint, lang)}</p>
 
         {feedback === 'success' && (
-          <div role="status" className="mt-3 rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm leading-6 text-emerald-100">
+          <div role="status" className="mt-3 rounded-control border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm leading-6 text-emerald-100">
             {pick(challenge.success, lang)}
           </div>
         )}
         {feedback === 'error' && (
-          <div role="alert" className="mt-3 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm leading-6 text-red-100">
+          <div role="alert" className="mt-3 rounded-control border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm leading-6 text-red-100">
             {pick(challenge.error, lang)}
           </div>
         )}

@@ -46,7 +46,7 @@ export const CLOCK_CRITICAL_MS = 10_000;
 
 /** Quiet secondary rail action (piece guide) — shared live/bot Operate grammar. */
 export const sidePanelHelpActionClass =
-  'w-full py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright text-sm rounded-xl border border-border transition-colors';
+  'w-full py-2 px-3 bg-surface-alt hover:bg-surface-hover text-text-dim hover:text-text-bright text-sm rounded-card border border-border transition-colors';
 
 /** Softer leave/escape under history — not a twin of Piece Guide. */
 export const sidePanelLeaveActionClass =

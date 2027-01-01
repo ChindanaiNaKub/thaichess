@@ -164,7 +164,7 @@ export default function GameOverModal({
         {onClose && (
           <button type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-text-dim hover:text-text-bright hover:bg-surface-hover transition-colors text-lg"
+            className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-control text-text-dim hover:text-text-bright hover:bg-surface-hover transition-colors text-lg"
             aria-label={t('common.close')}
           >
             ✕
@@ -207,7 +207,7 @@ export default function GameOverModal({
 
           <div className="flex flex-col gap-3">
             {rematchNotice && (
-              <div className="rounded-lg border border-accent/25 bg-accent/10 px-3 py-2 text-center text-sm font-medium text-accent">
+              <div className="rounded-control border border-accent/25 bg-accent/10 px-3 py-2 text-center text-sm font-medium text-accent">
                 {rematchNotice}
               </div>
             )}
@@ -225,7 +225,7 @@ export default function GameOverModal({
               type="button"
               data-testid="game-over-modal-new-game"
               onClick={onNewGame}
-              className="w-full rounded-lg px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/60 hover:text-text-bright"
+              className="w-full rounded-control px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/60 hover:text-text-bright"
             >
               {t('common.new_game')}
             </button>
@@ -276,7 +276,7 @@ export default function GameOverModal({
                       </button>
                     )}
                     {reportStatusMessage && (
-                      <div className="rounded-lg border border-border bg-surface px-3 py-2 text-center text-sm text-text-dim">
+                      <div className="rounded-control border border-border bg-surface px-3 py-2 text-center text-sm text-text-dim">
                         {reportStatusMessage}
                       </div>
                     )}

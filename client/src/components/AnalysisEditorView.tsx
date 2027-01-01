@@ -200,25 +200,25 @@ export function AnalysisEditorView({
           </div>
 
           <div className="flex flex-col gap-3 lg:w-80 w-full max-w-[720px] lg:self-start">
-            <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
+            <div className="rounded-card border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.tools')}</h3>
               <div className="grid grid-cols-3 gap-2">
                 <button type="button"
                   onClick={() => onEditorToolChange('move')}
-                  className={`rounded-lg border px-3 py-2 text-sm ${editorTool === 'move' ? 'border-primary bg-primary/15 text-primary-light' : 'border-border bg-surface-alt text-text'}`}
+                  className={`rounded-control border px-3 py-2 text-sm ${editorTool === 'move' ? 'border-primary bg-primary/15 text-primary-light' : 'border-border bg-surface-alt text-text'}`}
                 >
                   {t('analysis.editor.move_pieces')}
                 </button>
                 <button type="button"
                   onClick={() => onEditorToolChange('erase')}
-                  className={`rounded-lg border px-3 py-2 text-sm ${editorTool === 'erase' ? 'border-primary bg-primary/15 text-primary-light' : 'border-border bg-surface-alt text-text'}`}
+                  className={`rounded-control border px-3 py-2 text-sm ${editorTool === 'erase' ? 'border-primary bg-primary/15 text-primary-light' : 'border-border bg-surface-alt text-text'}`}
                 >
                   {t('analysis.editor.erase_square')}
                 </button>
                 <button type="button"
                   onClick={onEditorUndo}
                   disabled={!canUndo}
-                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text disabled:opacity-50"
+                  className="rounded-control border border-border bg-surface-alt px-3 py-2 text-sm text-text disabled:opacity-50"
                 >
                   {t('analysis.editor.undo')}
                 </button>
@@ -227,27 +227,27 @@ export function AnalysisEditorView({
                 onClick={() => setImageImportOpen(true)}
                 onPointerEnter={() => { preloadOcrModel().catch(() => {}); }}
                 onFocus={() => { preloadOcrModel().catch(() => {}); }}
-                className="mt-2 w-full rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text"
+                className="mt-2 w-full rounded-control border border-border bg-surface-alt px-3 py-2 text-sm text-text"
               >
                 {t('analysis.editor.import_image')}
               </button>
               <p className="mt-2 text-xs text-text-dim">{t('analysis.editor.right_click_hint')}</p>
             </div>
 
-            <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
+            <div className="rounded-card border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.validation')}</h3>
               {editorPositionStatus.canAnalyze ? (
-                <div className="rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
+                <div className="rounded-control border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
                   {t('analysis.editor.position_legal')}
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+                  <div className="rounded-control border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
                     {t('analysis.editor.position_needs_work')}
                   </div>
                   <ul className="space-y-1 text-sm text-text-dim">
                     {editorPositionStatus.errors.map(errorMessage => (
-                      <li key={errorMessage} className="rounded-lg border border-border bg-surface-alt px-3 py-2">
+                      <li key={errorMessage} className="rounded-control border border-border bg-surface-alt px-3 py-2">
                         {getEditorValidationMessage(errorMessage, t)}
                       </li>
                     ))}
@@ -256,38 +256,38 @@ export function AnalysisEditorView({
               )}
             </div>
 
-            <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
+            <div className="rounded-card border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.actions')}</h3>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button"
                   onClick={() => onViewAsChange(viewAs === 'white' ? 'black' : 'white')}
-                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text"
+                  className="rounded-control border border-border bg-surface-alt px-3 py-2 text-sm text-text"
                 >
                   {t('analysis.editor.flip_board')}
                 </button>
                 <button type="button"
                   onClick={() => onEditorBoardChange(createInitialBoard())}
-                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text"
+                  className="rounded-control border border-border bg-surface-alt px-3 py-2 text-sm text-text"
                 >
                   {t('analysis.editor.reset_board')}
                 </button>
                 <button type="button"
                   onClick={() => onEditorBoardChange(createEmptyEditorBoard())}
-                  className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text"
+                  className="rounded-control border border-border bg-surface-alt px-3 py-2 text-sm text-text"
                 >
                   {t('analysis.editor.clear_board')}
                 </button>
                 <button type="button"
                   onClick={onAnalyzePosition}
                   disabled={!editorPositionStatus.canAnalyze}
-                  className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-action disabled:opacity-60"
+                  className="rounded-control bg-primary px-3 py-2 text-sm font-semibold text-on-action disabled:opacity-60"
                 >
                   {t('analysis.editor.analyze_position')}
                 </button>
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-surface p-3 shadow-raised">
+            <div className="rounded-card border border-border bg-surface p-3 shadow-raised">
               <h3 className="mb-2 text-sm font-semibold text-text-bright">{t('analysis.editor.position')}</h3>
               <EditorFenField
                 key={serialized.position}
@@ -306,10 +306,10 @@ export function AnalysisEditorView({
                 />
               </label>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <button type="button" onClick={onCopyPosition} className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text">
+                <button type="button" onClick={onCopyPosition} className="rounded-control border border-border bg-surface-alt px-3 py-2 text-sm text-text">
                   {editorCopyFeedback === 'position' ? t('analysis.editor.copied') : t('analysis.editor.copy_position')}
                 </button>
-                <button type="button" onClick={onCopyLink} className="rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text">
+                <button type="button" onClick={onCopyLink} className="rounded-control border border-border bg-surface-alt px-3 py-2 text-sm text-text">
                   {editorCopyFeedback === 'link' ? t('analysis.editor.copied') : t('analysis.editor.copy_link')}
                 </button>
               </div>
@@ -323,7 +323,7 @@ export function AnalysisEditorView({
             <div className="grid grid-cols-1 gap-2">
               <button type="button"
                 onClick={onBackHome}
-                className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-action"
+                className="rounded-control bg-primary px-3 py-2 text-sm font-semibold text-on-action"
               >
                 {t('common.back_home')}
               </button>

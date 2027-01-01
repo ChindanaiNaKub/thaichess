@@ -95,7 +95,7 @@ export default function FriendlyErrorScreen({
             <summary className="cursor-pointer text-xs text-text-dim hover:text-text-bright">
               {detailLabel}
             </summary>
-            <p className="mt-2 break-all rounded-lg bg-surface p-2 font-mono text-xs text-text-dim">{detail}</p>
+            <p className="mt-2 break-all rounded-control bg-surface p-2 font-mono text-xs text-text-dim">{detail}</p>
           </details>
         ) : null}
       </div>

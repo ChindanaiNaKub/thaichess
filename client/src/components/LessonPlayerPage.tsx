@@ -135,7 +135,7 @@ function useStructuredLessonPlayerScreen() {
           <h2 className="text-xl font-bold text-text-bright mb-4">{t('lessons.player.not_found')}</h2>
           <button type="button"
             onClick={() => navigate(routes.coursePath)}
-            className="px-6 py-2 bg-primary text-on-action rounded-lg hover:bg-primary-light transition-colors"
+            className="px-6 py-2 bg-primary text-on-action rounded-control hover:bg-primary-light transition-colors"
           >
             {t('lessons.player.back_to_course')}
           </button>

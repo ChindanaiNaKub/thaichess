@@ -6,7 +6,7 @@ export function EvalBar({ eval: rawEval, mate }: { eval: number; mate?: number |
   const isWhiteAdvantage = rawEval >= 0;
 
   return (
-    <div className="eval-bar w-6 sm:w-7 rounded-lg overflow-hidden flex flex-col relative shadow-[0_10px_20px_rgba(0,0,0,0.18)]" style={{ minHeight: '100%' }}>
+    <div className="eval-bar w-6 sm:w-7 rounded-control overflow-hidden flex flex-col relative shadow-[0_10px_20px_rgba(0,0,0,0.18)]" style={{ minHeight: '100%' }}>
       <div
         className="transition-[height] duration-500 ease-out"
         style={{ backgroundColor: 'oklch(0.23 0.015 65)', height: `${100 - whitePercent}%` }}

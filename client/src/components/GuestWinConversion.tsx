@@ -17,7 +17,7 @@ export default function GuestWinConversion() {
   return (
     <div
       data-testid="guest-win-conversion"
-      className="rounded-xl border border-gold/25 bg-gold/10 p-4 text-left"
+      className="rounded-card border border-gold/25 bg-gold/10 p-4 text-left"
     >
       <p className="text-sm leading-5 text-text-dim">{t('gameover.guest_win_body')}</p>
       <a

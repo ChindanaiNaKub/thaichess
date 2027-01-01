@@ -109,7 +109,7 @@ export default function BoardImageImportCropper({
           <canvas
             ref={previewRef}
             aria-label={t('analysis.editor.import_image_preview')}
-            className="block max-w-full rounded-lg border border-border"
+            className="block max-w-full rounded-control border border-border"
           />
           {CORNER_HANDLES.map(({ corner, labelKey }) => (
             <button

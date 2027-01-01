@@ -79,7 +79,7 @@ export default function LeaderboardPage() {
               </span>
               <button type="button"
                 onClick={() => navigate(routes.games)}
-                className="inline-flex min-h-11 items-center px-3 py-2 rounded-lg border border-border bg-surface text-text-bright text-sm font-semibold hover:bg-surface-hover transition-colors"
+                className="inline-flex min-h-11 items-center px-3 py-2 rounded-control border border-border bg-surface text-text-bright text-sm font-semibold hover:bg-surface-hover transition-colors"
               >
                 {t('leaderboard.view_recent')}
               </button>
@@ -133,7 +133,7 @@ export default function LeaderboardPage() {
             type="button"
             aria-pressed={pace === null}
             onClick={() => handlePaceChange(null)}
-            className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center rounded-control border px-3 py-1.5 text-sm font-semibold transition-colors ${
               pace === null
                 ? 'border-primary bg-primary/15 text-primary-light'
                 : 'border-border bg-surface text-text-dim hover:bg-surface-hover'
@@ -147,7 +147,7 @@ export default function LeaderboardPage() {
               type="button"
               aria-pressed={pace === option}
               onClick={() => handlePaceChange(option)}
-              className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
+              className={`inline-flex min-h-11 items-center rounded-control border px-3 py-1.5 text-sm font-semibold transition-colors ${
                 pace === option
                   ? 'border-primary bg-primary/15 text-primary-light'
                   : 'border-border bg-surface text-text-dim hover:bg-surface-hover'
@@ -167,7 +167,7 @@ export default function LeaderboardPage() {
             <p className="text-danger">{error?.message || t('error.generic')}</p>
             <button type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 px-4 py-2 bg-primary text-on-action rounded-lg"
+              className="mt-4 px-4 py-2 bg-primary text-on-action rounded-control"
             >
               {t('common.retry')}
             </button>
@@ -185,13 +185,13 @@ export default function LeaderboardPage() {
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button type="button"
                 onClick={() => navigate(routes.quickPlay)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-primary text-on-action font-semibold hover:bg-primary-light transition-colors"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-control bg-primary text-on-action font-semibold hover:bg-primary-light transition-colors"
               >
                 {t('home.find_opponent')}
               </button>
               <button type="button"
                 onClick={() => navigate(user ? routes.puzzles : routes.login)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-border bg-surface text-text-bright font-semibold hover:bg-surface-hover transition-colors"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-control border border-border bg-surface text-text-bright font-semibold hover:bg-surface-hover transition-colors"
               >
                 {user ? t('nav.puzzles') : t('auth.sign_in')}
               </button>

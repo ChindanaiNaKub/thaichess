@@ -67,7 +67,7 @@ export function HomeFriendPanel({
     <div
       ref={panelRef}
       tabIndex={-1}
-      className="mt-6 max-w-md space-y-4 rounded-xl border border-border bg-surface-alt/90 p-4 backdrop-blur-sm"
+      className="mt-6 max-w-md space-y-4 rounded-card border border-border bg-surface-alt/90 p-4 backdrop-blur-sm"
       role="region"
       aria-labelledby={titleId}
     >
@@ -76,7 +76,7 @@ export function HomeFriendPanel({
           <h2 id={titleId} className="text-base font-semibold text-text-bright">
             {t('home.play_friend')}
           </h2>
-          <div className="grid max-w-xs grid-cols-2 rounded-lg border border-border bg-surface p-1">
+          <div className="grid max-w-xs grid-cols-2 rounded-control border border-border bg-surface p-1">
             <button
               type="button"
               onClick={openCreatePanel}
@@ -169,7 +169,7 @@ export function HomeFriendPanel({
           </button>
 
           {createError && (
-            <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
+            <p className="rounded-control border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
               {createError}
             </p>
           )}
@@ -187,7 +187,7 @@ export function HomeFriendPanel({
               spellCheck={false}
               enterKeyHint="go"
               placeholder={t('home.join_placeholder')}
-              className="min-h-10 flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-bright"
+              className="min-h-10 flex-1 rounded-control border border-border bg-surface px-3 py-2 text-sm text-text-bright"
               autoFocus
               aria-invalid={Boolean(joinError)}
               aria-describedby={joinError ? 'home-join-error' : undefined}

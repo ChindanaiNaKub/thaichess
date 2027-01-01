@@ -104,14 +104,14 @@ function DesktopRosterPanel({
           <button
             type="button"
             onClick={onShowAllBots}
-            className="rounded-lg border border-border bg-surface-alt/85 px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+            className="rounded-control border border-border bg-surface-alt/85 px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
           >
             {showAllBots ? t('bot.show_featured') : t('bot.show_all_bots')}
           </button>
           <button
             type="button"
             onClick={onHideRoster}
-            className="rounded-lg border border-border bg-surface-alt/85 px-3 py-1.5 text-xs font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright"
+            className="rounded-control border border-border bg-surface-alt/85 px-3 py-1.5 text-xs font-semibold text-text-dim transition-colors hover:bg-surface-hover hover:text-text-bright"
           >
             {t('bot.hide_roster')}
           </button>
@@ -313,7 +313,7 @@ function MobileOpponentStage({
         <button
           type="button"
           onClick={onChangeOpponent}
-          className="rounded-lg border border-border bg-surface-alt/85 px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+          className="rounded-control border border-border bg-surface-alt/85 px-4 py-2 text-sm font-semibold text-text-bright transition-colors hover:bg-surface-hover"
         >
           {t('bot.change_opponent')}
         </button>
@@ -321,7 +321,7 @@ function MobileOpponentStage({
           type="button"
           onClick={() => setShowAbout((open) => !open)}
           aria-expanded={showAbout}
-          className="rounded-lg px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/60 hover:text-text-bright"
+          className="rounded-control px-3 py-2 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/60 hover:text-text-bright"
         >
           {t('bot.learn_more')}
         </button>
@@ -434,7 +434,7 @@ export function BotGameSetupView({
                     <button
                       type="button"
                       onClick={() => setRosterMode(showRoster ? 'closed' : 'featured')}
-                      className="shrink-0 self-start rounded-lg px-2 py-1 text-xs font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
+                      className="shrink-0 self-start rounded-control px-2 py-1 text-xs font-semibold text-text-dim underline-offset-4 transition-colors hover:text-text-bright hover:underline"
                     >
                       {showRoster ? t('bot.hide_roster') : t('bot.change_opponent')}
                     </button>
@@ -453,7 +453,7 @@ export function BotGameSetupView({
                       <button type="button"
                         onClick={() => onSideChange('white')}
                         aria-pressed={sideChoice === 'white'}
-                        className={`rounded-xl border px-2 py-3 font-medium transition-colors flex flex-col items-center gap-1 ${sideButtonClass(sideChoice === 'white')}`}
+                        className={`rounded-card border px-2 py-3 font-medium transition-colors flex flex-col items-center gap-1 ${sideButtonClass(sideChoice === 'white')}`}
                       >
                         <PieceSVG type="K" color="white" size={28} />
                         <span className="text-xs">{t('common.white')}</span>
@@ -461,7 +461,7 @@ export function BotGameSetupView({
                       <button type="button"
                         onClick={() => onSideChange('random')}
                         aria-pressed={sideChoice === 'random'}
-                        className={`rounded-xl border px-2 py-3 font-medium transition-colors flex flex-col items-center gap-1 ${sideButtonClass(sideChoice === 'random')}`}
+                        className={`rounded-card border px-2 py-3 font-medium transition-colors flex flex-col items-center gap-1 ${sideButtonClass(sideChoice === 'random')}`}
                       >
                         <span className="text-xl" aria-hidden="true">?</span>
                         <span className="text-xs">{t('bot.random')}</span>
@@ -469,7 +469,7 @@ export function BotGameSetupView({
                       <button type="button"
                         onClick={() => onSideChange('black')}
                         aria-pressed={sideChoice === 'black'}
-                        className={`rounded-xl border px-2 py-3 font-medium transition-colors flex flex-col items-center gap-1 ${sideButtonClass(sideChoice === 'black')}`}
+                        className={`rounded-card border px-2 py-3 font-medium transition-colors flex flex-col items-center gap-1 ${sideButtonClass(sideChoice === 'black')}`}
                       >
                         <PieceSVG type="K" color="black" size={28} />
                         <span className="text-xs">{t('common.black')}</span>
@@ -503,7 +503,7 @@ export function BotGameSetupView({
 
                 <button type="button"
                   onClick={onBackHome}
-                  className="w-full rounded-xl px-4 py-2.5 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/50 hover:text-text-bright"
+                  className="w-full rounded-card px-4 py-2.5 text-sm font-semibold text-text-dim transition-colors hover:bg-surface-hover/50 hover:text-text-bright"
                 >
                   {t('common.back_home')}
                 </button>
@@ -521,14 +521,14 @@ export function BotGameSetupView({
                       <button
                         type="button"
                         onClick={openAllBots}
-                        className="rounded-lg border border-border bg-surface-alt/85 px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+                        className="rounded-control border border-border bg-surface-alt/85 px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
                       >
                         {showAllBots ? t('bot.show_featured') : t('bot.show_all_bots')}
                       </button>
                       <button
                         type="button"
                         onClick={() => setRosterMode('closed')}
-                        className="rounded-lg border border-border bg-surface-alt/85 px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+                        className="rounded-control border border-border bg-surface-alt/85 px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
                       >
                         {t('bot.hide_roster')}
                       </button>

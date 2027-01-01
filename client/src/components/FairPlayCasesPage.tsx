@@ -136,7 +136,7 @@ export default function FairPlayCasesPage() {
             <button type="button"
               key={status}
               onClick={() => setFilter(status)}
-              className={`rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
+              className={`rounded-control px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                 filter === status
                   ? 'bg-primary text-on-action'
                   : 'bg-surface-alt border border-border text-text-dim hover:text-text-bright'
@@ -152,7 +152,7 @@ export default function FairPlayCasesPage() {
             <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
           </div>
         ) : isError ? (
-          <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{queryError?.message || t('fair_play.admin_load_failed')}</div>
+          <div className="rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{queryError?.message || t('fair_play.admin_load_failed')}</div>
         ) : cases.length === 0 ? (
           <div className="rounded-card border border-border bg-surface-alt px-6 py-12 text-center text-text-dim">
             {t('fair_play.admin_empty')}
@@ -202,7 +202,7 @@ export default function FairPlayCasesPage() {
                         {!isRestrictedUser && item.status !== 'dismissed' && (
                           <button type="button"
                             onClick={() => void handleRestrict(item)}
-                            className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm font-semibold text-danger hover:bg-danger/20 transition-colors"
+                            className="rounded-control border border-danger/40 bg-danger/10 px-3 py-2 text-sm font-semibold text-danger hover:bg-danger/20 transition-colors"
                           >
                             {t('fair_play.action_restrict')}
                           </button>
@@ -210,7 +210,7 @@ export default function FairPlayCasesPage() {
                         {isRestrictedUser && (
                           <button type="button"
                             onClick={() => void handleClear(item)}
-                            className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm font-semibold text-primary-light hover:bg-primary/20 transition-colors"
+                            className="rounded-control border border-primary/40 bg-primary/10 px-3 py-2 text-sm font-semibold text-primary-light hover:bg-primary/20 transition-colors"
                           >
                             {t('fair_play.action_clear')}
                           </button>
@@ -218,7 +218,7 @@ export default function FairPlayCasesPage() {
                         {item.status !== 'dismissed' && (
                           <button type="button"
                             onClick={() => void handleDismiss(item)}
-                            className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-bright hover:bg-surface-hover transition-colors"
+                            className="rounded-control border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-bright hover:bg-surface-hover transition-colors"
                           >
                             {t('fair_play.action_dismiss')}
                           </button>
@@ -235,7 +235,7 @@ export default function FairPlayCasesPage() {
                 <button type="button"
                   onClick={() => setPage((current) => Math.max(0, current - 1))}
                   disabled={page === 0}
-                  className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-sm text-text disabled:opacity-30"
+                  className="rounded-control border border-border bg-surface-alt px-3 py-1.5 text-sm text-text disabled:opacity-30"
                 >
                   ← {t('games.prev')}
                 </button>
@@ -243,7 +243,7 @@ export default function FairPlayCasesPage() {
                 <button type="button"
                   onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
                   disabled={page >= totalPages - 1}
-                  className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-sm text-text disabled:opacity-30"
+                  className="rounded-control border border-border bg-surface-alt px-3 py-1.5 text-sm text-text disabled:opacity-30"
                 >
                   {t('games.next')} →
                 </button>

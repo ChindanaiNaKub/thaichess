@@ -186,13 +186,13 @@ export default function Clock({
             </div>
           ) : (
             <div className={`
-              relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border lg:h-8 lg:w-8
+              relative h-11 w-11 shrink-0 overflow-hidden rounded-card border lg:h-8 lg:w-8
               ${isActive ? 'border-gold/40 bg-surface-alt' : 'border-border bg-surface'}
             `}>
               {avatarUrl && !avatarFailed ? (
                 <img src={avatarUrl} alt="" className="h-full w-full object-cover" onError={() => setFailedAvatarUrl(avatarUrl)} />
               ) : avatarSeed ? (
-                <PlayerAvatar seed={avatarSeed} size={44} className="!h-full !w-full rounded-xl" />
+                <PlayerAvatar seed={avatarSeed} size={44} className="!h-full !w-full rounded-card" />
               ) : (
                 <div className={`
                   flex h-full w-full items-center justify-center text-sm font-semibold lg:text-xs
@@ -268,7 +268,7 @@ export default function Clock({
 
         {showTimer && (
           <div className={`
-            min-w-[104px] shrink-0 rounded-xl border px-3 py-2 text-right lg:min-w-[84px] lg:px-2 lg:py-1
+            min-w-[104px] shrink-0 rounded-card border px-3 py-2 text-right lg:min-w-[84px] lg:px-2 lg:py-1
             ${isCritical || isLow
               ? 'border-danger/30 bg-danger/10'
               : isActive

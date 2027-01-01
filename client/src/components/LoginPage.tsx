@@ -207,7 +207,7 @@ export default function LoginPage() {
           </div>
 
           {/* Consent Checkbox - Required by PDPA */}
-          <div className={`mb-6 rounded-xl border ${consentError ? 'border-danger bg-danger/5' : 'border-border bg-surface-alt/50'} p-4 transition-colors`}>
+          <div className={`mb-6 rounded-card border ${consentError ? 'border-danger bg-danger/5' : 'border-border bg-surface-alt/50'} p-4 transition-colors`}>
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -250,14 +250,14 @@ export default function LoginPage() {
             type="button"
             onClick={() => void handleSocialSignIn()}
             disabled={googleLoading}
-            className="group w-full rounded-xl bg-white px-6 py-4 text-base font-semibold text-gray-900 transition-[color,background-color,box-shadow,transform] duration-200 hover:bg-gray-50 hover:shadow-lg hover:shadow-black/10 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:shadow-none"
+            className="group w-full rounded-card bg-white px-6 py-4 text-base font-semibold text-gray-900 transition-[color,background-color,box-shadow,transform] duration-200 hover:bg-gray-50 hover:shadow-lg hover:shadow-black/10 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:shadow-none"
             aria-label={t('auth.continue_with_google')}
           >
             <span className="flex items-center justify-center gap-3">
               {googleLoading ? (
                 <>
-                  <LoadingSpinner className="h-5 w-5 text-surface" />
-                  <span className="text-surface/80">{t('auth.signing_in')}</span>
+                  <LoadingSpinner className="h-5 w-5 text-gray-900" />
+                  <span className="text-gray-600">{t('auth.signing_in')}</span>
                 </>
               ) : (
                 <>
@@ -287,7 +287,7 @@ export default function LoginPage() {
           {/* Email Form - Collapsible */}
           {showEmailFallback && (
             <div className="mt-6 animate-slideUp">
-              <div className="rounded-xl border border-border bg-surface-alt p-5">
+              <div className="rounded-card border border-border bg-surface-alt p-5">
                 {step === 'email' ? (
                   <form onSubmit={handleEmailSubmit} className="space-y-4">
                     <input
@@ -305,7 +305,7 @@ export default function LoginPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-on-action transition-[color,background-color,box-shadow,transform] hover:bg-primary-light active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2"
+                      className="w-full rounded-control bg-primary py-3 text-sm font-semibold text-on-action transition-[color,background-color,box-shadow,transform] hover:bg-primary-light active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2"
                     >
                       {loading && <LoadingSpinner className="w-4 h-4" />}
                       {loading ? t('auth.sending_code') : t('auth.send_code')}
@@ -330,7 +330,7 @@ export default function LoginPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-on-action transition-[color,background-color,box-shadow,transform] hover:bg-primary-light active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2"
+                      className="w-full rounded-control bg-primary py-3 text-sm font-semibold text-on-action transition-[color,background-color,box-shadow,transform] hover:bg-primary-light active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2"
                     >
                       {loading && <LoadingSpinner className="w-4 h-4" />}
                       {loading ? t('auth.signing_in') : t('auth.verify_code')}
@@ -364,7 +364,7 @@ export default function LoginPage() {
 
           {/* Error Message */}
           {error && (
-            <div className="mt-4 rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 animate-slideUp">
+            <div className="mt-4 rounded-control border border-danger/20 bg-danger/10 px-4 py-3 animate-slideUp">
               <p className="text-sm text-danger text-center">{error}</p>
             </div>
           )}

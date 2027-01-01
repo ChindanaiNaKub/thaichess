@@ -13,7 +13,7 @@ interface PlayerAvatarProps {
 export default function PlayerAvatar({ seed, size = 44, className = '' }: PlayerAvatarProps) {
   return (
     <span
-      className={`inline-flex shrink-0 overflow-hidden rounded-xl ${className}`.trim()}
+      className={`inline-flex shrink-0 overflow-hidden rounded-card ${className}`.trim()}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >

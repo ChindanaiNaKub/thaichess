@@ -567,7 +567,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
                 board={heroBoard}
                 playerColor="white"
                 lastMove={null}
-                className="home-hero-board w-[min(100%,16rem)] lg:w-[21rem] lg:rotate-[-1.5deg] shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.45)] brightness-[1.02] contrast-[1.02]"
+                className="home-hero-board w-[min(100%,16rem)] lg:w-[21rem] lg:rotate-[-1.5deg] shadow-board brightness-[1.02] contrast-[1.02]"
               />
             </div>
           </div>
@@ -589,7 +589,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
                 ))}
               </div>
               {section.countingTable && (
-                <div className="mt-6 overflow-hidden rounded-xl border border-border">
+                <div className="mt-6 overflow-hidden rounded-card border border-border">
                   <div className="border-b border-border bg-surface-alt/70 px-4 py-3">
                     <p className="text-sm font-semibold text-text-bright">{section.countingTable.caption}</p>
                     <p className="mt-0.5 text-xs text-text-dim">{section.countingTable.note}</p>
@@ -639,9 +639,9 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
               <a
                 key={item.href}
                 href={item.href}
-                className="group flex items-start gap-4 rounded-xl border border-border bg-surface-alt/80 px-4 py-3 transition-colors hover:border-accent/35 hover:bg-surface-hover/40"
+                className="group flex items-start gap-4 rounded-card border border-border bg-surface-alt/80 px-4 py-3 transition-colors hover:border-accent/35 hover:bg-surface-hover/40"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-surface">
                   <PieceSVG type={RELATED_PIECES[i % RELATED_PIECES.length]} color="white" size={40} />
                 </div>
                 <div className="min-w-0 pt-0.5">
@@ -654,7 +654,7 @@ export default function GuidePage({ slug }: { slug: GuideSlug }) {
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6">
-          <div className="flex flex-col items-start gap-5 rounded-xl border border-border bg-surface-alt/60 px-6 py-7 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col items-start gap-5 rounded-card border border-border bg-surface-alt/60 px-6 py-7 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-xl font-bold tracking-tight text-text-bright">
                 {t('guide.cta_title')}

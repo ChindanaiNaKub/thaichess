@@ -102,7 +102,7 @@ function CoordinateBoardPanel({
       />
       {playing?.mode === 'findSquare' && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="flex flex-col items-center rounded-2xl border border-border bg-surface-alt/95 px-5 py-3 shadow-lg">
+          <div className="flex flex-col items-center rounded-card border border-border bg-surface-alt/95 px-5 py-3 shadow-lg">
             <div className="text-5xl font-black tracking-tight text-text-bright" data-testid="coordinate-current">
               {formatSquareLabel(playing.current, lang)}
             </div>
@@ -148,7 +148,7 @@ function CoordinateScorePanel({
   currentTarget: string | null;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-surface-alt p-4">
+    <div className="rounded-card border border-border bg-surface-alt p-4">
       <div className="text-sm text-text-dim">{t('coordinate.score')}</div>
       <div
         className={`text-4xl font-bold ${missFlash ? 'text-red-500' : 'text-text-bright'}`}
@@ -203,7 +203,7 @@ function CoordinatePreferencesPanel({
   const selectedFiles = new Set(preferences.files ?? []);
   const selectedRanks = new Set(preferences.ranks ?? []);
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-alt p-4">
+    <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-alt p-4">
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-text-bright">{t('coordinate.mode')}</legend>
         <div className="flex flex-wrap gap-2">
@@ -351,7 +351,7 @@ function CoordinateNamePanel({
 }) {
   const files = lang === 'th' ? THAI_BOARD_FILES : ENGLISH_BOARD_FILES;
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface-alt p-4">
+    <div className="flex flex-col gap-2 rounded-card border border-border bg-surface-alt p-4">
       {idle && <p className="text-sm text-text-dim">{t('coordinate.press_enter')}</p>}
       <input
         ref={inputRef}
@@ -623,7 +623,7 @@ function CoordinateResultPanel({
   const total = correct + wrong;
   const accuracy = total === 0 ? 0 : Math.round((correct / total) * 100);
   return (
-    <div className="rounded-xl border border-border bg-surface-alt p-4" data-testid="coordinate-result">
+    <div className="rounded-card border border-border bg-surface-alt p-4" data-testid="coordinate-result">
       <h2 className="text-base font-bold text-text-bright">{t('coordinate.round_result')}</h2>
       <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
         <dt className="text-text-dim">{t('coordinate.score')}</dt>

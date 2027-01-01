@@ -36,7 +36,7 @@ function DiagramBoard({ spec, className = '' }: { spec: DiagramSpec; className?:
 
   return (
     <div
-      className={`relative aspect-square overflow-hidden rounded-xl border border-border shadow-[0_6px_18px_rgba(0,0,0,0.12)] ${className}`}
+      className={`relative aspect-square overflow-hidden rounded-card border border-border shadow-[0_6px_18px_rgba(0,0,0,0.12)] ${className}`}
       aria-hidden="true"
     >
       <div className="grid h-full w-full" style={{ gridTemplateColumns: 'repeat(8, minmax(0, 1fr))' }}>
@@ -83,7 +83,7 @@ function MoveTileDiagram({ piece }: { piece: PieceType }) {
   return (
     <svg
       viewBox={`0 0 ${pattern.size * 20} ${pattern.size * 20}`}
-      className="h-20 w-20 shrink-0 rounded-lg border border-border"
+      className="h-20 w-20 shrink-0 rounded-control border border-border"
       role="img"
       aria-label=""
       aria-hidden="true"
@@ -396,7 +396,7 @@ export default function MakrukStrategyGuidePage() {
           </section>
 
           <section className="py-12">
-            <div className="flex flex-col items-start gap-5 rounded-xl border border-border bg-surface-alt/60 px-6 py-7 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col items-start gap-5 rounded-card border border-border bg-surface-alt/60 px-6 py-7 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="font-display text-xl font-bold tracking-tight text-text-bright">
                   {pick(copy.ctaTitle, lang)}

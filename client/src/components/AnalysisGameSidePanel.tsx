@@ -134,7 +134,7 @@ export function AnalysisGameSidePanel({
           />
         </div>
       ) : null}
-      <div className="flex shrink-0 flex-col rounded-xl border border-border bg-surface overflow-hidden shadow-raised">
+      <div className="flex shrink-0 flex-col rounded-card border border-border bg-surface overflow-hidden shadow-raised">
         <div className="shrink-0 px-3 py-2 border-b border-border flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-sm font-semibold text-text-bright">{t('moves.title')}</h3>
@@ -265,14 +265,14 @@ export function AnalysisGameSidePanel({
             <>
               <button type="button"
                 onClick={review.returnToMainLine}
-                className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+                className="rounded-control border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
               >
                 {reviewT('review.return_to_game')}
               </button>
               <button type="button"
                 onClick={review.resetAnalysis}
                 disabled={!review.canResetAnalysis}
-                className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary-light transition-colors hover:bg-primary/15 disabled:opacity-50"
+                className="rounded-control border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary-light transition-colors hover:bg-primary/15 disabled:opacity-50"
               >
                 {reviewT('review.reset_variation')}
               </button>
@@ -282,7 +282,7 @@ export function AnalysisGameSidePanel({
               onClick={review.enterAnalysis}
               disabled={!review.canEnterAnalysis}
               data-testid="analysis-enter-analysis"
-              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-action transition-colors hover:bg-primary-light disabled:opacity-50"
+              className="rounded-control bg-primary px-3 py-1.5 text-xs font-semibold text-on-action transition-colors hover:bg-primary-light disabled:opacity-50"
             >
               {reviewT('review.enter_analysis')}
             </button>
@@ -295,14 +295,14 @@ export function AnalysisGameSidePanel({
           <button
             type="button"
             onClick={onCopyPgn}
-            className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+            className="rounded-control border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
           >
             {copyFeedback === 'pgn' ? t('analysis.copied') : t('analysis.copy_pgn')}
           </button>
           <button
             type="button"
             onClick={onCopyFen}
-            className="rounded-lg border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
+            className="rounded-control border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-text-bright transition-colors hover:bg-surface-hover"
           >
             {copyFeedback === 'fen' ? t('analysis.copied') : t('analysis.copy_fen')}
           </button>
@@ -317,7 +317,7 @@ export function AnalysisGameSidePanel({
         data-testid="analysis-engine-toggle"
         aria-expanded={engineOpen}
         onClick={() => setEngineOpen((open) => !open)}
-        className="flex w-full shrink-0 items-center justify-between rounded-xl border border-border bg-surface-alt/40 px-3 py-2 text-micro font-semibold text-text-dim transition-colors hover:border-border hover:bg-surface-hover/30 hover:text-text-bright"
+        className="flex w-full shrink-0 items-center justify-between rounded-card border border-border bg-surface-alt/40 px-3 py-2 text-micro font-semibold text-text-dim transition-colors hover:border-border hover:bg-surface-hover/30 hover:text-text-bright"
       >
         <span>{reviewT('review.engine')}</span>
         <span aria-hidden="true" className={`transition-transform ${engineOpen ? 'rotate-180' : ''}`}>⌄</span>

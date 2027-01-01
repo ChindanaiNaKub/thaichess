@@ -155,7 +155,7 @@ export default function MobileBotCarousel({
                 role="option"
                 aria-selected={isSelected}
                 onClick={() => onSelect(persona.id)}
-                className={`flex min-h-14 w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                className={`flex min-h-14 w-full items-center gap-3 rounded-card border px-3 py-2.5 text-left transition-colors ${
                   isSelected
                     ? 'border-primary/35 bg-primary/10'
                     : 'border-border bg-surface-alt/85 hover:bg-surface-hover/60'

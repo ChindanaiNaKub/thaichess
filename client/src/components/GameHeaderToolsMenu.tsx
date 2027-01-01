@@ -54,7 +54,7 @@ export default function GameHeaderToolsMenu({
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 top-full z-40 mt-1 min-w-[13rem] rounded-xl border border-border bg-surface-alt/95 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+          className="absolute right-0 top-full z-40 mt-1 min-w-[13rem] rounded-card border border-border bg-surface-alt/95 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
         >
           <div className="flex flex-col gap-1 [&_a]:block [&_button]:w-full [&_button]:justify-start">
             {children}
@@ -66,4 +66,4 @@ export default function GameHeaderToolsMenu({
 }
 
 export const gameHeaderMenuItemClass =
-  'rounded-lg px-3 py-2 text-left text-xs font-semibold text-text transition-colors hover:bg-surface-hover hover:text-text-bright';
+  'rounded-control px-3 py-2 text-left text-xs font-semibold text-text transition-colors hover:bg-surface-hover hover:text-text-bright';

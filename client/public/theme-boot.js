@@ -96,24 +96,34 @@
     if (!surfaceHex) return;
     var base = parseHex(surfaceHex);
     var white = { r: 255, g: 255, b: 255 };
-    var ink = { r: 27, g: 20, b: 13 };
-    var borderInk = { r: 51, g: 41, b: 31 };
+    var ink = { r: 34, g: 26, b: 18 };
+    var lineInk = { r: 62, g: 48, b: 32 };
     var root = document.documentElement;
+    // Keep this table identical to buildLightPalette() in src/themes/siteTheme.ts:
+    // themeBoot.test.ts compares both outputs variable by variable, so the first
+    // paint never flashes a different palette than the app applies.
     var vars = {
       '--color-surface': toHex(base),
-      '--color-surface-alt': toHex(mix(base, white, 0.55)),
-      '--color-surface-hover': toHex(mix(base, borderInk, 0.16)),
-      '--color-text': toHex(mix(base, ink, 0.82)),
-      '--color-text-bright': toHex(mix(base, ink, 0.9)),
-      '--color-text-dim': toHex(mix(base, ink, 0.66)),
-      '--color-accent': '#b4761c',
-      '--color-accent-text': '#8b5a11',
-      '--color-primary': '#2f7a3e',
-      '--color-primary-light': '#1f5c2c',
+      '--color-surface-alt': toHex(mix(base, white, 0.78)),
+      '--color-surface-sunken': toHex(mix(base, lineInk, 0.05)),
+      '--color-surface-hover': toHex(mix(base, lineInk, 0.11)),
+      '--color-text': toHex(mix(base, ink, 0.84)),
+      '--color-text-bright': toHex(mix(base, ink, 0.92)),
+      '--color-text-dim': toHex(mix(base, ink, 0.68)),
+      '--color-accent': '#9c5d0d',
+      '--color-accent-hover': '#874f0a',
+      '--color-accent-text': '#8a5510',
+      '--color-primary': '#8a5510',
+      '--color-primary-light': '#6b4009',
+      '--color-on-action': '#fff8ec',
+      '--color-danger': '#a8231c',
+      '--color-success': '#1c6f38',
+      '--color-border': toHex(mix(base, lineInk, 0.24)),
+      '--color-border-strong': toHex(mix(base, lineInk, 0.4)),
       '--color-gold': '#8c6a1f',
       '--color-gold-soft': 'rgba(140, 106, 31, 0.55)',
       '--surface-base': toHex(base),
-      '--accent-action': '#b4761c',
+      '--accent-action': '#9c5d0d',
       '--accent-gold': '#8c6a1f',
       '--accent-gold-soft': 'rgba(140, 106, 31, 0.55)',
     };

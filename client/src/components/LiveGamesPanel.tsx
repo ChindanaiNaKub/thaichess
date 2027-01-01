@@ -100,7 +100,7 @@ export default function LiveGamesPanel({
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
         </div>
       ) : games.length === 0 ? (
-        <div className={`${omitSectionChrome ? '' : 'mt-5 '}rounded-xl border border-dashed border-border px-5 py-8 text-center`}>
+        <div className={`${omitSectionChrome ? '' : 'mt-5 '}rounded-card border border-dashed border-border px-5 py-8 text-center`}>
           <p className="text-lg font-semibold text-text-bright">{emptyTitle}</p>
           <p className="mt-2 text-sm text-text-dim">{emptyDesc}</p>
           {showEmptyPlayActions ? (
