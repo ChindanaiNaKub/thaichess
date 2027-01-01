@@ -1,6 +1,7 @@
 import type { ClientGameState, PieceColor } from '@shared/types';
 import Header from './Header';
-import ShareLinkButton, { buildLineShareUrl } from './ShareLinkButton';
+import ShareLinkButton from './ShareLinkButton';
+import { buildLineShareUrl } from '../lib/shareLink';
 import type { TranslateFn } from './gamePageHelpers';
 
 export type GamePageWaitingViewProps = {

@@ -9,11 +9,6 @@ interface ShareLinkButtonProps {
   className?: string;
 }
 
-export function buildLineShareUrl(url: string, text?: string): string {
-  const message = text ? `${text} ${url}` : url;
-  return `https://line.me/R/msg/text/?${encodeURIComponent(message)}`;
-}
-
 export default function ShareLinkButton({ url, title, text, compact = false, className = '' }: ShareLinkButtonProps) {
   const { t } = useTranslation();
   const { showToast } = useToast();
