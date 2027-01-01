@@ -39,11 +39,35 @@ The system is built on two books, applied to a dark, Thai-first board game UI.
 | `--color-border` | `oklch(0.30 0.014 65)` | **Default 1px hairline** (`border-border`) |
 | `--color-border-strong` | `oklch(0.38 0.016 65)` | Hover / selected borders |
 | `--color-border-accent` | `oklch(0.70 0.14 70 / 0.45)` | Accent chips and active choice borders |
-| `--color-primary` / `--color-primary-light` | green ramp | Legacy chrome, focus ring, rating/solved states |
+| `--color-primary` / `--color-primary-light` / `--color-primary-bright` | amber ramp | Every chrome accent: focus ring, selected tab, active move, rating/solved states |
+| `--color-on-action` | cloth ink (dark themes) / cream (light themes) | Text and icons that sit on a solid amber surface |
 | `--color-accent` / `--color-accent-text` | amber ramp | Play/confirm CTAs (`--color-accent`), small amber text (`--color-accent-text`) |
 | `--color-gold` / `--color-gold-soft` | antique gold | Turn indicator, check pulse, puzzle solved only |
-| `--color-danger` | red ramp | Errors, destructive borders |
+| `--color-danger` / `-strong` / `-bright` | red ramp | `danger` reads as text on a surface; `-strong` is a solid fill for light text |
+| `--color-success` | green ramp | Success copy and dots only; green is never chrome |
 | `--color-text` / `bright` / `dim` | warm neutrals | Body, headings, supporting copy |
+
+### Colour harmony rules
+
+Chrome uses **one accent family** (amber). Green and red mean success and error,
+nothing else. Board and piece themes can carry any hue, but they must clear the
+readability floors: every board surface passes grid contrast 1.18–2.45:1,
+coordinate contrast ≥ 4.5:1 and piece contrast ≥ 2.35:1 — checked against **every**
+piece theme, raster sprite sets included via their sampled `swatch` (ink / body /
+glow). That validation lives in `client/src/themes/boards.ts` and runs at module
+load, so a clashing or invisible pairing fails the test suite instead of shipping.
+
+| Source | Principle taken |
+|--------|-----------------|
+| [Radix Colors — understanding the scale](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) | 12-step scale semantics; steps 11–12 are the text steps |
+| [Radix Colors — composing a palette](https://www.radix-ui.com/colors/docs/palette-composition/composing-a-palette) | Tint neutrals to the accent hue; saturated backgrounds clash with colourful UI |
+| [shadcn/ui — theming](https://ui.shadcn.com/docs/theming) | Semantic token pairs (`background`/`foreground`, `primary`/`primary-foreground`) instead of raw palette classes |
+| [Material 3 — colour roles](https://m3.material.io/styles/color/roles) | Roles, not raw colours; accessible pairings with a 3:1 floor |
+| [GitHub Primer — colour](https://primer.style/foundations/color) | Emphasis levels (`muted` / `emphasis`) instead of hand-picked shades |
+
+Light site themes (`client/src/themes/siteTheme.ts`) keep the same family: deep
+amber `primary`, cream text on solid amber, and darker `danger`/`success` values
+that read on a light surface.
 
 ### Spacing (4px grid)
 

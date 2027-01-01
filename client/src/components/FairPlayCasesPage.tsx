@@ -138,7 +138,7 @@ export default function FairPlayCasesPage() {
               onClick={() => setFilter(status)}
               className={`rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                 filter === status
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-on-action'
                   : 'bg-surface-alt border border-border text-text-dim hover:text-text-bright'
               }`}
             >

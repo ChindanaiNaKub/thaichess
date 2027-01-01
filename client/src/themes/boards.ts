@@ -1,4 +1,4 @@
-import { PIECE_THEMES } from './pieces';
+import { PIECE_THEMES, type PieceThemeConfig } from './pieces';
 
 export type BoardThemeId =
   | 'classic-wood'
@@ -460,21 +460,41 @@ function getCoordinateColor(base: string, grid: string) {
   return darkContrast >= lightContrast ? dark : light;
 }
 
-function getPieceVisibility(base: string) {
-  return PIECE_THEMES.filter(theme => theme.colors).reduce((report, theme) => {
-    const weakestForTheme = (['white', 'black'] as const).reduce((themeWeakest, side) => {
-      const palette = theme.colors![side];
-      const bodyContrast = Math.max(
-        contrastRatio(palette.fillTop, base),
-        contrastRatio(palette.fillBase, base),
-        contrastRatio(palette.fillBottom, base),
-      );
-      const outlineContrast = contrastRatio(palette.stroke, base);
-      return Math.min(themeWeakest, Math.max(bodyContrast, outlineContrast));
-    }, Number.POSITIVE_INFINITY);
+const PIECE_SIDES = ['white', 'black'] as const;
 
-    return Math.min(report, weakestForTheme);
-  }, Number.POSITIVE_INFINITY);
+interface PieceVisibility {
+  contrast: number;
+  sampleLuminance: number;
+}
+
+function pieceThemeSamples(theme: PieceThemeConfig, side: (typeof PIECE_SIDES)[number]): string[] {
+  const palette = theme.colors?.[side];
+  if (palette) {
+    return [palette.fillTop, palette.fillBase, palette.fillBottom, palette.stroke];
+  }
+
+  const swatch = theme.swatch?.[side];
+  return swatch ? [swatch.ink, swatch.body, swatch.glow] : [];
+}
+
+function getPieceVisibility(base: string): PieceVisibility {
+  return PIECE_THEMES.reduce<PieceVisibility>((report, theme) => {
+    const weakestForTheme = PIECE_SIDES.reduce<PieceVisibility>((themeWeakest, side) => {
+      const samples = pieceThemeSamples(theme, side);
+      if (samples.length === 0) return themeWeakest;
+
+      const bestSample = samples.reduce<{ contrast: number; sampleLuminance: number }>((best, sample) => {
+        const contrast = contrastRatio(sample, base);
+        return contrast > best.contrast
+          ? { contrast, sampleLuminance: relativeLuminance(sample) }
+          : best;
+      }, { contrast: Number.NEGATIVE_INFINITY, sampleLuminance: 0 });
+
+      return bestSample.contrast < themeWeakest.contrast ? bestSample : themeWeakest;
+    }, { contrast: Number.POSITIVE_INFINITY, sampleLuminance: 0 });
+
+    return weakestForTheme.contrast < report.contrast ? weakestForTheme : report;
+  }, { contrast: Number.POSITIVE_INFINITY, sampleLuminance: 0 });
 }
 
 function tuneBoardSurface(rawBase: string, rawGrid: string) {
@@ -482,7 +502,8 @@ function tuneBoardSurface(rawBase: string, rawGrid: string) {
   let grid = capSaturation(rawGrid, 0.28);
 
   for (let step = 0; step < 48; step += 1) {
-    const weakestPieceContrast = getPieceVisibility(base);
+    const visibility = getPieceVisibility(base);
+    const weakestPieceContrast = visibility.contrast;
     const gridContrast = contrastRatio(base, grid);
 
     if (
@@ -501,9 +522,10 @@ function tuneBoardSurface(rawBase: string, rawGrid: string) {
     }
 
     if (weakestPieceContrast < MIN_PIECE_CONTRAST) {
-      base = relativeLuminance(base) < 0.42
-        ? adjustLightness(base, 0.024)
-        : adjustLightness(base, -0.014);
+      // Move the board away from the piece tone that is blending into it.
+      base = visibility.sampleLuminance > relativeLuminance(base)
+        ? adjustLightness(base, -0.018)
+        : adjustLightness(base, 0.02);
     }
 
     if (gridContrast < MIN_GRID_CONTRAST) {
@@ -515,7 +537,7 @@ function tuneBoardSurface(rawBase: string, rawGrid: string) {
     }
   }
 
-  const weakestPieceContrast = getPieceVisibility(base);
+  const weakestPieceContrast = getPieceVisibility(base).contrast;
   const gridContrast = contrastRatio(base, grid);
 
   if (

@@ -114,6 +114,18 @@ export interface TraditionalPiecePalette {
 
 export type PieceSpriteSet = Record<PieceColor, Record<PieceType, string>>;
 
+/**
+ * Sampled colour anchors for raster piece sets: the darkest ink, the mid body
+ * tone and the brightest highlight of each side, measured from the shipped
+ * sprites. Board tuning reads them so sprite sets get the same readability
+ * floor as the vector palettes.
+ */
+export interface PieceSpriteSwatch {
+  ink: string;
+  body: string;
+  glow: string;
+}
+
 export interface PieceThemeConfig {
   id: PieceThemeId;
   label: string;
@@ -121,6 +133,7 @@ export interface PieceThemeConfig {
   rendering: PieceThemeRendering;
   colors?: Record<PieceColor, TraditionalPiecePalette>;
   sprites?: PieceSpriteSet;
+  swatch?: Record<PieceColor, PieceSpriteSwatch>;
 }
 
 export const CORE_PIECE_SHAPE_LABEL = 'Makruk Piece Sets';
@@ -285,13 +298,21 @@ export const PIECE_THEMES: PieceThemeConfig[] = [
     description: 'Chibi figurine pieces with playful faces, pastel warmth, and stronger personality.',
     rendering: 'sprite',
     sprites: CUTE_ANIME_SPRITES,
+    swatch: {
+      white: { ink: '#965938', body: '#e5b48a', glow: '#fef6ea' },
+      black: { ink: '#2a1f2a', body: '#674651', glow: '#ddaf89' },
+    },
   },
   {
     id: 'gold-ebony',
-    label: 'Cyber Neon',
-    description: 'Arcade sci-fi Makruk rendered as glowing glass-metal holo pieces.',
+    label: 'Neon Lacquer',
+    description: 'Glowing gilded glass pieces — the fluorescent look kept inside the warm brand palette.',
     rendering: 'sprite',
     sprites: CYBER_NEON_SPRITES,
+    swatch: {
+      white: { ink: '#7a642c', body: '#c7b076', glow: '#f4eee0' },
+      black: { ink: '#33140c', body: '#7d3f2d', glow: '#d8a390' },
+    },
   },
   {
     id: 'jade-bone',
@@ -299,6 +320,10 @@ export const PIECE_THEMES: PieceThemeConfig[] = [
     description: 'Layered editorial collage pieces with crafted edges and bold folk color.',
     rendering: 'sprite',
     sprites: PAPERCUT_STORYBOOK_SPRITES,
+    swatch: {
+      white: { ink: '#503f2b', body: '#cc9b63', glow: '#fbf1df' },
+      black: { ink: '#1f2220', body: '#655042', glow: '#deb980' },
+    },
   },
   {
     id: 'crimson-sand',
@@ -306,6 +331,10 @@ export const PIECE_THEMES: PieceThemeConfig[] = [
     description: 'Rounded vinyl collectible pieces that feel like colorful designer toys.',
     rendering: 'sprite',
     sprites: TOY_CAPSULE_SPRITES,
+    swatch: {
+      white: { ink: '#9b6d28', body: '#dfc482', glow: '#fdf7ea' },
+      black: { ink: '#201e19', body: '#5d4847', glow: '#deb46f' },
+    },
   },
   {
     id: 'temple-lacquer',
@@ -313,6 +342,10 @@ export const PIECE_THEMES: PieceThemeConfig[] = [
     description: 'AI-generated lacquer-and-gold Makruk sprites with a richer ornamental silhouette.',
     rendering: 'sprite',
     sprites: TEMPLE_LACQUER_SPRITES,
+    swatch: {
+      white: { ink: '#855b2e', body: '#c7a372', glow: '#f6ebd8' },
+      black: { ink: '#171512', body: '#483b2d', glow: '#b59364' },
+    },
   },
   {
     id: 'stone-relief',
@@ -320,6 +353,10 @@ export const PIECE_THEMES: PieceThemeConfig[] = [
     description: 'AI-generated carved sandstone and charcoal sprites with a flatter, museum-piece feel.',
     rendering: 'sprite',
     sprites: STONE_RELIEF_SPRITES,
+    swatch: {
+      white: { ink: '#69462f', body: '#b18f73', glow: '#f2e3cf' },
+      black: { ink: '#272420', body: '#524a43', glow: '#a08b7b' },
+    },
   },
 ];
 

@@ -100,7 +100,7 @@ export default function TwoFactorRoute() {
           {error ? <p className="text-sm text-danger">{error}</p> : null}
 
           <button
-            className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-light disabled:opacity-60"
+            className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-on-action transition-colors hover:bg-primary-light disabled:opacity-60"
             disabled={submitting || code.trim().length === 0}
             type="submit"
           >

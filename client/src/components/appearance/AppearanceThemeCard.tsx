@@ -42,7 +42,7 @@ export default function AppearanceThemeCard({
           </div>
           <div className="mt-1 text-xs text-text-dim">{description}</div>
         </div>
-        <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-micro font-bold ${isActive ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
+        <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-micro font-bold ${isActive ? 'border-primary bg-primary text-on-action' : 'border-border bg-surface text-text-dim group-hover:border-primary/40'}`}>
           {isActive ? '✓' : ''}
         </span>
       </div>

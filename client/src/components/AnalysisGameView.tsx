@@ -132,13 +132,13 @@ export function AnalysisGameView({
                   <span className="text-text-dim text-xs">{t('local.view_as')}</span>
                   <button type="button"
                     onClick={() => onViewAsChange('white')}
-                    className={`px-3 py-1 rounded text-xs ${viewAs === 'white' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
+                    className={`px-3 py-1 rounded text-xs ${viewAs === 'white' ? 'bg-primary text-on-action' : 'bg-surface-hover text-text'}`}
                   >
                     {t('common.white')}
                   </button>
                   <button type="button"
                     onClick={() => onViewAsChange('black')}
-                    className={`px-3 py-1 rounded text-xs ${viewAs === 'black' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
+                    className={`px-3 py-1 rounded text-xs ${viewAs === 'black' ? 'bg-primary text-on-action' : 'bg-surface-hover text-text'}`}
                   >
                     {t('common.black')}
                   </button>

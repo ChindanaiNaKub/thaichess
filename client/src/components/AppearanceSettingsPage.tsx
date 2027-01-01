@@ -137,7 +137,7 @@ export default function AppearanceSettingsPage() {
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition-colors ${activeTab === tab.id ? 'bg-primary text-white shadow-sm' : 'border border-border bg-surface text-text-dim hover:text-text-bright'}`}
+                  className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition-colors ${activeTab === tab.id ? 'bg-primary text-on-action shadow-sm' : 'border border-border bg-surface text-text-dim hover:text-text-bright'}`}
                 >
                   {tab.label}
                 </button>

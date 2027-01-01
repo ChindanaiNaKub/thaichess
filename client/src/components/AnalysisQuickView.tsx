@@ -113,13 +113,13 @@ export function AnalysisQuickView({
                   <span className="analysis-view-as-label text-text-dim text-xs">{t('local.view_as')}</span>
                   <button type="button"
                     onClick={() => onViewAsChange('white')}
-                    className={`inline-flex min-h-11 min-w-11 items-center justify-center px-3 py-1 rounded text-xs ${viewAs === 'white' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
+                    className={`inline-flex min-h-11 min-w-11 items-center justify-center px-3 py-1 rounded text-xs ${viewAs === 'white' ? 'bg-primary text-on-action' : 'bg-surface-hover text-text'}`}
                   >
                     {t('common.white')}
                   </button>
                   <button type="button"
                     onClick={() => onViewAsChange('black')}
-                    className={`inline-flex min-h-11 min-w-11 items-center justify-center px-3 py-1 rounded text-xs ${viewAs === 'black' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
+                    className={`inline-flex min-h-11 min-w-11 items-center justify-center px-3 py-1 rounded text-xs ${viewAs === 'black' ? 'bg-primary text-on-action' : 'bg-surface-hover text-text'}`}
                   >
                     {t('common.black')}
                   </button>
