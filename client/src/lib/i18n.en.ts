@@ -1735,4 +1735,27 @@ export const EN_TRANSLATIONS: Record<string, string> = {
 
   // Language
   'lang.switch': 'TH',
+
+  // Board
+  'board.aria_label': 'Makruk board',
+
+  // Not found page
+  'not_found.title': 'Page not found',
+  'not_found.description': 'The page you are looking for does not exist.',
+  'not_found.back_home': 'Back home',
+
+  // Two-factor verification
+  'two_factor.eyebrow': 'Account security',
+  'two_factor.totp_title': 'Two-factor verification',
+  'two_factor.backup_title': 'Backup code verification',
+  'two_factor.totp_label': 'Authenticator code',
+  'two_factor.backup_label': 'Backup code',
+  'two_factor.totp_helper': 'Enter the 6-digit code from your authenticator app to finish signing in.',
+  'two_factor.backup_helper': 'Use one of your saved backup codes if your authenticator app is unavailable.',
+  'two_factor.trust_device': 'Trust this device for 30 days',
+  'two_factor.verifying': 'Verifying...',
+  'two_factor.verify_and_continue': 'Verify and continue',
+  'two_factor.use_backup_code': 'Use backup code instead',
+  'two_factor.use_authenticator_code': 'Use authenticator code instead',
+  'two_factor.verification_failed': 'Verification failed.',
 };

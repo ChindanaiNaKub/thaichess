@@ -3,6 +3,7 @@ import type { Board as BoardType, Position, PieceColor, Move, Piece } from '@sha
 import { getBoardFileLabel, getBoardRankLabel } from '../lib/boardNotation';
 import type { Language } from '../lib/i18nRuntime';
 import { useCurrentLanguage } from '../lib/i18n';
+import { translate } from '../lib/i18nRuntime';
 import { useBoardAppearance } from '../lib/pieceStyle';
 import PieceSVG from './PieceSVG';
 
@@ -584,7 +585,7 @@ export default memo(function Board({
     <div
       ref={boardRef}
       role="application"
-      aria-label="Makruk board"
+      aria-label={translate('board.aria_label', undefined, lang)}
       className={`relative aspect-square w-full select-none overflow-hidden rounded-[1.1rem] shadow-xl board-no-select transition-[box-shadow,transform] duration-200 ${className ?? ''}`}
       data-testid="board"
       style={boardSurfaceStyle}

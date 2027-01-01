@@ -68,7 +68,7 @@ describe('TwoFactorRoute', () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByRole('heading', { name: 'Two-factor verification' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'two_factor.totp_title' })).toBeInTheDocument();
   });
 
   it('submits a TOTP code and redirects to the account page', async () => {
@@ -78,11 +78,11 @@ describe('TwoFactorRoute', () => {
       </MemoryRouter>,
     );
 
-    fireEvent.change(screen.getByLabelText('Authenticator code'), {
+    fireEvent.change(screen.getByLabelText('two_factor.totp_label'), {
       target: { value: '123456' },
     });
-    fireEvent.click(screen.getByLabelText('Trust this device for 30 days'));
-    fireEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
+    fireEvent.click(screen.getByLabelText('two_factor.trust_device'));
+    fireEvent.click(screen.getByRole('button', { name: 'two_factor.verify_and_continue' }));
 
     await waitFor(() => {
       expect(verifyTotpMock).toHaveBeenCalledWith({
@@ -100,11 +100,11 @@ describe('TwoFactorRoute', () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Use backup code instead' }));
-    fireEvent.change(screen.getByLabelText('Backup code'), {
+    fireEvent.click(screen.getByRole('button', { name: 'two_factor.use_backup_code' }));
+    fireEvent.change(screen.getByLabelText('two_factor.backup_label'), {
       target: { value: 'BACKUP-0001' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'two_factor.verify_and_continue' }));
 
     await waitFor(() => {
       expect(verifyBackupCodeMock).toHaveBeenCalledWith({

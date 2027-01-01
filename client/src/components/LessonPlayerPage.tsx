@@ -14,7 +14,7 @@ import { getRelatedPuzzlesForLesson } from '../lib/lessonPuzzles';
 import { useLessonProgress } from '../lib/lessonProgress';
 import { isLessonUnlocked } from '../lib/lessonUnlock';
 import { useTranslation } from '../lib/i18n';
-import { getLocalizedLessonObjective, getLocalizedLessonTitle } from '../lib/lessonCopy';
+import { getLocalizedLesson, getLocalizedLessonObjective, getLocalizedLessonTitle } from '../lib/lessonCopy';
 import Header from './Header';
 import Board from './Board';
 import { useSquareFitSize } from '../hooks/useSquareFitSize';
@@ -32,9 +32,10 @@ function StructuredLessonPlayer() {
 function useStructuredLessonPlayerScreen() {
   const navigate = useNavigate();
   const { id = '' } = useParams();
-  const lesson = getLessonById(id);
   const { completedLessonSet, visitLesson, completeLesson } = useLessonProgress();
   const { t, lang } = useTranslation();
+  const baseLesson = getLessonById(id);
+  const lesson = useMemo(() => (baseLesson ? getLocalizedLesson(baseLesson, lang) : undefined), [baseLesson, lang]);
   const { ref: boardStageRef, size: boardStageSize } = useSquareFitSize<HTMLDivElement>();
   const [phase, setPhase] = useState<'guided' | 'practice'>('guided');
   const [guidedIndex, setGuidedIndex] = useState(0);

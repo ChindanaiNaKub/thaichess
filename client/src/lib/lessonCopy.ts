@@ -1,4 +1,5 @@
-import type { MakrukLesson } from './lessons';
+import type { LessonModule, LessonPracticeTask, MakrukLesson } from './lessons';
+import { LESSON_CONTENT_TH, LESSON_MODULE_COPY_TH, type LessonPracticeTaskCopyTh } from './lessonContent.th';
 
 const LESSON_COPY_TH: Record<string, { title: string; objective: string }> = {
   'board-and-battlefield': {
@@ -102,4 +103,58 @@ export function getLocalizedLessonTitle(lesson: Pick<MakrukLesson, 'id' | 'title
 export function getLocalizedLessonObjective(lesson: Pick<MakrukLesson, 'id' | 'objective'>, lang: string): string {
   if (lang === 'th') return LESSON_COPY_TH[lesson.id]?.objective ?? lesson.objective;
   return LESSON_COPY_EN[lesson.id]?.objective ?? lesson.objective;
+}
+
+export function getLocalizedModuleTitle(module: Pick<LessonModule, 'id' | 'title'>, lang: string): string {
+  if (lang === 'th') return LESSON_MODULE_COPY_TH[module.id]?.title ?? module.title;
+  return module.title;
+}
+
+export function getLocalizedModuleDescription(module: Pick<LessonModule, 'id' | 'description'>, lang: string): string {
+  if (lang === 'th') return LESSON_MODULE_COPY_TH[module.id]?.description ?? module.description;
+  return module.description;
+}
+
+function localizePracticeTask(
+  task: LessonPracticeTask,
+  copy: LessonPracticeTaskCopyTh | undefined,
+): LessonPracticeTask {
+  if (!copy) return task;
+
+  return {
+    ...task,
+    prompt: copy.prompt ?? task.prompt,
+    coachTip: copy.coachTip ?? task.coachTip,
+    candidateMoves: task.candidateMoves.map((candidate, index) => {
+      const explanation = copy.candidateMoves?.[index];
+      return explanation ? { ...candidate, explanation } : candidate;
+    }),
+    teaching: copy.teaching
+      ? {
+          ...task.teaching,
+          problem: copy.teaching.problem ?? task.teaching.problem,
+          fix: copy.teaching.fix ?? task.teaching.fix,
+          threat: copy.teaching.threat ?? task.teaching.threat,
+          visibleOutcomes: copy.teaching.visibleOutcomes ?? task.teaching.visibleOutcomes,
+        }
+      : task.teaching,
+    successMessage: copy.successMessage ?? task.successMessage,
+    wrongMoveMessage: copy.wrongMoveMessage ?? task.wrongMoveMessage,
+  };
+}
+
+export function getLocalizedLesson(lesson: MakrukLesson, lang: string): MakrukLesson {
+  if (lang !== 'th') return lesson;
+
+  const copy = LESSON_CONTENT_TH[lesson.id];
+  if (!copy) return lesson;
+
+  return {
+    ...lesson,
+    conceptExplanation: copy.conceptExplanation,
+    summary: copy.summary,
+    ruleImpact: copy.ruleImpact,
+    guidedSteps: lesson.guidedSteps.map(step => ({ ...step, ...copy.guidedSteps[step.id] })),
+    practiceTasks: lesson.practiceTasks.map(task => localizePracticeTask(task, copy.practiceTasks[task.id])),
+  };
 }
