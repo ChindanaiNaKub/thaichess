@@ -96,7 +96,7 @@ export function HomeHeroSection({
   ];
 
   return (
-    <section className="home-hero relative overflow-x-clip border-b border-border">
+    <section className="home-hero relative overflow-x-clip">
       <div className="home-hero-grid mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-10 lg:pb-14 lg:pt-16">
         <div className="home-hero-copy min-w-0 lg:col-start-1 lg:row-start-1">
           <p className="ui-eyebrow flex items-center gap-2 text-accent-text">
