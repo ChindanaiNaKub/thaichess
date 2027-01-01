@@ -2,6 +2,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   // Common
   'app.name': 'ThaiChess',
   'app.skip_to_content': 'Skip to main content',
+  'app.offline_banner': 'You are offline. Some features may be unavailable.',
   'app.tagline': 'Makruk — play in seconds',
   'nav.play': 'Play',
   'nav.watch': 'Watch',
@@ -206,7 +207,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'home.daily_streak_kept': '{count}-day streak · done today',
   'home.daily_streak_waiting': '{count}-day streak · solve today to keep it',
   'home.play_makruk': 'Play Makruk',
-  'home.train_weak_spots': 'Train your weak spots',
+  'home.train_weak_spots': 'Puzzle Streak',
   'home.ways_title': 'More ways to play',
   'home.glance_title': 'The six Makruk pieces',
   'home.glance_desc': 'Names and how each piece steps — nothing to unlearn if you already know chess.',
@@ -1764,7 +1765,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'leaderboard.pace_filter': 'Filter leaderboard by time control',
   'leaderboard.empty_pace': 'No rated {pace} games yet',
   'leaderboard.empty_pace_desc': 'Finish a rated {pace} quick-play game to appear here.',
-  'leaderboard.count': '{count} ranked player(s)',
+  'leaderboard.count': '{count} ranked players',
+  'leaderboard.count_one': '1 ranked player',
   'leaderboard.empty': 'No rated players yet',
   'leaderboard.empty_desc': 'Finish a rated quick-play game to appear here.',
   'leaderboard.col_rank': 'Rank',
@@ -1937,6 +1939,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'common.more': 'More',
   'common.less': 'Less',
   'board.aria_label': 'Makruk board',
+  'board.legal_move': 'legal move',
   'board.selected': 'Selected',
   'board.deselected': 'Selection cleared',
   'board.move': 'Move {from} to {to}',
@@ -1993,6 +1996,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'two_factor.failed': 'Verification failed.',
   'two_factor.invalid_code': 'That code is not valid. Check your app and try again.',
   'two_factor.challenge_expired': 'Your sign-in challenge expired. Go back and sign in again.',
+  'two_factor.back_to_sign_in': 'Back to sign in',
 
   // Language
   'lang.switch': 'TH',

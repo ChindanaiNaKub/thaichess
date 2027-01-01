@@ -95,9 +95,12 @@ const BoardSquare = memo(function BoardSquare({
   const hasCapture = legal && piece !== null;
   const animationClass = animationState === 'lift' ? 'piece-lift' : animationState === 'settle' ? 'piece-landed' : '';
   const coordinateLabel = `${getBoardFileLabel(boardCol, lang)}${getBoardRankLabel(boardRow)}`;
-  const squareLabel = piece
+  const baseSquareLabel = piece
     ? `${coordinateLabel}, ${translate(getPieceNameKey(piece.type), undefined, lang)}, ${translate(getPieceColorKey(piece.color), undefined, lang)}`
     : coordinateLabel;
+  const squareLabel = legal
+    ? `${baseSquareLabel}, ${translate('board.legal_move', undefined, lang)}`
+    : baseSquareLabel;
 
   return (
     <div

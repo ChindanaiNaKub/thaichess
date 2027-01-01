@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { authClient } from '../lib/authClient';
 import { useTranslation } from '../lib/i18n';
 import { routes } from '../lib/routes';
+import Header from '../components/Header';
 
 type VerificationMode = 'totp' | 'backup';
 
@@ -58,7 +59,9 @@ export default function TwoFactorRoute() {
     : t('two_factor.helper_backup');
 
   return (
-    <main id="main-content" className="min-h-screen bg-surface px-4 py-12">
+    <div className="min-h-screen bg-surface">
+      <Header />
+      <main id="main-content" className="px-4 py-12">
       <div className="mx-auto max-w-md rounded-panel border border-border bg-surface-alt p-6 shadow-overlay sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary-light">
           {t('two_factor.eyebrow')}
@@ -71,9 +74,10 @@ export default function TwoFactorRoute() {
         </p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
-          <label className="block">
+          <label htmlFor="two-factor-code" className="block">
             <span className="mb-2 block text-sm font-medium text-text-bright">{label}</span>
             <input
+              id="two-factor-code"
               autoComplete="one-time-code"
               className="ui-input"
               inputMode={mode === 'totp' ? 'numeric' : 'text'}
@@ -115,7 +119,16 @@ export default function TwoFactorRoute() {
         >
           {mode === 'totp' ? t('two_factor.use_backup') : t('two_factor.use_totp')}
         </button>
+        <div className="mt-6 text-center">
+          <Link
+            to={routes.login}
+            className="text-sm font-semibold text-text-dim transition-colors hover:text-text-bright"
+          >
+            {t('two_factor.back_to_sign_in')}
+          </Link>
+        </div>
       </div>
-    </main>
+      </main>
+    </div>
   );
 }

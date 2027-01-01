@@ -160,11 +160,28 @@ function RandomPuzzleRedirect() {
 
 export default function App() {
   const { t } = useTranslation();
+  const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
+
+  useEffect(() => {
+    const handleOnline = () => setOnline(true);
+    const handleOffline = () => setOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-surface">
       <SeoHeadManager />
       <SiteBackdrop />
+      {!online ? (
+        <div role="status" className="sticky top-0 z-50 bg-danger px-3 py-1.5 text-center text-xs font-semibold text-white">
+          {t('app.offline_banner')}
+        </div>
+      ) : null}
       <a href="#main-content" className="skip-to-content">
         {t('app.skip_to_content')}
       </a>
