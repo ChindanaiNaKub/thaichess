@@ -33,17 +33,25 @@
   --color-surface-alt: oklch(0.19 0.015 65);
   --color-surface-hover: oklch(0.26 0.015 65);
 
-  /* Brand — primary kept for legacy chrome; accent = play CTAs */
-  --color-primary: oklch(0.58 0.16 135);
-  --color-primary-light: oklch(0.66 0.18 135);
+  /* Brand — one warm amber hue drives every chrome accent so board, pieces
+     and shell share a palette. Green/red stay semantic (success/danger) only. */
+  --color-primary: oklch(0.72 0.15 68);
+  --color-primary-light: oklch(0.82 0.13 76);
+  --color-primary-bright: oklch(0.86 0.11 80);
+  /* Text/icon colour that sits on a solid amber surface (7.1:1) */
+  --color-on-action: oklch(0.20 0.015 65);
   --color-accent: oklch(0.70 0.14 70);
   /* Play Amber as small text on cloth (4.87:1 on surface) */
-  --color-accent-text: oklch(0.78 0.13 75);
+  --color-accent-text: oklch(0.80 0.13 75);
   /* Antique gold — turn / check / puzzle-solved / counting (not CTAs) */
   --color-gold: oklch(0.74 0.09 85);
   --color-gold-soft: oklch(0.74 0.09 85 / 0.55);
-  --color-danger: oklch(0.52 0.20 25);
-  --color-success: oklch(0.58 0.16 120);
+  /* Semantic tones read on cloth (5:1); the -strong pair is only for solid
+     fills that carry light text. */
+  --color-danger: oklch(0.66 0.18 28);
+  --color-danger-strong: oklch(0.52 0.20 25);
+  --color-danger-bright: oklch(0.58 0.20 27);
+  --color-success: oklch(0.66 0.14 126);
 
   /* Text — tinted, never pure gray */
   --color-text: oklch(0.76 0.015 65);
@@ -180,7 +188,7 @@
     transform: translateX(-50%);
     padding: 0.75rem 1.5rem;
     background: var(--color-primary);
-    color: white;
+    color: var(--color-on-action);
     text-decoration: none;
     border-radius: 0.5rem;
     font-weight: 600;
@@ -430,7 +438,7 @@
   /* Move history */
   .move-active {
     background-color: var(--color-primary);
-    color: white;
+    color: var(--color-on-action);
     border-radius: 4px;
   }
 

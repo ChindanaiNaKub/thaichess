@@ -29,8 +29,13 @@ export type SiteThemePalette = {
   accentText: string;
   primary: string;
   primaryLight: string;
+  onAction: string;
   gold: string;
   goldSoft: string;
+  danger: string;
+  success: string;
+  border: string;
+  borderStrong: string;
 };
 
 export type SiteThemeConfig = {
@@ -60,12 +65,20 @@ const WHITE: Rgb = { r: 255, g: 255, b: 255 };
 const INK: Rgb = { r: 27, g: 20, b: 13 };
 const BORDER_INK: Rgb = { r: 51, g: 41, b: 31 };
 
+/**
+ * Light site themes keep the same single accent family as the cloth theme:
+ * amber for every chrome accent (action, eyebrow, state), with deep amber,
+ * not green, carrying solid buttons. Green and red stay semantic.
+ */
 const LIGHT_ACCENTS = {
   accent: '#b4761c',
   accentText: '#8b5a11',
-  primary: '#2f7a3e',
-  primaryLight: '#1f5c2c',
+  primary: '#8a5a12',
+  primaryLight: '#6b4508',
+  onAction: '#fff8ee',
   gold: '#8c6a1f',
+  danger: '#b3261e',
+  success: '#1f7a3d',
 };
 
 const SITE_THEME_CSS_VARS = [
@@ -79,6 +92,11 @@ const SITE_THEME_CSS_VARS = [
   '--color-accent-text',
   '--color-primary',
   '--color-primary-light',
+  '--color-on-action',
+  '--color-danger',
+  '--color-success',
+  '--color-border',
+  '--color-border-strong',
   '--color-gold',
   '--color-gold-soft',
   '--surface-base',
@@ -190,8 +208,13 @@ export function buildLightPalette(surfaceHex: string): SiteThemePalette {
     accentText: LIGHT_ACCENTS.accentText,
     primary: LIGHT_ACCENTS.primary,
     primaryLight: LIGHT_ACCENTS.primaryLight,
+    onAction: LIGHT_ACCENTS.onAction,
     gold: LIGHT_ACCENTS.gold,
     goldSoft: withAlpha(LIGHT_ACCENTS.gold, 0.55),
+    danger: LIGHT_ACCENTS.danger,
+    success: LIGHT_ACCENTS.success,
+    border: toHex(mix(base, BORDER_INK, 0.16)),
+    borderStrong: toHex(mix(base, BORDER_INK, 0.3)),
   };
 }
 
@@ -272,6 +295,11 @@ export function applySiteTheme(
   root.style.setProperty('--color-accent-text', palette.accentText);
   root.style.setProperty('--color-primary', palette.primary);
   root.style.setProperty('--color-primary-light', palette.primaryLight);
+  root.style.setProperty('--color-on-action', palette.onAction);
+  root.style.setProperty('--color-danger', palette.danger);
+  root.style.setProperty('--color-success', palette.success);
+  root.style.setProperty('--color-border', palette.border);
+  root.style.setProperty('--color-border-strong', palette.borderStrong);
   root.style.setProperty('--color-gold', palette.gold);
   root.style.setProperty('--color-gold-soft', palette.goldSoft);
   root.style.setProperty('--surface-base', palette.surface);

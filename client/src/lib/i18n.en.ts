@@ -1650,6 +1650,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'auth.verify_code': 'Verify code',
   'auth.signing_in': 'Signing in...',
   'auth.use_another_email': 'Use another email',
+  'auth.resend_code': 'Resend code',
+  'auth.resend_in': 'Resend code in {seconds}s',
   'auth.send_code_failed': 'Failed to send code.',
   'auth.sign_in_failed': 'Failed to sign in.',
   'auth.session_check_title': 'Connection issue',
@@ -1898,7 +1900,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'auth.consent_text': 'I agree to the | ฉันยอมรับ',
   'auth.privacy_link': 'Privacy Policy | นโยบายความเป็นส่วนตัว',
   'auth.terms_link': 'Terms of Service | ข้อกำหนดการใช้งาน',
-  'auth.consent_error': 'You must accept the policy and terms to create an account',
+  'auth.consent_error': 'You must accept the policy and terms to sign in or create an account',
 
   // Account Deletion
   'account.delete_title': 'Delete Account',

@@ -72,14 +72,14 @@ export default function BoardImageImportReview({
           <button
             type="button"
             onClick={() => onTurnChange('white')}
-            className={`px-3 py-2 rounded text-sm ${turn === 'white' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
+            className={`px-3 py-2 rounded text-sm ${turn === 'white' ? 'bg-primary text-on-action' : 'bg-surface-hover text-text'}`}
           >
             {t('analysis.editor.turn_to_move', { color: t('common.white') })}
           </button>
           <button
             type="button"
             onClick={() => onTurnChange('black')}
-            className={`px-3 py-2 rounded text-sm ${turn === 'black' ? 'bg-primary text-white' : 'bg-surface-hover text-text'}`}
+            className={`px-3 py-2 rounded text-sm ${turn === 'black' ? 'bg-primary text-on-action' : 'bg-surface-hover text-text'}`}
           >
             {t('analysis.editor.turn_to_move', { color: t('common.black') })}
           </button>
