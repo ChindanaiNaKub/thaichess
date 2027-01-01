@@ -7,6 +7,7 @@ export type ProductAnalyticsEvent =
   | 'win_share_opened'
   | 'streak_day'
   | 'daily_puzzle_complete'
+  | 'puzzle_result_shared'
   | 'streak_cta_click';
 
 type PostHogClient = typeof import('posthog-js')['default'];

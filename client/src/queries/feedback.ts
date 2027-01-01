@@ -5,6 +5,7 @@ export interface FeedbackEntry {
   type: string;
   message: string;
   page: string;
+  email?: string | null;
   user_agent: string;
   created_at: number;
   visible?: number;
@@ -21,6 +22,7 @@ export interface SubmitFeedbackInput {
   type: string;
   message: string;
   page: string;
+  email?: string;
   userAgent: string;
 }
 

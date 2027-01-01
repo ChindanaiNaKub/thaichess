@@ -28,6 +28,7 @@ interface MonitoringCounters {
   apiErrors: number;
   activeGames: number;
   requestLatencyMs: number;
+  eventLoopDelayMs: number;
   socket: SocketMonitoringCounters;
   game: GameOperationalCounters;
 }
@@ -45,6 +46,7 @@ export class MonitoringStore {
     apiErrors: 0,
     activeGames: 0,
     requestLatencyMs: 0,
+    eventLoopDelayMs: 0,
     socket: {
       connected: 0,
       disconnected: 0,
@@ -101,6 +103,10 @@ export class MonitoringStore {
 
   setActiveSocketConnections(count: number) {
     this.counters.socket.activeConnections = count;
+  }
+
+  setEventLoopDelay(ms: number) {
+    this.counters.eventLoopDelayMs = ms;
   }
 
   snapshot() {
@@ -169,6 +175,26 @@ export class MonitoringStore {
       `# HELP thaichess_rated_game_duplicate_total Idempotent rated-game save hits (row already present)`,
       `# TYPE thaichess_rated_game_duplicate_total counter`,
       `thaichess_rated_game_duplicate_total ${c.game.ratedDuplicate}`,
+      ``,
+      `# HELP thaichess_event_loop_delay_ms p99 event loop delay in milliseconds`,
+      `# TYPE thaichess_event_loop_delay_ms gauge`,
+      `thaichess_event_loop_delay_ms ${c.eventLoopDelayMs}`,
+      ``,
+      `# HELP thaichess_process_resident_memory_bytes Resident memory size in bytes`,
+      `# TYPE thaichess_process_resident_memory_bytes gauge`,
+      `thaichess_process_resident_memory_bytes ${process.memoryUsage().rss}`,
+      ``,
+      `# HELP thaichess_process_heap_used_bytes V8 heap used in bytes`,
+      `# TYPE thaichess_process_heap_used_bytes gauge`,
+      `thaichess_process_heap_used_bytes ${process.memoryUsage().heapUsed}`,
+      ``,
+      `# HELP thaichess_process_cpu_user_seconds_total Total user CPU time in seconds`,
+      `# TYPE thaichess_process_cpu_user_seconds_total counter`,
+      `thaichess_process_cpu_user_seconds_total ${process.cpuUsage().user / 1_000_000}`,
+      ``,
+      `# HELP thaichess_process_cpu_system_seconds_total Total system CPU time in seconds`,
+      `# TYPE thaichess_process_cpu_system_seconds_total counter`,
+      `thaichess_process_cpu_system_seconds_total ${process.cpuUsage().system / 1_000_000}`,
     ].join('\n');
 
     return metrics;

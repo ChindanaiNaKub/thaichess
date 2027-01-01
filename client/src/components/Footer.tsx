@@ -1,5 +1,6 @@
 import { useTranslation } from '../lib/i18n';
 import { routes } from '../lib/routes';
+import InstallAppButton from './InstallAppButton';
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -50,6 +51,9 @@ export default function Footer() {
           >
             {t('footer.star_github')}
           </a>
+          <a href={routes.fairPlay} className="footer-link hover:text-text-bright transition-colors">
+            {t('fair_play.public_title')}
+          </a>
           <a href={routes.feedback} className="footer-link hover:text-text-bright transition-colors">
             {t('feedback.button')}
           </a>
@@ -61,6 +65,9 @@ export default function Footer() {
           </a>
         </nav>
 
+        <div className="mt-5 flex justify-center">
+          <InstallAppButton />
+        </div>
         <p className="mt-6 text-center text-xs text-text-dim">{t('footer.tagline')}</p>
       </div>
     </footer>

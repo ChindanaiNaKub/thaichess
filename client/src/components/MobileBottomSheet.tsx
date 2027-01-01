@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { PieceColor } from '@shared/types';
 import PieceSVG from './PieceSVG';
 
@@ -5,6 +6,7 @@ interface MobileBottomSheetProps {
   sideChoice: PieceColor | 'random';
   onSideChange: (_side: PieceColor | 'random') => void;
   onPlay: () => void;
+  timeControlPicker?: ReactNode;
   t: (_key: string, _params?: Record<string, string | number>) => string;
 }
 
@@ -20,6 +22,7 @@ export default function MobileBottomSheet({
   sideChoice,
   onSideChange,
   onPlay,
+  timeControlPicker,
   t,
 }: MobileBottomSheetProps) {
   return (
@@ -63,6 +66,12 @@ export default function MobileBottomSheet({
               </button>
             </div>
           </fieldset>
+
+          {timeControlPicker && (
+            <div className="mb-3 [@media(max-height:520px)]:mb-0 [@media(max-height:520px)]:w-28">
+              {timeControlPicker}
+            </div>
+          )}
 
           <button
             type="button"

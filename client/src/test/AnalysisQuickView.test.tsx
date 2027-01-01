@@ -10,6 +10,9 @@ vi.mock('../components/Board', () => ({
 vi.mock('../components/Header', () => ({
   default: () => <div data-testid="header" />,
 }));
+vi.mock('../components/Footer', () => ({
+  default: () => <div data-testid="footer" />,
+}));
 vi.mock('../components/analysis/CompactEnginePanel', () => ({
   CompactEnginePanel: () => <div data-testid="engine-panel" />,
 }));

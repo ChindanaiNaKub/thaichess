@@ -177,8 +177,13 @@ export interface DailyPuzzleSummaryPanelProps {
 }
 
 export function DailyPuzzleSummaryPanel(props: DailyPuzzleSummaryPanelProps) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const displayedHearts = props.status === 'solved' && props.solvedHearts !== null ? props.solvedHearts : props.hearts;
+  const formattedDay = useMemo(() => {
+    const date = new Date(`${props.day}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return props.day;
+    return new Intl.DateTimeFormat(lang === 'th' ? 'th-TH' : 'en-US', { dateStyle: 'medium' }).format(date);
+  }, [props.day, lang]);
 
   return (
     <section className="ui-card p-4" data-testid="daily-puzzle-panel">
@@ -187,7 +192,7 @@ export function DailyPuzzleSummaryPanel(props: DailyPuzzleSummaryPanelProps) {
         <span className="text-xs font-medium text-text-dim">#{props.puzzleNumber}</span>
       </div>
       <p className="mt-1 text-sm leading-relaxed text-text-dim">
-        {t('daily.subtitle', { date: props.day })}
+        {t('daily.subtitle', { date: formattedDay })}
       </p>
 
       <div className="mt-4 flex items-center justify-between gap-3">
@@ -199,6 +204,7 @@ export function DailyPuzzleSummaryPanel(props: DailyPuzzleSummaryPanelProps) {
               {t('daily.hearts_count', { hearts: displayedHearts, total: DAILY_PUZZLE_HEARTS })}
             </span>
           </div>
+          <p className="mt-1 text-xs text-text-dim">{t('daily.hearts_help')}</p>
         </div>
         {props.streak && props.streak.currentStreak > 0 ? (
           <div className="text-right">

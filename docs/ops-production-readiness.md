@@ -198,3 +198,19 @@ Until a hosted metrics backend exists, watch Northflank logs (or any log drain) 
 2. **Rated save health:** repeated `rated_game_save_retry` or rising `database_save_completed_game_failed` errors; occasional `rated_game_duplicate` after double finish is expected (idempotent), but a sudden spike with save failures needs investigation.
 
 Optional later: scrape `GET /api/metrics` into Prometheus/Grafana and alert on counter rate thresholds.
+
+## Security headers ownership
+
+Express sets baseline headers on every response: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Resource-Policy`, `Content-Security-Policy`, and `Strict-Transport-Security` on HTTPS requests.
+
+The CSP allows same-origin scripts, WASM engine execution (`wasm-unsafe-eval`), same-origin workers, inline styles used by board themes, same-origin WebSocket connections, and HTTPS images/fonts. Cloudflare may add its own headers at the edge, but Express remains the source of truth for these values. Update the CSP in `server/src/index.ts` when adding a new external origin.
+
+## Live-game capacity evidence gate
+
+`GET /api/metrics` now exports active games, active socket connections, resident and heap memory, CPU user/system seconds, request latency, and p99 event-loop delay. Use these numbers before adding any wait queue or game cap.
+
+Proposed thresholds to watch (not a hard cap): resident memory above 400 MB on the 512 MB instance, p99 event-loop delay above 100 ms for 5 minutes, or sustained CPU above 80% of one vCPU.
+
+Require evidence from at least two separate days before shipping any wait queue. Do not add an arbitrary 10–20 game cap.
+
+Documented queue design for later: FIFO position by join time, explicit wait state in the client, optional puzzle-while-waiting, optional spectating, and automatic admission when a seat opens. Do not implement this before the two-day evidence gate.

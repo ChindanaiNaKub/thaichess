@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   BOT_STRENGTH_BANDS,
   getBotPersonasInBand,
@@ -18,10 +19,42 @@ import type { BotRecordStats } from '../queries/games';
 import { BotRecordLine, BotRecordPanel } from './BotRecordSummary';
 import {
   getBotTranslation,
+  resolveBotGameTimeControl,
   type BotTranslationFields,
   type SideChoice,
   type TranslateFn,
 } from './botGameHelpers';
+import { TIME_PRESETS } from './quickPlayTimePresets';
+
+function TimeControlPicker({ t }: { t: TranslateFn }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const current = resolveBotGameTimeControl(searchParams);
+  const value = `${current.initial}+${current.increment}`;
+  const known = TIME_PRESETS.some((preset) => `${preset.initial}+${preset.increment}` === value);
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-medium text-text-dim">{t('home.time_control')}</span>
+      <select
+        value={value}
+        onChange={(event) => {
+          const [initial, increment] = event.target.value.split('+').map(Number);
+          const next = new URLSearchParams(searchParams);
+          next.set('initial', String(initial));
+          next.set('increment', String(increment));
+          setSearchParams(next, { replace: true });
+        }}
+        className="ui-input font-semibold"
+      >
+        {!known && <option value={value}>{value}</option>}
+        {TIME_PRESETS.map((preset) => (
+          <option key={preset.label} value={`${preset.initial}+${preset.increment}`}>
+            {preset.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 export type BotGameSetupViewProps = {
   t: TranslateFn;
@@ -478,6 +511,10 @@ export function BotGameSetupView({
                     </fieldset>
                   </div>
 
+                  <div className="mt-4">
+                    <TimeControlPicker t={t} />
+                  </div>
+
                   <button type="button"
                     onClick={onStartGame}
                     data-testid="start-game-button"
@@ -580,6 +617,7 @@ export function BotGameSetupView({
           sideChoice={sideChoice}
           onSideChange={onSideChange}
           onPlay={onStartGame}
+          timeControlPicker={<TimeControlPicker t={t} />}
           t={t}
         />
       </div>

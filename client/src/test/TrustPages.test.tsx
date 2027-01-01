@@ -25,8 +25,8 @@ vi.mock('../components/Footer', () => ({
 vi.mock('../lib/i18n', () => {
   const strings: Record<string, string> = {
     'feedback.title': 'Send Feedback',
-    'feedback.bug': 'Bug',
-    'feedback.feature': 'Feature',
+    'feedback.bug': 'Something is broken',
+    'feedback.feature': 'Feature idea',
     'feedback.other': 'Other',
     'feedback.placeholder_bug': 'What happened? What did you expect?',
     'feedback.placeholder_feature': 'What feature would you like?',
@@ -81,6 +81,7 @@ describe('guest trust pages', () => {
     expect(screen.getByRole('heading', { name: 'Send Feedback' })).toBeInTheDocument();
     expect(screen.getByText('Prefer email? Write to contact@thaichess.org.')).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: 'Something is broken' }));
     await user.type(screen.getByPlaceholderText('What happened? What did you expect?'), 'Board froze');
     await user.click(screen.getByRole('button', { name: 'Send feedback' }));
 

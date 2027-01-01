@@ -189,7 +189,7 @@ describe('LessonsPage', () => {
     expect(copyPanel.className).not.toMatch(/(^|\s)overflow-hidden(\s|$)/);
   });
 
-  it('redirects locked lesson URLs back to the course', () => {
+  it('allows opening a later lesson as a preview', () => {
     lessonProgressState.completedLessonSet = new Set();
 
     render(
@@ -201,8 +201,7 @@ describe('LessonsPage', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Course home')).toBeInTheDocument();
-    expect(screen.queryByText('Pawn Basics')).not.toBeInTheDocument();
+    expect(screen.queryByText('Course home')).not.toBeInTheDocument();
   });
 
   it('hides Next lesson until the current lesson is complete', () => {

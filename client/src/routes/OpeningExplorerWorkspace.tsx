@@ -1,12 +1,24 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { Position, PieceColor, Move, Board as BoardType } from '@shared/types';
 import { useNavigate } from 'react-router-dom';
-import { moveToUci } from '@shared/engineAdapter';
+import { moveToNotation, makeMove } from '@shared/engine';
+import { moveToUci, uciToMove } from '@shared/engineAdapter';
 import { routes, savedGameAnalysisRoute } from '../lib/routes';
 import { useTranslation } from '../lib/i18n';
 import { type OpeningMoveStat } from '../queries/games';
 import Board from '../components/Board';
 import { localizeMoveNotation } from '../lib/boardNotation';
+
+function formatSanFromState(state: OpeningExplorerWorkspaceProps['currentState'], uci: string): string {
+  const parsed = uciToMove(uci);
+  if (!parsed) return uci;
+  const piece = state.board[parsed.from.row]?.[parsed.from.col];
+  if (!piece) return uci;
+  const next = makeMove(state as never, parsed.from, parsed.to);
+  if (!next) return uci;
+  const applied = next.moveHistory[next.moveHistory.length - 1];
+  return applied ? moveToNotation(applied, piece) : uci;
+}
 
 function formatUciMove(uci: string, lang: string): string {
   if (lang !== 'th') return uci;
@@ -124,7 +136,7 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                       return (
                         <span key={pathKey}>
                           {isWhite && <span className="text-text-dim ml-1">{moveNum}.</span>}
-                          <span className="text-text-bright font-mono">{formatUciMove(moveToUci(move), lang)}</span>
+                          <span className="text-text-bright font-mono">{move.movedPiece ? moveToNotation(move, move.movedPiece) : formatUciMove(moveToUci(move), lang)}</span>
                         </span>
                       );
                     })}
@@ -205,10 +217,10 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                       >
                         <div className="flex items-center justify-between mb-1">
                           <span className="font-mono text-sm font-semibold text-text-bright">
-                            {formatUciMove(move.moveUci, lang)}
+                            {formatSanFromState(currentState, move.moveUci)}
                           </span>
                           <span className="text-xs text-text-dim">
-                            {t('openings.games_count', { count: move.totalGames.toLocaleString() })}
+                            {t(move.totalGames === 1 ? 'openings.games_count_one' : 'openings.games_count', { count: move.totalGames.toLocaleString() })}
                           </span>
                         </div>
 
@@ -224,12 +236,14 @@ export function OpeningExplorerWorkspace(props: OpeningExplorerWorkspaceProps) {
                           <span className="text-text-bright">
                             {t('openings.win_rate', { rate: winRate, color: t(`common.${currentState.turn}`) })}
                           </span>
-                          <span>W:{move.whiteWins} D:{move.draws} B:{move.blackWins}</span>
+                          <span>
+                            {t('openings.white_wins')}: {move.whiteWins} · {t('openings.draws')}: {move.draws} · {t('openings.black_wins')}: {move.blackWins}
+                          </span>
                         </div>
 
                         <div className="flex items-center gap-2 text-[0.625rem] text-text-dim mt-0.5">
-                          <span>⚪ {formatRating(move.avgWhiteRating)}</span>
-                          <span>⚫ {formatRating(move.avgBlackRating)}</span>
+                          <span>{t('openings.avg_white_rating')}: {formatRating(move.avgWhiteRating)}</span>
+                          <span>{t('openings.avg_black_rating')}: {formatRating(move.avgBlackRating)}</span>
                         </div>
                       </button>
                     );

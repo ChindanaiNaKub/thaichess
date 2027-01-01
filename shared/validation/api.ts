@@ -63,9 +63,10 @@ export const SubmitFeedbackSchema = z.object({
   type: z.enum(['bug', 'feature', 'other']).default('bug'),
   message: z.string()
     .trim()
-    .min(1, 'Message is required')
+    .min(10, 'Message must be at least 10 characters')
     .max(2000, 'Message too long (max 2000 characters)'),
   page: z.string().max(500).optional().default('unknown'),
+  email: z.string().trim().email('Enter a valid email address').max(254).optional().or(z.literal('')),
   userAgent: z.string().max(500).optional(),
 });
 export type SubmitFeedbackPayload = z.infer<typeof SubmitFeedbackSchema>;

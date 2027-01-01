@@ -37,7 +37,7 @@ const VALID_MIGRATION_TABLES = new Set([
 
 // Valid column names for each table (prevents SQL injection)
 const VALID_MIGRATION_COLUMNS: Record<string, Set<string>> = {
-  feedback: new Set(['visible', 'deleted_at', 'deleted_by', 'moderation_note', 'user_id']),
+  feedback: new Set(['visible', 'deleted_at', 'deleted_by', 'moderation_note', 'user_id', 'email']),
   users: new Set([
     'fair_play_status', 'rated_restricted_at', 'rated_restriction_note',
     'rating', 'rated_games', 'wins', 'losses', 'draws',
@@ -611,6 +611,7 @@ async function runSchemaMigration() {
   await ensureColumn('feedback', 'deleted_by', 'TEXT');
   await ensureColumn('feedback', 'moderation_note', 'TEXT');
   await ensureColumn('feedback', 'user_id', 'TEXT');
+  await ensureColumn('feedback', 'email', 'TEXT');
   await ensureColumn('users', 'fair_play_status', "TEXT NOT NULL DEFAULT 'clear'");
   await ensureColumn('users', 'rated_restricted_at', 'INTEGER');
   await ensureColumn('users', 'rated_restriction_note', 'TEXT');

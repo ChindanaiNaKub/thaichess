@@ -9,6 +9,7 @@ import { usePrefetchQueries } from '../hooks/usePrefetchQueries';
 import { routePrefetchHandlers } from '../lib/routePrefetch';
 import BrandLogo from './BrandLogo';
 import AppearanceSettingsButton from './AppearanceSettingsButton';
+import InstallAppButton from './InstallAppButton';
 import DailyStreakBadge from './DailyStreakBadge';
 
 type NavKey = 'play' | 'watch' | 'lessons' | 'puzzles' | 'games' | 'about' | 'tools' | 'studies';
@@ -168,6 +169,8 @@ function MobileMenuSection({
               </button>
             )
           )}
+
+          <InstallAppButton className="w-full justify-center" />
 
           <AppearanceSettingsButton className="w-full justify-center" />
 

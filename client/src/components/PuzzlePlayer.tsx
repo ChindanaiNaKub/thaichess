@@ -8,6 +8,9 @@ import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } fr
 import { useTranslation } from '../lib/i18n';
 import { useCelebration } from '../lib/celebration';
 import { usePuzzleProgress } from '../lib/puzzleProgress';
+import { useAuth } from '../lib/auth';
+import { captureProductEvent } from '../lib/analytics';
+import { readLocalStorage, writeLocalStorage } from '../lib/safeStorage';
 import { pickRandomPuzzleId, rememberRandomPuzzleVisit } from '../lib/randomPuzzles';
 import { getGameCountingLabel } from './gamePageHelpers';
 import { puzzleRoute, routes } from '../lib/routes';
@@ -41,7 +44,10 @@ function usePuzzlePlayerScreen() {
   const { celebrate } = useCelebration();
   const location = useLocation();
   const navigate = useNavigate();
-  const { recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted } = usePuzzleProgress();
+  const { recordPuzzleVisited, recordPuzzleFailed, markPuzzleCompleted, completedPuzzleIds } = usePuzzleProgress();
+  const { user } = useAuth();
+  const [inviteDismissed, setInviteDismissed] = useState(() => readLocalStorage('puzzle-account-invite-dismissed') === '1');
+  const [shareCopied, setShareCopied] = useState(false);
   const { id } = useParams<{ id: string }>();
   const parsedPuzzleId = Number.parseInt(id ?? '', 10);
   const puzzleId = Number.isFinite(parsedPuzzleId) ? parsedPuzzleId : -1;
@@ -601,7 +607,7 @@ function usePuzzlePlayerScreen() {
                 {' · '}
                 {goalSummary.label}
                 {' · '}
-                {t('puzzle.goal_moves', { moves: goalSummary.moves })}
+                {t(goalSummary.moves === 1 ? 'puzzle.goal_move' : 'puzzle.goal_moves', { moves: goalSummary.moves })}
               </p>
 
               <div className="mt-5 space-y-4">
@@ -640,26 +646,31 @@ function usePuzzlePlayerScreen() {
                   )}
                 </section>
 
-                <section className="border-t border-border pt-4">
-                  <h4 className="text-xs font-bold text-accent-text">{t('puzzle.advice_label')}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-text-dim">
-                    {translatePuzzleContent(puzzle.keyIdea, t)}
-                  </p>
-                </section>
+                {status !== 'playing' && (
+                  <>
+                    <section className="border-t border-border pt-4">
+                      <h4 className="text-xs font-bold text-accent-text">{t('puzzle.advice_label')}</h4>
+                      <p className="mt-1 text-sm leading-relaxed text-text-dim">
+                        {translatePuzzleContent(puzzle.keyIdea, t)}
+                      </p>
+                    </section>
 
-                <section className="border-t border-border pt-4">
-                  <h4 className="text-xs font-bold text-accent-text">{t('puzzle.teaching_label')}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-text-dim">
-                    {translatePuzzleContent(puzzle.takeaway, t)}
-                  </p>
-                </section>
-
-                <section className="border-t border-border pt-4">
-                  <h4 className="text-xs font-bold text-accent-text">{t('puzzle.reason_label')}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-text-dim">
-                    {translatePuzzleContent(puzzle.wrongMoveExplanation, t)}
-                  </p>
-                </section>
+                    <section className="border-t border-border pt-4">
+                      <h4 className="text-xs font-bold text-accent-text">{t('puzzle.teaching_label')}</h4>
+                      <p className="mt-1 text-sm leading-relaxed text-text-dim">
+                        {translatePuzzleContent(puzzle.takeaway, t)}
+                      </p>
+                    </section>
+                  </>
+                )}
+                {(status !== 'playing' || showWrongAttempt) && (
+                  <section className="border-t border-border pt-4">
+                    <h4 className="text-xs font-bold text-accent-text">{t('puzzle.reason_label')}</h4>
+                    <p className="mt-1 text-sm leading-relaxed text-text-dim">
+                      {translatePuzzleContent(puzzle.wrongMoveExplanation, t)}
+                    </p>
+                  </section>
+                )}
               </div>
             </div>
 
@@ -686,14 +697,63 @@ function usePuzzlePlayerScreen() {
                   <p className="mt-0.5 text-sm leading-relaxed text-text">
                     {status === 'success'
                       ? (hintUsed ? t('puzzle.solved_hint') : t('puzzle.solved_clean'))
-                      : t('puzzle.failed_badge')}
+                      : status === 'failed'
+                        ? t('puzzle.failed_badge')
+                        : t('puzzle.wrong_desc')}
                   </p>
                 </div>
               </div>
             )}
 
+            {status === 'success' && !user && completedPuzzleIds.length >= 3 && !inviteDismissed && (
+              <section className="rounded-card border border-accent/30 bg-accent/10 p-4">
+                <h3 className="text-sm font-bold text-text-bright">{t('puzzle.account_invite_title')}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-text">{t('puzzle.account_invite_body')}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate(routes.login)}
+                    className="button-accent-contrast min-h-11 px-3 py-2 text-sm font-bold"
+                  >
+                    {t('puzzle.account_invite_cta')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      writeLocalStorage('puzzle-account-invite-dismissed', '1');
+                      setInviteDismissed(true);
+                    }}
+                    className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
+                  >
+                    {t('puzzle.account_invite_dismiss')}
+                  </button>
+                </div>
+              </section>
+            )}
+
             <section className="sticky top-2 z-10 rounded-card border border-border bg-surface/95 p-3 backdrop-blur">
               <div className="flex flex-wrap gap-2">
+                {status === 'success' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const text = t('puzzle.share_result_text', { number: puzzle.id });
+                      const url = `${window.location.origin}${puzzleRoute(String(puzzle.id))}`;
+                      void captureProductEvent('puzzle_result_shared');
+                      if (navigator.share) {
+                        void navigator.share({ title: t('puzzle.share_result'), text, url }).catch(() => undefined);
+                        return;
+                      }
+                      void navigator.clipboard?.writeText(`${text} ${url}`).then(() => {
+                        setShareCopied(true);
+                        window.setTimeout(() => setShareCopied(false), 2000);
+                      }).catch(() => undefined);
+                    }}
+                    className="ui-btn-secondary min-h-11 px-3 py-2 text-sm font-semibold"
+                  >
+                    {shareCopied ? t('puzzle.share_copied') : t('puzzle.share_result')}
+                  </button>
+                )}
                 <button type="button"
                   onClick={handleRetry}
                   className="min-h-11 rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface-hover"

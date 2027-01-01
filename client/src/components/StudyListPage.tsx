@@ -61,13 +61,13 @@ function StudyCard({
           </Link>
         </h2>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-dim">
-          <button
-            type="button"
+          <Link
+            to={`${routes.studies}?author=${encodeURIComponent(study.ownerId)}`}
             onClick={() => onAuthorClick(study.ownerId)}
-            className="font-medium text-text-bright hover:text-primary-light"
+            className="font-medium text-text-bright underline-offset-2 hover:text-primary-light hover:underline"
           >
             {study.ownerUsername}
-          </button>
+          </Link>
           <span>♥ {study.likesCount}</span>
           <span>{t('studies.chapters_count', { count: study.chapterCount })}</span>
           <span>{t('studies.updated', { time: formatRelativeTime(study.updatedAt, lang) })}</span>
@@ -97,7 +97,7 @@ function StudyCard({
           </span>
         )}
         <span className="rounded-full border border-border px-2 py-0.5 text-[0.625rem] uppercase tracking-wide text-text-dim">
-          {study.visibility}
+          {t(`studies.visibility_${study.visibility}`)}
         </span>
       </div>
     </article>

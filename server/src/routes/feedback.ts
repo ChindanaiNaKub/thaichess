@@ -53,12 +53,13 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
       return;
     }
 
-    const { type, message, page, userAgent } = parseResult.data;
+    const { type, message, page, email, userAgent } = parseResult.data;
 
     const feedback = {
       type,
       message,
       page: page || 'unknown',
+      email: email || null,
       userAgent: userAgent || req.headers['user-agent'] || 'unknown',
       ip: req.ip,
       userId: (await getAuthenticatedUser(req))?.id ?? null,

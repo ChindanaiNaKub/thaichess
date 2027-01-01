@@ -160,8 +160,13 @@ export function HomeHeroSection({
         </div>
 
         <figure className="home-hero-board mx-auto w-full min-w-0 max-w-[min(100%,25rem,calc(100dvh-10rem))] self-center lg:col-start-2 lg:row-start-1 lg:max-w-[min(30rem,calc(100dvh-10rem))] lg:justify-self-end">
-          <div className="home-demo-frame rounded-panel border border-border bg-surface-alt/70 p-2.5 shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.35)] sm:p-3">
-            <HomeHeroBoard />
+          <div className="relative">
+            <div className="home-demo-frame rounded-panel border border-border bg-surface-alt/70 p-2.5 shadow-[0_20px_36px_oklch(0.10_0.02_65_/_0.28),0_28px_90px_rgba(0,0,0,0.35)] sm:p-3">
+              <HomeHeroBoard />
+            </div>
+            <p className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full border border-border bg-surface-alt/95 px-3 py-1 text-xs font-semibold text-text-bright shadow-sm">
+              {t('home.hero_demo_badge')}
+            </p>
           </div>
           <figcaption className="mt-3 px-1 text-xs text-text">
             {t('home.hero_demo_caption')}

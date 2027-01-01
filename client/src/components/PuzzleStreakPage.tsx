@@ -659,7 +659,7 @@ function usePuzzleStreakPageScreen() {
                       onClick={handleRestartStreak}
                       className="ui-btn-secondary min-h-11 px-3 py-2 text-sm"
                     >
-                      ↺ {t('common.new_game')}
+                      ↺ {t('puzzle.new_puzzle')}
                     </button>
                     {status === 'success' && pendingNextPuzzle && (
                       <button

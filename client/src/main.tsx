@@ -15,11 +15,13 @@ import { ToastProvider } from './lib/toast';
 import { CelebrationProvider } from './lib/celebration';
 import { queryClient } from './lib/queryClient';
 import { registerServiceWorker } from './lib/serviceWorker';
+import { initPwaInstall } from './lib/pwaInstall';
 import './index.css';
 
 initializeGlobalErrorReporting();
 initializeClientPerfDebug();
 registerServiceWorker();
+initPwaInstall();
 
 void preloadDetectedTranslations().catch(() => {
   // Keep the app bootable even if a non-default catalog fails to load.

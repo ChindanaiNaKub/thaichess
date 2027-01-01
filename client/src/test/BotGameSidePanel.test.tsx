@@ -117,9 +117,9 @@ function renderPanel(
 }
 
 describe('BotGameSidePanel home affordance', () => {
-  it('hides side-panel Back home while playing so resign stays the high-stakes exit', () => {
+  it('shows a leave action while playing', () => {
     renderPanel({ ...initialState, gameOver: false });
-    expect(screen.queryByTestId('bot-side-panel-home')).not.toBeInTheDocument();
+    expect(screen.getByTestId('bot-side-panel-home')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'bot.resign' })).toBeInTheDocument();
     const guide = screen.getByTestId('piece-guide-side');
     const history = screen.getByTestId('move-history');

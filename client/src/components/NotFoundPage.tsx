@@ -8,7 +8,6 @@ export default function NotFoundPage() {
 
   return (
     <FriendlyErrorScreen
-      code="404"
       title={t('error_page.not_found_title')}
       description={t('error_page.not_found_desc')}
       chrome

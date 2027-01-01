@@ -17,28 +17,34 @@ type FeedbackType = 'bug' | 'feature' | 'other';
 function GuestFeedbackForm() {
   const { t } = useTranslation();
   const submitFeedback = useSubmitFeedbackMutation();
-  const [type, setType] = useState<FeedbackType>('bug');
+  const [type, setType] = useState<FeedbackType | null>(null);
   const [message, setMessage] = useState('');
+  const [email, setEmail] = useState('');
+  const [pageUrl, setPageUrl] = useState(() => window.location.href);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
   const submittingRef = useRef(false);
 
-  const placeholderKey = type === 'bug'
-    ? 'feedback.placeholder_bug'
-    : type === 'feature' ? 'feedback.placeholder_feature' : 'feedback.placeholder_other';
+  const placeholderKey = type === 'feature'
+    ? 'feedback.placeholder_feature'
+    : type === 'other' ? 'feedback.placeholder_other' : 'feedback.placeholder_bug';
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (submittingRef.current) return;
+    if (submittingRef.current || !type) return;
     const trimmed = message.trim();
-    if (!trimmed) return;
+    if (trimmed.length < 10) {
+      setError(t('feedback.too_short'));
+      return;
+    }
     submittingRef.current = true;
     setError('');
     try {
       await submitFeedback.mutateAsync({
         type,
         message: trimmed,
-        page: window.location.pathname,
+        page: pageUrl.trim() || window.location.href,
+        email: email.trim() || undefined,
         userAgent: navigator.userAgent,
       });
       setSent(true);
@@ -86,16 +92,38 @@ function GuestFeedbackForm() {
             value={message}
             onChange={(event) => setMessage(event.target.value)}
             required
+            minLength={10}
             maxLength={2000}
             rows={5}
             placeholder={t(placeholderKey)}
             className="ui-input"
           />
         </label>
+        <label className="block text-sm text-text-dim">
+          <span>{t('feedback.email_label')}</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            maxLength={254}
+            placeholder={t('feedback.email_placeholder')}
+            className="ui-input mt-1 w-full"
+          />
+        </label>
+        <label className="block text-sm text-text-dim">
+          <span>{t('feedback.page_label')}</span>
+          <input
+            type="url"
+            value={pageUrl}
+            onChange={(event) => setPageUrl(event.target.value)}
+            maxLength={500}
+            className="ui-input mt-1 w-full"
+          />
+        </label>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <button
           type="submit"
-          disabled={submitFeedback.isPending || message.trim().length === 0}
+          disabled={submitFeedback.isPending || !type || message.trim().length < 10}
           className="ui-btn-secondary w-full"
         >
           {t('feedback.submit')}
@@ -254,7 +282,12 @@ export default function FeedbackMessagesPage() {
                         {isExpanded && (
                           <div className="mt-3 pt-3 border-t border-border space-y-1.5">
                             <div className="flex items-center gap-2 text-xs text-text-dim">
-                              <span className="font-medium">{t('feedback_page.detail_page')}:</span>
+                              {item.email ? (
+                              <div className="mb-2 break-all">
+                                <span className="font-medium">{t('feedback.email_label')}:</span> {item.email}
+                              </div>
+                            ) : null}
+                            <span className="font-medium">{t('feedback_page.detail_page')}:</span>
                               <span className="font-mono">{item.page || '—'}</span>
                             </div>
                             <div className="flex items-center gap-2 text-xs text-text-dim">

@@ -19,6 +19,7 @@ import { EditorPieceBank } from './AnalysisEditorTools';
 import BoardImageImportModal from './BoardImageImportModal';
 import { preloadOcrModel } from '../lib/makrukOcrModel';
 import Header from './Header';
+import Footer from './Footer';
 import { AnalysisPgnImport } from './AnalysisPgnImport';
 import type { TranslateFn } from './analysisPageHelpers';
 
@@ -331,6 +332,7 @@ export function AnalysisEditorView({
           </div>
         </div>
       </main>
+      <Footer />
       {imageImportOpen && (
         <BoardImageImportModal
           onClose={() => setImageImportOpen(false)}

@@ -146,7 +146,7 @@ function usePuzzleLessonsPageScreen() {
               {': '}
               {getPuzzleGoalSummary(recommendedPuzzle, t).label}
               {' · '}
-              {t('puzzle.goal_moves', { moves: getPuzzleGoalSummary(recommendedPuzzle, t).moves })}
+              {t(getPuzzleGoalSummary(recommendedPuzzle, t).moves === 1 ? 'puzzle.goal_move' : 'puzzle.goal_moves', { moves: getPuzzleGoalSummary(recommendedPuzzle, t).moves })}
             </p>
             <p className="mt-2 text-sm text-text-dim">
               {t(`puzzle.${recommendedPuzzle.difficulty}`)}

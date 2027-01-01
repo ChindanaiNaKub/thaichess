@@ -1,9 +1,9 @@
-import { useReducer, useState, useCallback, useMemo, type SetStateAction } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useReducer, useState, useCallback, useEffect, useMemo, type SetStateAction } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Position, PieceColor, Move, GameState } from '@shared/types';
 import { createInitialGameState, getLegalMoves, makeMove } from '@shared/engine';
-import { analysisPositionHash, uciToMove } from '@shared/engineAdapter';
+import { analysisPositionHash, moveToUci, uciToMove } from '@shared/engineAdapter';
 import { findKing } from '@shared/utils/guards';
 import { useTranslation } from '../lib/i18n';
 import { routes } from '../lib/routes';
@@ -28,10 +28,28 @@ type ExplorerBoardAction =
   | { type: 'setSelectedMoveUci'; uci: string | null }
   | { type: 'setGamesPage'; page: number };
 
-function createInitialExplorerBoardState(): ExplorerBoardState {
+function createInitialExplorerBoardState(movesParam?: string | null): ExplorerBoardState {
+  let currentState = createInitialGameState(0, 0);
+  const moveHistory: Move[] = [];
+  for (const uci of (movesParam ?? '').split(',').filter(Boolean)) {
+    const parsed = uciToMove(uci);
+    if (!parsed) break;
+    const next = makeMove(currentState, parsed.from, parsed.to);
+    if (!next) break;
+    const last = next.moveHistory[next.moveHistory.length - 1];
+    moveHistory.push({
+      from: parsed.from,
+      to: parsed.to,
+      movedPiece: currentState.board[parsed.from.row][parsed.from.col]!,
+      capturedPiece: currentState.board[parsed.to.row][parsed.to.col] ?? null,
+      promoted: last?.promoted ?? false,
+      promotion: last?.promotion ?? null,
+    });
+    currentState = next;
+  }
   return {
-    currentState: createInitialGameState(0, 0),
-    moveHistory: [],
+    currentState,
+    moveHistory,
     selectedSquare: null,
     selectedMoveUci: null,
     gamesPage: 0,
@@ -72,11 +90,25 @@ function explorerBoardReducer(state: ExplorerBoardState, action: ExplorerBoardAc
 export default function OpeningExplorerRoute() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [board, dispatch] = useReducer(explorerBoardReducer, undefined, createInitialExplorerBoardState);
+  const [board, dispatch] = useReducer(
+    explorerBoardReducer,
+    searchParams.get('moves'),
+    createInitialExplorerBoardState,
+  );
   const [viewAs, setViewAs] = useState<PieceColor>('white');
 
   const { currentState, moveHistory, selectedSquare, selectedMoveUci, gamesPage } = board;
+
+  useEffect(() => {
+    const nextMoves = moveHistory.map(moveToUci).join(',');
+    if (nextMoves === (searchParams.get('moves') ?? '')) return;
+    const next = new URLSearchParams(searchParams);
+    if (nextMoves) next.set('moves', nextMoves);
+    else next.delete('moves');
+    setSearchParams(next, { replace: true });
+  }, [moveHistory, searchParams, setSearchParams]);
 
   // Compute position hash for API queries (includes counting when active)
   const positionHash = useMemo(() => {

@@ -144,16 +144,15 @@ export default function LessonCoursePage() {
                       ? t('lessons.course.status.completed')
                       : unlocked
                         ? (started ? t('lessons.course.status.resume') : t('lessons.course.status.unlocked'))
-                        : t('lessons.course.status.locked');
+                        : t('lessons.course.status.preview');
 
                     return (
                       <li key={lesson.id}>
                         <button
                           type="button"
-                          onClick={() => unlocked && navigate(lessonRoute(lesson.id))}
-                          disabled={!unlocked}
-                          className={`flex w-full flex-col gap-1 py-4 text-left transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-6 ${
-                            unlocked ? 'hover:bg-surface-hover/40' : 'cursor-not-allowed opacity-55'
+                          onClick={() => navigate(lessonRoute(lesson.id))}
+                          className={`flex w-full flex-col gap-1 py-4 text-left transition-colors hover:bg-surface-hover/40 sm:flex-row sm:items-center sm:justify-between sm:gap-6 ${
+                            unlocked || completed ? '' : 'opacity-80'
                           }`}
                         >
                           <div className="min-w-0 flex-1">

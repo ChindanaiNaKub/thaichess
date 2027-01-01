@@ -59,6 +59,7 @@ import PieceGuide from './PieceGuide';
 import ResignConfirmControls from './ResignConfirmControls';
 import { gameMetaChipInteractiveClass, gameMetaChipSelectedClass, CLOCK_CRITICAL_MS, shouldOfferPieceGuideStatusHelp, shouldShowMoveNavHint, sidePanelHelpActionClass, sidePanelLeaveActionClass } from './gamePageHelpers';
 import PieceGuideStatusHelp from './PieceGuideStatusHelp';
+import { TIME_PRESETS } from './quickPlayTimePresets';
 
 const DEFAULT_PLAY_TIME_MS = 10 * 60 * 1000;
 const LOCAL_CLOCK_TICK_MS = 500;
@@ -81,7 +82,9 @@ function useLocalGameScreen() {
   const { t } = useTranslation();
   const lgUp = useLgUp();
   const reviewT = useReviewCopy();
+  const [timeControl, setTimeControl] = useState(LOCAL_GAME_TIME_CONTROL);
   const [gameState, setGameState] = useState<GameState>(() => createInitialGameState(DEFAULT_PLAY_TIME_MS, DEFAULT_PLAY_TIME_MS, 'federation-2569'));
+  const historyRef = useRef<GameState[]>([]);
   const countingLeaveUrgent = (
     gameState.turn === 'white' ? gameState.whiteTime : gameState.blackTime
   ) < CLOCK_CRITICAL_MS;
@@ -130,7 +133,7 @@ function useLocalGameScreen() {
       result: gameState.winner || 'draw',
       resultReason: gameOverInfo?.reason || 'unknown',
       rulesProfile: gameState.rulesProfile,
-      timeControl: LOCAL_GAME_TIME_CONTROL,
+      timeControl,
       moves: gameState.moveHistory,
       finalBoard: gameState.board,
       moveCount: gameState.moveHistory.length,
@@ -152,7 +155,7 @@ function useLocalGameScreen() {
         }));
       },
     });
-  }, [currentGameId, gameState, gameOverInfo, navigate, saveLocalGameMutation]);
+  }, [currentGameId, gameState, gameOverInfo, navigate, saveLocalGameMutation, timeControl]);
 
   const boardNavHandlers = useMemo(() => ({
     onBack: () => {
@@ -213,7 +216,7 @@ function useLocalGameScreen() {
   }, [gameState.gameOver, gameState.moveHistory.length, viewMoveIndex]);
 
   useEffect(() => {
-    if (gameState.gameOver) return;
+    if (gameState.gameOver || gameState.moveHistory.length === 0) return;
 
     const interval = setInterval(() => {
       setGameState((prev) => {
@@ -260,7 +263,7 @@ function useLocalGameScreen() {
     }, LOCAL_CLOCK_TICK_MS);
 
     return () => clearInterval(interval);
-  }, [gameState.gameOver]);
+  }, [gameState.gameOver, gameState.moveHistory.length]);
 
   const handleSquareClick = useCallback((pos: Position) => {
     if (gameState.gameOver) return;
@@ -268,8 +271,16 @@ function useLocalGameScreen() {
 
     if (selectedSquare) {
       if (includesPosition(legalMoves, pos)) {
-        const newState = makeMove(gameState, selectedSquare, pos);
-        if (newState) {
+        const made = makeMove(gameState, selectedSquare, pos);
+        if (made) {
+          const newState = timeControl.increment > 0 && !made.gameOver
+            ? {
+                ...made,
+                whiteTime: made.turn === 'black' ? made.whiteTime + timeControl.increment * 1000 : made.whiteTime,
+                blackTime: made.turn === 'white' ? made.blackTime + timeControl.increment * 1000 : made.blackTime,
+              }
+            : made;
+          historyRef.current = [...historyRef.current.slice(-199), gameState];
           setGameState(newState);
           const cleared = emptyBoardSelection();
           setSelectedSquare(cleared.selectedSquare);
@@ -298,7 +309,7 @@ function useLocalGameScreen() {
       setSelectedSquare(cleared.selectedSquare);
       setLegalMoves(cleared.legalMoves);
     }
-  }, [gameState, selectedSquare, legalMoves]);
+  }, [gameState, selectedSquare, legalMoves, timeControl.increment]);
 
   const handlePieceDrop = useCallback((from: Position, to: Position) => {
     if (gameState.gameOver) return;
@@ -306,8 +317,16 @@ function useLocalGameScreen() {
     if (!piece || piece.color !== gameState.turn) return;
     const legal = getLegalMoves(gameState.board, from);
     if (includesPosition(legal, to)) {
-      const newState = makeMove(gameState, from, to);
-      if (newState) {
+      const made = makeMove(gameState, from, to);
+      if (made) {
+        const newState = timeControl.increment > 0 && !made.gameOver
+          ? {
+              ...made,
+              whiteTime: made.turn === 'black' ? made.whiteTime + timeControl.increment * 1000 : made.whiteTime,
+              blackTime: made.turn === 'white' ? made.blackTime + timeControl.increment * 1000 : made.blackTime,
+            }
+          : made;
+        historyRef.current = [...historyRef.current.slice(-199), gameState];
         setGameState(newState);
         const cleared = emptyBoardSelection();
         setSelectedSquare(cleared.selectedSquare);
@@ -324,10 +343,11 @@ function useLocalGameScreen() {
         }
       }
     }
-  }, [gameState]);
+  }, [gameState, timeControl.increment]);
 
   const handleReset = () => {
-    setGameState(createInitialGameState(DEFAULT_PLAY_TIME_MS, DEFAULT_PLAY_TIME_MS, 'federation-2569'));
+    setGameState(createInitialGameState(timeControl.initial * 1000, timeControl.initial * 1000, 'federation-2569'));
+    historyRef.current = [];
     const cleared = emptyBoardSelection();
     setSelectedSquare(cleared.selectedSquare);
     setLegalMoves(cleared.legalMoves);
@@ -336,6 +356,34 @@ function useLocalGameScreen() {
     setArrows([]);
     setViewMoveIndex(null);
     setCurrentGameId(createLocalGameId());
+  };
+
+  const handleTimeControlChange = (initial: number, increment: number) => {
+    setTimeControl({ initial, increment });
+    setGameState(createInitialGameState(initial * 1000, initial * 1000, 'federation-2569'));
+    historyRef.current = [];
+    const cleared = emptyBoardSelection();
+    setSelectedSquare(cleared.selectedSquare);
+    setLegalMoves(cleared.legalMoves);
+    setGameOverInfo(null);
+    setShowGameOverModal(false);
+    setArrows([]);
+    setViewMoveIndex(null);
+    setCurrentGameId(createLocalGameId());
+  };
+
+  const handleUndo = () => {
+    const previous = historyRef.current[historyRef.current.length - 1];
+    if (!previous) return;
+    historyRef.current = historyRef.current.slice(0, -1);
+    setGameState({ ...previous, lastMoveTime: Date.now() });
+    const cleared = emptyBoardSelection();
+    setSelectedSquare(cleared.selectedSquare);
+    setLegalMoves(cleared.legalMoves);
+    setArrows([]);
+    setViewMoveIndex(null);
+    setGameOverInfo(null);
+    setShowGameOverModal(false);
   };
 
   const handleResign = () => {
@@ -470,7 +518,7 @@ function useLocalGameScreen() {
         moveCount={moveCount}
         isViewingHistory={isViewingHistory}
         showCheckBadge={showCheck}
-        tableMeta={`${formatTimeControl(LOCAL_GAME_TIME_CONTROL.initial, LOCAL_GAME_TIME_CONTROL.increment)} · ${t('local.title')}`}
+        tableMeta={`${formatTimeControl(timeControl.initial, timeControl.increment)} · ${t('local.title')}`}
         boardCaption={<BoardActionCaption caption={actionCaption} />}
         statusHelp={
           shouldOfferPieceGuideStatusHelp(moveCount, gameState.isCheck, gameState.gameOver)
@@ -544,6 +592,47 @@ function useLocalGameScreen() {
                   </button>
                 </div>
               </div>
+              <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+                <label className="flex items-center justify-between gap-2 text-micro font-semibold uppercase tracking-eyebrow text-text-dim">
+                  <span>{t('home.time_control')}</span>
+                  <select
+                    value={`${timeControl.initial}+${timeControl.increment}`}
+                    onChange={(event) => {
+                      const [initial, increment] = event.target.value.split('+').map(Number);
+                      handleTimeControlChange(initial, increment);
+                    }}
+                    className="ui-input min-h-9 w-auto py-1 text-xs font-semibold normal-case tracking-normal"
+                  >
+                    {!TIME_PRESETS.some((preset) => preset.initial === timeControl.initial && preset.increment === timeControl.increment) && (
+                      <option value={`${timeControl.initial}+${timeControl.increment}`}>
+                        {formatTimeControl(timeControl.initial, timeControl.increment)}
+                      </option>
+                    )}
+                    {TIME_PRESETS.map((preset) => (
+                      <option key={preset.label} value={`${preset.initial}+${preset.increment}`}>
+                        {preset.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleUndo}
+                    disabled={gameState.moveHistory.length === 0}
+                    className={`${gameMetaChipInteractiveClass} flex-1 disabled:opacity-40`}
+                  >
+                    {t('local.undo')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className={`${gameMetaChipInteractiveClass} flex-1`}
+                  >
+                    {t('common.new_game')}
+                  </button>
+                </div>
+              </div>
             </div>
 
             {!gameState.gameOver && countingLabel && lgUp && (
@@ -611,7 +700,7 @@ function useLocalGameScreen() {
                           winner={gameOverInfo.winner}
                           resultReason={gameOverInfo.reason}
                           gameMode="local"
-                          timeControl={LOCAL_GAME_TIME_CONTROL}
+                          timeControl={timeControl}
                         />
                       </div>
                     ) : null}
@@ -802,7 +891,7 @@ function useLocalGameScreen() {
                   winner={gameOverInfo.winner}
                   resultReason={gameOverInfo.reason}
                   gameMode="local"
-                  timeControl={LOCAL_GAME_TIME_CONTROL}
+                  timeControl={timeControl}
                   promoteShare={Boolean(gameOverInfo.winner && gameOverInfo.winner === viewAs)}
                 />
               </div>

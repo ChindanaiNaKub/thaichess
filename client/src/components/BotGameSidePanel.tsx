@@ -426,17 +426,14 @@ export function BotGameSidePanel({
         <div className="text-center text-micro text-text-dim">{t('game.nav_hint')}</div>
       )}
 
-      {/* Mid-play: escape lives in the header only — don't undercut resign confirm. */}
-      {!playing ? (
-        <button
-          type="button"
-          onClick={onHome}
-          data-testid="bot-side-panel-home"
-          className="w-full py-2.5 px-4 rounded-xl border border-border bg-surface-alt/85 text-text text-sm font-semibold transition-colors hover:bg-surface-hover"
-        >
-          {t('common.back_home')}
-        </button>
-      ) : null}
+      <button
+        type="button"
+        onClick={onHome}
+        data-testid="bot-side-panel-home"
+        className="w-full py-2.5 px-4 rounded-xl border border-border bg-surface-alt/85 text-text text-sm font-semibold transition-colors hover:bg-surface-hover"
+      >
+        {playing ? t('local.play_online') : t('common.back_home')}
+      </button>
     </>
   );
 }

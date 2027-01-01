@@ -9,6 +9,7 @@ import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
 import type { Arrow, SquareHighlight, SquareAnnotation } from './Board';
 import Header from './Header';
+import Footer from './Footer';
 import { useCurrentLanguage } from '../lib/i18n';
 import { EvalBar } from './analysis/EvalBar';
 import { buildMovePairs, type TranslateFn } from './analysisPageHelpers';
@@ -246,6 +247,7 @@ export function AnalysisGameView({
           />
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

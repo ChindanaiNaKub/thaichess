@@ -7,6 +7,7 @@ export interface SavedFeedback {
   type: string;
   message: string;
   page: string;
+  email?: string | null;
   user_agent: string;
   ip: string;
   created_at: number;
@@ -23,6 +24,7 @@ function rowToSavedFeedback(row: Row): SavedFeedback {
     type: String(row.type ?? 'bug'),
     message: String(row.message ?? ''),
     page: String(row.page ?? ''),
+    email: row.email === null || row.email === undefined ? null : String(row.email),
     user_agent: String(row.user_agent ?? ''),
     ip: String(row.ip ?? ''),
     created_at: Number(row.created_at ?? 0),
@@ -38,6 +40,7 @@ export async function saveFeedback(data: {
   type: string;
   message: string;
   page: string;
+  email?: string | null;
   userAgent: string;
   ip: string | undefined;
   userId?: string | null;
@@ -45,10 +48,10 @@ export async function saveFeedback(data: {
   try {
     await db.execute({
       sql: `
-        INSERT INTO feedback (type, message, page, user_agent, ip, user_id)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO feedback (type, message, page, email, user_agent, ip, user_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `,
-      args: [data.type, data.message, data.page, data.userAgent, data.ip || 'unknown', data.userId ?? null],
+      args: [data.type, data.message, data.page, data.email ?? null, data.userAgent, data.ip || 'unknown', data.userId ?? null],
     });
   } catch (err) {
     logError('database_save_feedback_failed', err, { type: data.type, page: data.page });
@@ -60,7 +63,7 @@ export async function getFeedback(limit: number = 20, offset: number = 0, type?:
     const result = type && type !== 'all'
       ? await db.execute({
         sql: `
-          SELECT id, type, message, page, user_agent, ip, created_at, visible, deleted_at, deleted_by, moderation_note, user_id
+          SELECT id, type, message, page, email, user_agent, ip, created_at, visible, deleted_at, deleted_by, moderation_note, user_id
           FROM feedback
           WHERE visible = 1 AND type = ?
           ORDER BY created_at DESC
@@ -70,7 +73,7 @@ export async function getFeedback(limit: number = 20, offset: number = 0, type?:
       })
       : await db.execute({
         sql: `
-          SELECT id, type, message, page, user_agent, ip, created_at, visible, deleted_at, deleted_by, moderation_note, user_id
+          SELECT id, type, message, page, email, user_agent, ip, created_at, visible, deleted_at, deleted_by, moderation_note, user_id
           FROM feedback
           WHERE visible = 1
           ORDER BY created_at DESC
@@ -106,7 +109,7 @@ export async function getFeedbackForAdmin(limit: number = 20, offset: number = 0
     const result = type && type !== 'all'
       ? await db.execute({
         sql: `
-          SELECT id, type, message, page, user_agent, ip, created_at, visible, deleted_at, deleted_by, moderation_note, user_id
+          SELECT id, type, message, page, email, user_agent, ip, created_at, visible, deleted_at, deleted_by, moderation_note, user_id
           FROM feedback
           WHERE visible = 1 AND type = ?
           ORDER BY created_at DESC
@@ -116,7 +119,7 @@ export async function getFeedbackForAdmin(limit: number = 20, offset: number = 0
       })
       : await db.execute({
         sql: `
-          SELECT id, type, message, page, user_agent, ip, created_at, visible, deleted_at, deleted_by, moderation_note, user_id
+          SELECT id, type, message, page, email, user_agent, ip, created_at, visible, deleted_at, deleted_by, moderation_note, user_id
           FROM feedback
           WHERE visible = 1
           ORDER BY created_at DESC

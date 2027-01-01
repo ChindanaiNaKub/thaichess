@@ -194,8 +194,13 @@ export default function GamesPage() {
   };
 
   const totalPages = Math.ceil(total / limit);
-  const highlightedGames = games.filter((game: GameEntry) => !isLowSignalGame(game));
-  const lowSignalGames = games.filter((game: GameEntry) => isLowSignalGame(game));
+  const sortForReview = (a: GameEntry, b: GameEntry) => {
+    const botDiff = Number(isBotGame(a)) - Number(isBotGame(b));
+    if (botDiff !== 0) return botDiff;
+    return (b.move_count ?? 0) - (a.move_count ?? 0);
+  };
+  const highlightedGames = games.filter((game: GameEntry) => !isLowSignalGame(game)).sort(sortForReview);
+  const lowSignalGames = games.filter((game: GameEntry) => isLowSignalGame(game)).sort(sortForReview);
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
@@ -249,6 +254,7 @@ export default function GamesPage() {
                 key={filterOption}
                 type="button"
                 onClick={() => handleFilterChange(filterOption)}
+                aria-pressed={filter === filterOption}
                 className={`ui-choice px-3 py-1.5 text-xs sm:text-sm font-semibold ${
                   filter === filterOption
                     ? 'ui-choice-selected'

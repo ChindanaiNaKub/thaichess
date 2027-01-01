@@ -1,5 +1,5 @@
-import { useState, useCallback, useId } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useCallback, useEffect, useId, useMemo } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '../lib/i18n';
 import { playerRoute, routes, savedGameAnalysisRoute } from '../lib/routes';
@@ -136,22 +136,58 @@ export default function GameDatabaseRoute() {
   const resultFieldId = `${fieldId}-result`;
   const typeFieldId = `${fieldId}-type`;
   const modeFieldId = `${fieldId}-mode`;
-  const [page, setPage] = useState(0);
+  const [urlParams, setUrlParams] = useSearchParams();
   const limit = 20;
 
-  const [searchParams, setSearchParams] = useState<GameSearchParams>({});
-  const [pendingParams, setPendingParams] = useState<GameSearchParams>({});
+  const searchParams = useMemo<GameSearchParams>(() => {
+    const params: GameSearchParams = {};
+    const player = urlParams.get('player');
+    if (player) params.player = player;
+    const minRating = Number(urlParams.get('minRating'));
+    if (urlParams.has('minRating') && Number.isFinite(minRating)) params.minRating = minRating;
+    const maxRating = Number(urlParams.get('maxRating'));
+    if (urlParams.has('maxRating') && Number.isFinite(maxRating)) params.maxRating = maxRating;
+    const result = urlParams.get('result');
+    if (result === 'white' || result === 'black' || result === 'draw') params.result = result;
+    const type = urlParams.get('type');
+    if (type === 'rated') params.rated = true;
+    if (type === 'casual') params.rated = false;
+    const mode = urlParams.get('mode');
+    if (mode) params.gameMode = mode;
+    return params;
+  }, [urlParams]);
+
+  const page = Math.max(0, Number.parseInt(urlParams.get('page') ?? '0', 10) || 0);
+  const [pendingParams, setPendingParams] = useState<GameSearchParams>(searchParams);
+
+  useEffect(() => {
+    setPendingParams(searchParams);
+  }, [searchParams]);
+
+  const setPage = useCallback((updater: number | ((current: number) => number)) => {
+    const next = typeof updater === 'function' ? updater(page) : updater;
+    const nextParams = new URLSearchParams(urlParams);
+    if (next > 0) nextParams.set('page', String(next));
+    else nextParams.delete('page');
+    setUrlParams(nextParams, { replace: true });
+  }, [page, setUrlParams, urlParams]);
 
   const handleSearch = useCallback(() => {
-    setSearchParams(pendingParams);
-    setPage(0);
-  }, [pendingParams]);
+    const nextParams = new URLSearchParams();
+    if (pendingParams.player?.trim()) nextParams.set('player', pendingParams.player.trim());
+    if (typeof pendingParams.minRating === 'number') nextParams.set('minRating', String(pendingParams.minRating));
+    if (typeof pendingParams.maxRating === 'number') nextParams.set('maxRating', String(pendingParams.maxRating));
+    if (pendingParams.result) nextParams.set('result', pendingParams.result);
+    if (pendingParams.rated === true) nextParams.set('type', 'rated');
+    if (pendingParams.rated === false) nextParams.set('type', 'casual');
+    if (pendingParams.gameMode) nextParams.set('mode', pendingParams.gameMode);
+    setUrlParams(nextParams);
+  }, [pendingParams, setUrlParams]);
 
   const handleReset = useCallback(() => {
     setPendingParams({});
-    setSearchParams({});
-    setPage(0);
-  }, []);
+    setUrlParams({});
+  }, [setUrlParams]);
 
   const {
     data,

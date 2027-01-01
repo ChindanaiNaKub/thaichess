@@ -634,6 +634,10 @@ vi.mock('../lib/i18n', () => ({
   }),
 }));
 
+vi.mock('../lib/auth', () => ({
+  useAuth: () => ({ user: null }),
+}));
+
 vi.mock('../lib/puzzleProgress', () => ({
   usePuzzleProgress: () => ({
     progressRecords: progressState.progressRecords,
@@ -1019,19 +1023,16 @@ describe('Puzzle surfaces', () => {
     expect(screen.getByTestId('board')).toBeInTheDocument();
   });
 
-  it('focuses lesson mode on objective, hint, advice, teaching, and reason', () => {
+  it('focuses lesson mode on objective and hint before solving', () => {
     renderLessonPlayer();
 
     expect(screen.getByText('Objective')).toBeInTheDocument();
     expect(screen.getByText('Close the mating net before you grab material.')).toBeInTheDocument();
     expect(screen.getAllByText('Hint').length).toBeGreaterThan(0);
     expect(screen.getByText('Tap hint if you want a nudge.')).toBeInTheDocument();
-    expect(screen.getByText('Advice')).toBeInTheDocument();
-    expect(screen.getByText('Keep the initiative with a forcing move.')).toBeInTheDocument();
-    expect(screen.getByText('Teaching')).toBeInTheDocument();
-    expect(screen.getAllByText('Build the net first, then collect what falls.').length).toBeGreaterThan(0);
-    expect(screen.getByText('Reason')).toBeInTheDocument();
-    expect(screen.getByText('Greedy material wins release the king net and let Black untangle.')).toBeInTheDocument();
+    expect(screen.queryByText('Advice')).not.toBeInTheDocument();
+    expect(screen.queryByText('Teaching')).not.toBeInTheDocument();
+    expect(screen.queryByText('Reason')).not.toBeInTheDocument();
     expect(screen.queryByText('Scene')).not.toBeInTheDocument();
     expect(screen.queryByText('Source evidence')).not.toBeInTheDocument();
   });

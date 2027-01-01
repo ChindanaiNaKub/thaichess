@@ -60,7 +60,7 @@ export function useAnalysisPageScreen() {
   const workerRef = useRef<Worker | null>(null);
   const analysisRunKeyRef = useRef<string | null>(null);
   const { gameId } = useParams<{ gameId: string }>();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { t, lang } = useTranslation();
   const reviewT = useReviewCopy();
@@ -477,6 +477,19 @@ export function useAnalysisPageScreen() {
         }
       : null
   ), [gameData, mode, review.currentState.board, review.currentState.counting, review.currentState.turn]);
+
+  useEffect(() => {
+    if (mode !== 'quick' || !currentReviewSnapshot) return;
+    const serialized = serializeAnalysisPosition(currentReviewSnapshot);
+    const currentPosition = searchParams.get('position') ?? '';
+    const currentCounting = searchParams.get('counting') ?? '';
+    if (serialized.position === currentPosition && (serialized.counting ?? '') === currentCounting) return;
+    const next = new URLSearchParams(searchParams);
+    next.set('position', serialized.position);
+    if (serialized.counting) next.set('counting', serialized.counting);
+    else next.delete('counting');
+    setSearchParams(next, { replace: true });
+  }, [mode, currentReviewSnapshot, searchParams, setSearchParams]);
 
   const {
     analysis: currentPositionAnalysis,

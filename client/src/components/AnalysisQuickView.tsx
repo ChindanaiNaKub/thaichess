@@ -6,6 +6,7 @@ import { BoardErrorBoundary } from './BoardErrorBoundary';
 import Board from './Board';
 import type { Arrow } from './Board';
 import Header from './Header';
+import Footer from './Footer';
 import { EvalBar } from './analysis/EvalBar';
 import { CompactEnginePanel } from './analysis/CompactEnginePanel';
 import { AnalysisPgnImport } from './AnalysisPgnImport';
@@ -311,6 +312,7 @@ export function AnalysisQuickView({
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

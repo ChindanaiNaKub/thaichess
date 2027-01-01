@@ -15,6 +15,7 @@ export default function DonatePage() {
           <div className="inline-block border-2 border-border p-4">
             <PromptPayQr label={t('donate.qr_alt')} />
           </div>
+          <p className="text-sm leading-relaxed text-text-dim">{t('donate.international')}</p>
         </div>
       </main>
     </div>

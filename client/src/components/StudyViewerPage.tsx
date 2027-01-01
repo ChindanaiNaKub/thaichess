@@ -196,12 +196,12 @@ function ChatPanel({
     }
   };
 
+  if (!isMember) return null;
+
   return (
     <section className="mt-4 border-t border-border pt-3" aria-label={t('studies.chat_title')}>
       <h3 className="text-sm font-semibold text-text-bright">{t('studies.chat_title')}</h3>
-      {!isMember ? (
-        <p className="mt-2 text-xs text-text-dim">{t('studies.chat_members_only')}</p>
-      ) : (
+      {isMember && (
         <>
           <div className="mt-2 flex max-h-40 flex-col gap-1 overflow-y-auto text-xs" data-testid="study-chat-messages">
             {chat.length === 0 ? (
