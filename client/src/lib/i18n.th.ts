@@ -1646,6 +1646,8 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'auth.verify_code': 'ยืนยันรหัส',
   'auth.signing_in': 'กำลังเข้าสู่ระบบ...',
   'auth.use_another_email': 'ใช้อีเมลอื่น',
+  'auth.resend_code': 'ส่งรหัสอีกครั้ง',
+  'auth.resend_in': 'ส่งรหัสอีกครั้งใน {seconds} วินาที',
   'auth.send_code_failed': 'ส่งรหัสไม่สำเร็จ',
   'auth.sign_in_failed': 'เข้าสู่ระบบไม่สำเร็จ',
   'auth.session_check_title': 'การเชื่อมต่อมีปัญหา',
@@ -1903,7 +1905,7 @@ export const TH_TRANSLATIONS: Record<string, string> = {
   'auth.consent_text': 'ฉันยอมรับ',
   'auth.privacy_link': 'นโยบายความเป็นส่วนตัว',
   'auth.terms_link': 'ข้อกำหนดในการให้บริการ',
-  'auth.consent_error': 'คุณต้องยอมรับนโยบายและข้อกำหนดเพื่อสร้างบัญชี',
+  'auth.consent_error': 'คุณต้องยอมรับนโยบายและข้อกำหนดเพื่อเข้าสู่ระบบหรือสร้างบัญชี',
 
   // Account Deletion
   'account.delete_title': 'ลบบัญชี',

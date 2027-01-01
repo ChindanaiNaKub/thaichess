@@ -207,7 +207,7 @@ export default function GamesPage() {
             <div>
               <h1 className="ui-title text-xl sm:text-2xl">{t('games.title')}</h1>
               <p className="mt-1 text-xs text-text-dim sm:text-sm">
-                {total === 1 ? t('games.count_one') : t('games.count', { count: total })}
+                {isLoading ? t('common.loading') : total === 1 ? t('games.count_one') : t('games.count', { count: total })}
               </p>
             </div>
             <button

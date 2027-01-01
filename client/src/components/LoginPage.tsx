@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import Header from './Header';
 import { useAuth } from '../lib/auth';
@@ -118,6 +118,15 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [consentChecked, setConsentChecked] = useState(false);
   const [consentError, setConsentError] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((seconds) => Math.max(0, seconds - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
 
   if (user) {
     return <Navigate to={returnTo} replace />;
@@ -131,6 +140,7 @@ export default function LoginPage() {
     try {
       await requestCode(email);
       setStep('code');
+      setResendCooldown(30);
     } catch (err) {
       setError(getErrorMessage(err, t('auth.send_code_failed')));
     } finally {
@@ -262,7 +272,11 @@ export default function LoginPage() {
           <div className="mt-6 text-center">
             <button
               type="button"
-              onClick={() => setShowEmailFallback((current) => !current)}
+              onClick={() => {
+                setShowEmailFallback((current) => !current);
+                setError('');
+                setConsentError(false);
+              }}
               className="ui-tap text-sm text-text-dim hover:text-text transition-colors"
               aria-expanded={showEmailFallback}
             >
@@ -320,6 +334,16 @@ export default function LoginPage() {
                     >
                       {loading && <LoadingSpinner className="w-4 h-4" />}
                       {loading ? t('auth.signing_in') : t('auth.verify_code')}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={loading || resendCooldown > 0}
+                      onClick={(event) => void handleRequestCode(event)}
+                      className="ui-tap w-full justify-center text-sm text-text-dim hover:text-text transition-colors disabled:opacity-50"
+                    >
+                      {resendCooldown > 0
+                        ? t('auth.resend_in', { seconds: resendCooldown })
+                        : t('auth.resend_code')}
                     </button>
                     <button
                       type="button"
