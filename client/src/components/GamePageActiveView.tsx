@@ -21,7 +21,7 @@ import { GamePageSidePanel } from './GamePageSidePanel';
 import { MoveAnnouncer } from './MoveAnnouncer';
 import type { ReviewControls, ReviewEngineControls } from './GamePageSidePanel';
 import type { GameOverInfo, TranslateFn } from './gamePageHelpers';
-import { CLOCK_CRITICAL_MS, gameMetaChipClass, shouldOfferPieceGuideStatusHelp } from './gamePageHelpers';
+import { CLOCK_CRITICAL_MS, gameMetaChipClass, gameMetaChipInteractiveClass, shouldOfferPieceGuideStatusHelp } from './gamePageHelpers';
 import { useAuth } from '../lib/auth';
 import PieceGuideStatusHelp from './PieceGuideStatusHelp';
 
@@ -110,6 +110,7 @@ export type GamePageActiveViewProps = {
   onPieceDrop: (from: Position, to: Position) => void;
   onArrowsChange: (arrows: Arrow[]) => void;
   onCancelPremove: () => void;
+  onReturnToLive: () => void;
   onRematch: () => void;
   onNewGame: () => void;
   onAnalyze: (() => void) | undefined;
@@ -409,6 +410,7 @@ export function GamePageActiveView({
   onPieceDrop,
   onArrowsChange,
   onCancelPremove,
+  onReturnToLive,
   onRematch,
   onNewGame,
   onAnalyze,
@@ -546,19 +548,30 @@ export function GamePageActiveView({
           ) : null
         }
         toolbar={
-          !reviewSession.active && premove ? (
-            <>
-              <span data-testid="game-premove-chip" className={gameMetaChipClass}>
-                {t('game.premove_set')}
-              </span>
-              <button type="button"
-                onClick={onCancelPremove}
-                className="rounded-full border border-surface-hover bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal transition-colors hover:text-text-bright"
+          <>
+            {!reviewSession.active && turnState.isViewingHistory && (
+              <button
+                type="button"
+                onClick={onReturnToLive}
+                className={gameMetaChipInteractiveClass}
               >
-                {t('common.cancel')}
+                {t('game.return_to_live')}
               </button>
-            </>
-          ) : null
+            )}
+            {!reviewSession.active && premove ? (
+              <>
+                <span data-testid="game-premove-chip" className={gameMetaChipClass}>
+                  {t('game.premove_set')}
+                </span>
+                <button type="button"
+                  onClick={onCancelPremove}
+                  className="rounded-full border border-surface-hover bg-surface-alt px-2.5 py-1 text-text-dim normal-case tracking-normal transition-colors hover:text-text-bright"
+                >
+                  {t('common.cancel')}
+                </button>
+              </>
+            ) : null}
+          </>
         }
         sidePanel={
           <GamePageSidePanel

@@ -15,6 +15,7 @@ import {
   getVisibleMovesForView,
   includesPosition,
   isViewingHistoryIndex,
+  scrubViewMoveIndex,
 } from '../lib/boardSession';
 import { getCapturedSummary } from '../lib/capturedSummary';
 import { GAME_FULL_SPECTATOR_MESSAGE, mapGameplayErrorMessage } from '../lib/gameplayErrors';
@@ -87,6 +88,7 @@ export function useGamePageScreen() {
   // Keyboard navigation state
   const [viewMoveIndex, setViewMoveIndex] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const moveCountRef = useRef(gameState?.moveHistory.length ?? 0);
 
   const isMyTurn = gameState?.turn === playerColor && gameState?.status === 'playing';
   const spectatorPath = gameId ? spectatorGameRoute(gameId) : routes.home;
@@ -429,16 +431,54 @@ export function useGamePageScreen() {
     clearSelection();
   }, [isMyTurn, premove, gameState, playerColor, cancelPremove, clearSelection]);
 
+  // Reset history browsing when a new move arrives mid-game.
+  useEffect(() => {
+    const previousMoveCount = moveCountRef.current;
+    const currentMoveCount = gameState?.moveHistory.length ?? 0;
+
+    if (gameState && !gameState.gameOver && currentMoveCount !== previousMoveCount && viewMoveIndex !== null) {
+      setViewMoveIndex(null);
+    }
+
+    moveCountRef.current = currentMoveCount;
+  }, [gameState, viewMoveIndex]);
+
   // Keyboard navigation for move history
+  const historyMoveCount = gameState?.moveHistory.length ?? 0;
+  const isGameOver = Boolean(gameState?.gameOver);
   const boardNavHandlers = useMemo(() => ({
-    onBack: () => review.stepBackward(),
-    onForward: () => review.stepForward(),
-    onStart: () => review.jumpToStart(),
-    onEnd: () => review.jumpToEnd(),
-  }), [review]);
+    onBack: () => {
+      if (isGameOver) {
+        review.stepBackward();
+        return;
+      }
+      setViewMoveIndex(scrubViewMoveIndex(viewMoveIndex, historyMoveCount, 'back'));
+    },
+    onForward: () => {
+      if (isGameOver) {
+        review.stepForward();
+        return;
+      }
+      setViewMoveIndex(scrubViewMoveIndex(viewMoveIndex, historyMoveCount, 'forward'));
+    },
+    onStart: () => {
+      if (isGameOver) {
+        review.jumpToStart();
+        return;
+      }
+      setViewMoveIndex(scrubViewMoveIndex(viewMoveIndex, historyMoveCount, 'start'));
+    },
+    onEnd: () => {
+      if (isGameOver) {
+        review.jumpToEnd();
+        return;
+      }
+      setViewMoveIndex(scrubViewMoveIndex(viewMoveIndex, historyMoveCount, 'end'));
+    },
+  }), [isGameOver, historyMoveCount, review, viewMoveIndex]);
 
   useBoardNavKeyboard({
-    enabled: !!gameState?.gameOver && gameState.moveHistory.length > 0,
+    enabled: historyMoveCount > 0,
     handlers: boardNavHandlers,
   });
 
@@ -727,6 +767,7 @@ export function useGamePageScreen() {
       onPieceDrop={handlePieceDrop}
       onArrowsChange={setArrows}
       onCancelPremove={() => { cancelPremove(); clearSelection(); }}
+      onReturnToLive={() => setViewMoveIndex(null)}
       onRematch={handleRematch}
       onNewGame={handleNewGame}
       onAnalyze={onAnalyze}
