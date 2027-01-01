@@ -7,6 +7,12 @@ const SAVED_AT_INDEX = 'savedAt';
 const MAX_MEMORY_POSITIONS = 4000;
 const MAX_PERSISTED_POSITIONS = 3000;
 const MAX_PV_PLIES = 12;
+const POSITION_CACHE_KEY_PREFIX = 'review-position:v2:';
+
+function positionCacheStorageKey(snapshot: AnalysisPositionSnapshot): string {
+  const hash = analysisPositionHash(snapshot);
+  return `${POSITION_CACHE_KEY_PREFIX}:${hash}`;
+}
 
 interface CachedPositionEntry {
   movetimeMs: number;
@@ -68,6 +74,7 @@ export function loadPositionAnalysisCache(): Promise<void> {
           rows.sort((a, b) => (a.savedAt ?? 0) - (b.savedAt ?? 0));
           for (const row of rows) {
             if (!row || typeof row.key !== 'string' || typeof row.movetimeMs !== 'number') continue;
+            if (!row.key.startsWith(POSITION_CACHE_KEY_PREFIX)) continue;
             if (!row.result || typeof row.result.evaluation !== 'number') continue;
             memory.set(row.key, { movetimeMs: row.movetimeMs, result: row.result });
           }
@@ -97,7 +104,7 @@ export function readPositionAnalysisResult(
   snapshot: AnalysisPositionSnapshot,
   movetimeMs: number,
 ): PositionAnalysisResult | null {
-  const key = analysisPositionHash(snapshot);
+  const key = positionCacheStorageKey(snapshot);
   const entry = memory.get(key);
   if (!entry || entry.movetimeMs < movetimeMs) return null;
 
@@ -111,7 +118,7 @@ export function writePositionAnalysisResult(
   movetimeMs: number,
   result: PositionAnalysisResult,
 ): void {
-  const key = analysisPositionHash(snapshot);
+  const key = positionCacheStorageKey(snapshot);
   const existing = memory.get(key);
   if (existing && existing.movetimeMs > movetimeMs) return;
 

@@ -225,6 +225,49 @@ export function normalizeEngineFen(position: string): string {
   return [board, ...parts.slice(1)].join(' ');
 }
 
+/**
+ * Build a Fairy-Stockfish FEN including Makruk counting fields.
+ * Counting limit is set to the plies until the rules engine would draw, with
+ * rule50=1 so the engine's counting clock starts at that same ply.
+ */
+export function serializeEngineFen(position: string, counting?: string | null): string {
+  const parts = position.trim().split(/\s+/);
+  if (!parts[0]) return position.trim();
+
+  const board = parts[0].replaceAll('F', 'M').replaceAll('f', 'm');
+  const side = parts[1] ?? 'w';
+
+  let parsed: Partial<CountingState> | null = null;
+  if (counting) {
+    try {
+      parsed = JSON.parse(counting) as Partial<CountingState>;
+    } catch {
+      parsed = null;
+    }
+  }
+
+  if (!parsed || !(parsed.type === 'pieces_honor' || parsed.active === true)) {
+    return `${board} ${side} - - 0 1`;
+  }
+
+  const countingSide = parsed.countingColor === 'white' ? 'w' : 'b';
+  const strongerSide = parsed.strongerColor === 'black' ? 'b' : 'w';
+  let pliesBeforeDraw: number;
+  if (parsed.type === 'pieces_honor' && parsed.finalAttackPending && side === strongerSide) {
+    pliesBeforeDraw = 1;
+  } else {
+    const limit = typeof parsed.limit === 'number' ? parsed.limit : 0;
+    const currentCount = typeof parsed.currentCount === 'number' ? parsed.currentCount : 0;
+    const remainingCountedMoves = Math.max(1, limit - currentCount + 1);
+    pliesBeforeDraw = side === countingSide
+      ? 2 * remainingCountedMoves - 1
+      : 2 * remainingCountedMoves;
+  }
+
+  const clampedPlies = Math.max(1, Math.min(512, Math.round(pliesBeforeDraw)));
+  return `${board} ${side} - ${clampedPlies} 1 1`;
+}
+
 export function pieceLabel(piece: Piece): string {
   const colorPrefix = piece.color === 'white' ? 'w' : 'b';
   return `${colorPrefix}${piece.type}`;

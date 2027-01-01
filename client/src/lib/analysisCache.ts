@@ -5,7 +5,7 @@ import {
   getSharedGameReviewCacheKey,
 } from '@shared/gameAnalysisCache';
 
-export const ANALYSIS_CACHE_VERSION = 12;
+export const ANALYSIS_CACHE_VERSION = 13;
 export const DEFAULT_GAME_ANALYSIS_MOVETIME_MS = DEFAULT_BULK_REVIEW_MOVETIME_MS;
 
 const LRU_INDEX_KEY = `analysis-cache-lru:${ANALYSIS_CACHE_VERSION}`;
@@ -80,7 +80,7 @@ function pruneInMemoryOrStorage(storage: Storage): void {
   try {
     for (let i = 0; i < storage.length; i += 1) {
       const key = storage.key(i);
-      if (key?.startsWith(`analysis-cache:${ANALYSIS_CACHE_VERSION}:`) || key?.startsWith('game-review:v1:')) {
+      if (key?.startsWith(`analysis-cache:${ANALYSIS_CACHE_VERSION}:`) || key?.startsWith('game-review:')) {
         keys.push(key);
       }
     }

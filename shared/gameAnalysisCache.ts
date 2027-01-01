@@ -2,7 +2,7 @@ import type { MakrukRulesProfile, Move } from './types';
 import { createInitialGameState, makeMove } from './engine';
 import type { AnalysisPositionSnapshot } from './engineAdapter';
 
-export const SHARED_REVIEW_CACHE_PREFIX = 'game-review:v1';
+export const SHARED_REVIEW_CACHE_PREFIX = 'game-review:v2';
 export const DEFAULT_BULK_REVIEW_MOVETIME_MS = 200;
 
 function serializeMoveForHash(move: Move): string {

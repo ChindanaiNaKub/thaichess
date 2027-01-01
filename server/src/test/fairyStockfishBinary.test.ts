@@ -186,7 +186,7 @@ describe('normalizeEngineFen', () => {
       depth: 14,
     }, 'binary');
 
-    expect(result.evaluation).toBe(-280);
+    expect(result.evaluation).toBe(-99995);
     expect(result.mate).toBe(-5);
     expect(result.bestMove).toEqual(legalMove);
   });

@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';
 import { logInfo, logWarn } from './logger';
-import { normalizeEngineFen, type EngineServiceAnalyzeRequest, type EngineServiceAnalyzeResponse } from '../../shared/engineAdapter';
+import { normalizeEngineFen, serializeEngineFen, type EngineServiceAnalyzeRequest, type EngineServiceAnalyzeResponse } from '../../shared/engineAdapter';
 
 const BINARY_PATH_RAW = process.env.FAIRY_STOCKFISH_BINARY_PATH?.trim() || '';
 const PROJECT_ROOT_CANDIDATES = [
@@ -75,6 +75,7 @@ function parseInfoLine(line: string): ParsedInfo {
 
       if (scoreType === 'cp' && scoreValue !== undefined) {
         parsed.evalCp = scoreValue;
+        parsed.mate = undefined;
       }
 
       if (scoreType === 'mate' && scoreValue !== undefined) {
@@ -178,7 +179,9 @@ class FairyStockfishBinaryEngine {
     this.send('isready');
     await this.waitFor((line) => line === 'readyok', 5000);
 
-    this.send(`position fen ${normalizeEngineFen(request.position)}`);
+    // Counting clock is not in Zobrist keys, so reuse of an old TT across roots can fake count draws.
+    this.send('ucinewgame');
+    this.send(`position fen ${serializeEngineFen(request.position, request.counting)}`);
 
     let latestInfo: ParsedInfo = {};
     const timeoutMs = getEngineSearchTimeoutMs(request, this.lane);
