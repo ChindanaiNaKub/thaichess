@@ -1,3 +1,5 @@
+import { moveGivesCheck, shouldPromotePawn } from '@shared/engine';
+import type { Board, Position } from '@shared/types';
 import { readLocalStorage, writeLocalStorage } from './safeStorage';
 
 export const SOUND_ENABLED_STORAGE_KEY = 'thaichess-sound-enabled';
@@ -82,12 +84,24 @@ export function setSoundVolume(volume: number): void {
   }
 }
 
+function preferMediaAudioSession(): void {
+  try {
+    // Safari treats Web Audio as ambient and mutes it under the iOS ring/silent
+    // switch; declaring a playback session keeps board sounds audible there.
+    const session = (navigator as unknown as { audioSession?: { type?: string } }).audioSession;
+    if (session && session.type !== 'playback') session.type = 'playback';
+  } catch {
+    // The audio session API is optional and Safari-only.
+  }
+}
+
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const Ctor: AudioContextConstructor | undefined = window.AudioContext
     ?? (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext;
   if (!Ctor) return null;
   if (!audioCtx) {
+    preferMediaAudioSession();
     try {
       audioCtx = new Ctor({ latencyHint: 'interactive' });
     } catch {
@@ -118,6 +132,56 @@ function loadBuffer(ctx: AudioContext, name: SoundName): Promise<AudioBuffer | n
   return request;
 }
 
+let outputWarmed = false;
+
+function warmOutput(ctx: AudioContext): void {
+  if (outputWarmed || ctx.state !== 'running') return;
+  if (typeof ctx.createBuffer !== 'function') return;
+  outputWarmed = true;
+  try {
+    // A one-sample silent tick spins up the output device during the first gesture,
+    // so the first real knock is not the sound that pays the hardware start-up cost.
+    const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
+    const source = ctx.createBufferSource();
+    source.buffer = silent;
+    source.connect(ctx.destination);
+    source.start(0);
+  } catch {
+    // Warming is best-effort.
+  }
+}
+
+function resumeContext(ctx: AudioContext): void {
+  if (ctx.state !== 'suspended') {
+    warmOutput(ctx);
+    return;
+  }
+  void Promise.resolve(ctx.resume())
+    .then(() => warmOutput(ctx))
+    .catch(() => {});
+}
+
+const fallbackPlayers = new Map<SoundName, HTMLAudioElement>();
+
+function playFallback(name: SoundName): void {
+  if (typeof Audio === 'undefined') return;
+  try {
+    let audio = fallbackPlayers.get(name);
+    if (!audio) {
+      audio = new Audio(SOUND_FILES[name]);
+      audio.preload = 'auto';
+      fallbackPlayers.set(name, audio);
+    }
+    audio.currentTime = 0;
+    audio.volume = readVolume();
+    void Promise.resolve(audio.play()).catch(() => {
+      // Autoplay may be blocked before a user gesture.
+    });
+  } catch {
+    // Audio may be unavailable; ignore playback failures.
+  }
+}
+
 function startBuffer(ctx: AudioContext, name: SoundName, buffer: AudioBuffer): void {
   const source = ctx.createBufferSource();
   source.buffer = buffer;
@@ -125,15 +189,18 @@ function startBuffer(ctx: AudioContext, name: SoundName, buffer: AudioBuffer): v
   amp.gain.value = readVolume();
   source.connect(amp);
   amp.connect(ctx.destination);
-  source.start();
+  source.start(0);
 }
 
 function playNamedSound(name: SoundName): void {
   try {
     if (!readEnabled()) return;
     const ctx = getAudioContext();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') void ctx.resume();
+    if (!ctx) {
+      playFallback(name);
+      return;
+    }
+    resumeContext(ctx);
     const buffer = decoded.get(name);
     if (buffer) {
       startBuffer(ctx, name, buffer);
@@ -151,7 +218,7 @@ function primeAudio(): void {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
-    if (ctx.state === 'suspended') void ctx.resume();
+    resumeContext(ctx);
     SOUND_NAMES.forEach((name) => {
       void loadBuffer(ctx, name);
     });
@@ -220,6 +287,17 @@ export function playAfterMoveSound(options: {
     return;
   }
   playMoveSound();
+}
+
+/** Sound for a move the local player has just made, before the server confirms it. */
+export function playLocalMoveSound(board: Board, from: Position, to: Position): void {
+  const piece = board[from.row]?.[from.col];
+  if (!piece) return;
+  playAfterMoveSound({
+    isCheck: moveGivesCheck(board, from, to),
+    captured: board[to.row]?.[to.col] ?? null,
+    promoted: shouldPromotePawn(piece, to),
+  });
 }
 
 export function resetLowTimeWarning(): void {

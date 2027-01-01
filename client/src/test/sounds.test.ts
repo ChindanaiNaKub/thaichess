@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createInitialBoard } from '@shared/engine';
 import {
   SOUND_ENABLED_STORAGE_KEY,
   isSoundEnabled,
@@ -7,6 +8,7 @@ import {
   playCheckSound,
   playGameOverSound,
   playGameStartSound,
+  playLocalMoveSound,
   playLowTimeSound,
   playMoveSound,
   preloadBoardSounds,
@@ -20,6 +22,7 @@ class CountingAudioContext {
   state: AudioContextState = 'running';
   destination = {};
   starts = 0;
+  warms = 0;
   decoded = 0;
   resume = vi.fn(async () => {
     this.state = 'running';
@@ -29,14 +32,20 @@ class CountingAudioContext {
     CountingAudioContext.instances.push(this);
   }
 
+  createBuffer() {
+    return { duration: 0 } as AudioBuffer;
+  }
+
   createBufferSource() {
-    return {
-      buffer: null as unknown,
+    const source = {
+      buffer: null as AudioBuffer | null,
       connect: vi.fn(),
       start: vi.fn(() => {
-        this.starts += 1;
+        if ((source.buffer?.duration ?? 0) > 0) this.starts += 1;
+        else this.warms += 1;
       }),
     };
+    return source;
   }
 
   createGain() {
@@ -76,6 +85,7 @@ describe('sound effects', () => {
   });
 
   it('stays safe when the browser cannot play audio files', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     expect(() => {
       playMoveSound();
       playCaptureSound();
@@ -125,6 +135,66 @@ describe('sound effects', () => {
 
     const startedBefore = ctx.starts;
     playMoveSound();
+    expect(ctx.starts).toBe(startedBefore + 1);
+  });
+
+  it('warms the output device once with a silent tick when audio is unlocked', async () => {
+    const FakeAudio = stubWebAudio();
+    vi.resetModules();
+    const fresh = await import('../lib/sounds');
+
+    fresh.preloadBoardSounds();
+    await flush();
+    fresh.preloadBoardSounds();
+    await flush();
+    const ctx = FakeAudio.instances.at(-1)!;
+
+    expect(ctx.warms).toBe(1);
+    expect(ctx.starts).toBe(0);
+  });
+
+  it('asks Safari for a playback audio session so board sounds survive the silent switch', async () => {
+    const FakeAudio = stubWebAudio();
+    const session = { type: 'auto' };
+    Object.defineProperty(navigator, 'audioSession', { value: session, configurable: true });
+    try {
+      vi.resetModules();
+      const fresh = await import('../lib/sounds');
+      fresh.preloadBoardSounds();
+      await flush();
+
+      expect(session.type).toBe('playback');
+      expect(FakeAudio.instances.length).toBeGreaterThan(0);
+    } finally {
+      Reflect.deleteProperty(navigator, 'audioSession');
+    }
+  });
+
+  it('falls back to an audio element when Web Audio is unavailable', async () => {
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('webkitAudioContext', undefined);
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.resetModules();
+    const fresh = await import('../lib/sounds');
+
+    fresh.playMoveSound();
+
+    expect(playSpy).toHaveBeenCalledTimes?.(1);
+    expect(playSpy).toHaveBeenCalled();
+  });
+
+  it('sounds a local move as soon as it is played, before the server confirms it', async () => {
+    const FakeAudio = stubWebAudio();
+    preloadBoardSounds();
+    await flush();
+    const ctx = FakeAudio.instances[0];
+    const board = createInitialBoard();
+    const startedBefore = ctx.starts;
+
+    playLocalMoveSound(board, { row: 2, col: 4 }, { row: 3, col: 4 });
+    expect(ctx.starts).toBe(startedBefore + 1);
+
+    playLocalMoveSound(board, { row: 4, col: 0 }, { row: 3, col: 0 });
     expect(ctx.starts).toBe(startedBefore + 1);
   });
 });
