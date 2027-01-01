@@ -597,6 +597,39 @@ describe('GamePage', () => {
     expect(socketMock.emit).toHaveBeenCalledWith('resign');
   });
 
+  it('lets players scrub earlier moves with the keyboard while a game is still live', async () => {
+    renderGamePage('/game/live-history-room');
+    const moveHistory: Move[] = [
+      { from: { row: 6, col: 4 }, to: { row: 5, col: 4 } } as Move,
+      { from: { row: 1, col: 4 }, to: { row: 2, col: 4 } } as Move,
+    ];
+
+    await act(async () => {
+      emitSocketEvent('game_joined', joinPayload({
+        moveHistory,
+        gameOver: false,
+      }));
+    });
+
+    expect(moveHistoryPropsMock.mock.lastCall?.[0].currentMoveIndex).toBeUndefined();
+    expect(boardPropsMock.mock.lastCall?.[0].disabled).toBe(false);
+
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(moveHistoryPropsMock.mock.lastCall?.[0].currentMoveIndex).toBe(0);
+    expect(boardPropsMock.mock.lastCall?.[0].disabled).toBe(true);
+    expect(screen.getByText('game.reviewing_history')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'End' });
+    expect(moveHistoryPropsMock.mock.lastCall?.[0].currentMoveIndex).toBeUndefined();
+    expect(boardPropsMock.mock.lastCall?.[0].disabled).toBe(false);
+
+    fireEvent.click(screen.getByText('jump-first-move'));
+    expect(moveHistoryPropsMock.mock.lastCall?.[0].currentMoveIndex).toBe(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'game.return_to_live' }));
+    expect(moveHistoryPropsMock.mock.lastCall?.[0].currentMoveIndex).toBeUndefined();
+  });
+
   it('updates clocks, clears banners, and supports both counting actions', async () => {
     renderGamePage('/game/counting-room');
 
