@@ -120,7 +120,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'appearance.comparison_after': 'Makruk now',
   'appearance.background_tab': 'Background',
   'appearance.site_theme_title': 'Site background',
-  'appearance.site_theme_desc': 'Pick the background color of the whole site. Every preset is light, and text colors adapt for readability.',
+  'appearance.site_theme_desc': 'Pick the background color of the whole site. The default is dark cloth; light presets adapt text colors automatically.',
   'appearance.site_theme_custom_title': 'Custom color',
   'appearance.site_theme_custom_desc': 'Pick any color. It is washed into a light background and the text colors adapt automatically.',
   'appearance.site_theme_custom_label': 'Background color',
@@ -236,7 +236,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'home.streak_recent': 'Latest lesson solved: {title}',
   'home.learn_eyebrow': 'Learn',
   'home.learn_title': 'Learn Makruk',
-  'home.learn_desc': 'Three short pages from what Makruk is to your first real game.',
+  'home.learn_desc': 'Four short pages from what Makruk is to your first real game.',
   'home.learn_card.what_is_title': 'What Is Makruk?',
   'home.learn_card.what_is_desc': 'Get the big picture first and see why Thai chess feels different from western chess.',
   'home.learn_card.from_chess_title': 'From Chess to Makruk',
@@ -1179,7 +1179,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
 
   // Games Page
   'games.title': 'Recent Games',
-  'games.count': '{count} game(s) played',
+  'games.count': '{count} games played',
+  'games.count_one': '1 game played',
   'games.load_failed': 'Could not load your games. Try again.',
   'games.empty': 'No games yet',
   'games.empty_desc': 'Be the first to play!',
@@ -1850,7 +1851,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'auth.consent_text': 'I agree to the | ฉันยอมรับ',
   'auth.privacy_link': 'Privacy Policy | นโยบายความเป็นส่วนตัว',
   'auth.terms_link': 'Terms of Service | ข้อกำหนดการใช้งาน',
-  'auth.consent_error': 'You must accept the policy and terms to create an account | คุณต้องยอมรับนโยบายและข้อกำหนด',
+  'auth.consent_error': 'You must accept the policy and terms to create an account',
 
   // Account Deletion
   'account.delete_title': 'Delete Account',
@@ -2552,6 +2553,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'studies.save_sign_in_desc': 'Your line is kept — sign in and the save dialog opens again right where you left off.',
   'studies.save_sign_in_action': 'Sign in and continue',
   'home.progress_title': 'Your progress',
+  'home.progress_local_note': 'Saved on this device — sign in to sync',
   'home.progress_continue_lesson': 'Continue lesson',
   'home.progress_start_lesson': 'Start your first lesson',
   'home.progress_lesson_label': 'Lesson {order} of {total}',

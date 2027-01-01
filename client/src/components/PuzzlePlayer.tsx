@@ -541,7 +541,7 @@ function usePuzzlePlayerScreen() {
     <div className="bg-surface flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
       <Header
         active="puzzles"
-        subtitle={t('puzzle.lessons_nav')}
+        subtitle={t('puzzle.lessons_title')}
       />
 
       <main id="main-content" className="flex-1 min-h-0 px-4 py-4 lg:overflow-hidden">

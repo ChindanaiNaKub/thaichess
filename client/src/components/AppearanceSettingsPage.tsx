@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Header from './Header';
+import Footer from './Footer';
+import { routes } from '../lib/routes';
 import { useBoardAppearance } from '../lib/pieceStyle';
 import { useTranslation } from '../lib/i18n';
 import type { CustomBoardColors } from '../themes/boards';
@@ -110,6 +113,9 @@ export default function AppearanceSettingsPage() {
                 <p className="mt-2 max-w-2xl text-sm text-text-dim sm:text-base">{t('appearance.subtitle')}</p>
               </div>
               <div className="flex items-center gap-2 self-start sm:self-end">
+                <Link to={routes.home} className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-dim transition-colors hover:text-text-bright">
+                  {t('common.back_home')}
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -203,6 +209,7 @@ export default function AppearanceSettingsPage() {
           />
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

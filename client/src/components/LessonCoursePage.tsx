@@ -69,6 +69,7 @@ export default function LessonCoursePage() {
               total: lessonSummary.totalCount,
             })}
           </p>
+          <p className="mt-1 text-xs text-text-dim">{t('home.progress_local_note')}</p>
         </header>
 
         {nextLesson ? (

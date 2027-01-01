@@ -336,10 +336,13 @@ function useStructuredLessonPlayerScreen() {
                 <p className="mt-3 text-sm leading-relaxed text-text-dim">{activeStep.coachTip}</p>
               )}
 
-              <p className="mt-5 text-sm leading-relaxed text-text-dim">{lesson.conceptExplanation}</p>
-
-              {lesson.ruleImpact && (
-                <p className="mt-3 text-sm leading-relaxed text-text-dim">{lesson.ruleImpact}</p>
+              {phase === 'guided' && guidedIndex === 0 && (
+                <>
+                  <p className="mt-5 text-sm leading-relaxed text-text-dim">{lesson.conceptExplanation}</p>
+                  {lesson.ruleImpact && (
+                    <p className="mt-3 text-sm leading-relaxed text-text-dim">{lesson.ruleImpact}</p>
+                  )}
+                </>
               )}
 
               {phase === 'practice' && activeStep && 'teaching' in activeStep && (
