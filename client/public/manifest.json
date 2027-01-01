@@ -2,8 +2,8 @@
   "id": "/",
   "name": "ThaiChess",
   "short_name": "ThaiChess",
-  "description": "Play Makruk (Thai chess) online — free, no signup",
-  "lang": "en",
+  "description": "เล่นหมากรุกไทย (Makruk) ออนไลน์ — ฟรี ไม่ต้องสมัคร",
+  "lang": "th",
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
@@ -58,8 +58,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Quick Play",
-      "short_name": "Play",
+      "name": "เล่นด่วน",
+      "short_name": "เล่น",
       "url": "/quick-play",
       "icons": [
         {
@@ -70,8 +70,8 @@
       ]
     },
     {
-      "name": "Puzzles",
-      "short_name": "Puzzles",
+      "name": "ปริศนา",
+      "short_name": "ปริศนา",
       "url": "/puzzles",
       "icons": [
         {
@@ -82,8 +82,8 @@
       ]
     },
     {
-      "name": "Lessons",
-      "short_name": "Lessons",
+      "name": "บทเรียน",
+      "short_name": "บทเรียน",
       "url": "/lessons",
       "icons": [
         {

@@ -13,7 +13,7 @@ describe('PWA assets', () => {
       shortcuts: Array<{ name: string }>;
     };
 
-    expect(manifest.lang).toBe('en');
+    expect(manifest.lang).toBe('th');
     expect(manifest.icons.some((icon) => icon.purpose === 'maskable' && icon.src.includes('maskable'))).toBe(true);
     expect(manifest.icons.some((icon) => icon.purpose === 'any' && !icon.src.includes('maskable'))).toBe(true);
     expect(manifest.screenshots.length).toBeGreaterThan(0);
@@ -23,7 +23,7 @@ describe('PWA assets', () => {
     for (const icon of manifest.icons) {
       expect(fs.existsSync(path.join(publicDir, icon.src))).toBe(true);
     }
-    expect(manifest.shortcuts.every((shortcut) => !/[\u0E00-\u0E7F]/.test(shortcut.name))).toBe(true);
+    expect(manifest.shortcuts.some((shortcut) => /[\u0E00-\u0E7F]/.test(shortcut.name))).toBe(true);
   });
 
   it('precaches entry assets and falls back to the offline page', () => {
