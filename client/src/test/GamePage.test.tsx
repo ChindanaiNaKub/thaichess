@@ -116,6 +116,7 @@ vi.mock('../lib/sounds', () => ({
   playCheckSound: playCheckSoundMock,
   playGameOverSound: playGameOverSoundMock,
   playGameStartSound: playGameStartSoundMock,
+  playLowTimeSound: vi.fn(),
 }));
 
 vi.mock('../lib/toast', () => ({

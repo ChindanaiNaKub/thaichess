@@ -70,6 +70,7 @@ vi.mock('../lib/sounds', () => ({
   playCaptureSound: playCaptureSoundMock,
   playCheckSound: playCheckSoundMock,
   playGameOverSound: playGameOverSoundMock,
+  playLowTimeSound: vi.fn(),
 }));
 
 vi.mock('../lib/i18n', () => ({

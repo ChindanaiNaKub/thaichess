@@ -1,58 +1,87 @@
-const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-let audioCtx: AudioContext | null = null;
+type SoundName = 'move' | 'capture' | 'check' | 'checkmate' | 'start' | 'lowTime';
 
-function getAudioContext(): AudioContext {
-  if (!audioCtx) {
-    audioCtx = new AudioContext();
-  }
+type SoundDefinition = {
+  url: string;
+  gain: number;
+  pitchJitter: number;
+};
+
+const SOUND_LIBRARY: Record<SoundName, SoundDefinition> = {
+  move: { url: '/sounds/piece-move.wav', gain: 1, pitchJitter: 0.05 },
+  capture: { url: '/sounds/piece-capture.wav', gain: 0.9, pitchJitter: 0.04 },
+  check: { url: '/sounds/piece-check.wav', gain: 0.85, pitchJitter: 0.04 },
+  checkmate: { url: '/sounds/piece-checkmate.wav', gain: 0.9, pitchJitter: 0.03 },
+  start: { url: '/sounds/piece-start.wav', gain: 0.7, pitchJitter: 0.04 },
+  lowTime: { url: '/sounds/time-low.wav', gain: 0.8, pitchJitter: 0.03 },
+};
+
+type AudioContextConstructor = new () => AudioContext;
+
+let audioCtx: AudioContext | null = null;
+const buffers = new Map<SoundName, Promise<AudioBuffer | null>>();
+
+function getAudioContext(): AudioContext | null {
+  const Ctor: AudioContextConstructor | undefined = window.AudioContext
+    ?? (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext;
+  if (!Ctor) return null;
+  if (!audioCtx) audioCtx = new Ctor();
+  if (audioCtx.state === 'suspended') void audioCtx.resume();
   return audioCtx;
 }
 
-function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
+function loadBuffer(ctx: AudioContext, name: SoundName): Promise<AudioBuffer | null> {
+  const cached = buffers.get(name);
+  if (cached) return cached;
+  const pending = fetch(SOUND_LIBRARY[name].url)
+    .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(String(response.status)))))
+    .then((bytes) => ctx.decodeAudioData(bytes))
+    .catch(() => null);
+  buffers.set(name, pending);
+  return pending;
+}
+
+function playPieceSound(name: SoundName) {
   try {
     const ctx = getAudioContext();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(frequency, ctx.currentTime);
-    gain.gain.setValueAtTime(volume, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + duration);
+    if (!ctx) return;
+    const { gain, pitchJitter } = SOUND_LIBRARY[name];
+    void loadBuffer(ctx, name).then((buffer) => {
+      if (!buffer) return;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      // A touch of random pitch and level keeps repeated knocks from sounding machine-stamped.
+      source.playbackRate.value = 1 + (Math.random() - 0.5) * pitchJitter;
+      const amp = ctx.createGain();
+      amp.gain.value = gain * (0.9 + Math.random() * 0.2);
+      source.connect(amp);
+      amp.connect(ctx.destination);
+      source.start();
+    });
   } catch {
     // Audio may be blocked before a user gesture; ignore playback failures.
   }
 }
 
 export function playMoveSound() {
-  playTone(600, 0.08, 'sine', 0.12);
+  playPieceSound('move');
 }
 
 export function playCaptureSound() {
-  playTone(300, 0.15, 'square', 0.1);
-  setTimeout(() => playTone(200, 0.1, 'square', 0.08), 50);
+  playPieceSound('capture');
 }
 
 export function playCheckSound() {
-  playTone(800, 0.1, 'sawtooth', 0.08);
-  setTimeout(() => playTone(1000, 0.1, 'sawtooth', 0.06), 80);
+  playPieceSound('check');
 }
 
 export function playGameOverSound() {
-  playTone(523, 0.2, 'sine', 0.1);
-  setTimeout(() => playTone(659, 0.2, 'sine', 0.1), 150);
-  setTimeout(() => playTone(784, 0.3, 'sine', 0.1), 300);
+  playPieceSound('checkmate');
 }
 
 export function playGameStartSound() {
-  playTone(440, 0.1, 'sine', 0.1);
-  setTimeout(() => playTone(554, 0.1, 'sine', 0.1), 100);
+  playPieceSound('start');
 }
 
 export function playLowTimeSound() {
-  playTone(440, 0.05, 'square', 0.06);
+  playPieceSound('lowTime');
 }
