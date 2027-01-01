@@ -84,12 +84,24 @@ export function setSoundVolume(volume: number): void {
   }
 }
 
+function preferMediaAudioSession(): void {
+  try {
+    // Safari treats Web Audio as ambient and mutes it under the iOS ring/silent
+    // switch; declaring a playback session keeps board sounds audible there.
+    const session = (navigator as unknown as { audioSession?: { type?: string } }).audioSession;
+    if (session && session.type !== 'playback') session.type = 'playback';
+  } catch {
+    // The audio session API is optional and Safari-only.
+  }
+}
+
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const Ctor: AudioContextConstructor | undefined = window.AudioContext
     ?? (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext;
   if (!Ctor) return null;
   if (!audioCtx) {
+    preferMediaAudioSession();
     try {
       audioCtx = new Ctor({ latencyHint: 'interactive' });
     } catch {
@@ -149,6 +161,27 @@ function resumeContext(ctx: AudioContext): void {
     .catch(() => {});
 }
 
+const fallbackPlayers = new Map<SoundName, HTMLAudioElement>();
+
+function playFallback(name: SoundName): void {
+  if (typeof Audio === 'undefined') return;
+  try {
+    let audio = fallbackPlayers.get(name);
+    if (!audio) {
+      audio = new Audio(SOUND_FILES[name]);
+      audio.preload = 'auto';
+      fallbackPlayers.set(name, audio);
+    }
+    audio.currentTime = 0;
+    audio.volume = readVolume();
+    void Promise.resolve(audio.play()).catch(() => {
+      // Autoplay may be blocked before a user gesture.
+    });
+  } catch {
+    // Audio may be unavailable; ignore playback failures.
+  }
+}
+
 function startBuffer(ctx: AudioContext, name: SoundName, buffer: AudioBuffer): void {
   const source = ctx.createBufferSource();
   source.buffer = buffer;
@@ -163,7 +196,10 @@ function playNamedSound(name: SoundName): void {
   try {
     if (!readEnabled()) return;
     const ctx = getAudioContext();
-    if (!ctx) return;
+    if (!ctx) {
+      playFallback(name);
+      return;
+    }
     resumeContext(ctx);
     const buffer = decoded.get(name);
     if (buffer) {

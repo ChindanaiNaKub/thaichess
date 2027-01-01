@@ -85,6 +85,7 @@ describe('sound effects', () => {
   });
 
   it('stays safe when the browser cannot play audio files', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     expect(() => {
       playMoveSound();
       playCaptureSound();
@@ -150,6 +151,36 @@ describe('sound effects', () => {
 
     expect(ctx.warms).toBe(1);
     expect(ctx.starts).toBe(0);
+  });
+
+  it('asks Safari for a playback audio session so board sounds survive the silent switch', async () => {
+    const FakeAudio = stubWebAudio();
+    const session = { type: 'auto' };
+    Object.defineProperty(navigator, 'audioSession', { value: session, configurable: true });
+    try {
+      vi.resetModules();
+      const fresh = await import('../lib/sounds');
+      fresh.preloadBoardSounds();
+      await flush();
+
+      expect(session.type).toBe('playback');
+      expect(FakeAudio.instances.length).toBeGreaterThan(0);
+    } finally {
+      Reflect.deleteProperty(navigator, 'audioSession');
+    }
+  });
+
+  it('falls back to an audio element when Web Audio is unavailable', async () => {
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('webkitAudioContext', undefined);
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.resetModules();
+    const fresh = await import('../lib/sounds');
+
+    fresh.playMoveSound();
+
+    expect(playSpy).toHaveBeenCalledTimes?.(1);
+    expect(playSpy).toHaveBeenCalled();
   });
 
   it('sounds a local move as soon as it is played, before the server confirms it', async () => {
