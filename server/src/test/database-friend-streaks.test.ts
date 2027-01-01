@@ -71,6 +71,19 @@ describe('database friend streaks', () => {
     expect(missing).toEqual({ ok: false, reason: 'not_found' });
   });
 
+  it('lets only one concurrent accept claim the invite', async () => {
+    const database = await setup();
+    await database.upsertUserByEmail({ id: 'friend-c', email: 'friendc@example.com', role: 'user' });
+    const invite = await database.createFriendStreakInvite('friend-a');
+
+    const results = await Promise.all([
+      database.acceptFriendStreakInvite(invite!.inviteCode, 'friend-b'),
+      database.acceptFriendStreakInvite(invite!.inviteCode, 'friend-c'),
+    ]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results.filter((result) => !result.ok && result.reason === 'already_accepted')).toHaveLength(1);
+  });
+
   it('only advances after both friends qualify on the same day', async () => {
     const database = await setup();
     const invite = await database.createFriendStreakInvite('friend-a');

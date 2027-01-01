@@ -602,8 +602,9 @@ export async function searchGames(params: GameSearchParams): Promise<GameSearchR
   const playerQuery = params.player?.trim() ?? '';
   if (playerQuery.length >= 2) {
     // Leading-wildcard LIKE cannot use B-tree name indexes; min length limits abuse cost.
-    const playerPattern = `%${playerQuery}%`;
-    conditions.push('(white_name LIKE ? OR black_name LIKE ?)');
+    const escaped = playerQuery.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
+    const playerPattern = `%${escaped}%`;
+    conditions.push("(white_name LIKE ? ESCAPE '\\' OR black_name LIKE ? ESCAPE '\\')");
     args.push(playerPattern, playerPattern);
   }
 

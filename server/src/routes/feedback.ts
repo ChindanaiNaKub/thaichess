@@ -2,7 +2,7 @@ import { Router, type RequestHandler } from 'express';
 import rateLimit from 'express-rate-limit';
 import {
   saveFeedback,
-  getFeedbackCount,
+  getFeedbackCountForAdmin,
   getFeedbackForAdmin,
   moderateFeedback,
 } from '../database';
@@ -37,7 +37,7 @@ export function createFeedbackRouter(deps: FeedbackRouterDeps): Router {
     const type = rawType === 'bug' || rawType === 'feature' || rawType === 'other' ? rawType : undefined;
     const [feedback, total] = await Promise.all([
       getFeedbackForAdmin(limit, page * limit, type),
-      getFeedbackCount(type),
+      getFeedbackCountForAdmin(type),
     ]);
     res.json({ feedback, total, page, limit });
   }));

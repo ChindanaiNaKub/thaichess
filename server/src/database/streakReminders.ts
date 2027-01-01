@@ -115,6 +115,34 @@ export async function listStreakReminderCandidates(): Promise<StreakReminderCand
   }
 }
 
+export async function claimStreakReminder(userId: string, day: string): Promise<boolean> {
+  try {
+    const result = await db.execute({
+      sql: `
+        UPDATE streak_reminders
+        SET last_sent_day = ?, updated_at = unixepoch()
+        WHERE user_id = ? AND (last_sent_day IS NULL OR last_sent_day != ?)
+      `,
+      args: [day, userId, day],
+    });
+    return Number(result.rowsAffected ?? 0) > 0;
+  } catch (err) {
+    logError('database_claim_streak_reminder_failed', err, { userId, day });
+    return false;
+  }
+}
+
+export async function releaseStreakReminderClaim(userId: string, day: string): Promise<void> {
+  try {
+    await db.execute({
+      sql: 'UPDATE streak_reminders SET last_sent_day = NULL, updated_at = unixepoch() WHERE user_id = ? AND last_sent_day = ?',
+      args: [userId, day],
+    });
+  } catch (err) {
+    logError('database_release_streak_reminder_claim_failed', err, { userId, day });
+  }
+}
+
 export async function markStreakReminderSent(userId: string, day: string): Promise<void> {
   try {
     await db.execute({

@@ -226,38 +226,37 @@ export function mergePuzzleProgress(userId: string, records: PuzzleProgressRecor
   let transaction: Awaited<ReturnType<typeof db.transaction>> | null = null;
   try {
     transaction = await db.transaction('write');
-    for (const record of normalizedRecords) {
-      await transaction.execute({
-        sql: `
-          INSERT INTO puzzle_progress (user_id, puzzle_id, last_played_at, completed_at, attempts, successes, failures)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(user_id, puzzle_id) DO UPDATE SET
-            last_played_at = CASE
-              WHEN excluded.last_played_at > COALESCE(puzzle_progress.last_played_at, 0)
-                THEN excluded.last_played_at
-              ELSE puzzle_progress.last_played_at
-            END,
-            completed_at = CASE
-              WHEN excluded.completed_at IS NULL THEN puzzle_progress.completed_at
-              WHEN puzzle_progress.completed_at IS NULL THEN excluded.completed_at
-              WHEN excluded.completed_at > puzzle_progress.completed_at THEN excluded.completed_at
-              ELSE puzzle_progress.completed_at
-            END,
-            attempts = COALESCE(puzzle_progress.attempts, 0) + COALESCE(excluded.attempts, 0),
-            successes = COALESCE(puzzle_progress.successes, 0) + COALESCE(excluded.successes, 0),
-            failures = COALESCE(puzzle_progress.failures, 0) + COALESCE(excluded.failures, 0)
-        `,
-        args: [
-          userId,
-          record.puzzleId,
-          record.lastPlayedAt,
-          record.completedAt,
-          record.attempts,
-          record.successes,
-          record.failures,
-        ],
-      });
-    }
+    const statements = normalizedRecords.map((record) => ({
+      sql: `
+        INSERT INTO puzzle_progress (user_id, puzzle_id, last_played_at, completed_at, attempts, successes, failures)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(user_id, puzzle_id) DO UPDATE SET
+          last_played_at = CASE
+            WHEN excluded.last_played_at > COALESCE(puzzle_progress.last_played_at, 0)
+              THEN excluded.last_played_at
+            ELSE puzzle_progress.last_played_at
+          END,
+          completed_at = CASE
+            WHEN excluded.completed_at IS NULL THEN puzzle_progress.completed_at
+            WHEN puzzle_progress.completed_at IS NULL THEN excluded.completed_at
+            WHEN excluded.completed_at > puzzle_progress.completed_at THEN excluded.completed_at
+            ELSE puzzle_progress.completed_at
+          END,
+          attempts = COALESCE(puzzle_progress.attempts, 0) + COALESCE(excluded.attempts, 0),
+          successes = COALESCE(puzzle_progress.successes, 0) + COALESCE(excluded.successes, 0),
+          failures = COALESCE(puzzle_progress.failures, 0) + COALESCE(excluded.failures, 0)
+      `,
+      args: [
+        userId,
+        record.puzzleId,
+        record.lastPlayedAt,
+        record.completedAt,
+        record.attempts,
+        record.successes,
+        record.failures,
+      ],
+    }));
+    await transaction.batch(statements);
     await transaction.commit();
     return await getPuzzleProgressForUser(userId);
   } catch (err) {

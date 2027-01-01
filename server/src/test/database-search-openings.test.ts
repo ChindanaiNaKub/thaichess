@@ -85,6 +85,9 @@ describe('database game search and opening explorer', () => {
     const missingPlayer = await database.searchGames({ player: 'Zz', limit: 10, offset: 0 });
     expect(missingPlayer).toEqual({ games: [], total: 0 });
 
+    const wildcardPlayer = await database.searchGames({ player: '%%', limit: 10, offset: 0 });
+    expect(wildcardPlayer).toEqual({ games: [], total: 0 });
+
     const initial = createInitialGameState(0, 0);
     const startHash = analysisPositionHash({
       board: initial.board,

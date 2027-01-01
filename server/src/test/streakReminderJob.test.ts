@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   listStreakReminderCandidates: vi.fn(),
   markStreakReminderSent: vi.fn(),
+  claimStreakReminder: vi.fn(),
+  releaseStreakReminderClaim: vi.fn(),
   sendStreakReminderEmail: vi.fn(),
   isStreakReminderEmailConfigured: vi.fn(() => true),
 }));
@@ -10,6 +12,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../database', () => ({
   listStreakReminderCandidates: mocks.listStreakReminderCandidates,
   markStreakReminderSent: mocks.markStreakReminderSent,
+  claimStreakReminder: mocks.claimStreakReminder,
+  releaseStreakReminderClaim: mocks.releaseStreakReminderClaim,
 }));
 
 vi.mock('../streakReminderEmail', () => ({
@@ -40,6 +44,9 @@ describe('runStreakReminderPass', () => {
   beforeEach(() => {
     mocks.listStreakReminderCandidates.mockReset();
     mocks.markStreakReminderSent.mockReset();
+    mocks.claimStreakReminder.mockReset();
+    mocks.claimStreakReminder.mockResolvedValue(true);
+    mocks.releaseStreakReminderClaim.mockReset();
     mocks.sendStreakReminderEmail.mockReset();
     mocks.sendStreakReminderEmail.mockResolvedValue(true);
     mocks.isStreakReminderEmailConfigured.mockReturnValue(true);

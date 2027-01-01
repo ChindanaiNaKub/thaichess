@@ -3,7 +3,7 @@ import type { Row } from '@libsql/client';
 import { countDaysBetweenDayKeys } from '../../../shared/dailyStreak';
 import { getNextFriendStreakCount, type FriendStreakLike } from '../../../shared/friendStreak';
 import { logError } from '../logger';
-import { db } from './connection';
+import { db, withDatabaseWriteLock } from './connection';
 
 export interface FriendStreakRecord extends FriendStreakLike {
   id: string;
@@ -93,22 +93,26 @@ export async function acceptFriendStreakInvite(
   userId: string,
 ): Promise<AcceptFriendStreakResult> {
   try {
-    const invite = await getFriendStreakByInviteCode(inviteCode);
-    if (!invite) return { ok: false, reason: 'not_found' };
-    if (invite.creatorUserId === userId) return { ok: false, reason: 'own_invite' };
-    if (invite.partnerUserId !== null) return { ok: false, reason: 'already_accepted' };
-
-    await db.execute({
+    const updated = await db.execute({
       sql: `
         UPDATE friend_streaks
         SET partner_user_id = ?, accepted_at = unixepoch(), updated_at = unixepoch()
-        WHERE id = ? AND partner_user_id IS NULL
+        WHERE invite_code = ? AND partner_user_id IS NULL AND creator_user_id != ?
+        RETURNING id
       `,
-      args: [userId, invite.id],
+      args: [userId, inviteCode, userId],
     });
+    const updatedId = updated.rows[0]?.id;
+    if (updatedId === undefined || updatedId === null) {
+      const invite = await getFriendStreakByInviteCode(inviteCode);
+      if (!invite) return { ok: false, reason: 'not_found' };
+      if (invite.creatorUserId === userId) return { ok: false, reason: 'own_invite' };
+      return { ok: false, reason: 'already_accepted' };
+    }
+
     const result = await db.execute({
       sql: `${SELECT_WITH_PARTNER} WHERE fs.id = ?`,
-      args: [invite.id],
+      args: [String(updatedId)],
     });
     const row = result.rows[0];
     if (!row) return { ok: false, reason: 'not_found' };
@@ -151,32 +155,49 @@ export async function getFriendStreakById(id: string): Promise<FriendStreakRecor
  * that same day; missing a day together is forgiven by the same grace window.
  */
 export async function advanceFriendStreaksForUser(userId: string, day: string): Promise<void> {
-  try {
-    const streaks = await listFriendStreaksForUser(userId);
-    for (const streak of streaks) {
-      if (!streak.partnerUserId) continue;
-      if (streak.lastDay && countDaysBetweenDayKeys(streak.lastDay, day) <= 0) continue;
-
-      const otherUserId = streak.creatorUserId === userId ? streak.partnerUserId : streak.creatorUserId;
-      const otherResult = await db.execute({
-        sql: 'SELECT last_day FROM daily_streak WHERE user_id = ?',
-        args: [otherUserId],
-      });
-      const otherLastDay = otherResult.rows[0]?.last_day;
-      if (typeof otherLastDay !== 'string' || otherLastDay !== day) continue;
-
-      const nextCurrent = getNextFriendStreakCount(streak.currentStreak, streak.lastDay, day);
-      const nextLongest = Math.max(streak.longestStreak, nextCurrent);
-      await db.execute({
+  return withDatabaseWriteLock(async () => {
+    let transaction: Awaited<ReturnType<typeof db.transaction>> | null = null;
+    try {
+      transaction = await db.transaction('write');
+      const result = await transaction.execute({
         sql: `
-          UPDATE friend_streaks
-          SET current_streak = ?, longest_streak = ?, last_day = ?, updated_at = unixepoch()
-          WHERE id = ? AND (last_day IS NULL OR last_day < ?)
+          SELECT fs.*, u.username AS partner_username, u.name AS partner_name, other_ds.last_day AS other_last_day
+          FROM friend_streaks fs
+          LEFT JOIN users u ON u.id = fs.partner_user_id
+          LEFT JOIN daily_streak other_ds
+            ON other_ds.user_id = CASE
+              WHEN fs.creator_user_id = ? THEN fs.partner_user_id
+              ELSE fs.creator_user_id
+            END
+          WHERE fs.creator_user_id = ? OR fs.partner_user_id = ?
         `,
-        args: [nextCurrent, nextLongest, day, streak.id, day],
+        args: [userId, userId, userId],
       });
+      for (const row of result.rows) {
+        const streak = rowToFriendStreakRecord(row);
+        if (!streak.partnerUserId) continue;
+        if (streak.lastDay && countDaysBetweenDayKeys(streak.lastDay, day) <= 0) continue;
+        if (String(row.other_last_day ?? '') !== day) continue;
+
+        const nextCurrent = getNextFriendStreakCount(streak.currentStreak, streak.lastDay, day);
+        const nextLongest = Math.max(streak.longestStreak, nextCurrent);
+        await transaction.execute({
+          sql: `
+            UPDATE friend_streaks
+            SET current_streak = ?, longest_streak = ?, last_day = ?, updated_at = unixepoch()
+            WHERE id = ? AND (last_day IS NULL OR last_day < ?)
+          `,
+          args: [nextCurrent, nextLongest, day, streak.id, day],
+        });
+      }
+      await transaction.commit();
+    } catch (err) {
+      if (transaction && !transaction.closed) {
+        await transaction.rollback().catch(() => undefined);
+      }
+      logError('database_advance_friend_streaks_failed', err, { userId, day });
+    } finally {
+      transaction?.close();
     }
-  } catch (err) {
-    logError('database_advance_friend_streaks_failed', err, { userId, day });
-  }
+  });
 }
