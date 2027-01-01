@@ -23,7 +23,6 @@ import type { ReviewControls, ReviewEngineControls } from '../lib/reviewControlT
 
 export type { ReviewControls, ReviewEngineControls } from '../lib/reviewControlTypes';
 import {
-  BOT_GAME_TIME_CONTROL,
   getBotTranslation,
   type BotTranslationFields,
   type TranslateFn,
@@ -41,6 +40,7 @@ type BotGameSidePanelProps = {
   levelLabel: string;
   difficultyLabel: string;
   estimatedEloLabel: string;
+  timeControl: { initial: number; increment: number };
   counting: {
     label: string | null;
     start: (() => void) | null;
@@ -83,10 +83,12 @@ function SidePanelEndgameExtras({
   playerDisplayName,
   botName,
   currentGameId,
+  timeControl,
   review,
   reviewEngine,
 }: {
   t: TranslateFn;
+  timeControl: { initial: number; increment: number };
   reviewActive: boolean;
   shareOpen: boolean;
   onShareClose: () => void;
@@ -127,7 +129,7 @@ function SidePanelEndgameExtras({
             winner={gameOverInfo.winner}
             resultReason={gameOverInfo.reason}
             gameMode="bot"
-            timeControl={BOT_GAME_TIME_CONTROL}
+            timeControl={timeControl}
           />
         </div>
       ) : null}
@@ -167,6 +169,7 @@ function SidePanelEndgameExtras({
             playerColor={playerColor}
             whitePlayerName={playerColor === 'white' ? playerDisplayName : botName}
             blackPlayerName={playerColor === 'black' ? playerDisplayName : botName}
+            result={gameOverInfo ? (gameOverInfo.winner ?? 'draw') : null}
             onJumpToMainLine={review.jumpToMainLine}
           />
         </div>
@@ -208,6 +211,7 @@ export function BotGameSidePanel({
   levelLabel,
   difficultyLabel,
   estimatedEloLabel,
+  timeControl,
   counting,
   currentGameId,
   gameOverInfo,
@@ -356,6 +360,7 @@ export function BotGameSidePanel({
               playerDisplayName={playerDisplayName}
               botName={botName}
               currentGameId={currentGameId}
+              timeControl={timeControl}
               review={review}
               reviewEngine={reviewEngine}
             />

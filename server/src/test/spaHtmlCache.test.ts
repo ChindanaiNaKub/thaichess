@@ -41,4 +41,25 @@ describe('SPA HTML cache headers', () => {
     expect(html).not.toMatch(/csrf/i);
     expect(html).toContain('id="root"');
   });
+
+  it('returns 404 for a missing puzzle id instead of a duplicate-title shell', async () => {
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thaichess-spa-'));
+    fs.writeFileSync(path.join(tempDir, 'index.html'), '<!DOCTYPE html><html><head><title>ThaiChess</title></head><body><div id="root"></div></body></html>');
+
+    const app = express();
+    app.use(createSpaRouter({ clientDist: tempDir }));
+    server = await new Promise((resolve) => {
+      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
+    });
+    if (!server) throw new Error('Expected test server to listen');
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('Expected test server to listen');
+
+    const response = await fetch(`http://127.0.0.1:${address.port}/puzzle/999999`);
+    const html = await response.text();
+
+    expect(response.status).toBe(404);
+    expect(html).toContain('<title>Puzzle 999999 | ThaiChess</title>');
+    expect(html).not.toContain('Puzzle 999999 | ThaiChess Puzzle 999999');
+  });
 });

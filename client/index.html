@@ -8,10 +8,12 @@
     <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <meta name="theme-color" content="oklch(0.22 0.015 65)" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ThaiChess" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script src="/theme-boot.js"></script>
     <link rel="preload" href="/fonts/chakra-petch-700-core.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-thai-400-core.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-thai-600-core.woff2" as="font" type="font/woff2" crossorigin />
@@ -38,7 +40,9 @@
       @layer base {
         body {
           background: #201913;
+          background: var(--color-surface, #201913);
           color: #e6ddd2;
+          color: var(--color-text, #e6ddd2);
           margin: 0;
         }
       }

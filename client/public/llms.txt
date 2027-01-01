@@ -15,11 +15,11 @@
 Makruk (หมากรุก), also known as Thai chess (หมากรุกไทย), is the traditional chess variant of a Southeast Asian nation and descends from the 6th-century Indian game of Chaturanga. It is played on a standard 8x8 board with six piece types:
 
 - King (ขุน): moves like a chess king.
-- The "lord" piece (queen equivalent): moves like a queen but only one square diagonally, never orthogonally.
+- Met (queen-equivalent): moves like a queen but only one square diagonally, never orthogonally.
 - The knight ("horse", ม้า): moves like a chess knight.
 - The rook ("boat", เรือ): moves like a chess rook.
 - The piece (โคน) that steps exactly one square forward, straight or diagonally forward; it cannot move backward or sideways.
-- Eight pawns ("cowrie shells", เบี้ย): move and capture one square forward, and promote to the lord piece when they reach the 6th rank.
+- Eight pawns ("cowrie shells", เบี้ย): move one square forward and capture one square diagonally forward; they promote to the Met when they reach the 6th rank.
 
 A distinctive counting rule applies in the endgame: once all pawns are gone, the stronger side has a fixed number of moves in which to deliver checkmate; if it exceeds the count, the game is a draw.
 

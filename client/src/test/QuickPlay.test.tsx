@@ -466,7 +466,7 @@ describe('QuickPlay', () => {
     }
   });
 
-  it('lands in a bot game on the first tap when nobody else is online', () => {
+  it('offers the bot fallback instead of starting a bot game when nobody else is online', () => {
     socketMock.connected = true;
 
     render(<QuickPlay />, { wrapper });
@@ -479,11 +479,19 @@ describe('QuickPlay', () => {
     expect(screen.queryByRole('button', { name: /find opponent/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /play a bot · 5\+0/i }));
 
-    expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback&start=1&initial=300&increment=0');
-    expect(socketMock.emit).not.toHaveBeenCalledWith('find_game', expect.anything());
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(socketMock.emit).toHaveBeenCalledWith('find_game', {
+      timeControl: { initial: 300, increment: 0 },
+    });
+
+    const matchmakingStartedHandler = socketMock.on.mock.calls.find((call) => call[0] === 'matchmaking_started')?.[1];
+    act(() => {
+      matchmakingStartedHandler();
+    });
+    expect(screen.getByRole('button', { name: /play bot now/i })).toBeInTheDocument();
   });
 
-  it('auto-starts a bot game when matchmaking finds nobody', () => {
+  it('keeps searching and waits for confirmation when matchmaking finds nobody', () => {
     socketMock.connected = true;
 
     render(<QuickPlay />, { wrapper });
@@ -498,6 +506,7 @@ describe('QuickPlay', () => {
       vi.advanceTimersByTime(35_000);
     });
 
-    expect(navigateMock).toHaveBeenCalledWith('/bot?source=matchmaking_fallback&start=1&initial=300&increment=0');
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /play bot now/i })).toBeInTheDocument();
   });
 });

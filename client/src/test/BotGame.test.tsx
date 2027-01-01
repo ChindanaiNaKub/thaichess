@@ -567,5 +567,6 @@ describe('BotGame', () => {
     fireEvent.click(screen.getAllByTestId('start-game-button')[0]);
 
     expect(clockPropsMock.mock.calls.some((call) => call[0]?.time === 300_000)).toBe(true);
+    expect(screen.getByText(/5\+0/)).toBeInTheDocument();
   });
 });

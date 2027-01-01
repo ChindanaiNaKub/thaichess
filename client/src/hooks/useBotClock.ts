@@ -15,7 +15,11 @@ export function useBotClock({
 }) {
   useEffect(() => {
     if (!running || gameOver) return;
+    // Resume from now: time spent on another route, a reload, or a hidden tab
+    // must not count against the player's clock.
+    onTick((prev) => (prev.gameOver ? prev : { ...prev, lastMoveTime: Date.now() }));
     const interval = setInterval(() => {
+      if (document.hidden) return;
       onTick((prev) => {
         if (prev.gameOver) return prev;
         const now = Date.now();
@@ -37,6 +41,15 @@ export function useBotClock({
         return { ...prev, blackTime, lastMoveTime: now };
       });
     }, BOT_CLOCK_TICK_MS);
-    return () => clearInterval(interval);
+    const handleVisibility = () => {
+      if (!document.hidden) {
+        onTick((prev) => (prev.gameOver ? prev : { ...prev, lastMoveTime: Date.now() }));
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, [running, gameOver, onTick]);
 }

@@ -19,6 +19,7 @@ import {
   getSideMoveCount,
   getWinChanceDelta,
   type ReviewMoment,
+  type ReviewOutcome,
   type ReviewSummary,
 } from '../lib/gameReview';
 import PieceSVG from './PieceSVG';
@@ -39,8 +40,35 @@ interface GameReviewReportProps {
   playerColor: PieceColor | null;
   whitePlayerName: string;
   blackPlayerName: string;
+  result?: string | null;
+  finishedAt?: number | null;
   onSelectMove: (moveIndex: number) => void;
   variant?: 'full' | 'compact';
+}
+
+function getReviewOutcome(result: string | null | undefined, playerColor: PieceColor | null): ReviewOutcome {
+  if (!result || !playerColor) return null;
+  const normalized = result.toLowerCase();
+  if (normalized === 'draw' || normalized === '1/2-1/2') return 'draw';
+  if (normalized === 'white' || normalized === '1-0') return playerColor === 'white' ? 'win' : 'loss';
+  if (normalized === 'black' || normalized === '0-1') return playerColor === 'black' ? 'win' : 'loss';
+  return null;
+}
+
+function formatResultScore(result: string | null | undefined): string | null {
+  if (!result) return null;
+  const normalized = result.toLowerCase();
+  if (normalized === 'white' || normalized === '1-0') return '1-0';
+  if (normalized === 'black' || normalized === '0-1') return '0-1';
+  if (normalized === 'draw' || normalized === '1/2-1/2') return '1/2-1/2';
+  return null;
+}
+
+function formatOpeningMoves(analysis: GameAnalysis, lang: string): string {
+  return analysis.moves
+    .slice(0, 4)
+    .map((move) => localizeMoveNotation(formatPlayedMove(move.move), lang))
+    .join(' ');
 }
 
 const WHITE_ACCENT = '#e4cf9a';
@@ -67,6 +95,11 @@ function getSummaryCopy(summary: ReviewSummary): { headlineKey: string; bodyKey:
       return { headlineKey: 'review.coach_opponent_headline', bodyKey: 'review.coach_opponent_body' };
     case 'swing':
       return { headlineKey: 'review.coach_swing_headline', bodyKey: 'review.coach_swing_body' };
+    case 'loss':
+      return {
+        headlineKey: 'review.coach_loss_headline',
+        bodyKey: summary.moveIndex === null ? 'review.coach_loss_body' : 'review.coach_loss_body_move',
+      };
     case 'empty':
       return { headlineKey: 'review.coach_clean_headline', bodyKey: 'review.coach_empty' };
     case 'clean':
@@ -80,7 +113,7 @@ function getSummaryBody(
   summary: ReviewSummary,
   bodyKey: string,
 ): string {
-  if (bodyKey === 'review.coach_empty') {
+  if (bodyKey === 'review.coach_empty' || bodyKey === 'review.coach_loss_body') {
     return t(bodyKey);
   }
   return t(bodyKey, {
@@ -183,13 +216,22 @@ function ReviewHero({
   playerColor,
   whitePlayerName,
   blackPlayerName,
+  result,
+  finishedAt,
 }: {
   analysis: GameAnalysis;
   playerColor: PieceColor | null;
   whitePlayerName: string;
   blackPlayerName: string;
+  result?: string | null;
+  finishedAt?: number | null;
 }) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
+  const score = formatResultScore(result);
+  const dateLabel = finishedAt
+    ? new Date(finishedAt * 1000).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-US')
+    : null;
+  const openingMoves = formatOpeningMoves(analysis, lang);
 
   return (
     <div
@@ -253,8 +295,16 @@ function ReviewHero({
 
         <LotusDivider className="mt-4" />
 
+        {(score || dateLabel || openingMoves) ? (
+          <div data-testid="review-game-meta" className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] text-text-dim">
+            <span className="font-semibold text-text-bright">{score ?? ''}</span>
+            {dateLabel ? <span>{dateLabel}</span> : null}
+            {openingMoves ? <span className="truncate">1. {openingMoves}</span> : null}
+          </div>
+        ) : null}
+
         <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.5625rem] text-text-dim">
-          <span className="font-display uppercase tracking-[0.16em]">Makruk · Fairy-Stockfish</span>
+          <span className="font-display uppercase tracking-[0.16em]">Makruk · {t('review.engine')}</span>
           <span>{analysis.engine?.confidence === 'provisional' ? t('analysis.provisional_title') : t('analysis.engine_title')}</span>
         </div>
       </div>
@@ -268,14 +318,23 @@ function CompactReviewHero({
   playerColor,
   whitePlayerName,
   blackPlayerName,
+  result,
+  finishedAt,
 }: {
   analysis: GameAnalysis;
   summary: ReviewSummary;
   playerColor: PieceColor | null;
   whitePlayerName: string;
   blackPlayerName: string;
+  result?: string | null;
+  finishedAt?: number | null;
 }) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
+  const score = formatResultScore(result);
+  const dateLabel = finishedAt
+    ? new Date(finishedAt * 1000).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-US')
+    : null;
+  const openingMoves = formatOpeningMoves(analysis, lang);
   const { headlineKey, bodyKey } = getSummaryCopy(summary);
   const whiteMoves = getSideMoveCount(analysis, 'white');
   const blackMoves = getSideMoveCount(analysis, 'black');
@@ -332,9 +391,17 @@ function CompactReviewHero({
             </span>
           </div>
           <span className="font-display text-[0.5625rem] uppercase tracking-[0.16em] text-text/60">
-            {analysis.engine?.confidence === 'provisional' ? t('analysis.provisional_title') : 'Fairy-Stockfish'}
+            {analysis.engine?.confidence === 'provisional' ? t('analysis.provisional_title') : t('review.engine')}
           </span>
         </div>
+
+        {(score || dateLabel || openingMoves) ? (
+          <div data-testid="review-game-meta" className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3.5 text-[9px] text-text/60">
+            {score ? <span className="font-semibold text-text/80">{score}</span> : null}
+            {dateLabel ? <span>{dateLabel}</span> : null}
+            {openingMoves ? <span className="truncate">{openingMoves}</span> : null}
+          </div>
+        ) : null}
 
         <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)] items-center gap-2 px-3.5">
           {renderSide('white')}
@@ -1164,6 +1231,8 @@ export default function GameReviewReport({
   playerColor,
   whitePlayerName,
   blackPlayerName,
+  result = null,
+  finishedAt = null,
   onSelectMove,
   variant = 'full',
 }: GameReviewReportProps) {
@@ -1181,7 +1250,7 @@ export default function GameReviewReport({
     return null;
   }
 
-  const summary = getReviewSummary(analysis, playerColor);
+  const summary = getReviewSummary(analysis, playerColor, getReviewOutcome(result, playerColor));
   const moments = getKeyMoments(analysis, playerColor, 3);
   const focusMoment = moments.find((moment) => moment.isPlayerMove) ?? moments[0] ?? null;
 
@@ -1194,6 +1263,8 @@ export default function GameReviewReport({
           playerColor={playerColor}
           whitePlayerName={whitePlayerName}
           blackPlayerName={blackPlayerName}
+          result={result}
+          finishedAt={finishedAt}
         />
 
         <MomentumGraph
@@ -1223,6 +1294,8 @@ export default function GameReviewReport({
         playerColor={playerColor}
         whitePlayerName={whitePlayerName}
         blackPlayerName={blackPlayerName}
+        result={result}
+        finishedAt={finishedAt}
       />
 
       <InsightCard

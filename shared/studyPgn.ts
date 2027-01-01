@@ -373,9 +373,19 @@ export interface ResolvedSanMove {
   state: GameState;
 }
 
+const THAI_FILE_MAP: Record<string, string> = {
+  ก: 'a', ข: 'b', ค: 'c', ง: 'd', จ: 'e', ฉ: 'f', ช: 'g', ญ: 'h',
+};
+
+function normalizeCoordinateNotation(value: string): string {
+  return value
+    .trim()
+    .replace(/[กขคงจฉชญ](?=[1-8])/g, (file) => THAI_FILE_MAP[file] ?? file);
+}
+
 export function resolveSanMove(state: GameState, san: string): ResolvedSanMove | null {
-  const cleaned = san.trim().replace(/[!?]+$/, '');
-  const uciMatch = cleaned.match(/^([a-h][1-8])([a-h][1-8])$/);
+  const cleaned = normalizeCoordinateNotation(san.trim().replace(/[!?]+$/, ''));
+  const uciMatch = cleaned.match(/^([a-h][1-8])[-–]?([a-h][1-8])$/);
   if (uciMatch) {
     const from = pgnSquareToPosition(uciMatch[1]);
     const to = pgnSquareToPosition(uciMatch[2]);

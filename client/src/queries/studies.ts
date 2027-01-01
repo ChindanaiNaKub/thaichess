@@ -98,6 +98,9 @@ export function studyDetailsQueryOptions(studyId: string | undefined) {
     queryFn: () => fetchStudyDetails(studyId ?? ''),
     staleTime: 1000 * 15,
     enabled: Boolean(studyId),
+    retry: (failureCount, error) => (
+      !(error instanceof StudyApiError && error.status === 404) && failureCount < 2
+    ),
   });
 }
 

@@ -149,6 +149,13 @@ describe('shared SEO routes', () => {
     expect(seo.title).toContain('Puzzle 7001');
   });
 
+  it('does not repeat a missing puzzle id in the title', () => {
+    const seo = getPublicSeoRoute('/puzzle/999999', 'https://thaichess.dev', seoPuzzleSource);
+
+    expect(seo.title).toBe('Puzzle 999999 | ThaiChess');
+    expect(seo.robots).toContain('noindex');
+  });
+
   it('never renders NaN in the title for non-numeric puzzle ids', () => {
     const seo = getPublicSeoRoute('/puzzle/not-a-number', 'https://thaichess.dev', seoPuzzleSource);
 
