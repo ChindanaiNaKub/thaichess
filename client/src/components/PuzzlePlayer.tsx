@@ -782,7 +782,7 @@ function usePuzzlePlayerScreen() {
                     </button>
                   )}
                 </div>
-                <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-text-dim">
+                <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-xs text-text-dim">
                   <input
                     type="checkbox"
                     checked={autoContinue}
@@ -816,7 +816,7 @@ function usePuzzlePlayerScreen() {
                         onClick={() => target && navigate(getPuzzleUrl(target.id))}
                         disabled={!target || isCurrentPuzzle}
                         aria-current={isCurrentCategory ? 'true' : undefined}
-                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:cursor-default ${
+                        className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors disabled:cursor-default ${
                           isCurrentCategory
                             ? 'border-accent/40 bg-accent/15 text-text-bright'
                             : 'border-border bg-surface text-text-dim hover:bg-surface-hover hover:text-text-bright'
