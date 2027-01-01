@@ -23,7 +23,7 @@ import { logError, logInfo, logWarn } from './logger';
 import { MonitoringStore } from './monitoring';
 import { getAllowedCorsOrigins, isAllowedCorsOrigin, requireTrustedWriteOrigin, SocketRateLimiter } from './security';
 import { getAuthenticatedUserFromCookieHeader, normalizeGuestPlayerId, verifyGuestCredentials } from './auth';
-import { createSocketConnectionHandler, emitGameOverToParticipants, type AuthenticatedSocketData } from './socketHandlers';
+import { createSocketConnectionHandler, emitGameOverToParticipants, tryMatchmakeQueue, type AuthenticatedSocketData } from './socketHandlers';
 import { warmUpReviewEngine } from './engineGateway';
 import { getCanonicalRedirectUrl } from './urlCanonicalization';
 import { getLegacyRedirectPath } from './legacyRedirects';
@@ -305,7 +305,7 @@ cleanupIntervals.push(setInterval(() => {
   }
   for (const entry of matchmaking.getEntries()) {
     io.to(entry.socketId).emit('queue_status', {
-      playersInQueue: matchmaking.getQueueSizeForTimeControl(entry.timeControl),
+      playersInQueue: matchmaking.getQueueSize(),
     });
   }
 }, 60000));
@@ -402,7 +402,7 @@ io.on('connect_error', (error) => {
   logError('socket_connect_error', error);
 });
 
-io.on('connection', createSocketConnectionHandler({
+const socketHandlerDeps = {
   io,
   gameManager,
   matchmaking,
@@ -411,7 +411,20 @@ io.on('connection', createSocketConnectionHandler({
   ipRateLimiter,
   monitoring,
   saveGameToDb,
-}));
+};
+
+io.on('connection', createSocketConnectionHandler(socketHandlerDeps));
+
+// Waiting players only got matched when somebody else joined, so a widened
+// clock window never fired on its own. Tick the queue so two people waiting on
+// different clocks still find each other before the bot fallback.
+cleanupIntervals.push(setInterval(() => {
+  try {
+    tryMatchmakeQueue(socketHandlerDeps);
+  } catch (error) {
+    logError('matchmaking_tick_failed', error);
+  }
+}, 2000));
 
 // --- REST API (domain routers) ---
 app.use(createGamesRouter({ gameManager, requireTrustedWriteOriginMiddleware }));
