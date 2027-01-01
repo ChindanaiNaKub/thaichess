@@ -457,7 +457,7 @@ function validateSolutionLine(
     return;
   }
 
-  if (line.moves.length % 2 === 0) {
+  if (line.moves.length % 2 === 0 && puzzle.goal.kind !== 'draw') {
     errors.push(`Solution line "${line.id}" must end on the solving side.`);
     return;
   }

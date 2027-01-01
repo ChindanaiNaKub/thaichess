@@ -8,6 +8,7 @@ import {
   selectBoardSquare,
 } from '../lib/boardSession';
 import { socket } from '../lib/socket';
+import { playLocalMoveSound } from '../lib/sounds';
 
 interface UseGameInteractionOptions {
   gameState: ClientGameState | null;
@@ -97,6 +98,7 @@ export function useGameInteraction(options: UseGameInteractionOptions): UseGameI
     // Normal move logic
     if (selectedSquare) {
       if (includesPosition(moves, pos)) {
+        playLocalMoveSound(state.board, selectedSquare, pos);
         socket.emit('make_move', { from: selectedSquare, to: pos });
         applySelection(emptyBoardSelection());
         return;
@@ -129,6 +131,7 @@ export function useGameInteraction(options: UseGameInteractionOptions): UseGameI
     if (!isMyTurn) return;
     const legal = getLegalMoves(state.board, from);
     if (includesPosition(legal, to)) {
+      playLocalMoveSound(state.board, from, to);
       socket.emit('make_move', { from, to });
       applySelection(emptyBoardSelection());
     }
