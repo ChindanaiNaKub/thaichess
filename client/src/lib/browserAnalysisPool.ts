@@ -1,8 +1,8 @@
 import { analyzeGameWithPositionEngine, type AnalysisProgress, type GameAnalysis } from '@shared/analysis';
 import {
   analysisPositionHash,
-  normalizeEngineFen,
   serializeAnalysisPosition,
+  serializeEngineFen,
   type PositionAnalysisResult,
 } from '@shared/engineAdapter';
 import {
@@ -61,10 +61,12 @@ class WasmEngineSlot {
     await this.waitFor(line => line.includes('readyok'), ENGINE_READY_TIMEOUT_MS);
   }
 
-  async search(position: string, movetimeMs: number): Promise<PositionAnalysisResult> {
-    const fen = normalizeEngineFen(position);
+  async search(position: string, movetimeMs: number, counting?: string | null): Promise<PositionAnalysisResult> {
+    const fen = serializeEngineFen(position, counting);
     const budget = Math.max(50, Math.round(movetimeMs));
     this.buffer = [];
+    // Counting clock is omitted from Zobrist keys; do not share TT across clock windows.
+    this.post('ucinewgame');
     this.post(`position fen ${fen}`);
     this.post(`go movetime ${budget}`);
 
@@ -146,8 +148,8 @@ export interface BrowserPoolOptions {
 
 /**
  * Builds a whole-game review using a small pool of single-threaded WASM engines.
- * Each worker gets a contiguous slice of missing positions so its hash table stays
- * warm across neighbors and `ucinewgame` is never needed between plies.
+ * Each worker gets a contiguous slice of missing positions; each search resets
+ * the hash table so move-count draws stay independent of earlier positions.
  */
 export async function analyzeGameInBrowserPool(options: BrowserPoolOptions): Promise<BrowserPoolAnalysisResult> {
   const rulesProfile = options.rulesProfile ?? 'legacy-playok';
@@ -205,7 +207,8 @@ export async function analyzeGameInBrowserPool(options: BrowserPoolOptions): Pro
     try {
       await slot.init(hashMb);
       for (const index of indices) {
-        const result = await slot.search(serializeAnalysisPosition(snapshots[index]).position, movetimeMs);
+        const serialized = serializeAnalysisPosition(snapshots[index]);
+        const result = await slot.search(serialized.position, movetimeMs, serialized.counting);
         const hash = analysisPositionHash(snapshots[index]);
         writePositionAnalysisResult(snapshots[index], movetimeMs, result);
 

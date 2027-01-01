@@ -9,7 +9,7 @@ import {
   getSharedGameReviewRulesProfile,
   isGameAnalysisForMoves,
 } from '@shared/gameAnalysisCache';
-import { analysisPositionHash, normalizeEngineFen, serializeAnalysisPosition } from '@shared/engineAdapter';
+import { analysisPositionHash, serializeAnalysisPosition, serializeEngineFen } from '@shared/engineAdapter';
 import { analyzeGameInBrowserPool } from '../lib/browserAnalysisPool';
 import { clearPositionAnalysisCache } from '../lib/positionAnalysisCache';
 
@@ -129,7 +129,7 @@ describe('analyzeGameInBrowserPool', () => {
     void clearPositionAnalysisCache();
   });
 
-  it('searches positions concurrently across pool workers without clearing hash tables between plies', async () => {
+  it('searches positions concurrently across pool workers with isolated hash and counting FENs', async () => {
     const moves = generateGameMoves(12);
     const expectedSnapshots = buildReviewPositionSnapshots(moves).snapshots;
 
@@ -150,13 +150,16 @@ describe('analyzeGameInBrowserPool', () => {
     for (const instance of FakeEngineWorker.instances) {
       expect(instance.commands.filter(command => command === 'uci')).toHaveLength(1);
       expect(instance.commands).toContain('setoption name Threads value 1');
-      expect(instance.commands).not.toContain('ucinewgame');
+      expect(instance.commands.filter(command => command === 'ucinewgame')).toHaveLength(instance.searchedFens.length);
       expect(instance.searchedFens.length).toBeLessThan(moves.length);
     }
 
     const allSearchedFens = FakeEngineWorker.instances.flatMap(instance => instance.searchedFens).sort();
     const expectedFens = [...new Set(expectedSnapshots
-      .map(snapshot => normalizeEngineFen(serializeAnalysisPosition(snapshot).position)))].sort();
+      .map(snapshot => {
+        const serialized = serializeAnalysisPosition(snapshot);
+        return serializeEngineFen(serialized.position, serialized.counting);
+      }))].sort();
     expect(allSearchedFens).toEqual(expectedFens);
   });
 

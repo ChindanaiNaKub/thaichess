@@ -6,7 +6,7 @@ import {
   type WorkerResponse,
 } from '../lib/browserEngineAnalysisProtocol';
 import type { PositionAnalysisResult } from '@shared/engineAdapter';
-import { normalizeEngineFen, serializeAnalysisPosition } from '@shared/engineAdapter';
+import { serializeAnalysisPosition, serializeEngineFen } from '@shared/engineAdapter';
 import { analyzeGameWithPositionEngine } from '@shared/analysis';
 import {
   ensureEngineWorker,
@@ -14,7 +14,11 @@ import {
   postEngine,
 } from './fairyStockfishSession';
 
-function runEngineSearch(position: string, movetimeMs: number): Promise<PositionAnalysisResult> {
+function runEngineSearch(
+  position: string,
+  movetimeMs: number,
+  counting?: string | null,
+): Promise<PositionAnalysisResult> {
   return new Promise((resolve, reject) => {
     const engineWorker = getEngineWorker();
     if (!engineWorker) {
@@ -41,8 +45,8 @@ function runEngineSearch(position: string, movetimeMs: number): Promise<Position
       resolve(normalizeBrowserAnalysisPerspective(parseBrowserEngineAnalysisLines(lines), position));
     };
 
-    // Keep the hash table warm across positions; position fen resets board state.
-    postEngine(`position fen ${normalizeEngineFen(position)}`);
+    postEngine('ucinewgame');
+    postEngine(`position fen ${serializeEngineFen(position, counting)}`);
     postEngine(`go movetime ${Math.max(50, Math.round(movetimeMs))}`);
   });
 }
@@ -61,7 +65,7 @@ self.onmessage = async (event: MessageEvent<WorkerIncomingMessage>) => {
   try {
     if (event.data.type === 'browser-position-analysis') {
       await ensureEngineWorker();
-      const analysis = await runEngineSearch(event.data.position, event.data.movetimeMs);
+      const analysis = await runEngineSearch(event.data.position, event.data.movetimeMs, event.data.counting);
       self.postMessage({ type: 'result', analysis } satisfies WorkerResponse);
       return;
     }
@@ -73,7 +77,7 @@ self.onmessage = async (event: MessageEvent<WorkerIncomingMessage>) => {
         event.data.moves,
         async (snapshot) => {
           const serialized = serializeAnalysisPosition(snapshot);
-          return runEngineSearch(serialized.position, movetimeMs);
+          return runEngineSearch(serialized.position, movetimeMs, serialized.counting);
         },
         (progress) => {
           self.postMessage({ type: 'game-progress', progress } satisfies WorkerResponse);

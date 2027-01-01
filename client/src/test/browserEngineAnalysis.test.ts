@@ -32,7 +32,7 @@ describe('browser engine analysis', () => {
       'bestmove (none)',
     ]);
 
-    expect(result.evaluation).toBe(0);
+    expect(result.evaluation).toBe(99998);
     expect(result.mate).toBe(2);
     expect(result.bestMove).toBeNull();
     expect(result.principalVariation).toEqual(['a1a2']);
@@ -41,6 +41,26 @@ describe('browser engine analysis', () => {
       depth: 4,
       nodes: 300,
     });
+  });
+
+  it('maps mate zero and negative mate scores to signed mate-scale evaluations', () => {
+    const mateZero = parseBrowserEngineAnalysisLines([
+      'info depth 4 score mate 0 pv a1a2',
+      'bestmove a1a2',
+    ]);
+
+    expect(mateZero.evaluation).toBe(-100000);
+    expect(mateZero.mate).toBeNull();
+    expect(normalizeBrowserAnalysisPerspective(mateZero, '4k3/8/8/8/8/8/8/4K3 b - - 0 1').evaluation)
+      .toBe(100000);
+
+    const negativeMate = parseBrowserEngineAnalysisLines([
+      'info depth 4 score mate -2 pv a1a2',
+      'bestmove a1a2',
+    ]);
+
+    expect(negativeMate.evaluation).toBe(-99998);
+    expect(negativeMate.mate).toBe(-2);
   });
 
   it('normalizes side-to-move scores to White perspective', () => {

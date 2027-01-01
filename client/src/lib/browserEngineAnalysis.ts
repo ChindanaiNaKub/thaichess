@@ -160,6 +160,7 @@ export async function requestBrowserPositionAnalysis(
   const message: BrowserPositionAnalysisMessage = {
     type: 'browser-position-analysis',
     position: serialized.position,
+    counting: serialized.counting,
     movetimeMs,
   };
 

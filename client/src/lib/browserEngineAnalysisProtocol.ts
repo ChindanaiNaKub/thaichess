@@ -5,6 +5,7 @@ import type { MakrukRulesProfile, Move } from '@shared/types';
 export interface BrowserPositionAnalysisMessage {
   type: 'browser-position-analysis';
   position: string;
+  counting?: string | null;
   movetimeMs: number;
 }
 
@@ -108,8 +109,10 @@ export function parseBrowserEngineAnalysisLines(lines: string[]): PositionAnalys
             evaluation = scoreValue;
             mate = null;
           } else if (scoreType === 'mate') {
-            evaluation = 0;
-            mate = scoreValue;
+            mate = scoreValue === 0 ? null : scoreValue;
+            evaluation = scoreValue > 0
+              ? 100000 - Math.abs(scoreValue)
+              : -100000 + Math.abs(scoreValue);
           }
         }
       }
