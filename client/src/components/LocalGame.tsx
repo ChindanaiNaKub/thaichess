@@ -2,6 +2,8 @@ import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Position, PieceColor, Move, GameState } from '@shared/types';
 import {
+  canStartCounting as canStartCountingNow,
+  canStopCounting as canStopCountingNow,
   getLegalMoves, makeMove, createInitialGameState, createInitialBoard, getLastMoveForView,
   startCounting, stopCounting,
 } from '@shared/engine';
@@ -384,9 +386,9 @@ function useLocalGameScreen() {
     ? reviewIsViewingHistory
     : isViewingHistoryIndex(viewMoveIndex, gameState.moveHistory.length);
   const topColor: PieceColor = viewAs === 'white' ? 'black' : 'white';
-  const countingLabel = gameState.counting ? getCountingLabel(t, gameState.counting) : null;
-  const canStartLocalCounting = Boolean(gameState.counting && !gameState.gameOver && !gameState.counting.active && gameState.turn === gameState.counting.countingColor);
-  const canStopLocalCounting = Boolean(gameState.counting && !gameState.gameOver && gameState.counting.active && gameState.turn === gameState.counting.countingColor);
+  const countingLabel = getCountingLabel(t, gameState);
+  const canStartLocalCounting = canStartCountingNow(gameState);
+  const canStopLocalCounting = canStopCountingNow(gameState);
   const moveCount = reviewActive ? reviewMoveHistory.length : gameState.moveHistory.length;
   const visibleMoves = reviewActive ? reviewMoveHistory : getVisibleMoves();
   const captureBoard = reviewActive ? review.currentState.board : getDisplayBoard();

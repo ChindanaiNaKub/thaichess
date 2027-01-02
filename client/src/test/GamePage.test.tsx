@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createInitialGameState } from '@shared/engine';
-import type { ClientGameState, LastMove, Move, PieceColor } from '@shared/types';
+import type { Board, ClientGameState, LastMove, Move, PieceColor } from '@shared/types';
 import GamePage from '../components/GamePage';
 
 const {
@@ -734,7 +734,7 @@ describe('GamePage', () => {
         blackTime: 222_000,
         counting: {
           active: true,
-          type: 'pieces_honor',
+          type: 'board_honor',
           countingColor: 'white',
           strongerColor: 'black',
           currentCount: 5,
@@ -765,6 +765,34 @@ describe('GamePage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'game.counting_stop' }));
     expect(socketMock.emit).toHaveBeenCalledWith('stop_counting');
     expect(boardPropsMock.mock.lastCall?.[0].isMyTurn).toBe(true);
+  });
+
+  it('offers the special board-honor request under five minutes with frozen Bia', async () => {
+    renderGamePage('/game/special-count-room');
+
+    const base = makeGameState();
+    const board: Board = base.board.map((row) => row.map(() => null));
+    board[0][0] = { type: 'K', color: 'white' };
+    board[2][0] = { type: 'P', color: 'white' };
+    board[3][0] = { type: 'P', color: 'black' };
+    board[7][7] = { type: 'K', color: 'black' };
+
+    await act(async () => {
+      emitSocketEvent('game_joined', joinPayload({
+        board,
+        turn: 'white',
+        counting: null,
+        whiteTime: 299_000,
+        blackTime: 300_000,
+        rulesProfile: 'federation-2569',
+      }));
+    });
+
+    expect(screen.getByTestId('counting-board-strip')).toBeInTheDocument();
+    expect(screen.getByText('game.counting_special_available')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'game.counting_start' }));
+    expect(socketMock.emit).toHaveBeenCalledWith('start_counting');
   });
 
   it('auto-executes a legal premove when the turn changes and allows manual premove cancellation', async () => {

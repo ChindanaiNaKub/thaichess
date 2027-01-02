@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { deserializeBoardPosition } from '@shared/engineAdapter';
-import { createInitialGameState, makeMove } from '@shared/engine';
+import { canStartCounting, createInitialGameState, makeMove, startCounting } from '@shared/engine';
 import { getFederationCountingState, getFederationPositionKey } from '@shared/federationRules';
 import type { Board, CountingState, GameState, PieceColor } from '@shared/types';
 
@@ -61,6 +61,44 @@ describe('federation-2569 engine integration', () => {
     const next = makeMove(state, { row: 0, col: 1 }, { row: 7, col: 1 });
     expect(next?.resultReason).toBe('checkmate');
     expect(next?.winner).toBe('white');
+  });
+
+  it('T20 requests the special board-honor count under five minutes with frozen Bia', () => {
+    const frozen = stateFromBoard('4k3/8/8/8/p7/P7/8/K7', 'black');
+    expect(frozen.counting).toBeNull();
+
+    const fullClock = { ...frozen, whiteTime: 300_000, blackTime: 300_000 };
+    expect(canStartCounting(fullClock)).toBe(false);
+    expect(startCounting(fullClock)).toBeNull();
+
+    const fastClock = { ...frozen, whiteTime: 300_000, blackTime: 299_000 };
+    expect(canStartCounting(fastClock)).toBe(true);
+    expect(startCounting(fastClock)?.counting).toMatchObject({
+      active: true,
+      type: 'board_honor',
+      countingColor: 'black',
+      strongerColor: 'white',
+      currentCount: 0,
+      limit: 128,
+    });
+  });
+
+  it('T21 refuses the special count while a Bia can still move', () => {
+    const state = stateFromBoard('4k3/8/8/8/p7/8/P7/K7', 'black');
+    expect(canStartCounting({ ...state, whiteTime: 1_000, blackTime: 1_000 })).toBe(false);
+  });
+
+  it('T22 keeps counting after a requested count starts with Bia on the board', () => {
+    const frozen = stateFromBoard('4k3/8/8/8/p7/P7/8/K7', 'black');
+    const requested = startCounting({ ...frozen, whiteTime: 300_000, blackTime: 299_000 })!;
+    const next = makeMove(requested, { row: 7, col: 4 }, { row: 7, col: 3 });
+    expect(next?.counting).toMatchObject({
+      type: 'board_honor',
+      active: true,
+      countingColor: 'black',
+      currentCount: 1,
+      limit: 128,
+    });
   });
 
   it('T15 draws on threefold repetition', () => {

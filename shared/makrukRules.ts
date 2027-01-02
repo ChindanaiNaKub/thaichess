@@ -185,6 +185,35 @@ export function hasUnpromotedPawns(board: Board): boolean {
   return false;
 }
 
+/** Competition rule ข ๔.๒: a special board-honor count may be requested under five minutes. */
+export const SPECIAL_BOARD_HONOR_CLOCK_MS = 5 * 60 * 1000;
+
+/**
+ * True while any unpromoted Bia still has a square it can move to. The special
+ * board-honor count of ข้อ ข ๔.๒ applies only when the Bia formation is frozen.
+ */
+export function hasUnpromotedPawnMove(board: Board): boolean {
+  for (let row = 0; row < 8; row += 1) {
+    for (let col = 0; col < 8; col += 1) {
+      const piece = board[row][col];
+      if (piece?.type !== 'P') continue;
+
+      const nextRow = row + (piece.color === 'white' ? 1 : -1);
+      if (nextRow < 0 || nextRow > 7) continue;
+      if (!board[nextRow][col]) return true;
+
+      for (const dc of [-1, 1]) {
+        const nextCol = col + dc;
+        if (nextCol < 0 || nextCol > 7) continue;
+        const target = board[nextRow][nextCol];
+        if (target && target.color !== piece.color) return true;
+      }
+    }
+  }
+
+  return false;
+}
+
 export function isBareKingsOnlyFromSummary(summary: BoardSummary): boolean {
   return summary.white.nonKings === 0 && summary.black.nonKings === 0;
 }
@@ -303,16 +332,19 @@ export function hasMakrukTimeoutWinningMaterial(board: Board, color: PieceColor)
   const knights = countPiecesOfType(board, color, 'N');
   const khons = countPiecesOfType(board, color, 'S');
   const metLike = countPiecesOfType(board, color, 'M') + countPiecesOfType(board, color, 'PM');
+  // 2569 ข้อ ข ๑.๓ counts "เม็ด (หรือเบี้ย)" in the Ma and Khon clauses, so an
+  // unpromoted Bia is enough as that companion piece.
+  const metOrPawn = metLike + countPiecesOfType(board, color, 'P');
 
   if (rooks >= 1) {
     return true;
   }
 
-  if (knights >= 1 && metLike >= 1) {
+  if (knights >= 1 && metOrPawn >= 1) {
     return true;
   }
 
-  if (khons >= 1 && metLike >= 1) {
+  if (khons >= 1 && metOrPawn >= 1) {
     return true;
   }
 
