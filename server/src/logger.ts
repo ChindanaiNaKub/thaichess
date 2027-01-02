@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/node';
+
 type LogLevel = 'info' | 'warn' | 'error';
 
 interface LogPayload {
@@ -24,11 +26,23 @@ function redact(value: unknown, depth = 0): unknown {
 }
 
 function write(level: LogLevel, payload: LogPayload) {
-  const line = JSON.stringify(redact({
+  const redacted = redact({
     ts: new Date().toISOString(),
     level,
     ...payload,
-  }));
+  }) as Record<string, unknown>;
+  const line = JSON.stringify(redacted);
+
+  if (Sentry.isInitialized()) {
+    const { event, ts: _ts, level: _level, ...rawAttributes } = redacted;
+    const attributes = Object.fromEntries(
+      Object.entries(rawAttributes).map(([key, value]) => [
+        key,
+        value !== null && typeof value === 'object' ? JSON.stringify(value) : value,
+      ]),
+    );
+    Sentry.logger[level](String(event), attributes);
+  }
 
   if (level === 'error') {
     console.error(line);

@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/react';
+
 type ErrorSource = 'react_error_boundary' | 'async_error_boundary' | 'board_error_boundary' | 'window_error' | 'unhandled_rejection';
 
 interface ReportClientErrorInput {
@@ -21,6 +23,7 @@ export async function reportClientError(input: ReportClientErrorInput) {
     reportedFingerprints.clear();
   }
   reportedFingerprints.add(fingerprint);
+  Sentry.logger.warn('client_error_reported', { source: input.source });
 
   try {
     await fetch('/api/client-errors', {

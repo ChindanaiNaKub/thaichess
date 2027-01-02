@@ -12,7 +12,8 @@ import {
 
 /**
  * Initializes PostHog only after analytics consent and when VITE_POSTHOG_KEY is set.
- * No autocapture, heatmaps, or session replay — product events are captured explicitly.
+ * No autocapture or heatmaps — product events are captured explicitly.
+ * Sentry consent is handled by client/src/instrument.ts on the same consent event.
  */
 export default function PrivacyAnalytics() {
   const [analyticsAllowed, setAnalyticsAllowed] = useState(() => hasAnalyticsConsent());

@@ -1,9 +1,12 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { sentryVitePlugin } from '@sentry/vite-plugin';
 import path from 'path';
 
-export default defineConfig(({ command }) => {
+export default defineConfig(({ command, mode }) => {
+  const envDir = path.resolve(import.meta.dirname, '..');
+  const env = loadEnv(mode, envDir, '');
   // The repo-root .env (shared with the server) sets NODE_ENV=development for
   // local server runs. Vite's envDir points there too, and its env loading
   // re-applies NODE_ENV after config resolution, so pin the production
@@ -43,8 +46,18 @@ export default defineConfig(({ command }) => {
       : {}),
 
     // Monorepo: shared `.env` / `.env.example` live at the repo root (not client/).
-    envDir: path.resolve(import.meta.dirname, '..'),
-    plugins: [react(), tailwindcss()],
+    envDir,
+    plugins: [
+      react(),
+      tailwindcss(),
+      ...(isBuild && env.SENTRY_AUTH_TOKEN
+        ? [sentryVitePlugin({
+            org: 'chindanai',
+            project: 'makruk-client',
+            authToken: env.SENTRY_AUTH_TOKEN,
+          })]
+        : []),
+    ],
     resolve: {
       alias: {
         '@shared': path.resolve(import.meta.dirname, '../shared'),

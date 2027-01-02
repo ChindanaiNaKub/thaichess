@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "nub watch src/index.ts",
     "build": "tsc",
+    "sourcemaps:upload": "npx --yes sentry@4.9.0 sourcemap inject dist && npx --yes sentry@4.9.0 sourcemap upload chindanai/makruk-server dist",
     "start": "node dist/server/src/index.js",
     "smoke:start": "node dist/server/src/scripts/smokeStart.js",
     "test": "vitest run --config vitest.config.ts",
@@ -27,6 +28,7 @@
     "@better-auth/core": "^1.7.32",
     "@better-auth/utils": "0.5.3",
     "@libsql/client": "^0.17.2",
+    "@sentry/node": "^11.30.0",
     "better-auth": "^1.7.32",
     "cors": "^2.8.5",
     "drizzle-orm": "^0.45.2",
