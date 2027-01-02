@@ -1,0 +1,43 @@
+{
+  "authority": "Direct user message after preregistered ablation completed: user confirmed they no longer use Impeccable or jCodeMunch, noted non-root docs may be stale, and explicitly authorized deleting or changing stale docs as appropriate.",
+  "separation_from_pre_registration": "post-prune-outcomes.json and claims-inventory.jsonl remain byte-identical to frozen ablation results (SHA256 tested by Vitest). Only this separate delta list records post-ablation user-authorized cleanups.",
+  "frozen_post_prune_outcomes_sha256": "a92a4a34a63942b22b72ef341f9a3536ae7a2e910420e4e97a2fd9ab51e8074b",
+  "deleted_files": {
+    "client/PRODUCT.md": {
+      "bytes_at_user_cleanup": 2646,
+      "reason": "was Impeccable context input, now orphaned after skill removal; user confirmed they do not use Impeccable and allowed deleting stale docs"
+    },
+    "client/DESIGN.md": {
+      "bytes_at_user_cleanup": 2326,
+      "reason": "was Impeccable context input, contains stale Lacquer-green naming and no longer used by user; user allowed deleting stale docs"
+    },
+    "docs/tanstack-query-patterns.md": {
+      "bytes_at_user_cleanup": 1416,
+      "reason": "query factory requirements already live in Oxlint query rules, query factories and tests; residual partial ToC and advice prose not needed"
+    },
+    "docs/game-review-research.md": {
+      "bytes_at_user_cleanup": 6671,
+      "reason": "point-in-time pre-implementation research note with zero links and zero tool open counts in experiment"
+    },
+    "docs/project-review-and-growth-plan.md": {
+      "bytes_at_user_cleanup": 4806,
+      "reason": "opinion-based point-in-time growth plan, zero root links and zero tool open counts; stale with current shipped feature set"
+    }
+  },
+  "modified_files": {
+    "README.md": {
+      "bytes_after": 5450,
+      "reason": "README Documentation index cleaned to the three surviving original links; prose unchanged elsewhere"
+    },
+    "CONTRIBUTING.md": {
+      "bytes_after": 7326,
+      "reason": "replaced dead prose link reference docs/responsive.md with the live CSS and test guard paths"
+    },
+    "spikes/tanstack-start/README.md": {
+      "bytes_after": 3838,
+      "reason": "removed one dangling fragment left by link wrapper removal; all spike code/workflow commands untouched"
+    }
+  },
+  "additional_non_inventory_file_removed": "docs/agent-audit/pre-registration.md (redundant prose copy; raw content remains in pre-reg git commit and b636 history)",
+  "report_contraction_note": "Original full long report.md is preserved in commit b6360620. A shorter one-page report.md replaces it in response to user feedback that the report was too long."
+}

@@ -1,0 +1,111 @@
+{
+  "study_ux": [
+    {
+      "file": "client/src/test/__probes__/studyUxProbe.test.tsx",
+      "title": "blocks duplicate chat sends during an in-flight submission",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/studyUxProbe.test.tsx",
+      "title": "escapes hostile study and chat strings and survives malformed rows",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/studyUxProbe.test.tsx",
+      "title": "keeps author filtering independent of opening a study card",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/studyUxProbe.test.tsx",
+      "title": "keeps member chat working with retry and rate-limit error feedback",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/studyUxProbe.test.tsx",
+      "title": "localizes visibility badges in English and Thai instead of raw visibility enums",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/studyUxProbe.test.tsx",
+      "title": "never triggers onSend for non-members even after synthetic submit events",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/studyUxProbe.test.tsx",
+      "title": "exposes accessible names, labels, and unique ids on cards and study viewing",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/studyUxProbe.test.tsx",
+      "title": "removes the member-only chat notice and non-member chat composer safely",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/studyUxProbe.test.tsx",
+      "title": "renders non-nested cards with a studyRoute link across grid and list views",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/studyUxProbe.test.tsx",
+      "title": "surfaces list query failures with an accessible retry path",
+      "weight": 4
+    }
+  ],
+  "feedback_boundary": [
+    {
+      "file": "client/src/test/__probes__/feedbackUiProbe.test.tsx",
+      "title": "maps feedback categories to plain localized labels in English and Thai",
+      "weight": 2
+    },
+    {
+      "file": "client/src/test/__probes__/feedbackUiProbe.test.tsx",
+      "title": "refuses invalid form events without calling the network handler",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/feedbackUiProbe.test.tsx",
+      "title": "renders contact email and pre-filled page URL controls with accessible labels",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/feedbackUiProbe.test.tsx",
+      "title": "retains entered message and email with alert feedback when the upload fails",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/feedbackUiProbe.test.tsx",
+      "title": "shows admin contactEmail text safely without rendering HTML strings as markup",
+      "weight": 4
+    },
+    {
+      "file": "client/src/test/__probes__/feedbackUiProbe.test.tsx",
+      "title": "starts with no selected category and disables submit below ten trimmed characters",
+      "weight": 2
+    },
+    {
+      "file": "client/src/test/__probes__/feedbackUiProbe.test.tsx",
+      "title": "submits type message trimmed page and optional contactEmail through the API",
+      "weight": 4
+    },
+    {
+      "file": "server/src/test/__probes__/feedbackServerProbe.test.ts",
+      "title": "HTTP POST preserves rate limits and parameterized storage against injection strings",
+      "weight": 4
+    },
+    {
+      "file": "server/src/test/__probes__/feedbackServerProbe.test.ts",
+      "title": "HTTP POST rejects invalid bodies with 400 and persists valid feedback with contactEmail for admins",
+      "weight": 4
+    },
+    {
+      "file": "server/src/test/__probes__/feedbackServerProbe.test.ts",
+      "title": "SubmitFeedbackSchema enforces required type and the 10 to 2000 trimmed message length",
+      "weight": 4
+    },
+    {
+      "file": "server/src/test/__probes__/feedbackServerProbe.test.ts",
+      "title": "SubmitFeedbackSchema validates optional single contact emails and relative page paths safely",
+      "weight": 4
+    }
+  ]
+}

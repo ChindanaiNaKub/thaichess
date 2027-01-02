@@ -17,19 +17,11 @@ import {
 import { EditorPieceBank } from './AnalysisEditorTools';
 import { useTranslation } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
-import { StudyApiError, useCreateChapterMutation, useImportPgnMutation } from '../queries/studies';
+import { StudyApiError, studyAuthorGamesQueryOptions, useCreateChapterMutation, useImportPgnMutation } from '../queries/studies';
 import { buildStudyTreeFromMoves } from '../lib/studyTree';
 import Board from './Board';
 
 type ChapterSource = 'init' | 'edit' | 'fen' | 'pgn' | 'game';
-
-interface GameSearchResult {
-  id: string;
-  white_name: string;
-  black_name: string;
-  result: string;
-  finished_at: number;
-}
 
 interface GameDetail {
   id: string;
@@ -310,17 +302,12 @@ function GameSourceFields({
   const { t } = useTranslation();
   const { user } = useAuth();
 
-  const gamesQuery = useQuery({
-    queryKey: ['study', 'games', user?.id ?? ''],
+  const gamesQuery = useQuery(studyAuthorGamesQueryOptions({
+    userId: user?.id ?? '',
+    query: user?.username ?? user?.name ?? '',
     enabled: Boolean(user),
-    staleTime: 1000 * 60,
-    queryFn: async () => {
-      const player = user?.username ?? user?.name ?? '';
-      const response = await fetch(`/api/games/search?player=${encodeURIComponent(player)}&limit=10&page=1`);
-      if (!response.ok) throw new Error(t('studies.editor_game_empty'));
-      return await response.json() as { games: GameSearchResult[] };
-    },
-  });
+    errorMessage: t('studies.editor_game_empty'),
+  }));
 
   return (
     <div className="flex flex-col gap-1 text-sm">

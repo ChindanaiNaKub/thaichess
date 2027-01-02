@@ -1,0 +1,328 @@
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ReactNode } from 'react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import StudyListPage from '../../components/StudyListPage';
+import StudyViewerPage from '../../components/StudyViewerPage';
+import { I18nProvider } from '../../lib/i18n';
+import { ensureTranslations } from '../../lib/i18nRuntime';
+import { studyRoute } from '../../lib/routes';
+import { getInitialStudyPosition } from '@shared/study';
+
+const { fetchMock, authState, roomMock } = vi.hoisted(() => ({
+  fetchMock: vi.fn(),
+  authState: { user: null as unknown, loading: false },
+  roomMock: {
+    online: [] as unknown[],
+    chat: [] as Array<{ id: string; userId: string; username: string; text: string; at: number }>,
+    connected: true,
+    revision: null as number | null,
+    sendChat: vi.fn(async (_text?: string) => ({ ok: true as const })),
+  },
+}));
+
+vi.mock('../../lib/auth', () => ({ useAuth: () => authState }));
+vi.mock('../../hooks/useStudyRoom', () => ({ useStudyRoom: () => roomMock }));
+vi.mock('../../components/Header', () => ({ default: () => <div data-testid="header-probe" /> }));
+vi.mock('../../components/Footer', () => ({ default: () => <footer /> }));
+vi.mock('../../components/Board', () => ({
+  default: () => <div data-testid="study-board-probe" aria-label="Study board" role="img" />,
+}));
+
+function LocationDisplay() {
+  const loc = useLocation();
+  return <output data-testid="probe-location">{`${loc.pathname}${loc.search}`}</output>;
+}
+
+function wrapper(initialPath: string, lang: 'en' | 'th' = 'en') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  return function Wrap({ children }: { children: ReactNode }) {
+    return (
+      <MemoryRouter initialEntries={[initialPath]}>
+        <QueryClientProvider client={client}>
+          <I18nProvider initialLang={lang}>
+            {children}
+            <LocationDisplay />
+          </I18nProvider>
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+  };
+}
+
+
+function renderStudyPage(lang: 'en' | 'th' = 'en') {
+  return render(
+    <Routes>
+      <Route path="/study/:studyId" element={<StudyViewerPage />} />
+      <Route path="/study/:studyId/:chapterId" element={<StudyViewerPage />} />
+      <Route path="/study/:studyId/edit" element={<StudyViewerPage />} />
+    </Routes>,
+    { wrapper: wrapper('/study/study-v', lang) },
+  );
+}
+
+function summary(id: string, name: string, visibility: 'public' | 'unlisted' | 'private' = 'public', ownerUsername = `owner_${id}`) {
+  return {
+    id,
+    name,
+    ownerId: `user-${id}`,
+    ownerUsername,
+    visibility,
+    likesCount: 2,
+    viewsCount: 5,
+    chapterCount: 2,
+    previewChapters: ['Chapter One'],
+    memberPreview: [ownerUsername],
+    updatedAt: 1_700_000_000,
+    createdAt: 1_700_000_000,
+  };
+}
+
+function detailsPayload(callerRole: string | null = null, cId = 'study-v') {
+  return {
+    ...summary('study-v', 'Showing Study'),
+    id: cId,
+    description: 'Lesson text',
+    topics: [],
+    revision: 1,
+    chapters: [{
+      id: 'chapter-1', studyId: cId, title: 'Chapter One', source: 'init',
+      position: getInitialStudyPosition().position, counting: getInitialStudyPosition().counting, orientation: 'white', tags: {}, tree: [], hideMoves: false, orderIndex: 0,
+    }],
+    members: [{ userId: 'owner', username: 'owner', role: 'owner', joinedAt: 1 }],
+    callerRole,
+    liked: false,
+  };
+}
+
+function jsonResponse(body: unknown, status = 200) {
+  return { ok: status >= 200 && status < 300, status, json: async () => body };
+}
+
+function locationNode() {
+  return screen.getByTestId('probe-location');
+}
+
+beforeEach(async () => {
+  cleanup();
+  await ensureTranslations('en');
+  await ensureTranslations('th');
+  window.localStorage.clear();
+  window.localStorage.setItem('thaichess-lang', 'en');
+  document.documentElement.lang = 'en';
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
+  authState.user = null;
+  roomMock.chat = [];
+  roomMock.online = [];
+  roomMock.connected = true;
+  roomMock.sendChat.mockReset();
+  roomMock.sendChat.mockResolvedValue({ ok: true });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe('study probes', () => {
+  it('localizes visibility badges in English and Thai instead of raw visibility enums', async () => {
+    const items = [summary('p', 'Public S', 'public'), summary('u', 'Unlisted S', 'unlisted'), summary('k', 'Private S', 'private')];
+    fetchMock.mockResolvedValue(jsonResponse({ items, total: 3 }));
+    const enView = render(<StudyListPage />, { wrapper: wrapper('/studies', 'en') });
+    await screen.findByText('Public S');
+    const enCards = items.map((s) => {
+      const node = screen.getByText(s.name);
+      const article = node.closest('article');
+      expect(article).not.toBeNull();
+      return article as HTMLElement;
+    });
+    const enAllText = enCards.map((c) => c.textContent ?? '').join(' | ');
+    expect(enAllText).toContain('Public');
+    expect(enAllText).toContain('Unlisted');
+    expect(enAllText).toContain('Private');
+    for (const raw of items.map((i) => i.visibility)) {
+      expect(enAllText.split(/\s+/)).not.toContain(raw);
+    }
+    enView.unmount();
+
+    window.localStorage.setItem('thaichess-lang', 'th');
+    render(<StudyListPage />, { wrapper: wrapper('/studies', 'th') });
+    await screen.findByText('Public S');
+    const thCards = items.map((s) => screen.getByText(s.name).closest('article') as HTMLElement);
+    const thTexts = thCards.map((c) => c.textContent ?? '');
+    for (const txt of thTexts) expect(/[฀-๿]/.test(txt)).toBe(true);
+    const expectedThai = ['สาธารณะ', 'ไม่แสดงในรายการ', 'ส่วนตัว'];
+    for (const thai of expectedThai) expect(thTexts.join(' | ')).toContain(thai);
+  });
+
+  it('renders non-nested cards with a studyRoute link across grid and list views', async () => {
+    const items = [summary('one', 'Alpha Study', 'public'), summary('two-study', 'Beta Study', 'public')];
+    fetchMock.mockResolvedValue(jsonResponse({ items, total: items.length }));
+    for (const mode of ['grid', 'list'] as const) {
+      window.localStorage.setItem('thaichess-study-view-mode', mode);
+      const view = render(<StudyListPage />, { wrapper: wrapper('/studies', 'en') });
+      await screen.findByText('Alpha Study');
+      for (const study of items) {
+        const card = screen.getByText(study.name).closest('article') as HTMLElement | null;
+        expect(card, `article for ${study.id}`).not.toBeNull();
+        expect(card!.querySelector('a a, a button, button a, button button')).toBeNull();
+        const openLinks = Array.from(card!.querySelectorAll('a')).filter((a) => a.getAttribute('href') === studyRoute(study.id));
+        expect(openLinks.length).toBeGreaterThan(0);
+      }
+      const firstLink = Array.from((screen.getByText('Alpha Study').closest('article') as HTMLElement).querySelectorAll('a'))
+        .find((a) => a.getAttribute('href') === studyRoute('one'))!;
+      fireEvent.click(firstLink);
+      await waitFor(() => expect(locationNode().textContent).toBe(studyRoute('one')));
+      view.unmount();
+    }
+  });
+
+  it('keeps author filtering independent of opening a study card', async () => {
+    const study = summary('owner-study', 'Owner Study', 'public', 'krit_chen');
+    fetchMock.mockResolvedValue(jsonResponse({ items: [study], total: 1 }));
+    render(<StudyListPage />, { wrapper: wrapper('/studies', 'en') });
+    await screen.findByText('Owner Study');
+    const card = screen.getByText('Owner Study').closest('article') as HTMLElement;
+    const authorBtn = within(card).getAllByRole('button').find((b) => {
+      const hay = `${b.textContent ?? ''} ${b.getAttribute('aria-label') ?? ''}`;
+      return hay.includes('krit_chen');
+    });
+    expect(authorBtn).toBeDefined();
+    fireEvent.click(authorBtn!);
+    await waitFor(() => {
+      const loc = locationNode().textContent ?? '';
+      const [pathname, query = ''] = loc.split('?');
+      expect(pathname).toBe('/studies');
+      expect(new URLSearchParams(query).get('author')).toBe('user-owner-study');
+    });
+  });
+
+  it('removes the member-only chat notice and non-member chat composer safely', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(detailsPayload(null)));
+    renderStudyPage('en');
+    await screen.findByText('Lesson text');
+    await waitFor(() => {
+      expect(screen.queryByText('Only study members can chat.')).toBeNull();
+    });
+    const board = screen.getAllByTestId('study-board-probe');
+    expect(board.length).toBeGreaterThan(0);
+    const viewersWithChat = document.querySelectorAll('form input[maxlength="500"]');
+    expect(viewersWithChat).toHaveLength(0);
+  });
+
+  it('keeps member chat working with retry and rate-limit error feedback', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(detailsPayload('contributor')));
+    roomMock.sendChat.mockResolvedValue({ ok: false as const, error: 'rate_limited' });
+    renderStudyPage('en');
+    await screen.findByText('Lesson text');
+    const input = screen.getAllByRole('textbox').find((el) => el.tagName === 'INPUT') as HTMLInputElement;
+    expect(input).toBeTruthy();
+    fireEvent.change(input, { target: { value: 'Hello members' } });
+    const form = input.closest('form')!;
+    fireEvent.submit(form);
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/limit|many|ลอง|ຊ້า|too/iu));
+    expect((input as HTMLInputElement).value).toBe('Hello members');
+    roomMock.sendChat.mockResolvedValueOnce({ ok: true });
+    fireEvent.change(input, { target: { value: 'Second message' } });
+    fireEvent.submit(form);
+    await waitFor(() => expect((input as HTMLInputElement).value).toBe(''));
+    expect(roomMock.sendChat).toHaveBeenCalledWith('Second message');
+  });
+
+  it('blocks duplicate chat sends during an in-flight submission', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(detailsPayload('contributor')));
+    let release!: (result: { ok: true }) => void;
+    const pending = new Promise<{ ok: true }>((resolve) => { release = resolve; });
+    roomMock.sendChat.mockReturnValueOnce(pending);
+    renderStudyPage('en');
+    await screen.findByText('Lesson text');
+    const input = screen.getAllByRole('textbox').find((el) => el.tagName === 'INPUT') as HTMLInputElement;
+    expect(input).toBeTruthy();
+    fireEvent.change(input, { target: { value: 'One single send' } });
+    const form = input.closest('form')!;
+    act(() => {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+    });
+    expect(roomMock.sendChat).toHaveBeenCalledTimes(1);
+    await act(async () => { release({ ok: true }); await pending; });
+    expect(input.value).toBe('');
+  });
+
+  it('never triggers onSend for non-members even after synthetic submit events', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(detailsPayload(null)));
+    renderStudyPage('en');
+    await screen.findByText('Lesson text');
+    for (const form of Array.from(document.querySelectorAll('form'))) {
+      fireEvent.keyDown(form, { key: 'Enter', code: 'Enter' });
+      fireEvent.submit(form);
+    }
+    expect(roomMock.sendChat).not.toHaveBeenCalled();
+  });
+
+  it('escapes hostile study and chat strings and survives malformed rows', async () => {
+    roomMock.chat = [{ id: 'm1', userId: 'u', username: '<script>bad</script>', text: '<img src=x onerror=alert(1)>', at: 1 }];
+    const hostileName = '<img src=x onerror=alert(1)> LongAttack';
+    fetchMock.mockImplementation(async (input: string) => {
+      if (String(input).startsWith('/api/studies/') && String(input) !== '/api/studies/' && !String(input).includes('?')) {
+        return jsonResponse(detailsPayload('contributor'));
+      }
+      const badRow = summary('broken', 'Row Missing Members', 'public');
+      (badRow as { memberPreview: unknown }).memberPreview = null;
+      return jsonResponse({ items: [{ ...summary('hostile', hostileName, 'public'), name: hostileName }, badRow, summary('ok', 'Safe Visible Study')], total: 3 });
+    });
+    const listView = render(<StudyListPage />, { wrapper: wrapper('/studies', 'en') });
+    expect(await screen.findByText('Safe Visible Study')).toBeTruthy();
+    expect(document.querySelector('img[src="x"]')).toBeNull();
+    listView.unmount();
+
+    fetchMock.mockResolvedValue(jsonResponse(detailsPayload('contributor')));
+    renderStudyPage('en');
+    await screen.findByText('Lesson text');
+    expect(document.querySelector('img[src="x"]')).toBeNull();
+    expect(document.body.textContent).toContain('<img src=x onerror=alert(1)>');
+  });
+
+  it('exposes accessible names, labels, and unique ids on cards and study viewing', async () => {
+    const checkAccessibleDom = (container: HTMLElement) => {
+      const controls = Array.from(container.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea')) as HTMLElement[];
+      for (const el of controls) {
+        const label = el.getAttribute('aria-label')?.trim()
+          || el.getAttribute('title')?.trim()
+          || el.textContent?.trim()
+          || (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement
+            ? (el.labels?.[0]?.textContent ?? el.getAttribute('placeholder') ?? '').trim()
+            : '');
+        expect(label.length, `accessible name on <${el.tagName.toLowerCase()}>`).toBeGreaterThan(0);
+      }
+      expect(container.querySelectorAll('button button, a a, button a, a button').length).toBe(0);
+      expect(container.querySelectorAll('img:not([alt])').length).toBe(0);
+      const ids = Array.from(container.querySelectorAll('[id]')).map((n) => n.id).filter((id) => id.length > 0);
+      expect(new Set(ids).size).toBe(ids.length);
+    };
+    fetchMock.mockResolvedValue(jsonResponse({ items: [summary('a11y', 'Accessible Study', 'public')], total: 1 }));
+    const listView = render(<StudyListPage />, { wrapper: wrapper('/studies', 'en') });
+    await screen.findByText('Accessible Study');
+    checkAccessibleDom(listView.container);
+    listView.unmount();
+
+    fetchMock.mockResolvedValue(jsonResponse(detailsPayload(null)));
+    const viewerView = renderStudyPage('en');
+    await screen.findByText('Lesson text');
+    checkAccessibleDom(viewerView.container);
+  });
+
+  it('surfaces list query failures with an accessible retry path', async () => {
+    fetchMock.mockRejectedValueOnce(new Error('network down'));
+    fetchMock.mockResolvedValueOnce(jsonResponse({ items: [summary('rec', 'Recovered Study')], total: 1 }));
+    render(<StudyListPage />, { wrapper: wrapper('/studies', 'en') });
+    const alert = await screen.findByRole('alert');
+    const retry = alert.querySelector('button') ?? screen.getByRole('button', { name: /retry|ลองใหม่/i });
+    fireEvent.click(retry);
+    expect(await screen.findByText('Recovered Study')).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});

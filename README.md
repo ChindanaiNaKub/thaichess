@@ -90,12 +90,6 @@ Rules, piece moves, and strategy tips: [How to Play Guide](docs/how-to-play.md).
 - [Ops: production readiness](docs/ops-production-readiness.md) — Hosting, cost/credit risk, Turso backups, analytics
 - [ADR: realtime identity and rated-game persistence](docs/adr/0001-realtime-identity-and-rated-game-persistence.md) — Architecture decision for realtime state management
 - [How to Play](docs/how-to-play.md) — Rules, piece movements, and strategy tips
-- [Game Engine System](docs/makruk-rule-engine-system.md) — How the ThaiChess game engine works
-- [Lesson System](docs/makruk-native-lesson-system.md) — Architecture of the lesson and learning features
-- [Zod Validation System](docs/zod-validation-system.md) — Schema validation patterns used throughout the app
-- [TanStack Query Patterns Guide](docs/tanstack-query-patterns.md) — Data fetching, caching, and state management patterns
-- [TanStack Query Quick Reference](docs/tanstack-query-quick-reference.md) — Fast lookup for common patterns
-- [TanStack Start research](docs/tanstack-start-research.md) — SSR/route/server-function trade-offs and spike findings
 
 ## Contributing
 

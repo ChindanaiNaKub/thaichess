@@ -14,6 +14,7 @@ import {
   PresenceHeartbeatPayloadSchema,
   RespondDrawPayloadSchema,
   FindGamePayloadSchema,
+  LeaveGamePayloadSchema,
   SpectateGamePayloadSchema,
 } from '../../shared/validation';
 import {
@@ -484,14 +485,15 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
 
     socket.on('leave_game', (payload) => {
       if (!enforceSocketRateLimit(socket, 'leave_game', deps, ['socket', 'ip'])) return;
-      
-      if (payload?.gameId !== undefined && !isValidGameId(payload.gameId)) {
+
+      const parseResult = LeaveGamePayloadSchema.safeParse(payload);
+      if (!parseResult.success) {
         deps.monitoring.increment('socket.invalidPayload');
-        rejectSocketEvent(deps.monitoring, socket, 'leave_game', 'Invalid game ID.');
+        rejectSocketEvent(deps.monitoring, socket, 'leave_game', formatZodError(parseResult.error));
         return;
       }
 
-      const result = deps.gameManager.leaveGame(socket.id, payload?.gameId);
+      const result = deps.gameManager.leaveGame(socket.id, parseResult.data.gameId);
       if (!result) return;
 
       logInfo('game_left', { gameId: result.gameId, socketId: socket.id, deleted: result.deleted });

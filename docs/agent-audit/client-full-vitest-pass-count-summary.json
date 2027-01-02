@@ -1,0 +1,10 @@
+{
+  "command": "npm run test:run --workspace=client -- --reporter=json --outputFile=/tmp/opencode/client-final-package.json",
+  "pass_exit_code_reported": 0,
+  "passed_test_suites": 442,
+  "test_suites": 442,
+  "numPassedTests": 1105,
+  "numTotalTests": 1105,
+  "numFailedTests": 0,
+  "note": "Full pass run after isolated HomePage flake verification, app/code identical to final root (README link prose check only after this run). Final authoritative npm run verify output carried below."
+}

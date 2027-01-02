@@ -1,0 +1,170 @@
+{
+  "purpose": "Preserves all failed or non-standard intermediate verification invocations rather than erasing them; primary table is verification-results.json.",
+  "prior_exhaustive_command_records": [
+    {
+      "command": "npm run verify",
+      "argv": [
+        "npm",
+        "run",
+        "verify"
+      ],
+      "exit_code": 0,
+      "duration_s": 40.58,
+      "summary_note": "Runs root `npm run lint` (incl custom oxlint JS plugin rules and repo guardrails), client/server `typecheck`, then full client+server Vitest suites.\nResult: `npm run verify` completed: `npm run lint` (Oxlint + query/i18n JS plugins + repository guardrails) exit 0, `npm run typecheck` exit 0, and full client/server Vitest suites exit 0. Exact pass counts are recorded by the full Vitest JSON count rows above.",
+      "output_tail": "\n> thaichess@1.0.0 verify\n> npm run lint && npm run typecheck && npm test\n\n\n> thaichess@1.0.0 lint\n> npm run lint --workspace=client && npm run lint --workspace=server && node scripts/check-repo-guardrails.mjs\n\n\n> makruk-client@1.0.0 lint\n> oxlint .\n\n\n> makruk-server@1.0.0 lint\n> oxlint .\n\nRepository guardrails passed (680 source files checked).\n\n> thaichess@1.0.0 typecheck\n> tsc -b client && tsc -p server/tsconfig.json --noEmit\n\n\n> thaichess@1.0.0 test\n> npm run test:client && npm run test:server\n\n\n> thaichess@1.0.0 test:client\n> npm run test:run --workspace=client\n\n\n> makruk-client@1.0.0 test:run\n> vitest run\n\n\n RUN  v5.1.2 /home/prab/.t3/worktrees/markrukthai-1/t3-a2e4628b-764051ace34d1a3c/client\n\n\n Test Files  189 passed (189)\n      Tests  1105 passed (1105)\n   Start at  22:49:28\n   Duration  27.24s (environment 51%, tests 25%, setup 12%, import 7%, transform 4%, worker 1%)\n\nEnvironment  jsdom was created 189 times · 172.40s total, 51% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n\n> thaichess@1.0.0 test:server\n> npm run test --workspace=server\n\n\n> makruk-server@1.0.0 test\n> vitest run --config vitest.config.ts\n\n\n RUN  v5.1.2 /home/prab/.t3/worktrees/markrukthai-1/t3-a2e4628b-764051ace34d1a3c/server\n\n\n Test Files  63 passed (63)\n      Tests  350 passed (350)\n   Start at  22:49:55\n   Duration  9.74s (tests 75%, import 21%, transform 3%, worker 1%)\n\n    Isolate  63 workers spawned · ~182ms startup each (spawn + environment, per file)\n             at least ~582ms faster with isolate: false — reuses workers across files instead of one per file\n\n\nNot implemented: Window's scrollTo() method\n(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\n"
+    },
+    {
+      "command": "npm run build",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "exit_code": 0,
+      "duration_s": 4.09,
+      "summary_note": "Builds client production bundle, runs `prerender-seo-pages` (7 SEO routes) and asset precompression (`precompress-assets.mjs`), builds server with `tsc`.\nResult: Production client+server build completed. Prerendered 7 static SEO routes (`dist/seo-prerender.json`) and precompressed 94 asset files (`.br` + `.gz`); server compiled by `tsc`.",
+      "output_tail": "kB │ gzip:     7.25 kB\ndist/assets/pieceStyle-CvTpQckD.js                       29.36 kB │ gzip:     9.73 kB\ndist/assets/StudyEditorPage-DBcVRp3y.js                  29.43 kB │ gzip:     8.16 kB\ndist/assets/AppearanceSettingsPage-Cunuc85p.js           29.71 kB │ gzip:     6.85 kB\ndist/assets/authClient-CsNQtite.js                       32.10 kB │ gzip:    12.07 kB\ndist/assets/GamePage-Wl26qmGY.js                         32.70 kB │ gzip:     9.59 kB\ndist/assets/AppearanceSettingsButton-Cbyh_pY9.js         32.82 kB │ gzip:    10.34 kB\ndist/assets/GuidePage-C4TqchrF.js                        33.05 kB │ gzip:     9.32 kB\ndist/assets/PuzzlePage-Dnr2PkVj.js                       33.84 kB │ gzip:     9.81 kB\ndist/assets/AccountRoute-BPHEz9fy.js                     36.04 kB │ gzip:     9.11 kB\ndist/assets/GameReviewReport-Ptmi5Mpm.js                 38.24 kB │ gzip:     9.51 kB\ndist/assets/chunk-RDDDY3DX-B8r9KpVE.js                   39.03 kB │ gzip:    13.92 kB\ndist/assets/socket-BnngODrk.js                           41.62 kB │ gzip:    13.02 kB\ndist/assets/seo-uGdv84qx.js                              48.34 kB │ gzip:    10.93 kB\ndist/assets/PieceGuideStatusHelp-DZ0Hsaxe.js             55.11 kB │ gzip:    16.40 kB\ndist/assets/i18n-CCaLjJhY.js                             63.00 kB │ gzip:    16.06 kB\ndist/assets/MakrukStrategyGuidePage-9lCo96Un.js          65.75 kB │ gzip:    13.75 kB\ndist/assets/ort.wasm.bundle.min-Bh6pt-o3.js              74.23 kB │ gzip:    24.22 kB\ndist/assets/AnalysisPage-BPYM1Fvq.js                     80.37 kB │ gzip:    21.66 kB\ndist/assets/index-BwJDddJl.js                            96.35 kB │ gzip:    30.35 kB\ndist/assets/BotGame-h55XMPqG.js                         120.15 kB │ gzip:    34.73 kB\ndist/assets/profiles-FJ73JyxG.js                        152.39 kB │ gzip:    35.82 kB\ndist/assets/lessonCopy-BkFj88Qc.js                      167.18 kB │ gzip:    37.79 kB\ndist/assets/react-vendor-BxGi3GFu.js                    188.31 kB │ gzip:    59.16 kB\ndist/assets/i18n.en-BIkiFIFy.js                         199.55 kB │ gzip:    51.42 kB\ndist/assets/i18n.th-BZgoPIFe.js                         319.28 kB │ gzip:    65.13 kB\ndist/assets/module-ByfgafGh.js                          342.04 kB │ gzip:   116.68 kB\ndist/assets/puzzlesRuntime-DKf3ETZb.js                  376.00 kB │ gzip:    41.91 kB\n\n✓ built in 733ms\nPrerendered 7 static SEO routes -> dist/seo-prerender.json\nPrecompressed 94 asset files (.br + .gz)\n\n> makruk-server@1.0.0 build\n> tsc\n\n\n"
+    },
+    {
+      "command": "npm run smoke:start --workspace=server",
+      "argv": [
+        "npm",
+        "run",
+        "smoke:start",
+        "--workspace=server"
+      ],
+      "exit_code": 0,
+      "duration_s": 1.9,
+      "summary_note": "Spawns built server under NODE_ENV production and verifies real HTTP health response.\nResult: Built server launched (`server/dist/server/src/index.js`) against temporary SQLite data dir in `NODE_ENV=production`, bound port 3100, served HTTP health, then exited shutdown cleanly.",
+      "output_tail": "\"ts\":\"2027-01-02T15:50:10.948Z\",\"level\":\"info\",\"event\":\"ensureColumn_added\",\"table\":\"puzzle_progress\",\"column\":\"last_played_at\",\"definition\":\"INTEGER\"}\n{\"ts\":\"2027-01-02T15:50:10.949Z\",\"level\":\"info\",\"event\":\"ensureColumn_added\",\"table\":\"puzzle_progress\",\"column\":\"attempts\",\"definition\":\"INTEGER NOT NULL DEFAULT 0\"}\n{\"ts\":\"2027-01-02T15:50:10.949Z\",\"level\":\"info\",\"event\":\"ensureColumn_added\",\"table\":\"puzzle_progress\",\"column\":\"successes\",\"definition\":\"INTEGER NOT NULL DEFAULT 0\"}\n{\"ts\":\"2027-01-02T15:50:10.950Z\",\"level\":\"info\",\"event\":\"ensureColumn_added\",\"table\":\"puzzle_progress\",\"column\":\"failures\",\"definition\":\"INTEGER NOT NULL DEFAULT 0\"}\n{\"ts\":\"2027-01-02T15:50:10.954Z\",\"level\":\"info\",\"event\":\"schema_migration_applied\",\"id\":\"users-username-nocase-unique-v1\"}\n{\"ts\":\"2027-01-02T15:50:10.955Z\",\"level\":\"info\",\"event\":\"schema_migration_applied\",\"id\":\"users-name-backfill-v1\"}\n{\"ts\":\"2027-01-02T15:50:10.956Z\",\"level\":\"info\",\"event\":\"schema_migration_applied\",\"id\":\"users-email-verified-backfill-v1\"}\n{\"ts\":\"2027-01-02T15:50:10.957Z\",\"level\":\"info\",\"event\":\"schema_migration_applied\",\"id\":\"puzzle-progress-timestamps-backfill-v1\"}\n{\"ts\":\"2027-01-02T15:50:10.957Z\",\"level\":\"info\",\"event\":\"schema_migration_applied\",\"id\":\"puzzle-progress-counters-backfill-v1\"}\n{\"ts\":\"2027-01-02T15:50:10.958Z\",\"level\":\"info\",\"event\":\"schema_migration_applied\",\"id\":\"game-positions-unique-ply-v1\"}\n{\"ts\":\"2027-01-02T15:50:10.959Z\",\"level\":\"info\",\"event\":\"schema_migration_applied\",\"id\":\"fair-play-single-open-case-v1\"}\n{\"ts\":\"2027-01-02T15:50:10.959Z\",\"level\":\"info\",\"event\":\"database_initialized\",\"mode\":\"local\",\"location\":\"/tmp/thaichess-smoke-AftBum/thaichess.db\"}\n{\"ts\":\"2027-01-02T15:50:10.960Z\",\"level\":\"info\",\"event\":\"server_ready\",\"port\":3100,\"host\":\"127.0.0.1\",\"environment\":\"production\",\"uptimeMs\":1132,\"databaseInitDurationMs\":36,\"moduleInitUptimeMs\":1088}\n{\"ts\":\"2027-01-02T15:50:11.113Z\",\"level\":\"info\",\"event\":\"server_shutdown_started\",\"signal\":\"SIGTERM\",\"inFlightGameSaves\":0,\"uptimeMs\":1286}\n{\"ts\":\"2027-01-02T15:50:11.114Z\",\"level\":\"info\",\"event\":\"server_shutdown_complete\",\"signal\":\"SIGTERM\",\"uptimeMs\":1287}\n\n2027-01-02T15:50:10.931Z WARN [Better Auth]: [better-auth] Warning: your BETTER_AUTH_SECRET should be at least 32 characters long for adequate security. Generate one with `npx auth secret` or `openssl rand -base64 32`.\n2027-01-02T15:50:10.931Z WARN [Better Auth]: [better-auth] Warning: your BETTER_AUTH_SECRET appears low-entropy. Use a randomly generated secret for production.\n"
+    },
+    {
+      "command": "npm run test:e2e --workspace=client -- live-multiplayer.spec.ts local-game.spec.ts --project=chromium",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e",
+        "--workspace=client",
+        "--",
+        "live-multiplayer.spec.ts",
+        "local-game.spec.ts",
+        "--project=chromium"
+      ],
+      "exit_code": 0,
+      "duration_s": 12.23,
+      "summary_note": "Real browser Playwright smoke test for live multiplayer (leave/socket gameplay touched here) and local game flow. Chromium browser already installed in environment `chromium-1260`.\nResult: Playwright real browser E2E smoke on modified live-game socket path and local game path: exit 0 overall — 4 tests passed and 1 test (`quick play`) needed its configured retry (recorded flaky 1, exit 0; not hidden).",
+      "output_tail": "g 5 tests using 4 workers\n··×±··\n\n  1) [chromium] › e2e/live-multiplayer.spec.ts:96:3 › Live multiplayer / watch smoke › quick play: two seekers with the same time control are matched \n\n    Error: locator.click: Error: strict mode violation: getByRole('button', { name: /5\\+0/i }) resolved to 2 elements:\n        1) <button type=\"button\" aria-pressed=\"true\" class=\"ui-choice rounded-control px-1 py-2 text-center text-sm font-medium ui-choice-selected\">…</button> aka getByRole('button', { name: '5+0 Blitz' })\n        2) <button type=\"button\" class=\"quick-play-primary button-accent-contrast w-full whitespace-normal px-6 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70\">Play a bot · 5+0</button> aka getByRole('button', { name: 'Play a bot · 5+' })\n\n    Call log:\n      - waiting for getByRole('button', { name: /5\\+0/i })\n\n\n      111 |\n      112 |       // Ensure both use default 5+0 (selected by default on Quick Play).\n    > 113 |       await seekerA.page.getByRole('button', { name: /5\\+0/i }).click();\n          |                                                                 ^\n      114 |       await seekerB.page.getByRole('button', { name: /5\\+0/i }).click();\n      115 |\n      116 |       await findA.click();\n        at /home/prab/.t3/worktrees/markrukthai-1/t3-a2e4628b-764051ace34d1a3c/client/e2e/live-multiplayer.spec.ts:113:65\n\n    Error Context: test-results/live-multiplayer-Live-mult-f810e-me-time-control-are-matched-chromium/error-context.md\n\n  1 flaky\n    [chromium] › e2e/live-multiplayer.spec.ts:96:3 › Live multiplayer / watch smoke › quick play: two seekers with the same time control are matched \n  4 passed (11.6s)\n\n(node:2117848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2117863) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2117846) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2117856) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2118623) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+    },
+    {
+      "command": "npx vitest run client (full suite count verification)",
+      "argv": [
+        "/home/prab/.t3/worktrees/markrukthai-1/t3-a2e4628b-764051ace34d1a3c/node_modules/.bin/vitest",
+        "vitest",
+        "run",
+        "--reporter=json",
+        "--outputFile=/tmp/opencode/final-client-vitest.json"
+      ],
+      "exit_code": 1,
+      "duration_s": 0.28,
+      "summary_note": "0 test files (0 passed, 0 failed); 0 tests (0 passed, 0 failed, 0 pending)",
+      "output_tail": "JSON report written to /tmp/opencode/final-client-vitest.json\n\n"
+    },
+    {
+      "command": "npx vitest run server (full suite count verification)",
+      "argv": [
+        "/home/prab/.t3/worktrees/markrukthai-1/t3-a2e4628b-764051ace34d1a3c/node_modules/.bin/vitest",
+        "vitest",
+        "run",
+        "--config",
+        "vitest.config.ts",
+        "--reporter=json",
+        "--outputFile=/tmp/opencode/final-server-vitest.json"
+      ],
+      "exit_code": 1,
+      "duration_s": 0.21,
+      "summary_note": "0 test files (0 passed, 0 failed); 0 tests (0 passed, 0 failed, 0 pending)",
+      "output_tail": "JSON report written to /tmp/opencode/final-server-vitest.json\n\nn a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\n"
+    }
+  ],
+  "followup_diagnostic_records_before_readme_size_sync": [
+    {
+      "command": "isolated HomePage re-check",
+      "argv": [
+        "npm",
+        "run",
+        "test:run",
+        "--workspace=client",
+        "--",
+        "src/test/HomePage.test.tsx"
+      ],
+      "exit_code": 0,
+      "duration_s": 2.03,
+      "vitest": {
+        "numPassedTestSuites": null,
+        "numTotalTestSuites": null,
+        "numPassedTests": null,
+        "numTotalTests": null,
+        "numFailedTests": null
+      },
+      "stdout_tail": "\n> makruk-client@1.0.0 test:run\n> vitest run src/test/HomePage.test.tsx\n\n\n RUN  v5.1.2 /home/prab/.t3/worktrees/markrukthai-1/t3-a2e4628b-764051ace34d1a3c/client\n\n\n Test Files  1 passed (1)\n      Tests  20 passed (20)\n   Start at  22:52:57\n   Duration  1.68s (tests 65%, environment 18%, transform 8%, import 5%, setup 4%)\n\n",
+      "stderr_tail": ""
+    },
+    {
+      "command": "full client Vitest via package script JSON count",
+      "argv": [
+        "npm",
+        "run",
+        "test:run",
+        "--workspace=client",
+        "--",
+        "--reporter=json",
+        "--outputFile",
+        "/tmp/opencode/client-final-package.json"
+      ],
+      "exit_code": 0,
+      "duration_s": 30.78,
+      "vitest": {
+        "numPassedTestSuites": 442,
+        "numTotalTestSuites": 442,
+        "numPassedTests": 1105,
+        "numTotalTests": 1105,
+        "numFailedTests": 0
+      },
+      "stdout_tail": "\n> makruk-client@1.0.0 test:run\n> vitest run --reporter=json --outputFile /tmp/opencode/client-final-package.json\n\nJSON report written to /tmp/opencode/client-final-package.json\n",
+      "stderr_tail": "Not implemented: Window's scrollTo() method\n"
+    },
+    {
+      "command": "full server Vitest via package script JSON count",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--workspace=server",
+        "--",
+        "--reporter=json",
+        "--outputFile",
+        "/tmp/opencode/server-final-package.json"
+      ],
+      "exit_code": 1,
+      "duration_s": 8.92,
+      "vitest": {
+        "numPassedTestSuites": 139,
+        "numTotalTestSuites": 141,
+        "numPassedTests": 349,
+        "numTotalTests": 350,
+        "numFailedTests": 1
+      },
+      "stdout_tail": "\n> makruk-server@1.0.0 test\n> vitest run --config vitest.config.ts --reporter=json --outputFile /tmp/opencode/server-final-package.json\n\nJSON report written to /tmp/opencode/server-final-package.json\n",
+      "stderr_tail": "IVE_IGNORE_WARNING=true` to suppress this warning.\nnpm error Lifecycle script `test` failed with error:\nnpm error code 1\nnpm error path /home/prab/.t3/worktrees/markrukthai-1/t3-a2e4628b-764051ace34d1a3c/server\nnpm error workspace makruk-server@1.0.0\nnpm error location /home/prab/.t3/worktrees/markrukthai-1/t3-a2e4628b-764051ace34d1a3c/server\nnpm error command failed\nnpm error command sh -c vitest run --config vitest.config.ts --reporter=json --outputFile /tmp/opencode/server-final-package.json\n"
+    }
+  ],
+  "interpretation": "Direct binary vitest reporter invocations without standard package-script context returned zero-test test-result envelopes (0 tests found); rejected and rerun with standard npm project scripts. One extra un-retry-wrapped client JSON run hit a pre-existing async `HomePage.test.tsx` (\"Live Now\") race (1/1105 failed); immediate isolated re-run exited 0 and next full client Vitest suite passed 1105/1105. One server followup diagnostic failed our own README byte-size integrity assertion because a README link-list edit had happened before `actual_bytes_after` bookkeeping was resynced; bitmap state was then resynced and official full `npm run verify` below reran cleanly.",
+  "followup_cli_argument_attempts": [
+    {
+      "command": "npm run test:e2e --workspace=client -- ... --reporter=json --outputFile=...",
+      "exit_code": 1,
+      "reason_failed": "Playwright CLI (unlike Vitest) has no --outputFile flag; error was \"error: unknown option\" (tests never ran, parser rejected arguments immediately). Correct Playwright env mechanism PLAYWRIGHT_JSON_OUTPUT_NAME used next.",
+      "log_excerpt": "t test live-multiplayer.spec.ts local-game.spec.ts --project=chromium --reporter=json --outputFile=/tmp/opencode/pw-final-summary.json\n\nerror: unknown option '--outputFile=/tmp/opencode/pw-final-summary.json'\nnpm error Lifecycle script `test:e2e` failed with error:\nnpm error code 1\nnpm error path /home/prab/.t3/worktrees/markrukthai-1/t3-a2e4628b-764051ace34d1a3c/client\nnpm error workspace makruk-client@1.0.0\nnpm error location /home/prab/.t3/worktrees/markrukthai-1/t3-a2e4628b-764051ace34d1a3c/client\nnpm error command failed\nnpm error command sh -c playwright test live-multiplayer.spec.ts local-game.spec.ts --project=chromium --reporter=json --outputFile=/tmp/opencode/pw-final-summary.json\n"
+    }
+  ]
+}

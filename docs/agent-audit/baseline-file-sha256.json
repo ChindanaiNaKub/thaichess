@@ -1,0 +1,309 @@
+{
+  "base_commit": "d201aa5044e3ba5ee5b1bf83a2add496325983ac",
+  "files": {
+    ".github/ISSUE_TEMPLATE/bug_report.md": {
+      "bytes": 630,
+      "sha256": "409b4d9c26ec979b700270a702f5d0601a775728ffbfd9bc4cbe52e1913242bc"
+    },
+    ".github/ISSUE_TEMPLATE/feature_request.md": {
+      "bytes": 446,
+      "sha256": "545a77e5c25612dff1adea4d44af254b4ba1cec860f3f9247127a5b887bad73c"
+    },
+    ".github/PULL_REQUEST_TEMPLATE.md": {
+      "bytes": 389,
+      "sha256": "95fef27ad547f24f6552398646bed23e7476362132bf340ef7c1043cd9ddcf5f"
+    },
+    ".github/skills/impeccable/SKILL.md": {
+      "bytes": 10651,
+      "sha256": "ae8828d0bb716dc7e7e72f18a0b4bcd117a79ac2a839b63ce225b9584f24f210"
+    },
+    ".github/skills/impeccable/reference/adapt.md": {
+      "bytes": 10307,
+      "sha256": "ec58806f16fc7ba29bccef08f2e158cd00be077ce05d45e943a59bd26dc6dc55"
+    },
+    ".github/skills/impeccable/reference/adapt.native.md": {
+      "bytes": 3910,
+      "sha256": "17c583cf8ad41266ea1e787b666b9d91fe13469d3d0f6af57c08e0146f9b17ac"
+    },
+    ".github/skills/impeccable/reference/android.md": {
+      "bytes": 3253,
+      "sha256": "dacaaf57fe334fb1a02ddb4da5217c78f4e154ac9e6b760d2cc69cceaed0eac4"
+    },
+    ".github/skills/impeccable/reference/animate.md": {
+      "bytes": 4795,
+      "sha256": "e86a01920e31b1f7d3d2d1961c2470bbe8db9f3ebfe5f0985fe004ca64f3a3cc"
+    },
+    ".github/skills/impeccable/reference/audit.md": {
+      "bytes": 7873,
+      "sha256": "57402ef6fd9d0745f8c60d778f77da83a8b16edf751fa1013598a0f6e5f0f541"
+    },
+    ".github/skills/impeccable/reference/audit.native.md": {
+      "bytes": 8357,
+      "sha256": "010ecb4ef79d6e063280791cd2d5e6a689f4f7a3d66c60d7d43f04e7b2067966"
+    },
+    ".github/skills/impeccable/reference/bolder.md": {
+      "bytes": 3213,
+      "sha256": "ee21db98b69ccc6b071ff5f5736310df54cfac975d950f5749cf00d7200fe96c"
+    },
+    ".github/skills/impeccable/reference/clarify.md": {
+      "bytes": 4590,
+      "sha256": "6c382f8283756e8a693d832b750f7e4cbff1ca5bdcc3825b2b4ef4da9f21876a"
+    },
+    ".github/skills/impeccable/reference/colorize.md": {
+      "bytes": 4537,
+      "sha256": "d1fbd55074abb2251bdaa03749d34acc42c38e46e47549f18f5848df57d43c42"
+    },
+    ".github/skills/impeccable/reference/craft-floor.md": {
+      "bytes": 3811,
+      "sha256": "f45643e285aad99e64c55f3427fad5b81e08b0f848ff6b7554c8fe94e0ba0d9f"
+    },
+    ".github/skills/impeccable/reference/craft.md": {
+      "bytes": 555,
+      "sha256": "9205e222bc6565b37fb504ceec93233c2d2a456802b69d16e6b1c44723907c4c"
+    },
+    ".github/skills/impeccable/reference/critique.md": {
+      "bytes": 39961,
+      "sha256": "9df18e41b69186fd0d084ef014c3a3d589142062369d888a1689f9e516f8fa44"
+    },
+    ".github/skills/impeccable/reference/delight.md": {
+      "bytes": 3716,
+      "sha256": "56500b1f9d2fcec8324d7f448d813048b5831a46d3feeb1055bd3eb17ec3660f"
+    },
+    ".github/skills/impeccable/reference/distill.md": {
+      "bytes": 5615,
+      "sha256": "0ff7dfd49b96802801fce06c024e8b0d1535a90d23f6889f1c3ec148fdf6365c"
+    },
+    ".github/skills/impeccable/reference/doctor.md": {
+      "bytes": 4752,
+      "sha256": "dd783d981f84c8074ac1d48533ef50de0da4d01d63ef56db5fc094c6df5edee8"
+    },
+    ".github/skills/impeccable/reference/document.md": {
+      "bytes": 27427,
+      "sha256": "2744b2e859865e143770a94b6a584129fdc708d0c54ea78c6d93ef670f77c137"
+    },
+    ".github/skills/impeccable/reference/extract.md": {
+      "bytes": 3343,
+      "sha256": "346a3ed037de1d6d9194fcf079b94d4f5508f1cff12a9b2a29fdf2c2995610a2"
+    },
+    ".github/skills/impeccable/reference/harden.md": {
+      "bytes": 8539,
+      "sha256": "8a1c872773996dfa1c1eb765ac7ed8e8d41f99d4f12f090b4725b694e85eaa62"
+    },
+    ".github/skills/impeccable/reference/hooks.md": {
+      "bytes": 11871,
+      "sha256": "698f15e665639e0e806350fd14fe578af882c5d383c8415a1734664214895aac"
+    },
+    ".github/skills/impeccable/reference/init.md": {
+      "bytes": 8782,
+      "sha256": "40de144e817a7d8b34542a89edfb7ea9947e3ae673fd9e2079068d00def2a579"
+    },
+    ".github/skills/impeccable/reference/ios.md": {
+      "bytes": 2975,
+      "sha256": "07131918b18ce50dbd62fa20bb519d7a0b4a36c798f0e5332522b75cbc7d0574"
+    },
+    ".github/skills/impeccable/reference/layout.md": {
+      "bytes": 5159,
+      "sha256": "51d645ce054f573c15bffe8efbf08fe67f197d73fdd78e33d69658d70c97e539"
+    },
+    ".github/skills/impeccable/reference/live-setup.md": {
+      "bytes": 7422,
+      "sha256": "148e7cd9d88e14588079993af502a0d2351c7fc4d8e6dfbb68074e63677ed52c"
+    },
+    ".github/skills/impeccable/reference/live.md": {
+      "bytes": 35596,
+      "sha256": "570c9c1c30ce4df3ae495fa718f8056d9ba846cfe85ad1085de28b9483a1bd58"
+    },
+    ".github/skills/impeccable/reference/new-work.md": {
+      "bytes": 27867,
+      "sha256": "c8f45847018b375068bae9999dcf6ea910b07736e0b35a77674fec40d2939810"
+    },
+    ".github/skills/impeccable/reference/onboard.md": {
+      "bytes": 7740,
+      "sha256": "9a2c08ee2516d2ee87129e7ebe6a0895f9990c9852d1f6fa7e70be9a6a88a659"
+    },
+    ".github/skills/impeccable/reference/operate.md": {
+      "bytes": 4145,
+      "sha256": "a9d2203acd45ca33a13d5c68b02b23ed512425ac15f0e8438318ed124b43729d"
+    },
+    ".github/skills/impeccable/reference/optimize.md": {
+      "bytes": 7614,
+      "sha256": "6d368b679a0ed1815812815de65863b5840d419589dfbda06224c01149240287"
+    },
+    ".github/skills/impeccable/reference/overdrive.md": {
+      "bytes": 8817,
+      "sha256": "b933a5a955c6c6f8662f1e0d10efd5fa68ef0a0e6b9b9c6911635d5c4aa101ad"
+    },
+    ".github/skills/impeccable/reference/polish.md": {
+      "bytes": 5200,
+      "sha256": "d56eb0518dd4589ee8e64167d4952790d2fb7b267f485a7d8ce8e0c5e18a3e21"
+    },
+    ".github/skills/impeccable/reference/quieter.md": {
+      "bytes": 4850,
+      "sha256": "9ed70ee30cf4c8667e9cb51db531dc3f78afde0c5b718af5c00de861d3201538"
+    },
+    ".github/skills/impeccable/reference/routing.md": {
+      "bytes": 2915,
+      "sha256": "cf834ff9a85dcd6f27911729ba03706ee917afd4edd284c481511a375f411e08"
+    },
+    ".github/skills/impeccable/reference/shape.md": {
+      "bytes": 3547,
+      "sha256": "a55f016c046cb6a27c55bd7f346375aeb506a755c4fbca19a5f92dbd42309c23"
+    },
+    ".github/skills/impeccable/reference/typeset.md": {
+      "bytes": 5254,
+      "sha256": "7b753e827a0ee2d6458af18f17b273b27c4ea4125326540579b2bb9b47dbb852"
+    },
+    ".github/skills/impeccable/reference/visualize.md": {
+      "bytes": 10439,
+      "sha256": "62f3cdadfe40a9cb3d44b30b0da136fdd903303dcceac69c0786048ac09f0a72"
+    },
+    "AGENTS.md": {
+      "bytes": 6419,
+      "sha256": "e598628bc87eaad25bafa9d7b03ac558e784c6212ecd28c729ff0d714c98284e"
+    },
+    "CONTEXT.md": {
+      "bytes": 2317,
+      "sha256": "0ea972a412d8fc80fb3b2b956f4491b879c479df920bccb3eea5e91f910aefb7"
+    },
+    "CONTRIBUTING.md": {
+      "bytes": 7348,
+      "sha256": "f9f1039e70c450856d4fdf7c1425e340d899a291e8768eed164ed4b8010c468f"
+    },
+    "README.md": {
+      "bytes": 6125,
+      "sha256": "59e3d9c227226faafc77d03c19afd0a70a5f036edfb3e8927051c449eedaa70b"
+    },
+    "SECURITY.md": {
+      "bytes": 1157,
+      "sha256": "053e652f79d70813b6943f4a90371b6ede831508a917b42df84be50759dcd39c"
+    },
+    "client/DESIGN.md": {
+      "bytes": 14966,
+      "sha256": "86685b81d104cf3495bfd205e1ef321b9e9f1d1670c6ba49551b40626054da48"
+    },
+    "client/PRODUCT.md": {
+      "bytes": 4272,
+      "sha256": "f20d157904e869ac35c989a1b2538eaf26f7590cb2e2a1c96e4c05d5dfc5b9b9"
+    },
+    "client/docs/DESIGN_TOKENS.md": {
+      "bytes": 5264,
+      "sha256": "91b9199306f58e00a88f23fc2e3a7f9084b143d1267b004571e1641dedede1cf"
+    },
+    "client/public/engines/README.md": {
+      "bytes": 591,
+      "sha256": "bd3cdbdd3a9cca7caf58b4d7e6db2e13bab6ddaa3a794a0e04d106d50be20466"
+    },
+    "client/public/sounds/CREDITS.md": {
+      "bytes": 1252,
+      "sha256": "3fab05de2901ad0a7bf7ca2d8ebfc7d00a02b7acb204ff4743222f4c1266435a"
+    },
+    "client/public/sounds/README.md": {
+      "bytes": 5564,
+      "sha256": "814592013fdb69ba72253851c13f32fa25943c21a50f65885616cc311c36655f"
+    },
+    "docs/adr/0001-realtime-identity-and-rated-game-persistence.md": {
+      "bytes": 1097,
+      "sha256": "75c2fcc0322c69979572fc3d358fdbe1b83d9c2df3d9817e86fe6ddbfb7105c9"
+    },
+    "docs/adr/0002-thaichess-brand-visual-system.md": {
+      "bytes": 4203,
+      "sha256": "77ba37e846eb6a649766ec99c190dfa9651bcd6597d5cb091994354fe093eeca"
+    },
+    "docs/adr/0003-posthog-privacy-analytics.md": {
+      "bytes": 650,
+      "sha256": "96899814847a7b120bb47bcf0c329f9ec3f7491846280244ccffe8cdc4acdfa1"
+    },
+    "docs/agents/domain.md": {
+      "bytes": 1446,
+      "sha256": "780895c7c077a4c80e9b17a8841ee9945b1df2f0a5d2c1f71345a340e46e41c3"
+    },
+    "docs/agents/issue-tracker.md": {
+      "bytes": 1065,
+      "sha256": "f0e138631d1fc8aedc9e05d25bc688b97679f81eae7a7c760dd35e0790568370"
+    },
+    "docs/agents/triage-labels.md": {
+      "bytes": 1045,
+      "sha256": "4f53c9b40ce2651e3611aa090eaedbd6dbc9b71ef8c5f7e65eac0d8263190d0d"
+    },
+    "docs/classic-games/README.md": {
+      "bytes": 1247,
+      "sha256": "215d43b954284ec1afb47db2a3c091a02ddca5e14627432682fdf0c6fe59507c"
+    },
+    "docs/design-system.md": {
+      "bytes": 23429,
+      "sha256": "31643467a150e3c87fbd320dd9f637b5544973b125030157e5789aa58ba187c2"
+    },
+    "docs/engine-server-load-audit.md": {
+      "bytes": 4455,
+      "sha256": "d87d742476865b14b132051a5441d9359de85b02f228a3dad3a75b140533cda9"
+    },
+    "docs/game-review-research.md": {
+      "bytes": 6671,
+      "sha256": "f54182d750570a7eabb9f81b78201a00c5839f91e1b49875b826a4ba1cd2a0d6"
+    },
+    "docs/how-to-play.md": {
+      "bytes": 3401,
+      "sha256": "278c49c954f8d45429454327f0b1d93872b5f9f9da5dff2a587b44589c33bbbf"
+    },
+    "docs/makruk-native-lesson-system.md": {
+      "bytes": 2655,
+      "sha256": "62d87af9820a18fa0a1c0ced1c41bbd63784065653e9f7a41a7f09838f8b8b87"
+    },
+    "docs/makruk-rule-engine-system.md": {
+      "bytes": 6032,
+      "sha256": "504613c77e8be4b2dc59d808537fdbb971e46378d92adb40a06383987590b024"
+    },
+    "docs/makruk-strategy-principles.md": {
+      "bytes": 15634,
+      "sha256": "b733a21c9d7868a307565d1ae6fc2a756950fc28331b82e29015f01fdf1310d3"
+    },
+    "docs/ops-production-readiness.md": {
+      "bytes": 14147,
+      "sha256": "9f5987cefd70a5e55225f9cd7886743de0d3e16d666b0da5aac66935b186ee5d"
+    },
+    "docs/perf/home-hot-path-audit.md": {
+      "bytes": 26928,
+      "sha256": "a6d6a894035b3424446ab9199002d1659034f1f00df3549e415d09eabc7c184c"
+    },
+    "docs/project-review-and-growth-plan.md": {
+      "bytes": 4806,
+      "sha256": "ba97fd031fc1d82e3256064a1d67450cb157e12f933cf2b17cede97a5fc04a72"
+    },
+    "docs/responsive.md": {
+      "bytes": 6124,
+      "sha256": "7f6c31ae068a8e1bda029e35046fdde2e7e9386867ca752169e50bc6cff376d8"
+    },
+    "docs/superpowers/specs/2026-04-08-login-page-design.md": {
+      "bytes": 5414,
+      "sha256": "2a49843ba58577d96cac120d61601b4a3aa8535a7be2d286c9c23123c6a8e061"
+    },
+    "docs/tanstack-query-patterns.md": {
+      "bytes": 15048,
+      "sha256": "780fe18f32f412a1c074ee4c14190f21a5a98b119b803a1926f809e2740b23d1"
+    },
+    "docs/tanstack-query-quick-reference.md": {
+      "bytes": 6730,
+      "sha256": "3d9ecad7309bbf8269308febf9c71cf9d8eb0783cf83bd03b0271e06e4051883"
+    },
+    "docs/tanstack-start-research.md": {
+      "bytes": 86733,
+      "sha256": "58713365717f787e9cf50730d85424e68c48fab4ca371b59947276c493db0355"
+    },
+    "docs/test-suite-audit.md": {
+      "bytes": 32175,
+      "sha256": "6abd87baa59eb4bb1a6926f583680d1fb6a48039bc5bb35d9c7769ba4e7dd1b0"
+    },
+    "docs/zod-validation-system.md": {
+      "bytes": 11736,
+      "sha256": "55dbed61117348a25bef561dda44ec975471ed59fd770b25fb1c90d50ddc6555"
+    },
+    "scripts/makruk-ocr/README.md": {
+      "bytes": 2571,
+      "sha256": "d495e5fe675d82041426bf98a9643d70a9fe98e9a0ac7e33a7ca94854ed6e62c"
+    },
+    "spikes/tanstack-start/README.md": {
+      "bytes": 3948,
+      "sha256": "e87dab4272497daac913dbb5a072da4b5633787379ad70d9e22d47320af300b3"
+    }
+  }
+}

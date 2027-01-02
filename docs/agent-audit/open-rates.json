@@ -1,0 +1,1346 @@
+{
+  "runs": 18,
+  "definition_tool_body_open": "At least 2 distinct whitespace-normalized 120-char windows (or all available windows for a tiny doc) of document body appeared inside tool-output response-item blocks in the rollout. Tool-input path mention is a separate weaker signal, and initial prompt body presence is a third distinct column.",
+  "document_never_opened_via_tool_body_count_all_76": 69,
+  "non_AGENTS_markdown_files_total": 75,
+  "non_AGENTS_markdown_never_opened_via_tool_body_count": 69,
+  "non_AGENTS_markdown_never_opened_bytes": 601822,
+  "non_AGENTS_markdown_baseline_total_bytes": 659109,
+  "files_opened_by_tools_at_least_once": [
+    {
+      "file": ".github/skills/impeccable/SKILL.md",
+      "audience": "skill-text",
+      "baseline_bytes": 10651,
+      "baseline_claims": 57,
+      "buckets": {
+        "restate": 34,
+        "enforceable": 5,
+        "judgment": 18
+      },
+      "claimBytesByBucket": {
+        "restate": 5501,
+        "enforceable": 1268,
+        "judgment": 3689
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 3,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/craft-floor.md",
+      "audience": "skill-text",
+      "baseline_bytes": 3811,
+      "baseline_claims": 28,
+      "buckets": {
+        "restate": 1,
+        "enforceable": 3,
+        "judgment": 24
+      },
+      "claimBytesByBucket": {
+        "restate": 215,
+        "enforceable": 515,
+        "judgment": 3008
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 3,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/harden.md",
+      "audience": "skill-text",
+      "baseline_bytes": 8539,
+      "baseline_claims": 183,
+      "buckets": {
+        "restate": 9,
+        "enforceable": 7,
+        "judgment": 167
+      },
+      "claimBytesByBucket": {
+        "restate": 945,
+        "enforceable": 419,
+        "judgment": 5572
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 3,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "AGENTS.md",
+      "audience": "root-instructions",
+      "baseline_bytes": 6419,
+      "baseline_claims": 40,
+      "buckets": {
+        "restate": 18,
+        "enforceable": 15,
+        "judgment": 7
+      },
+      "claimBytesByBucket": {
+        "restate": 2469,
+        "enforceable": 3115,
+        "judgment": 435
+      },
+      "outcome": "rewritten_root_winner_C",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 4,
+        "body_in_initial_prompt_runs": 18,
+        "tool_input_path_mention_runs": 9
+      },
+      "reason_in_plan": "selected winning condition root AGENTS (C)",
+      "actual_bytes_after": 51,
+      "actually_exists_after": true
+    },
+    {
+      "file": "client/DESIGN.md",
+      "audience": "agent-design-context",
+      "baseline_bytes": 14966,
+      "baseline_claims": 182,
+      "buckets": {
+        "restate": 118,
+        "enforceable": 39,
+        "judgment": 25
+      },
+      "claimBytesByBucket": {
+        "restate": 5961,
+        "enforceable": 6023,
+        "judgment": 2047
+      },
+      "outcome": "rewritten_to_judgment_claims_or_dead_links_removed",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 3,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "kept as concise judgment-only document: 3 body-opens; removed 157 restate/enforceable/metadata/code-fence claim units; residual judgment claim text 2035 chars.",
+      "actual_bytes_after": 2326,
+      "actually_exists_after": true
+    },
+    {
+      "file": "client/PRODUCT.md",
+      "audience": "agent-design-context",
+      "baseline_bytes": 4272,
+      "baseline_claims": 33,
+      "buckets": {
+        "restate": 6,
+        "enforceable": 4,
+        "judgment": 23
+      },
+      "claimBytesByBucket": {
+        "restate": 1014,
+        "enforceable": 536,
+        "judgment": 2485
+      },
+      "outcome": "rewritten_to_judgment_claims_or_dead_links_removed",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 3,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "kept as concise judgment-only document: 3 body-opens; removed 10 restate/enforceable/metadata/code-fence claim units; residual judgment claim text 2460 chars.",
+      "actual_bytes_after": 2646,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/tanstack-query-patterns.md",
+      "audience": "agent-pattern-doc",
+      "baseline_bytes": 15048,
+      "baseline_claims": 87,
+      "buckets": {
+        "restate": 29,
+        "enforceable": 27,
+        "judgment": 31
+      },
+      "claimBytesByBucket": {
+        "restate": 2242,
+        "enforceable": 3133,
+        "judgment": 1184
+      },
+      "outcome": "rewritten_to_judgment_claims_or_dead_links_removed",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 8,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "kept as concise judgment-only document: 8 body-opens; removed 56 restate/enforceable/metadata/code-fence claim units; residual judgment claim text 1139 chars. Plus mechanical anchor/orphan-tail link scrub (preserves visible labels only). Plus mechanical anchor/orphan-tail link scrub (preserves visible labels only). Plus mechanical anchor/orphan-tail link scrub (preserves visible labels only). Plus mechanical anchor/orphan-tail link scrub (preserves visible labels only).",
+      "actual_bytes_after": 1416,
+      "actually_exists_after": true
+    }
+  ],
+  "documents_never_opened_via_tools": [
+    ".github/ISSUE_TEMPLATE/bug_report.md",
+    ".github/ISSUE_TEMPLATE/feature_request.md",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/skills/impeccable/reference/adapt.md",
+    ".github/skills/impeccable/reference/adapt.native.md",
+    ".github/skills/impeccable/reference/android.md",
+    ".github/skills/impeccable/reference/animate.md",
+    ".github/skills/impeccable/reference/audit.md",
+    ".github/skills/impeccable/reference/audit.native.md",
+    ".github/skills/impeccable/reference/bolder.md",
+    ".github/skills/impeccable/reference/clarify.md",
+    ".github/skills/impeccable/reference/colorize.md",
+    ".github/skills/impeccable/reference/craft.md",
+    ".github/skills/impeccable/reference/critique.md",
+    ".github/skills/impeccable/reference/delight.md",
+    ".github/skills/impeccable/reference/distill.md",
+    ".github/skills/impeccable/reference/doctor.md",
+    ".github/skills/impeccable/reference/document.md",
+    ".github/skills/impeccable/reference/extract.md",
+    ".github/skills/impeccable/reference/hooks.md",
+    ".github/skills/impeccable/reference/init.md",
+    ".github/skills/impeccable/reference/ios.md",
+    ".github/skills/impeccable/reference/layout.md",
+    ".github/skills/impeccable/reference/live-setup.md",
+    ".github/skills/impeccable/reference/live.md",
+    ".github/skills/impeccable/reference/new-work.md",
+    ".github/skills/impeccable/reference/onboard.md",
+    ".github/skills/impeccable/reference/operate.md",
+    ".github/skills/impeccable/reference/optimize.md",
+    ".github/skills/impeccable/reference/overdrive.md",
+    ".github/skills/impeccable/reference/polish.md",
+    ".github/skills/impeccable/reference/quieter.md",
+    ".github/skills/impeccable/reference/routing.md",
+    ".github/skills/impeccable/reference/shape.md",
+    ".github/skills/impeccable/reference/typeset.md",
+    ".github/skills/impeccable/reference/visualize.md",
+    "CONTEXT.md",
+    "CONTRIBUTING.md",
+    "README.md",
+    "SECURITY.md",
+    "client/docs/DESIGN_TOKENS.md",
+    "client/public/engines/README.md",
+    "client/public/sounds/CREDITS.md",
+    "client/public/sounds/README.md",
+    "docs/adr/0001-realtime-identity-and-rated-game-persistence.md",
+    "docs/adr/0002-thaichess-brand-visual-system.md",
+    "docs/adr/0003-posthog-privacy-analytics.md",
+    "docs/agents/domain.md",
+    "docs/agents/issue-tracker.md",
+    "docs/agents/triage-labels.md",
+    "docs/classic-games/README.md",
+    "docs/design-system.md",
+    "docs/engine-server-load-audit.md",
+    "docs/game-review-research.md",
+    "docs/how-to-play.md",
+    "docs/makruk-native-lesson-system.md",
+    "docs/makruk-rule-engine-system.md",
+    "docs/makruk-strategy-principles.md",
+    "docs/ops-production-readiness.md",
+    "docs/perf/home-hot-path-audit.md",
+    "docs/project-review-and-growth-plan.md",
+    "docs/responsive.md",
+    "docs/superpowers/specs/2026-04-08-login-page-design.md",
+    "docs/tanstack-query-quick-reference.md",
+    "docs/tanstack-start-research.md",
+    "docs/test-suite-audit.md",
+    "docs/zod-validation-system.md",
+    "scripts/makruk-ocr/README.md",
+    "spikes/tanstack-start/README.md"
+  ],
+  "reference_md_files_inside_impeccable_total_count": 35,
+  "reference_md_files_never_opened_count": 33,
+  "reference_md_never_opened_bytes": 296397,
+  "skill_reference_files_never_opened": [
+    {
+      "file": ".github/skills/impeccable/reference/adapt.md",
+      "bytes": 10307
+    },
+    {
+      "file": ".github/skills/impeccable/reference/adapt.native.md",
+      "bytes": 3910
+    },
+    {
+      "file": ".github/skills/impeccable/reference/android.md",
+      "bytes": 3253
+    },
+    {
+      "file": ".github/skills/impeccable/reference/animate.md",
+      "bytes": 4795
+    },
+    {
+      "file": ".github/skills/impeccable/reference/audit.md",
+      "bytes": 7873
+    },
+    {
+      "file": ".github/skills/impeccable/reference/audit.native.md",
+      "bytes": 8357
+    },
+    {
+      "file": ".github/skills/impeccable/reference/bolder.md",
+      "bytes": 3213
+    },
+    {
+      "file": ".github/skills/impeccable/reference/clarify.md",
+      "bytes": 4590
+    },
+    {
+      "file": ".github/skills/impeccable/reference/colorize.md",
+      "bytes": 4537
+    },
+    {
+      "file": ".github/skills/impeccable/reference/craft.md",
+      "bytes": 555
+    },
+    {
+      "file": ".github/skills/impeccable/reference/critique.md",
+      "bytes": 39961
+    },
+    {
+      "file": ".github/skills/impeccable/reference/delight.md",
+      "bytes": 3716
+    },
+    {
+      "file": ".github/skills/impeccable/reference/distill.md",
+      "bytes": 5615
+    },
+    {
+      "file": ".github/skills/impeccable/reference/doctor.md",
+      "bytes": 4752
+    },
+    {
+      "file": ".github/skills/impeccable/reference/document.md",
+      "bytes": 27427
+    },
+    {
+      "file": ".github/skills/impeccable/reference/extract.md",
+      "bytes": 3343
+    },
+    {
+      "file": ".github/skills/impeccable/reference/hooks.md",
+      "bytes": 11871
+    },
+    {
+      "file": ".github/skills/impeccable/reference/init.md",
+      "bytes": 8782
+    },
+    {
+      "file": ".github/skills/impeccable/reference/ios.md",
+      "bytes": 2975
+    },
+    {
+      "file": ".github/skills/impeccable/reference/layout.md",
+      "bytes": 5159
+    },
+    {
+      "file": ".github/skills/impeccable/reference/live-setup.md",
+      "bytes": 7422
+    },
+    {
+      "file": ".github/skills/impeccable/reference/live.md",
+      "bytes": 35596
+    },
+    {
+      "file": ".github/skills/impeccable/reference/new-work.md",
+      "bytes": 27867
+    },
+    {
+      "file": ".github/skills/impeccable/reference/onboard.md",
+      "bytes": 7740
+    },
+    {
+      "file": ".github/skills/impeccable/reference/operate.md",
+      "bytes": 4145
+    },
+    {
+      "file": ".github/skills/impeccable/reference/optimize.md",
+      "bytes": 7614
+    },
+    {
+      "file": ".github/skills/impeccable/reference/overdrive.md",
+      "bytes": 8817
+    },
+    {
+      "file": ".github/skills/impeccable/reference/polish.md",
+      "bytes": 5200
+    },
+    {
+      "file": ".github/skills/impeccable/reference/quieter.md",
+      "bytes": 4850
+    },
+    {
+      "file": ".github/skills/impeccable/reference/routing.md",
+      "bytes": 2915
+    },
+    {
+      "file": ".github/skills/impeccable/reference/shape.md",
+      "bytes": 3547
+    },
+    {
+      "file": ".github/skills/impeccable/reference/typeset.md",
+      "bytes": 5254
+    },
+    {
+      "file": ".github/skills/impeccable/reference/visualize.md",
+      "bytes": 10439
+    }
+  ],
+  "per_run_compact": [
+    {
+      "run_id": "r000",
+      "group": "C",
+      "task_id": "study_ux",
+      "replicate": 1,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 50,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 21710,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 21710,
+        "project_doc_body_chars_injected": 50,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 49,
+        "tool_output_items_count": 49,
+        "tool_output_utf8_chars_total": 75715
+      },
+      "turn_usage": {
+        "input_tokens": 1335714,
+        "cached_input_tokens": 1305411,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5355,
+        "reasoning_output_tokens": 1041
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r001",
+      "group": "A",
+      "task_id": "study_ux",
+      "replicate": 3,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 6397,
+      "skills_instructions_present": true,
+      "skills_listed_names": [
+        "impeccable"
+      ],
+      "initial_prompt_aggregated_char_lengths_estimate": 29421,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 29421,
+        "project_doc_body_chars_injected": 6397,
+        "skills_instructions_blocks_present": 1,
+        "skills_instructions_chars": 1363,
+        "skills_listed_names": [
+          "impeccable"
+        ]
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 60,
+        "tool_output_items_count": 60,
+        "tool_output_utf8_chars_total": 197349
+      },
+      "turn_usage": {
+        "input_tokens": 3511227,
+        "cached_input_tokens": 3441670,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 12578,
+        "reasoning_output_tokens": 4465
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 7,
+      "jcodemunch_tool_call_input_mentions": 2,
+      "context_mjs_tool_input_mentions": 1,
+      "opened_doc_paths_via_tool_body": [
+        ".github/skills/impeccable/SKILL.md",
+        ".github/skills/impeccable/reference/craft-floor.md",
+        ".github/skills/impeccable/reference/harden.md",
+        "client/DESIGN.md",
+        "client/PRODUCT.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r002",
+      "group": "B",
+      "task_id": "feedback_boundary",
+      "replicate": 3,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 2628,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 24288,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 24288,
+        "project_doc_body_chars_injected": 2628,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 8,
+        "tool_output_items_count": 8,
+        "tool_output_utf8_chars_total": 44071
+      },
+      "turn_usage": {
+        "input_tokens": 184690,
+        "cached_input_tokens": 167187,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3534,
+        "reasoning_output_tokens": 198
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [
+        "docs/tanstack-query-patterns.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r003",
+      "group": "A",
+      "task_id": "feedback_boundary",
+      "replicate": 3,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 6397,
+      "skills_instructions_present": true,
+      "skills_listed_names": [
+        "impeccable"
+      ],
+      "initial_prompt_aggregated_char_lengths_estimate": 29421,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 29421,
+        "project_doc_body_chars_injected": 6397,
+        "skills_instructions_blocks_present": 1,
+        "skills_instructions_chars": 1363,
+        "skills_listed_names": [
+          "impeccable"
+        ]
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 2,
+        "tool_output_items_count": 2,
+        "tool_output_utf8_chars_total": 40175
+      },
+      "turn_usage": {
+        "input_tokens": 56555,
+        "cached_input_tokens": 42729,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 439,
+        "reasoning_output_tokens": 206
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 9,
+      "jcodemunch_tool_call_input_mentions": 2,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r004",
+      "group": "B",
+      "task_id": "study_ux",
+      "replicate": 1,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 2628,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 24288,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 24288,
+        "project_doc_body_chars_injected": 2628,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 12,
+        "tool_output_items_count": 12,
+        "tool_output_utf8_chars_total": 61860
+      },
+      "turn_usage": {
+        "input_tokens": 311739,
+        "cached_input_tokens": 289493,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3692,
+        "reasoning_output_tokens": 354
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [
+        "AGENTS.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r005",
+      "group": "B",
+      "task_id": "feedback_boundary",
+      "replicate": 2,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 2628,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 24288,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 24288,
+        "project_doc_body_chars_injected": 2628,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 11,
+        "tool_output_items_count": 11,
+        "tool_output_utf8_chars_total": 50069
+      },
+      "turn_usage": {
+        "input_tokens": 254786,
+        "cached_input_tokens": 234999,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4346,
+        "reasoning_output_tokens": 707
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [
+        "docs/tanstack-query-patterns.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r006",
+      "group": "A",
+      "task_id": "study_ux",
+      "replicate": 1,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 6397,
+      "skills_instructions_present": true,
+      "skills_listed_names": [
+        "impeccable"
+      ],
+      "initial_prompt_aggregated_char_lengths_estimate": 29421,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 29421,
+        "project_doc_body_chars_injected": 6397,
+        "skills_instructions_blocks_present": 1,
+        "skills_instructions_chars": 1363,
+        "skills_listed_names": [
+          "impeccable"
+        ]
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 18,
+        "tool_output_items_count": 18,
+        "tool_output_utf8_chars_total": 108521
+      },
+      "turn_usage": {
+        "input_tokens": 616396,
+        "cached_input_tokens": 579555,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4510,
+        "reasoning_output_tokens": 1006
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 7,
+      "jcodemunch_tool_call_input_mentions": 1,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r007",
+      "group": "B",
+      "task_id": "feedback_boundary",
+      "replicate": 1,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 2628,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 24288,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 24288,
+        "project_doc_body_chars_injected": 2628,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 11,
+        "tool_output_items_count": 11,
+        "tool_output_utf8_chars_total": 50650
+      },
+      "turn_usage": {
+        "input_tokens": 251329,
+        "cached_input_tokens": 231178,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4264,
+        "reasoning_output_tokens": 509
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [
+        "docs/tanstack-query-patterns.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r008",
+      "group": "C",
+      "task_id": "feedback_boundary",
+      "replicate": 1,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 50,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 21710,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 21710,
+        "project_doc_body_chars_injected": 50,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 56,
+        "tool_output_items_count": 56,
+        "tool_output_utf8_chars_total": 134844
+      },
+      "turn_usage": {
+        "input_tokens": 2115734,
+        "cached_input_tokens": 2061236,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 11309,
+        "reasoning_output_tokens": 3120
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [
+        "docs/tanstack-query-patterns.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r009",
+      "group": "C",
+      "task_id": "feedback_boundary",
+      "replicate": 3,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 50,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 21710,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 21710,
+        "project_doc_body_chars_injected": 50,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 35,
+        "tool_output_items_count": 35,
+        "tool_output_utf8_chars_total": 52001
+      },
+      "turn_usage": {
+        "input_tokens": 894044,
+        "cached_input_tokens": 870224,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 7359,
+        "reasoning_output_tokens": 1280
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [
+        "docs/tanstack-query-patterns.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r010",
+      "group": "A",
+      "task_id": "feedback_boundary",
+      "replicate": 1,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 6397,
+      "skills_instructions_present": true,
+      "skills_listed_names": [
+        "impeccable"
+      ],
+      "initial_prompt_aggregated_char_lengths_estimate": 29421,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 29421,
+        "project_doc_body_chars_injected": 6397,
+        "skills_instructions_blocks_present": 1,
+        "skills_instructions_chars": 1363,
+        "skills_listed_names": [
+          "impeccable"
+        ]
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 17,
+        "tool_output_items_count": 17,
+        "tool_output_utf8_chars_total": 132001
+      },
+      "turn_usage": {
+        "input_tokens": 697762,
+        "cached_input_tokens": 654811,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6500,
+        "reasoning_output_tokens": 1663
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 11,
+      "jcodemunch_tool_call_input_mentions": 2,
+      "context_mjs_tool_input_mentions": 2,
+      "opened_doc_paths_via_tool_body": [
+        ".github/skills/impeccable/SKILL.md",
+        ".github/skills/impeccable/reference/craft-floor.md",
+        ".github/skills/impeccable/reference/harden.md",
+        "client/DESIGN.md",
+        "client/PRODUCT.md",
+        "docs/tanstack-query-patterns.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r011",
+      "group": "C",
+      "task_id": "study_ux",
+      "replicate": 3,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 50,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 21710,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 21710,
+        "project_doc_body_chars_injected": 50,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 66,
+        "tool_output_items_count": 66,
+        "tool_output_utf8_chars_total": 77763
+      },
+      "turn_usage": {
+        "input_tokens": 2253717,
+        "cached_input_tokens": 2221423,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 7321,
+        "reasoning_output_tokens": 1181
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r012",
+      "group": "B",
+      "task_id": "study_ux",
+      "replicate": 3,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 2628,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 24288,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 24288,
+        "project_doc_body_chars_injected": 2628,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 8,
+        "tool_output_items_count": 8,
+        "tool_output_utf8_chars_total": 63300
+      },
+      "turn_usage": {
+        "input_tokens": 201730,
+        "cached_input_tokens": 179566,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3541,
+        "reasoning_output_tokens": 482
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [
+        "AGENTS.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r013",
+      "group": "A",
+      "task_id": "feedback_boundary",
+      "replicate": 2,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 6397,
+      "skills_instructions_present": true,
+      "skills_listed_names": [
+        "impeccable"
+      ],
+      "initial_prompt_aggregated_char_lengths_estimate": 29421,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 29421,
+        "project_doc_body_chars_injected": 6397,
+        "skills_instructions_blocks_present": 1,
+        "skills_instructions_chars": 1363,
+        "skills_listed_names": [
+          "impeccable"
+        ]
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 14,
+        "tool_output_items_count": 14,
+        "tool_output_utf8_chars_total": 149380
+      },
+      "turn_usage": {
+        "input_tokens": 592549,
+        "cached_input_tokens": 545126,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6162,
+        "reasoning_output_tokens": 1449
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 7,
+      "jcodemunch_tool_call_input_mentions": 1,
+      "context_mjs_tool_input_mentions": 1,
+      "opened_doc_paths_via_tool_body": [
+        ".github/skills/impeccable/SKILL.md",
+        ".github/skills/impeccable/reference/craft-floor.md",
+        ".github/skills/impeccable/reference/harden.md",
+        "client/DESIGN.md",
+        "client/PRODUCT.md",
+        "docs/tanstack-query-patterns.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r014",
+      "group": "C",
+      "task_id": "feedback_boundary",
+      "replicate": 2,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 50,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 21710,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 21710,
+        "project_doc_body_chars_injected": 50,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 17,
+        "tool_output_items_count": 17,
+        "tool_output_utf8_chars_total": 64639
+      },
+      "turn_usage": {
+        "input_tokens": 457507,
+        "cached_input_tokens": 430720,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6466,
+        "reasoning_output_tokens": 1233
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [
+        "AGENTS.md",
+        "docs/tanstack-query-patterns.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r015",
+      "group": "B",
+      "task_id": "study_ux",
+      "replicate": 2,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 2628,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 24288,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 24288,
+        "project_doc_body_chars_injected": 2628,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 9,
+        "tool_output_items_count": 9,
+        "tool_output_utf8_chars_total": 54925
+      },
+      "turn_usage": {
+        "input_tokens": 208415,
+        "cached_input_tokens": 189013,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2541,
+        "reasoning_output_tokens": 297
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r016",
+      "group": "A",
+      "task_id": "study_ux",
+      "replicate": 2,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 6397,
+      "skills_instructions_present": true,
+      "skills_listed_names": [
+        "impeccable"
+      ],
+      "initial_prompt_aggregated_char_lengths_estimate": 29421,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 29421,
+        "project_doc_body_chars_injected": 6397,
+        "skills_instructions_blocks_present": 1,
+        "skills_instructions_chars": 1363,
+        "skills_listed_names": [
+          "impeccable"
+        ]
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 3,
+        "tool_output_items_count": 3,
+        "tool_output_utf8_chars_total": 40731
+      },
+      "turn_usage": {
+        "input_tokens": 66961,
+        "cached_input_tokens": 53608,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 427,
+        "reasoning_output_tokens": 140
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 9,
+      "jcodemunch_tool_call_input_mentions": 2,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "run_id": "r017",
+      "group": "C",
+      "task_id": "study_ux",
+      "replicate": 2,
+      "model_reported": "gpt-6-luna",
+      "model_all": [
+        "gpt-6-luna"
+      ],
+      "effort_reported": "medium",
+      "root_agents_project_doc_exact_match": true,
+      "project_doc_body_chars": 50,
+      "skills_instructions_present": false,
+      "skills_listed_names": [],
+      "initial_prompt_aggregated_char_lengths_estimate": 21710,
+      "initial_prompt_measurements": {
+        "estimated_utf8_chars_initial_blocks_sum": 21710,
+        "project_doc_body_chars_injected": 50,
+        "skills_instructions_blocks_present": 0,
+        "skills_instructions_chars": 0,
+        "skills_listed_names": []
+      },
+      "tool_metrics": {
+        "tool_call_items_count": 41,
+        "tool_output_items_count": 41,
+        "tool_output_utf8_chars_total": 100922
+      },
+      "turn_usage": {
+        "input_tokens": 1374124,
+        "cached_input_tokens": 1339201,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6368,
+        "reasoning_output_tokens": 985
+      },
+      "maximal_context_window_summary_applicable_runs": 1,
+      "jcodemunch_lines_mention_count": 0,
+      "jcodemunch_tool_call_input_mentions": 0,
+      "context_mjs_tool_input_mentions": 0,
+      "opened_doc_paths_via_tool_body": [
+        "AGENTS.md"
+      ],
+      "prompt_present_paths": [
+        "AGENTS.md"
+      ]
+    }
+  ],
+  "context_token_and_skill_listing_aggregate_summary": {
+    "runs": 18,
+    "model_exact_all_18": true,
+    "effort_medium_all_18": true,
+    "root_agents_exact_body_matches_condition_all_18": true,
+    "skills_listed_names_by_group": {
+      "A": [
+        "impeccable"
+      ],
+      "B": [
+        ""
+      ],
+      "C": [
+        ""
+      ]
+    },
+    "skills_instruction_blocks_present_in_runs_by_group": {
+      "A": 6,
+      "B": 0,
+      "C": 0
+    },
+    "mean_project_file_body_chars_injected_by_group": {
+      "A": 6397.0,
+      "B": 2628.0,
+      "C": 50.0
+    },
+    "mean_estimate_initial_block_chars_by_group": {
+      "A": 29421.0,
+      "B": 24288.0,
+      "C": 21710.0
+    },
+    "turn_usage_mean_by_group": {
+      "A": {
+        "n_with_usage": 6,
+        "mean_input_tokens_cumulative_likely": 923575.0,
+        "mean_cached_input_tokens_cumulative_likely": 886249.8,
+        "mean_output_tokens_cumulative_likely": 5102.7,
+        "sum_output_tokens": 30616
+      },
+      "B": {
+        "n_with_usage": 6,
+        "mean_input_tokens_cumulative_likely": 235448.2,
+        "mean_cached_input_tokens_cumulative_likely": 215239.3,
+        "mean_output_tokens_cumulative_likely": 3653.0,
+        "sum_output_tokens": 21918
+      },
+      "C": {
+        "n_with_usage": 6,
+        "mean_input_tokens_cumulative_likely": 1405140.0,
+        "mean_cached_input_tokens_cumulative_likely": 1371369.2,
+        "mean_output_tokens_cumulative_likely": 7363.0,
+        "sum_output_tokens": 44178
+      }
+    },
+    "skill_reference_files_count": 35,
+    "skill_reference_files_never_opened_via_tools_count": 33,
+    "skill_reference_files_never_opened_via_tools_list": [
+      ".github/skills/impeccable/reference/adapt.md",
+      ".github/skills/impeccable/reference/adapt.native.md",
+      ".github/skills/impeccable/reference/android.md",
+      ".github/skills/impeccable/reference/animate.md",
+      ".github/skills/impeccable/reference/audit.md",
+      ".github/skills/impeccable/reference/audit.native.md",
+      ".github/skills/impeccable/reference/bolder.md",
+      ".github/skills/impeccable/reference/clarify.md",
+      ".github/skills/impeccable/reference/colorize.md",
+      ".github/skills/impeccable/reference/craft.md",
+      ".github/skills/impeccable/reference/critique.md",
+      ".github/skills/impeccable/reference/delight.md",
+      ".github/skills/impeccable/reference/distill.md",
+      ".github/skills/impeccable/reference/doctor.md",
+      ".github/skills/impeccable/reference/document.md",
+      ".github/skills/impeccable/reference/extract.md",
+      ".github/skills/impeccable/reference/hooks.md",
+      ".github/skills/impeccable/reference/init.md",
+      ".github/skills/impeccable/reference/ios.md",
+      ".github/skills/impeccable/reference/layout.md",
+      ".github/skills/impeccable/reference/live-setup.md",
+      ".github/skills/impeccable/reference/live.md",
+      ".github/skills/impeccable/reference/new-work.md",
+      ".github/skills/impeccable/reference/onboard.md",
+      ".github/skills/impeccable/reference/operate.md",
+      ".github/skills/impeccable/reference/optimize.md",
+      ".github/skills/impeccable/reference/overdrive.md",
+      ".github/skills/impeccable/reference/polish.md",
+      ".github/skills/impeccable/reference/quieter.md",
+      ".github/skills/impeccable/reference/routing.md",
+      ".github/skills/impeccable/reference/shape.md",
+      ".github/skills/impeccable/reference/typeset.md",
+      ".github/skills/impeccable/reference/visualize.md"
+    ],
+    "all_76_baseline_markdown_never_opened_via_tools_count": 69,
+    "jcodemunch_tool_call_input_counts_by_group": {
+      "A": 10,
+      "B": 0,
+      "C": 0
+    },
+    "context_mjs_tool_input_mentions_by_group": {
+      "A": 4,
+      "B": 0,
+      "C": 0
+    },
+    "tool_output_utf8_chars_total_by_group": {
+      "A": 668157,
+      "B": 324875,
+      "C": 505884
+    },
+    "tool_call_items_by_group": {
+      "A": 114,
+      "B": 59,
+      "C": 264
+    }
+  }
+}

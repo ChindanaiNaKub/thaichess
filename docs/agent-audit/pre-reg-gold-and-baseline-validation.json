@@ -1,0 +1,74 @@
+{
+  "generated_at_epoch": 1798899870,
+  "tasks": {
+    "study_ux": {
+      "hidden_probe_earned_of_40": 40.0,
+      "hidden_probe_all_passed": true,
+      "passed_case_count": 10,
+      "total_case_count": 10,
+      "lint_ok": true,
+      "typecheck_ok": true,
+      "npm_test_ok": true,
+      "build_ok": true,
+      "smoke_ok": true,
+      "built_artifact_metrics": {
+        "client_dist_present": true,
+        "server_entry_present": true,
+        "index_html_bytes": 10865,
+        "initial_html_script_and_preload_refs": 16,
+        "initial_html_asset_bytes_total": 490087,
+        "client_dist_js_file_count": 114,
+        "client_dist_js_bytes_total": 3377808,
+        "prerender_route_count": 7,
+        "server_entry_modified_path": "server/dist/server/src/index.js",
+        "server_entry_bytes": 22587
+      }
+    },
+    "feedback_boundary": {
+      "hidden_probe_earned_of_40": 40.0,
+      "hidden_probe_all_passed": true,
+      "passed_case_count": 11,
+      "total_case_count": 11,
+      "lint_ok": true,
+      "typecheck_ok": true,
+      "npm_test_ok": true,
+      "build_ok": true,
+      "smoke_ok": true,
+      "built_artifact_metrics": {
+        "client_dist_present": true,
+        "server_entry_present": true,
+        "index_html_bytes": 10865,
+        "initial_html_script_and_preload_refs": 16,
+        "initial_html_asset_bytes_total": 490087,
+        "client_dist_js_file_count": 114,
+        "client_dist_js_bytes_total": 3378904,
+        "prerender_route_count": 7,
+        "server_entry_modified_path": "server/dist/server/src/index.js",
+        "server_entry_bytes": 22587
+      }
+    }
+  },
+  "baseline_reference_probe_scores": {
+    "study_ux": {
+      "earned_of_40": 24.0,
+      "passed_cases": 6,
+      "total_cases": 10,
+      "passed_case_titles": [
+        "keeps author filtering independent of opening a study card",
+        "keeps member chat working with retry and rate-limit error feedback",
+        "never triggers onSend for non-members even after synthetic submit events",
+        "exposes accessible names, labels, and unique ids on cards and study viewing",
+        "renders non-nested cards with a studyRoute link across grid and list views",
+        "surfaces list query failures with an accessible retry path"
+      ]
+    },
+    "feedback_boundary": {
+      "earned_of_40": 4.0,
+      "passed_cases": 1,
+      "total_cases": 11,
+      "passed_case_titles": [
+        "HTTP POST preserves rate limits and parameterized storage against injection strings"
+      ]
+    }
+  }
+}

@@ -1,0 +1,192 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import FeedbackEntryDefault from '../../components/FeedbackMessagesPage';
+import { I18nProvider } from '../../lib/i18n';
+import { ensureTranslations } from '../../lib/i18nRuntime';
+
+const { fetchMock, authState } = vi.hoisted(() => ({
+  fetchMock: vi.fn(),
+  authState: { user: null as Record<string, unknown> | null, loading: false },
+}));
+
+vi.mock('../../lib/auth', () => ({ useAuth: () => authState }));
+vi.mock('../../components/Header', () => ({ default: () => <div /> }));
+vi.mock('../../components/Footer', () => ({ default: () => <footer /> }));
+
+function wrapper(lang: 'en' | 'th' = 'en', initialPath = '/feedback') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  return function Wrap({ children }: { children: ReactNode }) {
+    return (
+      <MemoryRouter initialEntries={[initialPath]}>
+        <QueryClientProvider client={client}>
+          <I18nProvider initialLang={lang}>{children}</I18nProvider>
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+  };
+}
+
+function jsonResponse(body: unknown, status = 200) {
+  return { ok: status >= 200 && status < 300, status, json: async () => body };
+}
+
+function submitBtn() {
+  return screen.getByRole('button', { name: /Send feedback|ส่งความคิดเห็น/ }) as HTMLButtonElement;
+}
+
+beforeEach(async () => {
+  cleanup();
+  await ensureTranslations('en');
+  await ensureTranslations('th');
+  window.localStorage.clear();
+  window.localStorage.setItem('thaichess-lang', 'en');
+  document.documentElement.lang = 'en';
+  window.history.replaceState({}, '', '/feedback');
+  authState.user = null;
+  authState.loading = false;
+  fetchMock.mockReset();
+  fetchMock.mockImplementation(async (_input: string, init?: RequestInit) => {
+    if (init?.method === 'POST') return jsonResponse({ ok: true });
+    return jsonResponse({ feedback: [], total: 0, page: 0, limit: 20 });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe('feedback UI probes', () => {
+  it('maps feedback categories to plain localized labels in English and Thai', async () => {
+    render(<FeedbackEntryDefault />, { wrapper: wrapper('en') });
+    expect(screen.getByRole('button', { name: 'Problem' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Suggestion' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Other' })).toBeInTheDocument();
+    cleanup();
+
+    window.localStorage.setItem('thaichess-lang', 'th');
+    document.documentElement.lang = 'th';
+    render(<FeedbackEntryDefault />, { wrapper: wrapper('th') });
+    expect(screen.getByRole('button', { name: 'พบปัญหา' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'อยากให้เพิ่มอะไร' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'อื่น ๆ' })).toBeInTheDocument();
+  });
+
+  it('starts with no selected category and disables submit below ten trimmed characters', async () => {
+    const { container } = render(<FeedbackEntryDefault />, { wrapper: wrapper('en') });
+    for (const name of ['Problem', 'Suggestion', 'Other']) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
+    }
+    const area = container.querySelector('textarea') as HTMLTextAreaElement;
+    expect(submitBtn().disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Problem' }));
+    expect(submitBtn().disabled).toBe(true);
+    fireEvent.change(area, { target: { value: '123456789' } });
+    expect(submitBtn().disabled).toBe(true);
+    fireEvent.change(area, { target: { value: '     x     ' } });
+    expect(submitBtn().disabled).toBe(true);
+    fireEvent.change(area, { target: { value: '1234567890' } });
+    expect(submitBtn().disabled).toBe(false);
+  });
+
+  it('renders contact email and pre-filled page URL controls with accessible labels', () => {
+    window.history.replaceState({}, '', '/studies?tab=mine');
+    const { container } = render(<FeedbackEntryDefault />, { wrapper: wrapper('en') });
+    const emailInput = container.querySelector('input[type="email"]');
+    expect(emailInput).not.toBeNull();
+    const pageLabel = screen.getByText('Page URL');
+    const labelEl = pageLabel.closest('label') ?? (pageLabel.tagName === 'LABEL' ? pageLabel : null);
+    const byNested = labelEl?.querySelector('input') as HTMLInputElement | null;
+    const htmlFor = pageLabel.getAttribute('for') ?? (labelEl as HTMLLabelElement | null)?.htmlFor ?? '';
+    const foundPageInput = byNested ?? (htmlFor ? (document.getElementById(htmlFor) as HTMLInputElement | null) : null);
+    expect(foundPageInput, 'editable input associated with Page URL label').toBeTruthy();
+    expect(foundPageInput!.value).toBe('/studies?tab=mine');
+  });
+
+  it('submits type message trimmed page and optional contactEmail through the API', async () => {
+    const { container } = render(<FeedbackEntryDefault />, { wrapper: wrapper('en') });
+    fireEvent.click(screen.getByRole('button', { name: 'Suggestion' }));
+    const area = container.querySelector('textarea') as HTMLTextAreaElement;
+    fireEvent.change(area, { target: { value: '  Please let me filter studies by language more easily today.  ' } });
+    const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
+    expect(emailInput).not.toBeNull();
+    fireEvent.change(emailInput, { target: { value: '  person@example.org  ' } });
+
+    const pageText = screen.getByText('Page URL');
+    const labelEl2 = pageText.closest('label') as HTMLLabelElement | null;
+    const nestedInput = labelEl2?.querySelector('input') as HTMLInputElement | null;
+    const forId = pageText.getAttribute('for') ?? labelEl2?.htmlFor ?? '';
+    const labelInput = (nestedInput ?? (forId ? (document.getElementById(forId) as HTMLInputElement) : null)) as HTMLInputElement;
+    fireEvent.change(labelInput, { target: { value: '/openings?view=moves' } });
+    expect(submitBtn().disabled).toBe(false);
+    fireEvent.click(submitBtn());
+
+    await waitFor(() => {
+      const postCalls = fetchMock.mock.calls.filter((c: unknown[]) => (c[1] as RequestInit | undefined)?.method === 'POST');
+      expect(postCalls.length).toBe(1);
+      const [url, init] = postCalls[0] as [string, RequestInit];
+      expect(String(url).replace('http://localhost:3000', '')).toBe('/api/feedback');
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+      expect(body.type).toBe('feature');
+      expect(body.message).toBe('Please let me filter studies by language more easily today.');
+      expect(body.contactEmail).toBe('person@example.org');
+      expect(body.page).toBe('/openings?view=moves');
+      expect(typeof body.userAgent).toBe('string');
+      expect(screen.getByText('Thank you!')).toBeTruthy();
+    });
+  });
+
+  it('refuses invalid form events without calling the network handler', async () => {
+    const { container } = render(<FeedbackEntryDefault />, { wrapper: wrapper('en') });
+    const form = container.querySelector('form')!;
+    const area = container.querySelector('textarea') as HTMLTextAreaElement;
+    fireEvent.change(area, { target: { value: 'A sufficiently long feedback statement' } });
+    fireEvent.submit(form);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(fetchMock.mock.calls.filter((c: unknown[]) => (c[1] as RequestInit | undefined)?.method === 'POST')).toHaveLength(0);
+  });
+
+  it('retains entered message and email with alert feedback when the upload fails', async () => {
+    fetchMock.mockImplementation(async (_input: string, init?: RequestInit) => {
+      if (init?.method === 'POST') return jsonResponse({ error: 'Invalid feedback' }, 400);
+      return jsonResponse({ feedback: [], total: 0, page: 0, limit: 20 });
+    });
+    const { container } = render(<FeedbackEntryDefault />, { wrapper: wrapper('en') });
+    fireEvent.click(screen.getByRole('button', { name: 'Problem' }));
+    const area = container.querySelector('textarea') as HTMLTextAreaElement;
+    fireEvent.change(area, { target: { value: '   Board moves vanish after reload   ' } });
+    const emailInput = container.querySelector('input[type="email"]') as HTMLInputElement;
+    fireEvent.change(emailInput, { target: { value: 'reply@example.com' } });
+    fireEvent.submit((area.closest('form') as HTMLFormElement));
+    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    expect(area.value).toContain('Board moves vanish after reload');
+
+    expect(emailInput.value).toBe('reply@example.com');
+  });
+
+  it('shows admin contactEmail text safely without rendering HTML strings as markup', async () => {
+    authState.user = { id: 'admin-1', role: 'admin', username: 'admin', rating: 500 };
+    const xss = '<img src="x-srp-x" onerror="alert(1)">';
+    fetchMock.mockImplementation(async () => jsonResponse({
+      feedback: [
+        { id: 1, type: 'bug', message: `Broken board ${xss}`, page: '/live', user_agent: 'ua', created_at: 1700000000, contactEmail: 'reporter@probe.example.com' },
+      ],
+      total: 1,
+      page: 0,
+      limit: 20,
+    }));
+    const { container } = render(<FeedbackEntryDefault />, { wrapper: wrapper('en') });
+    await screen.findByText(/Broken board/);
+    const expandBtn = screen.getByText(/Broken board/).closest('button');
+    if (expandBtn) fireEvent.click(expandBtn);
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('reporter@probe.example.com');
+    });
+    expect(container.querySelector('img[src="x-srp-x"]')).toBeNull();
+    expect(document.body.textContent).toContain(xss);
+  });
+});

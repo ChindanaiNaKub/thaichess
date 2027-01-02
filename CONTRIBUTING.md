@@ -71,7 +71,7 @@ Do **not** add `client/public/sitemap.xml` or `client/public/robots.txt`. Produc
 - TypeScript with strict mode
 - React functional components with hooks
 - Tailwind CSS for styling
-- Responsive UI: follow [docs/responsive.md](docs/responsive.md) for boards, breakpoints, touch targets, text zoom, and safe areas
+- Responsive UI: enforce `client/src/index.css` rules alongside `client/src/test/responsiveCss.test.ts` and `client/e2e/responsive.spec.ts`.
 - Descriptive variable names
 - No unnecessary comments (code should be self-explanatory)
 - ESLint with react-hooks exhaustive-deps rule enforced
@@ -118,9 +118,7 @@ Tests are co-located with source code:
 - `client/src/test/engine.test.ts` - Game engine logic tests
 - `client/src/test/Board.test.tsx` - Board component tests
 - `client/src/test/regression/` - Regression tests for fixed bugs
-- `client/e2e/` - End-to-end tests with Playwright
-
-See `docs/test-suite-audit.md` for the test-value ranking and guidance on what belongs in the suite.
+- `client/e2e/` - End-to-end tests with Playwright for the test-value ranking and guidance on what belongs in the suite.
 
 ### Test Patterns
 
