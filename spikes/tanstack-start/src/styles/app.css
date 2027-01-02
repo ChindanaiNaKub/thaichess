@@ -1,0 +1,13 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+  background: #faf7f2;
+  color: #241a14;
+}
+nav a {
+  margin-right: 1rem;
+}
+.pending-box {
+  padding: 1rem;
+  border: 2px dashed #8f6b4f;
+}
