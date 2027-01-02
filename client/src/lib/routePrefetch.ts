@@ -133,6 +133,7 @@ export function scheduleIdlePrimaryNavPrefetch(): () => void {
   }
 
   let cancelled = false;
+  let delayId: ReturnType<typeof setTimeout> | undefined;
   let idleId: number | undefined;
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
@@ -149,16 +150,21 @@ export function scheduleIdlePrimaryNavPrefetch(): () => void {
     }
   };
 
-  // Wait for the load event so prefetching never competes with first paint.
+  // Wait for load plus a quiet period so prefetching never competes with first paint.
+  const scheduleLater = () => {
+    if (!cancelled) delayId = setTimeout(schedule, 10000);
+  };
+
   if (document.readyState === 'complete') {
-    schedule();
+    scheduleLater();
   } else {
-    window.addEventListener('load', schedule, { once: true });
+    window.addEventListener('load', scheduleLater, { once: true });
   }
 
   return () => {
     cancelled = true;
-    window.removeEventListener('load', schedule);
+    window.removeEventListener('load', scheduleLater);
+    if (delayId !== undefined) clearTimeout(delayId);
     if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
     if (timeoutId !== undefined) clearTimeout(timeoutId);
   };
