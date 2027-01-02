@@ -9,7 +9,7 @@ import { I18nProvider } from '../lib/i18n';
 import { ensureTranslations } from '../lib/i18nRuntime';
 import { LessonProgressProvider } from '../lib/lessonProgress';
 import { PieceStyleProvider } from '../lib/pieceStyle';
-import { APP_ROUTE_ENTRIES } from '../routes/routeEntries';
+import { APP_ROUTE_ENTRIES } from '../routes/appRouteEntries';
 import { selectPrerenderPaths } from './selectPrerenderPaths';
 
 const DEFAULT_PRERENDER_TIMEOUT_MS = 15_000;

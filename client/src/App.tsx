@@ -7,7 +7,8 @@ import { useTranslation } from './lib/i18n';
 import { logClientPerfEvent } from './lib/perfDebug';
 import { routes } from './lib/routes';
 import { SeoHeadManager } from './lib/seo';
-import { APP_ROUTE_ENTRIES, RouteFallback } from './routes/routeEntries';
+import { APP_ROUTE_ENTRIES } from './routes/appRouteEntries';
+import { RouteFallback } from './routes/routeEntries';
 
 function isAutomatedBrowser() {
   return typeof navigator !== 'undefined' && navigator.webdriver;

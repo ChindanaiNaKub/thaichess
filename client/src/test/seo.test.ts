@@ -5,7 +5,7 @@ import { getIndexablePaths, getPublicSeoRoute, isIndexableSelfCanonicalPath } fr
 import { SEO_PUZZLES } from '@shared/seoPuzzleManifest';
 import { seoPuzzleSource } from '@shared/seoPuzzleSource';
 import { routes } from '../lib/routes';
-import { APP_ROUTE_ENTRIES } from '../routes/routeEntries';
+import { APP_ROUTE_ENTRIES } from '../routes/appRouteEntries';
 import { render, waitFor } from '@testing-library/react';
 import { SeoHeadManager } from '../lib/seo';
 

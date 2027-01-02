@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APP_ROUTE_ENTRIES } from '../routes/routeEntries';
+import { APP_ROUTE_ENTRIES } from '../routes/appRouteEntries';
 import { routes } from '../lib/routes';
 import { isKnownAppPath } from '@shared/appRoutePaths';
 import { selectPrerenderPaths } from '../prerender/selectPrerenderPaths';
