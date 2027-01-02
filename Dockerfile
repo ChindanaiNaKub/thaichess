@@ -24,11 +24,25 @@ COPY scripts/ ./scripts/
 # Build-time client env (Vite inlines these into the client bundle)
 ARG VITE_POSTHOG_KEY
 ARG VITE_POSTHOG_HOST
+ARG VITE_SENTRY_DSN
+ARG VITE_SENTRY_ENVIRONMENT
+ARG VITE_SENTRY_RELEASE
+ARG VITE_SENTRY_TRACES_SAMPLE_RATE
+ARG SENTRY_AUTH_TOKEN
 ENV VITE_POSTHOG_KEY=$VITE_POSTHOG_KEY
 ENV VITE_POSTHOG_HOST=$VITE_POSTHOG_HOST
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
+ENV VITE_SENTRY_ENVIRONMENT=$VITE_SENTRY_ENVIRONMENT
+ENV VITE_SENTRY_RELEASE=$VITE_SENTRY_RELEASE
+ENV VITE_SENTRY_TRACES_SAMPLE_RATE=$VITE_SENTRY_TRACES_SAMPLE_RATE
+ENV SENTRY_AUTH_TOKEN=$SENTRY_AUTH_TOKEN
 
 # Build the client (prepare:engine needs scripts/setup-browser-fairy-stockfish.mjs) and the server
-RUN npm run build --workspace=client && npm run build --workspace=server
+RUN npm run build --workspace=client && npm run build --workspace=server \
+  && if [ -n "$SENTRY_AUTH_TOKEN" ]; then \
+       npx --yes sentry@4.9.0 sourcemap inject server/dist \
+       && npx --yes sentry@4.9.0 sourcemap upload chindanai/makruk-server server/dist; \
+     fi
 
 # --- Production stage ---
 FROM node:22-bookworm-slim
