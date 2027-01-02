@@ -31,7 +31,7 @@ export default function TermsPage() {
             {isThai ? 'ข้อกำหนดในการให้บริการ' : 'Terms of Service'}
           </h1>
           <p className="text-sm text-text-dim">
-            {isThai ? 'อัปเดตล่าสุด: 10 เมษายน 2569' : 'Last Updated: April 10, 2026'}
+            {isThai ? 'อัปเดตล่าสุด: 2 มกราคม 2570' : 'Last Updated: January 2, 2027'}
           </p>
         </div>
 
@@ -92,7 +92,15 @@ export default function TermsPage() {
             </p>
           </Section>
 
-          <Section title={isThai ? '8. การเปลี่ยนแปลงข้อกำหนด' : '8. Changes to Terms'}>
+          <Section title={isThai ? '8. บริการจากบุคคลภายนอก' : '8. Third-Party Services'}>
+            <p>
+              {isThai
+                ? 'เราใช้ผู้ให้บริการภายนอก รวมถึง Sentry (Functional Software, Inc.) สำหรับการติดตามและวินิจฉัยข้อผิดพลาด และผู้ให้บริการโฮสติ้งและฐานข้อมูล การประมวลผลข้อมูลส่วนบุคคลของพวกเขาอธิบายไว้ในนโยบายความเป็นส่วนตัวของเรา การใช้บริการถือว่าคุณรับทราบว่าผู้ให้บริการดังกล่าวอาจประมวลผลข้อมูลตามที่อธิบายไว้'
+                : 'We use third-party service providers, including Sentry (Functional Software, Inc.) for error monitoring and diagnostics, and hosting and database providers. Their processing of personal data is described in our Privacy Policy. By using the Service, you acknowledge that such providers may process data as described there.'}
+            </p>
+          </Section>
+
+          <Section title={isThai ? '9. การเปลี่ยนแปลงข้อกำหนด' : '9. Changes to Terms'}>
             <p>
               {isThai
                 ? 'เราอาจปรับปรุงข้อกำหนดเหล่านี้เป็นครั้งคราว การเปลี่ยนแปลงจะมีผลทันทีเมื่อโพสต์ การใช้บริการต่อเนื่องแสดงว่าคุณยอมรับข้อกำหนดใหม่'
@@ -100,7 +108,7 @@ export default function TermsPage() {
             </p>
           </Section>
 
-          <Section title={isThai ? '9. กฎหมายที่ใช้บังคับ' : '9. Governing Law'}>
+          <Section title={isThai ? '10. กฎหมายที่ใช้บังคับ' : '10. Governing Law'}>
             <p>
               {isThai
                 ? 'ข้อกำหนดเหล่านี้อยู่ภายใต้กฎหมายของประเทศไทย และกฎหมาย PDPA B.E. 2562'

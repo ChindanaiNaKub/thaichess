@@ -1858,7 +1858,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
 
   // Privacy Policy
   'privacy.title': 'Privacy Policy | นโยบายความเป็นส่วนตัว',
-  'privacy.last_updated': 'Last Updated: June 1, 2025 | อัปเดตล่าสุด: 1 มิถุนายน 2568',
+  'privacy.last_updated': 'Last Updated: January 2, 2027 | อัปเดตล่าสุด: 2 มกราคม 2570',
   'privacy.intro.title': 'Introduction | บทนำ',
   'privacy.intro.text': 'ThaiChess ("we" "us" "our") respects your privacy. This policy explains how we collect, use, and protect your personal data when you use our online Thai chess service (the "Service"). | ThaiChess ("เรา" "พวกเรา" "ของเรา") ให้ความสำคัญกับความเป็นส่วนตัวของคุณ นโยบายนี้อธิบายว่าเรารวบรวม ใช้ และปกป้องข้อมูลส่วนบุคคลของคุณอย่างไร',
   'privacy.collection.title': 'Data We Collect | ข้อมูลที่เรารวบรวม',
@@ -1869,15 +1869,15 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'privacy.collection.technical.title': 'Technical Data | ข้อมูลทางเทคนิค',
   'privacy.collection.technical.text': 'We collect data necessary for service operation: IP address (for account security), User agent (for optimizing experience), Session data (for authentication) | เรารวบรวมข้อมูลที่จำเป็นสำหรับการทำงาน: ที่อยู่ IP (สำหรับความปลอดภัย) User Agent (สำหรับปรับปรุงประสบการณ์) ข้อมูลเซสชัน (สำหรับการยืนยันตัวตน)',
   'privacy.cookies.title': 'Cookies & Local Storage | คุกกี้และการจัดเก็บข้อมูล',
-  'privacy.cookies.text': 'We use essential cookies and localStorage for service operation: User authentication (sessions), Language and theme settings, Puzzle and lesson progress (for guests). If you opt in, we may also load privacy-friendly analytics (PostHog) that does not use advertising cookies or sell personal data. | เราใช้คุกกี้ที่จำเป็นสำหรับการทำงาน: การยืนยันตัวตน การตั้งค่าภาษาและธีม ความคืบหน้าปริศนา หากคุณยินยอม เราอาจโหลดการวิเคราะห์ที่เน้นความเป็นส่วนตัว (PostHog) โดยไม่ใช้คุกกี้โฆษณา',
+  'privacy.cookies.text': 'We use essential cookies and localStorage for service operation: User authentication (sessions), Language and theme settings, Puzzle and lesson progress (for guests). If you opt in, we may also load privacy-friendly analytics (PostHog) and Sentry error diagnostics with Session Replay. Session Replay uses masking by default. We do not use advertising cookies or sell personal data. You can withdraw consent at any time by clearing this site\'s data or contacting us. | เราใช้คุกกี้ที่จำเป็นสำหรับการทำงาน: การยืนยันตัวตน การตั้งค่าภาษาและธีม ความคืบหน้าปริศนา หากคุณยินยอม เราอาจโหลดการวิเคราะห์ที่เน้นความเป็นส่วนตัว (PostHog) และการวินิจฉัยข้อผิดพลาดด้วย Sentry รวมถึง Session Replay ซึ่งปิดบังข้อมูลเป็นค่าเริ่มต้น เราไม่ใช้คุกกี้โฆษณาและไม่ขายข้อมูลส่วนบุคคล คุณสามารถถอนความยินยอมได้ทุกเมื่อโดยล้างข้อมูลเว็บไซต์นี้หรือติดต่อเรา',
   'privacy.usage.title': 'How We Use Your Data | วิธีการใช้ข้อมูล',
   'privacy.usage.text': 'We use your personal data to: Provide the online Thai chess service, Manage user accounts and maintain security, Calculate and display ratings, Respond to support inquiries | เราใช้ข้อมูลเพื่อ: ให้บริการหมากรุกไทยออนไลน์ จัดการบัญชีผู้ใช้ คำนวณและแสดงระบบจัดอันดับ ตอบคำถามผู้ใช้',
   'privacy.sharing.title': 'Data Sharing | การแบ่งปันข้อมูล',
-  'privacy.sharing.text': 'We do not sell or rent your personal data. We share data when: Required for hosting providers, Required by law, To protect our rights | เราไม่ขายหรือให้เช่าข้อมูลของคุณ เราแบ่งปันเมื่อ: จำเป็นสำหรับผู้ให้บริการ ตามกฎหมายกำหนด ปกป้องสิทธิของเรา',
+  'privacy.sharing.text': 'We do not sell or rent your personal data. We share data with: Hosting and database providers (game servers and Turso), Sentry (Functional Software, Inc., United States) as our error monitoring processor under a data processing agreement and appropriate cross-border transfer safeguards, When required by law, To protect our rights and safety | เราไม่ขายหรือให้เช่าข้อมูลส่วนบุคคลของคุณ เราแบ่งปันข้อมูลกับ: ผู้ให้บริการโฮสติ้งและฐานข้อมูล (เซิร์ฟเวอร์เกมและ Turso) Sentry (Functional Software, Inc. ประเทศสหรัฐอเมริกา) ในฐานะผู้ประมวลผลข้อมูลการติดตามข้อผิดพลาด ภายใต้ข้อตกลงการประมวลผลข้อมูลและมาตรการคุ้มครองการโอนข้อมูลข้ามประเทศที่เหมาะสม เมื่อกฎหมายกำหนด ปกป้องสิทธิและความปลอดภัยของเรา',
   'privacy.retention.title': 'Data Retention | ระยะเวลาการเก็บข้อมูล',
-  'privacy.retention.text': 'We retain your data for: User accounts: Until you delete your account, Game history: At least 1 year (for statistical integrity), Session data: 30 days | เราเก็บข้อมูล: บัญชีผู้ใช้: จนกว่าคุณจะลบ ประวัติเกม: อย่างน้อย 1 ปี ข้อมูลเซสชัน: 30 วัน',
+  'privacy.retention.text': 'We retain your data for: User accounts: Until you delete your account, Game history: At least 1 year (for statistical integrity), Session data: 30 days, Error monitoring and diagnostic data: Retained according to our Sentry project retention settings and no longer than necessary | เราเก็บข้อมูล: บัญชีผู้ใช้: จนกว่าคุณจะลบ ประวัติเกม: อย่างน้อย 1 ปี ข้อมูลเซสชัน: 30 วัน ข้อมูลการติดตามข้อผิดพลาดและการวินิจฉัย: เก็บตามการตั้งค่าระยะเวลาการเก็บข้อมูลในโปรเจกต์ Sentry ของเรา และไม่นานเกินความจำเป็น',
   'privacy.rights.title': 'Your PDPA Rights | สิทธิของคุณตาม PDPA',
-  'privacy.rights.text': 'Under Thailand\'s PDPA B.E. 2562, you have the right to: Access your personal data, Correct inaccurate information, Delete your account and data (right to be forgotten) | ตามกฎหมาย PDPA พ.ศ. 2562 คุณมีสิทธิ: เข้าถึงข้อมูลส่วนบุคคล แก้ไขข้อมูลที่ไม่ถูกต้อง ลบบัญชีและข้อมูล',
+  'privacy.rights.text': 'Under Thailand\'s PDPA B.E. 2562, you have the right to: Access your personal data, Correct inaccurate information, Delete your account and data (right to be forgotten), Withdraw consent for optional analytics and diagnostics | ตามกฎหมาย PDPA พ.ศ. 2562 คุณมีสิทธิ: เข้าถึงข้อมูลส่วนบุคคล แก้ไขข้อมูลที่ไม่ถูกต้อง ลบบัญชีและข้อมูล ถอนความยินยอมสำหรับการวิเคราะห์และการวินิจฉัยแบบเลือกได้',
   'privacy.security.title': 'Data Security | ความปลอดภัย',
   'privacy.security.text': 'We implement appropriate measures: Encrypted connections (HTTPS/TLS), Two-factor authentication (2FA) for admin accounts, Regular access monitoring | เราใช้มาตรการ: การเข้ารหัสการเชื่อมต่อ (HTTPS) การยืนยันตัวตนแบบสองปัจจัย การตรวจสอบการเข้าถึง',
   'privacy.contact.title': 'Contact Us | ติดต่อเรา',
@@ -1885,7 +1885,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
 
   // Terms of Service
   'terms.title': 'Terms of Service | ข้อกำหนดการใช้งาน',
-  'terms.last_updated': 'Last Updated: June 1, 2025 | อัปเดตล่าสุด: 1 มิถุนายน 2568',
+  'terms.last_updated': 'Last Updated: January 2, 2027 | อัปเดตล่าสุด: 2 มกราคม 2570',
   'terms.acceptance.title': 'Acceptance of Terms | การยอมรับ',
   'terms.acceptance.text': 'By accessing or using ThaiChess, you agree to be bound by these terms. If you disagree, please do not use our Service. | เมื่อใช้ ThaiChess คุณยอมรับข้อกำหนดเหล่านี้ หากไม่เห็นด้วย กรุณาอย่าใช้บริการ',
   'terms.service.title': 'Our Service | บริการของเรา',
@@ -1910,10 +1910,10 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'cookies.dismiss': 'Got it',
   'cookies.title': 'We use essential cookies',
   'cookies.description': 'This site uses cookies for authentication and language settings only. No marketing or tracking cookies.',
-  'cookies.title_analytics': 'Cookies & optional analytics',
-  'cookies.description_analytics': 'Essential cookies keep you signed in and save language settings. You can also allow privacy-friendly analytics (PostHog) with no advertising cookies.',
+  'cookies.title_analytics': 'Cookies, analytics & diagnostics',
+  'cookies.description_analytics': 'Essential cookies keep you signed in and save language settings. With your consent, we use privacy-friendly analytics (PostHog) and Sentry error diagnostics, including optional Session Replay with masking. No advertising cookies.',
   'cookies.essential_only': 'Essential only',
-  'cookies.accept_analytics': 'Accept analytics',
+  'cookies.accept_analytics': 'Accept analytics & diagnostics',
   'cookies.read_more': 'Read more:',
 
   // PDPA Consent
