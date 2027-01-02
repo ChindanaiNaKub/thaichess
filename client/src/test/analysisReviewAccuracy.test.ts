@@ -628,8 +628,14 @@ function buildScriptedRollout(picks: number[], evalValues: number[]): ScriptedRo
     if (state.gameOver) break;
   }
 
+  const stateKeys = states.map((current) => snapshotKey({
+    board: current.board,
+    turn: current.turn,
+    counting: current.counting,
+  }));
   const results = new Map<string, ScriptedResult>();
   for (let index = 0; index < states.length; index += 1) {
+    if (results.has(stateKeys[index])) continue;
     const current = states[index];
     const legal = index < legalByPly.length
       ? legalByPly[index]
@@ -647,11 +653,7 @@ function buildScriptedRollout(picks: number[], evalValues: number[]): ScriptedRo
       bestMove = legal[pickIndex] ?? null;
     }
 
-    results.set(snapshotKey({
-      board: current.board,
-      turn: current.turn,
-      counting: current.counting,
-    }), {
+    results.set(stateKeys[index], {
       evaluation: evalValues[index] ?? 0,
       bestMove,
       principalVariation: [],
@@ -664,8 +666,8 @@ function buildScriptedRollout(picks: number[], evalValues: number[]): ScriptedRo
     const after = states[index + 1];
     return {
       color: before.turn,
-      beforeEval: evalValues[index] ?? 0,
-      afterEval: evalValues[index + 1] ?? 0,
+      beforeEval: results.get(stateKeys[index])?.evaluation ?? 0,
+      afterEval: results.get(stateKeys[index + 1])?.evaluation ?? 0,
       isCheckmateAfter: after.isCheckmate,
       isTerminalDrawAfter: after.isDraw || after.isStalemate,
     };

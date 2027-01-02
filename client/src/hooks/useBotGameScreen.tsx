@@ -7,6 +7,8 @@ import { formatBotEstimatedEloRange } from '@shared/botEstimatedElo';
 import { getBotDialoguePack } from '@shared/botDialogueCatalog';
 import type { Position, PieceColor, Move, GameState } from '@shared/types';
 import {
+  canStartCounting as canStartCountingNow,
+  canStopCounting as canStopCountingNow,
   getLegalMoves, makeMove, createInitialGameState, getLastMoveForView,
   startCounting, stopCounting,
 } from '@shared/engine';
@@ -766,11 +768,9 @@ export function useBotGameScreen() {
     );
   }
 
-  const countingLabel = gameState.counting
-    ? getBotCountingLabel(t, gameState.counting)
-    : null;
-  const canStartBotCounting = Boolean(gameState.counting && !gameState.gameOver && !gameState.counting.active && isPlayerTurn && playerColor === gameState.counting.countingColor);
-  const canStopBotCounting = Boolean(gameState.counting && !gameState.gameOver && gameState.counting.active && isPlayerTurn && playerColor === gameState.counting.countingColor);
+  const countingLabel = getBotCountingLabel(t, gameState);
+  const canStartBotCounting = Boolean(isPlayerTurn && canStartCountingNow(gameState));
+  const canStopBotCounting = Boolean(isPlayerTurn && canStopCountingNow(gameState));
   const moveCount = reviewActive ? review.currentMoveHistory.length : gameState.moveHistory.length;
   const visibleMoves = reviewActive ? review.currentMoveHistory : getVisibleMoves();
   const captureBoard = reviewActive ? review.currentState.board : getDisplayBoard();

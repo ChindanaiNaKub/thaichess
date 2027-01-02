@@ -1,6 +1,9 @@
 import { Board, Piece, PieceColor, PieceType, Position, Move, GameState, CountingState, MakrukRulesProfile, ResultReason, LastMove } from './types';
 import {
+  SPECIAL_BOARD_HONOR_CLOCK_MS,
   getCountingStateFromSummary,
+  hasUnpromotedPawnMove,
+  hasUnpromotedPawns,
   isBareKingsOnlyFromSummary,
   isPiecesHonorImmediateDrawFromSummary,
   summarizeBoard,
@@ -10,6 +13,7 @@ import {
   advanceFederationCounting,
   getFederationCountingState,
   getFederationPositionKey,
+  getSpecialBoardHonorCountingState,
   isThreefoldRepetition,
 } from './federationRules';
 
@@ -139,8 +143,41 @@ function getNextCountingState(previous: CountingState | null, summary: BoardSumm
   return fresh;
 }
 
-export function canStartCounting(state: GameState): boolean {
-  return state.rulesProfile !== 'federation-2569' && Boolean(
+/** The slice of game state needed to decide whether a counting request is legal. */
+export interface CountingRequestState {
+  board: Board;
+  turn: PieceColor;
+  whiteTime: number;
+  blackTime: number;
+  counting: CountingState | null;
+  gameOver: boolean;
+}
+
+/** Counting rules also depend on which profile the game runs under. */
+export interface CountingStateSlice extends CountingRequestState {
+  rulesProfile?: MakrukRulesProfile;
+}
+
+/**
+ * กติกา ๒๕๖๙ ข้อ ข ๔.๒: while Bia are still on the board, the side to move may ask for a
+ * board-honor count when its clock is under five minutes and the Bia formation is frozen.
+ */
+export function canRequestSpecialBoardHonorCount(state: CountingRequestState): boolean {
+  if (state.gameOver) return false;
+  if (state.counting?.active) return false;
+  if (!hasUnpromotedPawns(state.board)) return false;
+  if (hasUnpromotedPawnMove(state.board)) return false;
+
+  const sideTime = state.turn === 'white' ? state.whiteTime : state.blackTime;
+  return sideTime < SPECIAL_BOARD_HONOR_CLOCK_MS;
+}
+
+export function canStartCounting(state: CountingStateSlice): boolean {
+  if (state.rulesProfile === 'federation-2569') {
+    return canRequestSpecialBoardHonorCount(state);
+  }
+
+  return Boolean(
     state.counting &&
     state.counting.type === 'board_honor' &&
     !state.gameOver &&
@@ -149,7 +186,7 @@ export function canStartCounting(state: GameState): boolean {
   );
 }
 
-export function canStopCounting(state: GameState): boolean {
+export function canStopCounting(state: CountingStateSlice): boolean {
   return state.rulesProfile !== 'federation-2569' && Boolean(
     state.counting &&
     state.counting.type === 'board_honor' &&
@@ -160,7 +197,13 @@ export function canStopCounting(state: GameState): boolean {
 }
 
 export function startCounting(state: GameState): GameState | null {
-  if (!canStartCounting(state) || !state.counting) return null;
+  if (!canStartCounting(state)) return null;
+
+  if (state.rulesProfile === 'federation-2569') {
+    return { ...state, counting: getSpecialBoardHonorCountingState(state.turn) };
+  }
+
+  if (!state.counting) return null;
 
   const fresh = getInitialCountingState(state.board);
   const startCount = state.counting.startCount ?? fresh?.startCount ?? fresh?.currentCount ?? state.counting.currentCount;

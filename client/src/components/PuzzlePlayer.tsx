@@ -557,7 +557,7 @@ function usePuzzlePlayerScreen() {
   const goalSummary = getPuzzleGoalSummary(puzzle, t);
   const showWrongAttempt = status === 'playing' && wrongAttemptDetail !== null;
   const countingLabel = !isReviewingPosition && gameState?.counting
-    ? getGameCountingLabel(t, gameState.counting)
+    ? getGameCountingLabel(t, gameState)
     : null;
 
   return (

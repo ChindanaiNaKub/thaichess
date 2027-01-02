@@ -304,12 +304,12 @@ export const GUIDE_STEPS: GuideStep[] = [
     title: { en: 'The endgame counting rule.', th: 'กฎการนับในเอ็นด์เกม' },
     body: [
       {
-        en: 'Once no pawns remain and one side is ahead in material, the game can enter counting. The stronger side gets a limited number of moves to force checkmate or win more material. If the count runs out, the game is drawn.',
-        th: 'เมื่อไม่มีเบี้ยเหลือทั้งสองฝ่ายและฝ่ายหนึ่งได้เปรียบกว่ามาก เกมจะเข้าสู่การนับ ฝ่ายที่แข็งกว่าจะมีตาเดินจำกัดเพื่อบังคับรุกจนหรือได้หมากเพิ่ม ถ้าหมดก่อนเกมจะเสมอ',
+        en: 'Once no unpromoted Bia remain, counting starts on its own. Board honor counts 64 moves; pieces honor counts 8 to 64 depending on the stronger side pieces. If the count runs out without checkmate, the game is drawn.',
+        th: 'เมื่อไม่มีเบี้ยคว่ำเหลืออยู่บนกระดาน การนับจะเริ่มขึ้นเอง ศักดิ์กระดานนับ 64 ที ส่วนศักดิ์หมากนับ 8 ถึง 64 ทีตามตัวหมากของฝ่ายที่ได้เปรียบ หากนับครบแล้วไม่มีการรุกจน เกมจะเสมอ',
       },
       {
-        en: 'This is why converting an advantage is a real skill in Makruk. Winning a piece is not the same as winning the game. The counting race is called Sak Mak (ศักดิ์หมาก); the minor-piece version with only Khon and Ma is called Sak Kradan (ศักดิ์กระดาน).',
-        th: 'นี่คือเหตุผลที่การเปลี่ยนความได้เปรียบเป็นชัยชนะเป็นทักษะสำคัญในหมากรุกไทย การกินหมากได้ไม่เท่ากับชนะเกม การนับนี้เรียกว่าศักดิ์หมาก (Sak Mak) และแบบที่เหลือแต่โคนกับม้าเรียกว่าศักดิ์กระดาน (Sak Kradan)',
+        en: 'This is why converting an advantage is a real skill in Makruk. Winning a piece is not the same as winning the game. Board honor (ศักดิ์กระดาน, Sak Kradan) is the 64-move count while both sides still have pieces; pieces honor (ศักดิ์หมาก, Sak Mak) is the shorter 8-to-64 count once one side is left with a bare Khun.',
+        th: 'นี่คือเหตุผลที่การเปลี่ยนความได้เปรียบเป็นชัยชนะเป็นทักษะสำคัญในหมากรุกไทย การกินหมากได้ไม่เท่ากับชนะเกม การนับศักดิ์กระดาน (Sak Kradan) คือนับ 64 ทีเมื่อทั้งสองฝ่ายยังมีตัวหมากอื่นนอกจากขุน ส่วนการนับศักดิ์หมาก (Sak Mak) คือนับ 8 ถึง 64 ทีเมื่อฝ่ายใดฝ่ายหนึ่งเหลือขุนตัวเดียว',
       },
     ],
     tip: {

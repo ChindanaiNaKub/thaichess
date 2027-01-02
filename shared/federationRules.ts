@@ -59,6 +59,20 @@ export function getFederationCountingState(board: Board, turn: PieceColor): Coun
   };
 }
 
+/** ข้อ ข ๔.๒ special board-honor count, requested while Bia are still on the board. */
+export function getSpecialBoardHonorCountingState(turn: PieceColor): CountingState {
+  return {
+    active: true,
+    type: 'board_honor',
+    countingColor: turn,
+    strongerColor: otherColor(turn),
+    currentCount: 0,
+    startCount: 0,
+    limit: 128,
+    finalAttackPending: false,
+  };
+}
+
 /**
  * Advance federation-2569 counting after a move. Caller handles mate,
  * stalemate, and bare kings first; this function only updates the clock.
@@ -69,7 +83,18 @@ export function advanceFederationCounting(
   mover: PieceColor,
 ): FederationCountingStep {
   const summary = summarizeBoard(board);
-  if (summary.hasUnpromotedPawn) return { counting: null, draw: false };
+
+  if (summary.hasUnpromotedPawn) {
+    // ข้อ ข ๔.๒: a requested board-honor count keeps running while Bia remain on the board.
+    if (previous?.type !== 'board_honor') return { counting: null, draw: false };
+    const currentCount = previous.currentCount + 1;
+    if (currentCount >= 128) return { counting: null, draw: true };
+    return {
+      counting: { ...previous, active: true, currentCount, finalAttackPending: false },
+      draw: false,
+    };
+  }
+
   if (summary.white.nonKings === 0 && summary.black.nonKings === 0) {
     return { counting: null, draw: false };
   }

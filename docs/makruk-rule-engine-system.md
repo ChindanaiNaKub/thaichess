@@ -4,6 +4,7 @@ This document converts the Gameindy Makruk manuals into product and engine struc
 
 Authoritative references:
 
+- [กติกาการแข่งขันหมากรุกไทย สมาคมกีฬากีฬาไทยแห่งประเทศไทย ในพระบรมราชูปถัมภ์ พ.ศ. ๒๕๖๙](https://thaisports.org/wp-content/uploads/2026/10/%E0%B8%81%E0%B8%95%E0%B8%B4%E0%B8%81%E0%B8%B2%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%81%E0%B9%84%E0%B8%97%E0%B8%A2_2569-final_A1.pdf) (current edition, announced 28 July 2569) — implemented as the `federation-2569` rule profile, the default for live, bot, and local games
 - [Basics of playing Thai chess](https://makruk.gameindy.com/manual/lets-get-to-know-basics-of-playing-thai-chess)
 - [Difference between Sak Kradan and Sak Mak](https://makruk.gameindy.com/manual/what-is-the-difference-between-counting-sak-kradan-and-sak-mak)
 - [Draw rules in Thai chess](https://makruk.gameindy.com/manual/what-are-the-rules-for-drawing-in-thai-chess)
@@ -11,9 +12,10 @@ Authoritative references:
 
 ## Rule Engine Structure
 
-Shared rule source:
+Shared rule sources:
 
 - [makrukRules.ts](../shared/makrukRules.ts)
+- [federationRules.ts](../shared/federationRules.ts) — `federation-2569` counting, repetition keys, and the special board-honor count of ข้อ ข ๔.๒
 
 Responsibilities:
 
@@ -28,9 +30,11 @@ Engine integration:
 
 Makruk-native behaviors now centered in the engine:
 
-- `Sak Mak` starts automatically when there are no unpromoted pawns and one side is bare king
-- `Sak Kradan` remains request-based for the weaker side
-- `Sak Mak` limits follow the Gameindy table:
+- `federation-2569` (the default for live, bot, and local games) follows กติกา ๒๕๖๙ ข้อ ก ๕.๑–๕.๓; `legacy-playok` keeps the older Gameindy request-based counting for stored games and analysis
+- counting starts automatically as soon as no unpromoted pawns remain: board honor (64 counted moves, stored as 128 plies) when both sides still have pieces besides the Khun, pieces honor when one side is a bare Khun
+- counting continues through captures: it never restarts, and the pieces-honor limit is fixed when it begins
+- board honor switches to pieces honor when one side is reduced to a bare Khun before the count completes
+- `Sak Mak` limits follow the 2569 table:
   - 2 Rua: 8
   - 1 Rua: 16
   - 2 Khon: 22
@@ -38,7 +42,9 @@ Makruk-native behaviors now centered in the engine:
   - 1 Khon: 44
   - 1 Ma, Met, or any number of Bia Ngai: 64
 - immediate `Sak Mak` draw is detected when the starting count is already beyond the limit
-- timeout resolution checks Makruk winning material instead of assuming any flag fall is a win
+- threefold repetition of the same position (board plus side to move) is an automatic draw (ก ๔.๕), reported as `repetition`
+- timeout resolution checks the winning material list of ข้อ ข ๑.๓: Khun + Ma/Khon + Met or Bia, Khun + Rua, or Khun + 3 Bia that can still promote
+- competition rule ข ๔.๒: with under five minutes on the clock and a Bia formation that cannot move, the side to move may request the 64-move board-honor count
 
 ## Puzzle System Design
 
@@ -106,5 +112,7 @@ It teaches:
 ## Notes
 
 - I kept the system centered on counting instead of western defaults like the 50-move rule.
-- The Gameindy draw page also mentions `รุกล้อ`; because the request explicitly asked not to build the system around repetition logic, this rule is documented as a Makruk draw category but not turned into a generic repetition engine here.
-- The timeout clause for `ขุน + เบี้ยเทียม 3 ตัว` requires a shape interpretation. In code it is modeled narrowly as three adjacent same-rank unpromoted pawns and marked as an inference because the manual names the formation but does not formalize board coordinates.
+- `รุกล้อ` / threefold repetition is enforced by the engine: every federation game state carries the position keys it has visited, and a third occurrence of the same board with the same side to move ends the game as `repetition`. The search does not track repetition, so it evaluates counting draws but not repetition draws.
+- The timeout clauses for Ma and Khon read `เม็ด (หรือเบี้ย)`, so an unpromoted Bia counts as the companion piece next to the Khun.
+- The timeout clause `ขุน ๑ เบี้ย ๓ ตัว และต้องมีอย่างน้อย ๑ ตัวที่เมื่อหงายแล้ว จะต้องเดินไม่ตรงช่องเดียวกันกับเบี้ยอีก ๒ ตัวที่เหลือ` is not formalized by the association. Code reads it as three unpromoted Bia where at least one promotes on a different square color from another, so the promoted Mets do not cover the same squares.
+- The special count of ข้อ ข ๔.๒ is gated on the side to move being under five minutes with no legal Bia move available, which is how the rules describe a frozen position.
