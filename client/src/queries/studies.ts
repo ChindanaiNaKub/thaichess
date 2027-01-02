@@ -1,4 +1,5 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { canEditStudy } from '@shared/study';
 import type {
   StudyChapterInput,
   StudyDetails,
@@ -85,6 +86,41 @@ export function studyListQueryOptions(params: StudyListParams) {
     }],
     queryFn: () => fetchStudyList(params),
     staleTime: 1000 * 30,
+  });
+}
+
+export function editableStudiesQueryOptions() {
+  return queryOptions({
+    queryKey: ['studies', 'mine', 'editable'],
+    queryFn: async () => {
+      const list = await fetchStudyList({ author: 'me', limit: 50 });
+      const details = await Promise.all(
+        list.items.map((item) => fetchStudyDetails(item.id).catch(() => null)),
+      );
+      return details.filter((item): item is StudyDetails => Boolean(item && canEditStudy(item.callerRole)));
+    },
+    staleTime: 1000 * 30,
+  });
+}
+
+export interface StudyGameSearchItem {
+  id: string;
+  white_name: string;
+  black_name: string;
+  result: string;
+  finished_at: number;
+}
+
+export function studyAuthorGamesQueryOptions(args: { userId: string; query: string; enabled: boolean; errorMessage: string }) {
+  return queryOptions({
+    queryKey: ['study', 'games', args.userId],
+    enabled: args.enabled,
+    staleTime: 1000 * 60,
+    queryFn: async () => {
+      const response = await fetch(`/api/games/search?player=${encodeURIComponent(args.query)}&limit=10&page=1`);
+      if (!response.ok) throw new Error(args.errorMessage);
+      return await response.json() as { games: StudyGameSearchItem[] };
+    },
   });
 }
 

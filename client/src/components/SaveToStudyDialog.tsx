@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { canEditStudy, type StudyDetails, type StudyMoveNode, type StudyVisibility } from '@shared/study';
+import { type StudyMoveNode, type StudyVisibility } from '@shared/study';
 import { useTranslation } from '../lib/i18n';
 import { studyChapterRoute } from '../lib/routes';
 import {
-  fetchStudyDetails,
-  fetchStudyList,
+  editableStudiesQueryOptions,
   StudyApiError,
   useCreateChapterMutation,
   useCreateStudyMutation,
@@ -62,17 +61,7 @@ function SaveToStudyDialogContent({
     }
   }, []);
 
-  const editableStudiesQuery = useQuery({
-    queryKey: ['studies', 'mine', 'editable'],
-    staleTime: 1000 * 30,
-    queryFn: async () => {
-      const list = await fetchStudyList({ author: 'me', limit: 50 });
-      const details = await Promise.all(
-        list.items.map((item) => fetchStudyDetails(item.id).catch(() => null)),
-      );
-      return details.filter((item): item is StudyDetails => Boolean(item && canEditStudy(item.callerRole)));
-    },
-  });
+  const editableStudiesQuery = useQuery(editableStudiesQueryOptions());
 
   const editableStudies = editableStudiesQuery.data ?? [];
   const selectedStudyId = selectedStudyIdState ?? editableStudies[0]?.id ?? '';

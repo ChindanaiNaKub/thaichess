@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "jsPlugins": ["./scripts/i18n-oxlint-plugin.mjs"],
+  "jsPlugins": ["./scripts/i18n-oxlint-plugin.mjs", "./scripts/query-oxlint-plugin.mjs"],
   "plugins": [],
   "categories": {
     "correctness": "off"
@@ -103,6 +103,7 @@
         "react/rules-of-hooks": "error",
         "react/exhaustive-deps": "error",
         "i18n/no-missing-translation-key": "error",
+        "query/no-inline-query-options": "error",
         "typescript/no-explicit-any": "error",
         "typescript/no-floating-promises": "error",
         "typescript/no-misused-promises": ["error", { "checksVoidReturn": false }]

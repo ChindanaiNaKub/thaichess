@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "maxCounts": {
+    "client/src/components/AnalysisEditorTools.tsx": {
+      "legacy-border-token": 1
+    },
+    "client/src/components/AppearanceSettingsButton.tsx": {
+      "legacy-border-token": 3
+    },
+    "client/src/components/GameOverModal.tsx": {
+      "unbounded-outline-none": 1
+    },
+    "client/src/components/GameReviewReport.tsx": {
+      "arbitrary-radius": 2,
+      "arbitrary-px-font": 15
+    },
+    "client/src/components/LeaderboardTable.tsx": {
+      "legacy-border-token": 1
+    },
+    "client/src/components/MoveHistory.tsx": {
+      "arbitrary-px-font": 1
+    },
+    "client/src/components/PlayerProfilePage.tsx": {
+      "legacy-border-token": 6,
+      "raw-eyebrow-tracking": 4
+    },
+    "client/src/components/PracticeMatchmakingBanner.tsx": {
+      "legacy-border-token": 1
+    },
+    "client/src/components/PuzzleLessonsPage.tsx": {
+      "legacy-border-token": 1
+    },
+    "client/src/components/TimeControlGrid.tsx": {
+      "legacy-border-token": 1,
+      "unbounded-outline-none": 1
+    },
+    "client/src/components/appearance/AppearanceBackgroundPanel.tsx": {
+      "unbounded-outline-none": 1,
+      "arbitrary-radius": 1
+    },
+    "client/src/components/appearance/AppearancePreviewBoard.tsx": {
+      "arbitrary-radius": 2
+    }
+  }
+}

@@ -1,10 +1,17 @@
 import { z } from 'zod';
+import type { ClientToServerEvents } from '../types';
 import {
   PlayerPresenceStatusSchema,
   PositionSchema,
   PrivateGameColorPreferenceSchema,
   TimeControlSchema,
 } from './types';
+import {
+  StudyChapterUpdatePayloadSchema,
+  StudyChatSendPayloadSchema,
+  StudyJoinPayloadSchema,
+  StudyLeavePayloadSchema,
+} from '../studySocket';
 
 /**
  * Socket.IO Event Payload Schemas
@@ -100,6 +107,10 @@ export const SocketEventSchemas = {
   offer_draw: z.void(),
   request_rematch: z.void(),
   cancel_matchmaking: z.void(),
-} as const;
+  study_join: StudyJoinPayloadSchema,
+  study_leave: StudyLeavePayloadSchema,
+  study_chapter_update: StudyChapterUpdatePayloadSchema,
+  study_chat_send: StudyChatSendPayloadSchema,
+} as const satisfies Record<keyof ClientToServerEvents, z.ZodTypeAny>;
 
 export type SocketEventName = keyof typeof SocketEventSchemas;

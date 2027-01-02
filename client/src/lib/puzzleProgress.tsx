@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { captureProductEvent } from './analytics';
 import { useAuth } from './auth';
 import { qualifyDailyActivity } from './dailyStreak';
@@ -243,17 +243,21 @@ async function loadAuthenticatedPuzzleProgress(): Promise<PuzzleProgressRecord[]
   return mergedRecords;
 }
 
+export function puzzleProgressQueryOptions(userId: string, enabled: boolean) {
+  return queryOptions({
+    queryKey: puzzleProgressQueryKey(userId),
+    enabled,
+    queryFn: loadAuthenticatedPuzzleProgress,
+    staleTime: 30_000,
+  });
+}
+
 export function PuzzleProgressProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const [guestRecords, setGuestRecords] = useState<PuzzleProgressRecord[]>(() => readGuestPuzzleProgressRecords());
 
-  const remoteQuery = useQuery({
-    queryKey: puzzleProgressQueryKey(user?.id ?? ''),
-    enabled: !authLoading && Boolean(user?.id),
-    queryFn: loadAuthenticatedPuzzleProgress,
-    staleTime: 30_000,
-  });
+  const remoteQuery = useQuery(puzzleProgressQueryOptions(user?.id ?? '', !authLoading && Boolean(user?.id)));
 
   const progressRecords = !user
     ? guestRecords

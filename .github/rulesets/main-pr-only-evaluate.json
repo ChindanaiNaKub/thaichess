@@ -38,6 +38,9 @@
             "context": "Lint"
           },
           {
+            "context": "Validate Puzzle Data"
+          },
+          {
             "context": "Unit Tests - Client (1/6)"
           },
           {

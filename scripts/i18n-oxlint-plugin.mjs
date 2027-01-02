@@ -3,23 +3,28 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 
-const knownTranslationKeys = (() => {
+export function extractCatalogKeys(source) {
   const keys = new Set();
-  const files = [
-    'client/src/lib/i18n.en.ts',
-    'client/src/lib/i18n.th.ts',
-    'client/src/lib/reviewCopy.ts',
-  ];
-
-  for (const relativePath of files) {
-    const source = fs.readFileSync(`${repoRoot}/${relativePath}`, 'utf8');
-    for (const match of source.matchAll(/'([^']+)':\s*'/g)) {
-      keys.add(match[1]);
-    }
+  for (const match of source.matchAll(/^\s*(?:'([^']+)'|"([^"]+)")\s*:\s*['"]/gm)) {
+    keys.add(match[1] ?? match[2]);
   }
-
   return keys;
-})();
+}
+
+export function isKnownCatalogKey(key, { en, th, reviewOverlay }) {
+  return reviewOverlay.has(key) || (en.has(key) && th.has(key));
+}
+
+const loadCatalogKeys = () => {
+  const read = (relativePath) => extractCatalogKeys(fs.readFileSync(`${repoRoot}/${relativePath}`, 'utf8'));
+  return {
+    en: read('client/src/lib/i18n.en.ts'),
+    th: read('client/src/lib/i18n.th.ts'),
+    reviewOverlay: read('client/src/lib/reviewCopy.ts'),
+  };
+};
+
+const catalogKeys = loadCatalogKeys();
 
 const plugin = {
   meta: {
@@ -45,10 +50,11 @@ const plugin = {
             if (node.callee.type !== 'Identifier' || node.callee.name !== 't') return;
             const [firstArg] = node.arguments;
             if (!firstArg || firstArg.type !== 'Literal' || typeof firstArg.value !== 'string') return;
-            if (!knownTranslationKeys.has(firstArg.value)) {
+            const key = firstArg.value;
+            if (!isKnownCatalogKey(key, catalogKeys)) {
               context.report({
                 node: firstArg,
-                message: `Translation key "${firstArg.value}" is missing from client/src/lib/i18n.en.ts and client/src/lib/i18n.th.ts. Add it to both catalogs.`,
+                message: `Translation key "${key}" must exist in client/src/lib/i18n.en.ts and client/src/lib/i18n.th.ts (corner-review overlay keys may exist only in reviewCopy.ts).`,
               });
             }
           },

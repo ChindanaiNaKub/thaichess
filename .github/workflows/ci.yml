@@ -46,8 +46,14 @@ jobs:
         if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci
 
-      - name: Run Oxlint
+      - name: Run Oxlint and repository guardrails
         run: npm run lint
+
+      - name: Enforce Conventional Commit PR title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/check-pr-title.mjs
 
       - name: Type check client and server
         run: npm run typecheck
