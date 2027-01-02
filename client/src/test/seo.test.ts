@@ -1,10 +1,11 @@
 import { describe, expect, it, afterEach } from 'vitest';
 import { createElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { getIndexablePaths, getPublicSeoRoute } from '@shared/seo';
+import { getIndexablePaths, getPublicSeoRoute, isIndexableSelfCanonicalPath } from '@shared/seo';
 import { SEO_PUZZLES } from '@shared/seoPuzzleManifest';
 import { seoPuzzleSource } from '@shared/seoPuzzleSource';
 import { routes } from '../lib/routes';
+import { APP_ROUTE_ENTRIES } from '../routes/appRouteEntries';
 import { render, waitFor } from '@testing-library/react';
 import { SeoHeadManager } from '../lib/seo';
 
@@ -18,28 +19,29 @@ afterEach(() => {
 });
 
 describe('shared SEO routes', () => {
-  it('keeps every public static route in the indexable sitemap', () => {
-    expect(getIndexablePaths(seoPuzzleSource)).toEqual([
-      routes.home,
-      routes.about,
-      routes.games,
-      routes.gameDatabase,
-      routes.openingExplorer,
-      routes.leaderboard,
-      routes.whatIsMakruk,
-      routes.howToPlayMakruk,
-      routes.playMakrukOnline,
-      routes.makrukStrategy,
-      routes.kramnikMakruk,
-      routes.lessons,
-      routes.puzzles,
-      routes.coordinateTraining,
-      routes.quickPlay,
-      routes.bot,
-      routes.local,
-    '/studies',
-      ...SEO_PUZZLES.map((puzzle) => `/puzzle/${puzzle.id}`),
-    ]);
+  it('discovers sitemap paths from the route table without a hand-kept list', () => {
+    const expectedStaticPaths = [...new Set(
+      APP_ROUTE_ENTRIES
+        .map((entry) => entry.path)
+        .filter((path) => path !== '*' && !path.includes(':') && isIndexableSelfCanonicalPath(path)),
+    )];
+    const listed = getIndexablePaths(seoPuzzleSource);
+    const puzzleUrls = new Set(SEO_PUZZLES.map((puzzle) => `/puzzle/${puzzle.id}`));
+    const listedStatic = listed.filter((path) => !puzzleUrls.has(path));
+
+    expect(new Set(listedStatic)).toEqual(new Set(expectedStaticPaths));
+    expect(listed.length).toBe(expectedStaticPaths.length + puzzleUrls.size);
+    expect(listed).toHaveLength(new Set(listed).size);
+    expect(listed).toContain(routes.chessToMakruk);
+    expect(listed).toContain(routes.studies);
+  });
+
+  it('excludes noindex paths and canonical aliases from indexable discovery', () => {
+    expect(isIndexableSelfCanonicalPath('/about')).toBe(true);
+    expect(isIndexableSelfCanonicalPath('/course')).toBe(false);
+    expect(isIndexableSelfCanonicalPath(routes.legacyLearn)).toBe(false);
+    expect(isIndexableSelfCanonicalPath('/login')).toBe(false);
+    expect(isIndexableSelfCanonicalPath('/not-a-real-seo-route')).toBe(false);
   });
 
   it('returns dedicated metadata for the Makruk strategy guide', () => {

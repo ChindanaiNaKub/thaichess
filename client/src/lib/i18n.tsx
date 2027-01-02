@@ -25,8 +25,8 @@ interface I18nContextType {
 
 const I18nContext = createContext<I18nContextType | null>(null);
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Language>(detectLanguage);
+export function I18nProvider({ children, initialLang }: { children: ReactNode; initialLang?: Language }) {
+  const [lang, setLangState] = useState<Language>(() => initialLang ?? detectLanguage());
   const [catalogVersion, setCatalogVersion] = useState(0);
 
   const setLang = useCallback((newLang: Language) => {

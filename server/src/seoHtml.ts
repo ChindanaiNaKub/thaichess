@@ -88,7 +88,13 @@ function renderSnapshotHtml(seo: SeoRouteData, baseUrl: string, pageLang: 'en' |
   ].filter(Boolean).join('\n');
 }
 
-export function renderSeoHtml(template: string, pathname: string, baseUrl: string, study?: SeoStudyData): string {
+export function renderSeoHtml(
+  template: string,
+  pathname: string,
+  baseUrl: string,
+  study?: SeoStudyData,
+  options?: { skipSnapshot?: boolean },
+): string {
   const seo = getPublicSeoRoute(pathname, baseUrl, seoPuzzleSource, study);
   const canonicalUrl = new URL(seo.path, `${baseUrl}/`).toString();
   const imageUrl = seo.image ?? getSeoImageUrl(baseUrl);
@@ -135,7 +141,7 @@ export function renderSeoHtml(template: string, pathname: string, baseUrl: strin
     html = html.replace('</head>', `  <script type="application/ld+json" data-seo-server="true">${structuredData}</script>\n  </head>`);
   }
 
-  if (!seo.robots?.includes('noindex')) {
+  if (!seo.robots?.includes('noindex') && !options?.skipSnapshot) {
     html = html.replace(/<div id="root"><\/div>/i, `<div id="root">${renderSnapshotHtml(seo, baseUrl, pageLang)}</div>`);
   }
 
