@@ -250,6 +250,11 @@ app.use(express.static(clientDist, {
       return;
     }
 
+    if (normalizedPath.endsWith('/theme-boot.js')) {
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+      return;
+    }
+
     if (/\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|js|wasm)$/.test(filePath)) {
       if (normalizedPath.includes('/engines/')) {
         if (normalizedPath.endsWith('.wasm')) {
