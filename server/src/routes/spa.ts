@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import { shouldServeSpaShell } from '../spa';
 import { isKnownAppPath } from '../appRoutes';
 import { renderSeoHtml } from '../seoHtml';
@@ -11,6 +12,7 @@ import { seoPuzzleSource } from '../../../shared/seoPuzzleSource';
 import type { GameManager } from '../gameManager';
 import { getSiteUrl } from './siteUrl';
 import { SPA_HTML_CACHE_CONTROL } from '../spaHtmlCache';
+import { pickPrecompressedEncoding } from '../precompressedAssets';
 
 export interface SpaRouterDeps {
   clientDist: string;
@@ -18,6 +20,15 @@ export interface SpaRouterDeps {
 }
 
 async function entityExists(pathname: string, gameManager?: GameManager): Promise<boolean | null> {
+  if (
+    !pathname.startsWith('/puzzle/')
+    && !pathname.startsWith('/game/')
+    && !pathname.startsWith('/player/')
+    && !pathname.startsWith('/study/')
+  ) {
+    return null;
+  }
+
   const puzzleMatch = pathname.match(/^\/puzzle\/([^/]+)$/);
   if (puzzleMatch) {
     if (!/^\d+$/.test(puzzleMatch[1])) return false;
@@ -52,6 +63,14 @@ export function createSpaRouter(deps: SpaRouterDeps): Router {
   const prerenderPath = path.join(clientDist, 'seo-prerender.json');
   let cachedTemplate: string | undefined;
   let cachedPrerenderMap: Record<string, string> | undefined;
+  // Home is never prerendered; cache its rendered HTML per base URL so repeat
+  // visits skip SEO HTML rendering while keeping host-specific canonicals.
+  interface CachedHomeHtml {
+    html: string;
+    br?: Buffer;
+    gz?: Buffer;
+  }
+  const homeHtmlCache = new Map<string, CachedHomeHtml>();
 
   function readTemplate(): string {
     if (cachedTemplate === undefined) {
@@ -145,18 +164,45 @@ export function createSpaRouter(deps: SpaRouterDeps): Router {
         }
       }
       const normalizedPath = req.path.length > 1 ? req.path.replace(/\/+$/, '') || '/' : req.path;
+      const baseUrl = getSiteUrl(req);
       let html: string;
-      const prerenderedInner = isKnownRoute ? readPrerenderMap()[normalizedPath] : undefined;
-      if (prerenderedInner) {
-        html = renderSeoHtml(template, req.path, getSiteUrl(req), study, { skipSnapshot: true });
-        if (html.includes('<div id="root"></div>')) {
-          // Function replacer prevents `$&` / `$'` in serialized React HTML from expanding in String.replace.
-          html = html.replace('<div id="root"></div>', () => `<div id="root">${prerenderedInner}</div>`);
-        } else {
-          html = renderSeoHtml(template, req.path, getSiteUrl(req), study);
+      if (normalizedPath === '/' && !study) {
+        let cachedHome = homeHtmlCache.get(baseUrl);
+        if (!cachedHome) {
+          cachedHome = { html: renderSeoHtml(template, req.path, baseUrl, study) };
+          if (homeHtmlCache.size >= 16) homeHtmlCache.clear();
+          homeHtmlCache.set(baseUrl, cachedHome);
         }
+        res.status(isKnownRoute ? 200 : 404);
+        res.setHeader('Cache-Control', SPA_HTML_CACHE_CONTROL);
+        res.vary('Accept-Encoding');
+        const encoding = pickPrecompressedEncoding(req.headers['accept-encoding']);
+        if (encoding) {
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          const payload = encoding.encoding === 'br'
+            ? (cachedHome.br ??= zlib.brotliCompressSync(cachedHome.html))
+            : (cachedHome.gz ??= zlib.gzipSync(cachedHome.html));
+          res.setHeader('Content-Encoding', encoding.encoding);
+          res.send(payload);
+          return;
+        }
+        res.type('html').send(cachedHome.html);
+        return;
       } else {
-        html = renderSeoHtml(template, req.path, getSiteUrl(req), study);
+        const prerenderedInner = isKnownRoute && normalizedPath !== '/'
+          ? readPrerenderMap()[normalizedPath]
+          : undefined;
+        if (prerenderedInner) {
+          html = renderSeoHtml(template, req.path, baseUrl, study, { skipSnapshot: true });
+          if (html.includes('<div id="root"></div>')) {
+            // Function replacer prevents `$&` / `$'` in serialized React HTML from expanding in String.replace.
+            html = html.replace('<div id="root"></div>', () => `<div id="root">${prerenderedInner}</div>`);
+          } else {
+            html = renderSeoHtml(template, req.path, baseUrl, study);
+          }
+        } else {
+          html = renderSeoHtml(template, req.path, baseUrl, study);
+        }
       }
       res.status(isKnownRoute ? 200 : 404);
       res.setHeader('Cache-Control', SPA_HTML_CACHE_CONTROL);

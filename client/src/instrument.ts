@@ -1,5 +1,8 @@
 import * as Sentry from '@sentry/react';
 import { COOKIE_CONSENT_CHANGE_EVENT, hasAnalyticsConsent } from './lib/cookieConsent';
+import { setSentryRuntime } from './lib/sentryRuntime';
+
+export { isSentryConfigured } from './lib/sentryConfig';
 
 const dsn = import.meta.env.VITE_SENTRY_DSN?.trim();
 
@@ -7,10 +10,6 @@ function parseSampleRate(rawValue: string | undefined, fallback: number): number
   const parsed = Number.parseFloat(rawValue ?? '');
   if (!Number.isFinite(parsed)) return fallback;
   return Math.max(0, Math.min(parsed, 1));
-}
-
-export function isSentryConfigured(): boolean {
-  return Boolean(dsn);
 }
 
 let initialized = false;
@@ -34,6 +33,7 @@ function enableSentry(): void {
     replaysSessionSampleRate: import.meta.env.PROD ? 0.1 : 1.0,
     replaysOnErrorSampleRate: 1.0,
   });
+  setSentryRuntime(Sentry);
   initialized = true;
 }
 
@@ -47,6 +47,7 @@ export function syncSentryConsent(): void {
 
   if (initialized) {
     void Sentry.close();
+    setSentryRuntime(null);
     initialized = false;
   }
 }

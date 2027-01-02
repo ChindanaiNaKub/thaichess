@@ -8,7 +8,7 @@ import Footer from './Footer';
 import { HomeHeroSection } from './HomeHeroSection';
 import { HomeLiveSection } from './HomeLiveSection';
 import { HomeLearnSection } from './HomeLearnSection';
-import { HomeProgressStrip } from './HomeProgressStrip';
+import { HomeProgressSummary } from './HomeProgressSummary';
 import type { HomeLiveSectionProps } from './HomeLiveSection';
 
 export interface HomePageViewProps {
@@ -97,7 +97,7 @@ export function HomePageView({
         />
 
         <div className="ui-page flex flex-col gap-14 py-12">
-          <HomeProgressStrip navigate={navigate} dailyPuzzleDone={dailyPuzzleDone} streak={dailyStreak} />
+          <HomeProgressSummary navigate={navigate} dailyPuzzleDone={dailyPuzzleDone} streak={dailyStreak} />
           <HomeLiveSection
             navigate={navigate}
             liveGames={liveGames}

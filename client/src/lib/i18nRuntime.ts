@@ -404,6 +404,54 @@ export const BOOTSTRAP_TRANSLATIONS: TranslationCatalog = {
   'home.learn_card.from_chess_desc': 'Interactive 6-minute guide for chess players: try the three changed pieces on the board.',
   'quick.load_failed': 'Unable to start quick play right now.',
   'footer.makruk_strategy': 'Makruk Strategy Guide',
+
+  // Home hot-path keys used before the full catalog loads.
+  'app.offline_banner': 'You are offline. Some features may be unavailable.',
+  'appearance.backdrop_glow': 'Soft glow',
+  'appearance.backdrop_grid': 'Board grid',
+  'appearance.backdrop_none': 'Plain',
+  'appearance.backdrop_pieces': 'Drifting pieces',
+  'appearance.background_tab': 'Background',
+  'appearance.board_and_pieces': 'Board & Pieces',
+  'appearance.board_pieces_link': 'Board & pieces…',
+  'appearance.boards_tab': 'Boards',
+  'appearance.customize_tab': 'Customize',
+  'appearance.pieces_tab': 'Pieces',
+  'appearance.site_theme_cloth': 'Cloth dark (default)',
+  'appearance.site_theme_custom_label': 'Background color',
+  'appearance.site_theme_custom_title': 'Custom color',
+  'appearance.site_theme_lavender': 'Lavender',
+  'appearance.site_theme_mint': 'Mint',
+  'appearance.site_theme_paper': 'Cream paper',
+  'appearance.site_theme_sage': 'Sage',
+  'appearance.site_theme_sakura': 'Sakura',
+  'appearance.site_theme_sand': 'Warm sand',
+  'appearance.site_theme_sky': 'Sky',
+  'appearance.site_theme_title': 'Site background',
+  'appearance.theme_system': 'System',
+  'home.progress_local_note': 'Saved on this device — sign in to sync',
+  'streak.badge_aria': 'Daily streak: {count} days',
+  'streak.badge_paused_hint': 'Streak paused at {count} days — solve today to keep it',
+  'streak.badge_paused_short': 'paused',
+  'streak.badge_title': 'Daily streak: {count} days',
+  // Live games panel rendered after load on home.
+  'live.just_now': 'Updated just now',
+  'live.updated': 'Last move {n}m ago',
+  'live.mode_rated': 'Rated Quick Play',
+  'live.mode_casual': 'Casual Quick Play',
+  'live.mode_private_rated': 'Rated Private',
+  'live.mode_private': 'Private',
+  'games.bot_badge': 'Bot',
+  'game.rated': 'Rated',
+  'game.casual': 'Casual',
+  'live.empty_find': 'Find opponent',
+  'live.empty_bot': 'Play vs Bot',
+  'live.card_live': 'Live',
+  'live.card_finished': 'Finished',
+  'live.moves': '{count} moves',
+  'live.watchers': '{count} watcher(s)',
+  'live.watch': 'Watch Game',
+  'live.view_spectator': 'Open Spectator Mode',
 };
 
 export const THAI_BOOTSTRAP_TRANSLATIONS: TranslationCatalog = {
@@ -808,6 +856,54 @@ export const THAI_BOOTSTRAP_TRANSLATIONS: TranslationCatalog = {
   'home.learn_card.from_chess_desc': 'คู่มือโต้ตอบ 6 นาทีสำหรับคนเล่นหมากรุกสากล ลองเดินสามตัวที่กฎเปลี่ยนบนกระดานจริง',
   'quick.load_failed': 'ไม่สามารถเริ่มเล่นด่วนได้ในขณะนี้',
   'footer.makruk_strategy': 'กลยุทธ์หมากรุกไทย',
+
+  // Home hot-path keys used before the full catalog loads.
+  'app.offline_banner': 'คุณออฟไลน์อยู่ บางฟีเจอร์อาจใช้งานไม่ได้',
+  'appearance.backdrop_glow': 'แสงเรือง',
+  'appearance.backdrop_grid': 'เส้นตารางกระดาน',
+  'appearance.backdrop_none': 'เรียบ',
+  'appearance.backdrop_pieces': 'ตัวหมากลอย',
+  'appearance.background_tab': 'พื้นหลัง',
+  'appearance.board_and_pieces': 'กระดานและตัวหมาก',
+  'appearance.board_pieces_link': 'กระดานและตัวหมาก…',
+  'appearance.boards_tab': 'กระดาน',
+  'appearance.customize_tab': 'ปรับแต่งเอง',
+  'appearance.pieces_tab': 'ตัวหมาก',
+  'appearance.site_theme_cloth': 'ผ้าดำ (ค่าเริ่มต้น)',
+  'appearance.site_theme_custom_label': 'สีพื้นหลัง',
+  'appearance.site_theme_custom_title': 'กำหนดสีเอง',
+  'appearance.site_theme_lavender': 'ลาเวนเดอร์',
+  'appearance.site_theme_mint': 'มินต์',
+  'appearance.site_theme_paper': 'กระดาษครีม',
+  'appearance.site_theme_sage': 'เสจ',
+  'appearance.site_theme_sakura': 'ซากุระ',
+  'appearance.site_theme_sand': 'ทรายอุ่น',
+  'appearance.site_theme_sky': 'ฟ้าใส',
+  'appearance.site_theme_title': 'ธีมพื้นหลังเว็บ',
+  'appearance.theme_system': 'ตามระบบ',
+  'home.progress_local_note': 'บันทึกในอุปกรณ์นี้ — เข้าสู่ระบบเพื่อซิงก์',
+  'streak.badge_aria': 'สตรีคประจำวัน: {count} วัน',
+  'streak.badge_paused_hint': 'สตรีคพักไว้ที่ {count} วัน — แก้ปริศนาวันนี้เพื่อรักษาไว้',
+  'streak.badge_paused_short': 'พักไว้',
+  'streak.badge_title': 'สตรีคประจำวัน: {count} วัน',
+  // Live games panel rendered after load on home.
+  'live.just_now': 'อัปเดตเมื่อสักครู่',
+  'live.updated': 'ตาเดินล่าสุดเมื่อ {n} นาทีที่แล้ว',
+  'live.mode_rated': 'เล่นด่วนจัดอันดับ',
+  'live.mode_casual': 'เล่นด่วนทั่วไป',
+  'live.mode_private_rated': 'ส่วนตัวจัดอันดับ',
+  'live.mode_private': 'ส่วนตัว',
+  'games.bot_badge': 'บอท',
+  'game.rated': 'จัดอันดับ',
+  'game.casual': 'ทั่วไป',
+  'live.empty_find': 'หาคู่แข่ง',
+  'live.empty_bot': 'เล่นกับบอท',
+  'live.card_live': 'สด',
+  'live.card_finished': 'จบแล้ว',
+  'live.moves': '{count} ตาเดิน',
+  'live.watchers': 'ผู้ชม {count} คน',
+  'live.watch': 'ชมเกม',
+  'live.view_spectator': 'เปิดโหมดผู้ชม',
 };
 
 export const loadedTranslations: Partial<Record<Language, TranslationCatalog>> = {
@@ -895,6 +991,80 @@ export async function preloadDetectedTranslations(): Promise<Language> {
   return lang;
 }
 
+/**
+ * Loads the full catalog for the current language. On the production home route
+ * the bootstrap catalog already covers first paint, so wait for load + idle (or
+ * the first user intent) before fetching the large catalog chunk.
+ */
+export function scheduleTranslationCatalogLoad(lang: Language, onLoaded: () => void): () => void {
+  let cancelled = false;
+  let started = false;
+  let idleId: number | undefined;
+  let timeoutId: number | undefined;
+
+  const cleanup = () => {
+    if (typeof window === 'undefined') return;
+    window.removeEventListener('load', handleLoad);
+    window.removeEventListener('pointerdown', run);
+    window.removeEventListener('keydown', run);
+    if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
+    if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    idleId = undefined;
+    timeoutId = undefined;
+  };
+
+  const run = () => {
+    if (started || cancelled) return;
+    started = true;
+    cleanup();
+    void ensureTranslations(lang)
+      .then(() => {
+        if (!cancelled) onLoaded();
+      })
+      .catch(() => {
+        // Keep bootstrap translations when the catalog chunk fails to load.
+      });
+  };
+
+  if (
+    typeof window === 'undefined'
+    || import.meta.env.MODE === 'test'
+    || window.location.pathname !== '/'
+  ) {
+    run();
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
+  }
+
+  const schedule = () => {
+    if (started || cancelled) return;
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(run, { timeout: 2500 });
+    } else {
+      timeoutId = window.setTimeout(run, 1500);
+    }
+  };
+
+  function handleLoad() {
+    schedule();
+  }
+
+  if (document.readyState === 'complete') {
+    schedule();
+  } else {
+    window.addEventListener('load', handleLoad, { once: true });
+  }
+  window.addEventListener('pointerdown', run, { once: true, passive: true });
+  window.addEventListener('keydown', run, { once: true });
+
+  return () => {
+    cancelled = true;
+    cleanup();
+  };
+}
+
 export function getTranslations(lang: Language): TranslationCatalog {
   return getDefaultTranslations(lang);
 }
@@ -909,7 +1079,7 @@ export function translate(
   return applyParams(translations[key] || bootstrap[key] || BOOTSTRAP_TRANSLATIONS[key] || key, params);
 }
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && (import.meta.env.MODE === 'test' || window.location.pathname !== '/')) {
   void preloadDetectedTranslations().catch(() => {
     // Keep bootstrap translations if the active catalog fails to load.
   });

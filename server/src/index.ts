@@ -47,6 +47,7 @@ import { createStudiesRouter } from './routes/studies';
 import { startStreakReminderJob } from './streakReminderJob';
 import { findWorkspaceRoot } from './workspaceRoot';
 import { SPA_HTML_CACHE_CONTROL } from './spaHtmlCache';
+import { createPrecompressedAssetMiddleware } from './precompressedAssets';
 
 const app = express();
 app.disable('x-powered-by');
@@ -222,6 +223,7 @@ app.use((_, res, next) => {
   next();
 });
 
+app.use('/assets', createPrecompressedAssetMiddleware(assetDist));
 app.use('/assets', express.static(assetDist, {
   immutable: true,
   maxAge: '1y',

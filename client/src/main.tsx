@@ -1,6 +1,4 @@
-import './instrument';
 import { StrictMode, lazy, Suspense } from 'react';
-import * as Sentry from '@sentry/react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -8,9 +6,10 @@ import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import { attemptChunkReload, isChunkLoadError } from './lib/chunkLoadRecovery';
 import { AuthProvider } from './lib/auth';
-import { initializeGlobalErrorReporting } from './lib/errorReporting';
+import { initializeGlobalErrorReporting, reportClientError } from './lib/errorReporting';
+import { COOKIE_CONSENT_CHANGE_EVENT, hasAnalyticsConsent, type CookieConsentChoice } from './lib/cookieConsent';
+import { getSentryRuntime } from './lib/sentryRuntime';
 import { I18nProvider } from './lib/i18n';
-import { preloadDetectedTranslations } from './lib/i18nRuntime';
 import { initializeClientPerfDebug, logClientPerfEvent } from './lib/perfDebug';
 import { PieceStyleProvider } from './lib/pieceStyle';
 import { ToastProvider } from './lib/toast';
@@ -23,9 +22,54 @@ initializeGlobalErrorReporting();
 initializeClientPerfDebug();
 registerServiceWorker();
 
-void preloadDetectedTranslations().catch(() => {
-  // Keep the app bootable even if a non-default catalog fails to load.
-});
+function loadSentryInstrument() {
+  void import('./instrument');
+}
+
+function scheduleSentryInstrument() {
+  const load = () => loadSentryInstrument();
+  const schedule = () => {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(load, { timeout: 2000 });
+    } else {
+      setTimeout(load, 1000);
+    }
+  };
+  if (document.readyState === 'complete') {
+    schedule();
+  } else {
+    window.addEventListener('load', schedule, { once: true });
+  }
+}
+
+if (hasAnalyticsConsent()) {
+  scheduleSentryInstrument();
+} else {
+  window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, (event) => {
+    if ((event as CustomEvent<CookieConsentChoice>).detail === 'analytics') {
+      loadSentryInstrument();
+    }
+  });
+}
+
+function handleReactRootError(
+  error: unknown,
+  errorInfo: { componentStack?: string | null } | undefined,
+  reportToServer: boolean,
+) {
+  const normalized = error instanceof Error ? error : new Error(String(error));
+  const componentStack = errorInfo?.componentStack ?? undefined;
+  getSentryRuntime()?.captureException(normalized, {
+    contexts: { react: { componentStack } },
+  });
+  if (reportToServer) {
+    void reportClientError({
+      source: 'react_root_error',
+      error: normalized,
+      componentStack,
+    });
+  }
+}
 
 window.addEventListener('vite:preloadError', (event) => {
   const payload = (event as Event & { payload?: unknown }).payload;
@@ -51,9 +95,9 @@ function bootstrap() {
   });
 
   createRoot(document.getElementById('root')!, {
-    onUncaughtError: Sentry.reactErrorHandler(),
-    onCaughtError: Sentry.reactErrorHandler(),
-    onRecoverableError: Sentry.reactErrorHandler(),
+    onUncaughtError: (error, errorInfo) => handleReactRootError(error, errorInfo, true),
+    onCaughtError: (error, errorInfo) => handleReactRootError(error, errorInfo, false),
+    onRecoverableError: (error, errorInfo) => handleReactRootError(error, errorInfo, true),
   }).render(
     <StrictMode>
       <ErrorBoundary>

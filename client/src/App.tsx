@@ -16,13 +16,15 @@ function isAutomatedBrowser() {
 
 function RouteTranslationLoader() {
   const location = useLocation();
-  const { lang, setLang } = useTranslation();
+  const { lang, setLang, ensureCatalog } = useTranslation();
 
   useEffect(() => {
-    if (lang === 'en' && location.pathname !== routes.home) {
+    if (location.pathname === routes.home) return;
+    ensureCatalog?.();
+    if (lang === 'en') {
       setLang('en');
     }
-  }, [lang, location.pathname, setLang]);
+  }, [lang, location.pathname, setLang, ensureCatalog]);
 
   return null;
 }
