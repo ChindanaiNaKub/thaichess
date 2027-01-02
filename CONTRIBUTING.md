@@ -71,7 +71,7 @@ Do **not** add `client/public/sitemap.xml` or `client/public/robots.txt`. Produc
 - TypeScript with strict mode
 - React functional components with hooks
 - Tailwind CSS for styling
-- Responsive UI: follow docs/responsive.md for boards, breakpoints, touch targets, text zoom, and safe areas
+- Responsive UI: enforce `client/src/index.css` rules alongside `client/src/test/responsiveCss.test.ts` and `client/e2e/responsive.spec.ts`.
 - Descriptive variable names
 - No unnecessary comments (code should be self-explanatory)
 - ESLint with react-hooks exhaustive-deps rule enforced

@@ -1,6 +1,5 @@
 # TanStack Start spike for ThaiChess
 
-Standalone proof-of-spike used by .
 It is **not** part of the root npm workspaces. Root `package.json` and root `package-lock.json` are untouched.
 
 ## What it demonstrates

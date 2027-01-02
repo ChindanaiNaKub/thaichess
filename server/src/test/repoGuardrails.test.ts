@@ -109,6 +109,8 @@ describe('repository guardrails', () => {
     expect(guardrails.findRootInstructionErrors('Use `npm ci` and `npm test` and `npm run verify`.' , new Set(['test', 'verify']))).toEqual([]);
     expect(guardrails.findRootInstructionErrors('Use `npm run missingtask`.', new Set(['verify']))).toHaveLength(1);
     expect(guardrails.findRootInstructionErrors('x'.repeat(8193), new Set(), 8192)).toHaveLength(1);
+    expect(guardrails.findRootInstructionErrors('x'.repeat(512), new Set())).toEqual([]);
+    expect(guardrails.findRootInstructionErrors('x'.repeat(513), new Set())).toHaveLength(1);
     expect(guardrails.findBrandSpellingErrors("  'about.brand': 'Markrukthai platform',\n")).toHaveLength(1);
     expect(guardrails.findBrandSpellingErrors("  'about.brand': 'ThaiChess platform',\n")).toEqual([]);
     expect(guardrails.findBrokenSelfAnchorLinks({ 'docs/a.md': '## Some Topic\n[x](#some-topic)' })).toEqual([]);

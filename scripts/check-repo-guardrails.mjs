@@ -157,7 +157,7 @@ export function findBrokenSelfAnchorLinks(entries) {
   return errors;
 }
 
-export function findRootInstructionErrors(agText, availableScripts, maxBytes = 8192) {
+export function findRootInstructionErrors(agText, availableScripts, maxBytes = 512) {
   const errors = [];
   const bytes = Buffer.byteLength(agText, 'utf8');
   if (bytes > maxBytes) {

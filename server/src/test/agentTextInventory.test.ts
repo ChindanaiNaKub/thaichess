@@ -50,14 +50,20 @@ const auditDir = path.join(repoRoot, 'docs/agent-audit');
 
 // Pre-registered before any candidate turn (anchor computed from frozen claims-inventory-frozen.json at epoch 1798900265):
 const PRE_REGISTERED_CANONICAL_LABEL_DIGEST = 'c5253f17a84227835d374f7a8f01d9246bbfa097a8e6ca1c819db3ee54000c62';
+const PREREG_OUTCOME_RECORD_SHA256 = 'a92a4a34a63942b22b72ef341f9a3536ae7a2e910420e4e97a2fd9ab51e8074b';
 
 describe('pre-registered agent-text inventory integrity and post-prune outcomes', () => {
   const rawLines = fs.readFileSync(path.join(auditDir, 'claims-inventory.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line) as unknown);
   const meta = rawLines[0] as MetaLine;
   const files = rawLines.slice(1).filter((row): row is FileLine => (row as { type?: string }).type === 'file');
   const claims = rawLines.filter((row): row is ClaimLine => (row as { type?: string }).type === 'claim');
-  const outcomesPayload = JSON.parse(fs.readFileSync(path.join(auditDir, 'post-prune-outcomes.json'), 'utf8')) as { file_stats: OutcomeRow[]; prune_plan_summary: RuleCandidatesRow };
+  const rawOutcomeRecord = fs.readFileSync(path.join(auditDir, 'post-prune-outcomes.json'), 'utf8');
+  const outcomesPayload = JSON.parse(rawOutcomeRecord) as { file_stats: OutcomeRow[]; prune_plan_summary: RuleCandidatesRow };
   const outcomesByFile = new Map(outcomesPayload.file_stats.map((row) => [row.file, row]));
+  const userCleanup = JSON.parse(fs.readFileSync(path.join(auditDir, 'user-approved-cleanup.json'), 'utf8')) as {
+    deleted_files: Record<string, { bytes_at_user_cleanup: number }>;
+    modified_files: Record<string, { bytes_after: number }>;
+  };
 
   it('accounts for every baseline Markdown file and claim, never changing frozen bucket labels post-hoc', () => {
     expect(meta.base_commit.startsWith('d201aa50')).toBe(true);
@@ -94,8 +100,20 @@ describe('pre-registered agent-text inventory integrity and post-prune outcomes'
       expect(outcome, f.path).toBeDefined();
       if (!outcome) continue;
       const exists = fs.existsSync(path.join(repoRoot, f.path));
-      expect(outcome.actually_exists_after, f.path).toBe(exists);
       const actualBytes = exists ? fs.statSync(path.join(repoRoot, f.path)).size : 0;
+      if (userCleanup.deleted_files[f.path]) {
+        expect(outcome.actual_bytes_after, f.path).toBe(userCleanup.deleted_files[f.path].bytes_at_user_cleanup);
+        expect(exists, `${f.path} removed by authorized follow-up should be gone`).toBe(false);
+        expect(actualBytes).toBe(0);
+        expect(userCleanup.deleted_files[f.path].bytes_at_user_cleanup).toBe(outcome.actual_bytes_after);
+        continue;
+      }
+      if (userCleanup.modified_files[f.path]) {
+        expect(exists, f.path).toBe(true);
+        expect(actualBytes, f.path).toBe(userCleanup.modified_files[f.path].bytes_after);
+        continue;
+      }
+      expect(outcome.actually_exists_after, f.path).toBe(exists);
       expect(actualBytes, f.path).toBe(outcome.actual_bytes_after);
       if (outcome.outcome === 'deleted_by_prune_rule') {
         expect(exists, `${f.path} must actually be deleted`).toBe(false);
@@ -108,7 +126,8 @@ describe('pre-registered agent-text inventory integrity and post-prune outcomes'
     expect(fs.existsSync(path.join(repoRoot, 'AGENTS.md'))).toBe(true);
     const agentsSize = fs.statSync(path.join(repoRoot, 'AGENTS.md')).size;
     expect(agentsSize).toBeGreaterThan(0);
-    expect(agentsSize).toBeLessThanOrEqual(8192);
+    expect(agentsSize).toBeLessThanOrEqual(512);
+    expect(sha256(rawOutcomeRecord), 'ablation outcome record must stay immutable for audit trace').toBe(PREREG_OUTCOME_RECORD_SHA256);
     expect(outcomesPayload.prune_plan_summary.deleted_paths.length).toBeGreaterThan(0);
   });
 

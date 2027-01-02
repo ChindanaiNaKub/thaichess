@@ -90,7 +90,6 @@ Rules, piece moves, and strategy tips: [How to Play Guide](docs/how-to-play.md).
 - [Ops: production readiness](docs/ops-production-readiness.md) — Hosting, cost/credit risk, Turso backups, analytics
 - [ADR: realtime identity and rated-game persistence](docs/adr/0001-realtime-identity-and-rated-game-persistence.md) — Architecture decision for realtime state management
 - [How to Play](docs/how-to-play.md) — Rules, piece movements, and strategy tips
-- [TanStack Query Patterns Guide](docs/tanstack-query-patterns.md) — Data fetching, caching, and state management patterns
 
 ## Contributing
 
