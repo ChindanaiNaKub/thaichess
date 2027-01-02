@@ -2,8 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { MAKRUK_LESSONS, getLessonById, type MakrukLesson } from './lessons';
 import { qualifyDailyActivity } from './dailyStreak';
 import { readLocalStorage, writeLocalStorage } from './safeStorage';
-
-const LESSON_PROGRESS_STORAGE_KEY = 'makrukLessonProgressGuest';
+import { LESSON_PROGRESS_STORAGE_KEY } from './lessonProgressStorage';
 
 export interface LessonStepProgress {
   phase: 'guided' | 'practice';

@@ -6,7 +6,7 @@
   "scripts": {
     "prepare:engine": "node -e \"require.resolve('fairy-stockfish-nnue.wasm/package.json')\" && node ../scripts/setup-browser-fairy-stockfish.mjs",
     "dev": "npm run prepare:engine && vite",
-    "build": "npm run prepare:engine && tsc -b && vite build && node ../scripts/prerender-seo-pages.mjs",
+    "build": "npm run prepare:engine && tsc -b && vite build && node ../scripts/prerender-seo-pages.mjs && node ../scripts/precompress-assets.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",

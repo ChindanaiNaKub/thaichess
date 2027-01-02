@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from '../lib/i18n';
 import { isAnalyticsConfigured } from '../lib/analytics';
-import { isSentryConfigured } from '../instrument';
+import { isSentryConfigured } from '../lib/sentryConfig';
 import {
   getCookieConsent,
   setCookieConsent,

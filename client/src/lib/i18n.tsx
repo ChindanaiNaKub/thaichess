@@ -8,6 +8,7 @@ import {
   fullEnglishLoaded,
   getTranslations,
   loadedTranslations,
+  scheduleTranslationCatalogLoad,
   shouldEagerlyLoadEnglish,
   type Language,
 } from './i18nRuntime';
@@ -21,6 +22,7 @@ interface I18nContextType {
   setLang: (lang: Language) => void;
   t: TranslateFn;
   catalogVersion: number;
+  ensureCatalog: () => void;
 }
 
 const I18nContext = createContext<I18nContextType | null>(null);
@@ -70,28 +72,13 @@ export function I18nProvider({ children, initialLang }: { children: ReactNode; i
   }, [lang]);
 
   useEffect(() => {
-    if (lang !== 'th') {
+    if (lang !== 'th' || loadedTranslations.th) {
       return;
     }
 
-    if (loadedTranslations.th) {
-      return;
-    }
-
-    let cancelled = false;
-
-    void ensureTranslations(lang)
-      .then(() => {
-        if (cancelled) return;
-        setCatalogVersion((version) => version + 1);
-      })
-      .catch(() => {
-        // Keep bootstrap translations when the catalog chunk fails to load.
-      });
-
-    return () => {
-      cancelled = true;
-    };
+    return scheduleTranslationCatalogLoad(lang, () => {
+      setCatalogVersion((version) => version + 1);
+    });
   }, [lang]);
 
   useEffect(() => {
@@ -99,16 +86,21 @@ export function I18nProvider({ children, initialLang }: { children: ReactNode; i
       return;
     }
 
-    let cancelled = false;
-
-    void ensureTranslations('en').then(() => {
-      if (cancelled) return;
+    return scheduleTranslationCatalogLoad('en', () => {
       setCatalogVersion((version) => version + 1);
     });
+  }, [lang]);
 
-    return () => {
-      cancelled = true;
-    };
+  const ensureCatalog = useCallback(() => {
+    if (lang === 'th' && loadedTranslations.th) return;
+    if (lang === 'en' && fullEnglishLoaded && loadedTranslations.en) return;
+    void ensureTranslations(lang)
+      .then(() => {
+        setCatalogVersion((version) => version + 1);
+      })
+      .catch(() => {
+        // Keep bootstrap translations when the catalog chunk fails to load.
+      });
   }, [lang]);
 
   const t = useCallback((key: string, params?: Record<string, string | number>): string => {
@@ -124,7 +116,8 @@ export function I18nProvider({ children, initialLang }: { children: ReactNode; i
     setLang,
     t,
     catalogVersion,
-  }), [lang, setLang, t, catalogVersion]);
+    ensureCatalog,
+  }), [lang, setLang, t, catalogVersion, ensureCatalog]);
 
   return (
     <I18nContext.Provider value={value}>

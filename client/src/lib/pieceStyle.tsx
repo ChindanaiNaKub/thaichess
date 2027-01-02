@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { readLocalStorage, removeLocalStorage, writeLocalStorage } from './safeStorage';
 import {
   BOARD_THEMES,
@@ -313,60 +313,87 @@ function getInitialSiteSettings(): SiteSettings {
   }
 }
 
+function getInitialAppearanceState() {
+  return {
+    pieceThemeId: getInitialPieceTheme(),
+    boardThemeId: getInitialBoardTheme(),
+    customBoardColors: getInitialCustomBoardColors(),
+    customPieceColors: getInitialCustomPieceColors(),
+    showCoordinates: getInitialShowCoordinates(),
+    pieceScale: getInitialPieceScale(),
+    pieceAnimation: getInitialPieceAnimation(),
+    soundEnabled: getInitialSoundEnabled(),
+    soundVolume: getInitialSoundVolume(),
+    siteSettings: getInitialSiteSettings(),
+  };
+}
+
 export function AppearanceProvider({ children }: { children: React.ReactNode }) {
-  const [pieceThemeId, setPieceThemeId] = useState<PieceThemeId>(getInitialPieceTheme);
-  const [boardThemeId, setBoardThemeId] = useState<BoardThemeId>(getInitialBoardTheme);
-  const [customBoardColors, setCustomBoardColorsState] = useState<CustomBoardColors>(getInitialCustomBoardColors);
-  const [customPieceColors, setCustomPieceColorsState] = useState<CustomPieceColors>(getInitialCustomPieceColors);
-  const [showCoordinates, setShowCoordinates] = useState<boolean>(getInitialShowCoordinates);
-  const [pieceScale, setPieceScaleState] = useState<number>(getInitialPieceScale);
-  const [pieceAnimation, setPieceAnimation] = useState<boolean>(getInitialPieceAnimation);
-  const [soundEnabled, setSoundEnabledState] = useState<boolean>(getInitialSoundEnabled);
-  const [soundVolume, setSoundVolumeState] = useState<number>(getInitialSoundVolume);
-  const [siteThemeId, setSiteThemeIdState] = useState<SiteThemeId>(() => getInitialSiteSettings().id);
-  const [customSiteColor, setCustomSiteColorState] = useState<string>(() => getInitialSiteSettings().customColor);
-  const [backdropEffect, setBackdropEffectState] = useState<BackdropEffectId>(() => getInitialSiteSettings().backdropEffect);
-  const [backdropImage, setBackdropImageState] = useState<string | null>(() => getInitialSiteSettings().backdropImage);
-  const [backdropImageOpacity, setBackdropImageOpacityState] = useState<number>(() => getInitialSiteSettings().backdropImageOpacity);
+  const [initial] = useState(getInitialAppearanceState);
+  const [pieceThemeId, setPieceThemeId] = useState<PieceThemeId>(initial.pieceThemeId);
+  const [boardThemeId, setBoardThemeId] = useState<BoardThemeId>(initial.boardThemeId);
+  const [customBoardColors, setCustomBoardColorsState] = useState<CustomBoardColors>(initial.customBoardColors);
+  const [customPieceColors, setCustomPieceColorsState] = useState<CustomPieceColors>(initial.customPieceColors);
+  const [showCoordinates, setShowCoordinates] = useState<boolean>(initial.showCoordinates);
+  const [pieceScale, setPieceScaleState] = useState<number>(initial.pieceScale);
+  const [pieceAnimation, setPieceAnimation] = useState<boolean>(initial.pieceAnimation);
+  const [soundEnabled, setSoundEnabledState] = useState<boolean>(initial.soundEnabled);
+  const [soundVolume, setSoundVolumeState] = useState<number>(initial.soundVolume);
+  const [siteThemeId, setSiteThemeIdState] = useState<SiteThemeId>(initial.siteSettings.id);
+  const [customSiteColor, setCustomSiteColorState] = useState<string>(initial.siteSettings.customColor);
+  const [backdropEffect, setBackdropEffectState] = useState<BackdropEffectId>(initial.siteSettings.backdropEffect);
+  const [backdropImage, setBackdropImageState] = useState<string | null>(initial.siteSettings.backdropImage);
+  const [backdropImageOpacity, setBackdropImageOpacityState] = useState<number>(initial.siteSettings.backdropImageOpacity);
+  const skipInitialWritesRef = useRef(true);
 
   useEffect(() => {
+    if (skipInitialWritesRef.current) return;
     writeLocalStorage(PIECE_STORAGE_KEY, pieceThemeId);
     removeLocalStorage(LEGACY_PIECE_STORAGE_KEY);
   }, [pieceThemeId]);
 
   useEffect(() => {
+    if (skipInitialWritesRef.current) return;
     writeLocalStorage(BOARD_STORAGE_KEY, boardThemeId);
   }, [boardThemeId]);
 
   useEffect(() => {
+    if (skipInitialWritesRef.current) return;
     writeLocalStorage(CUSTOM_BOARD_STORAGE_KEY, JSON.stringify(customBoardColors));
   }, [customBoardColors]);
 
   useEffect(() => {
+    if (skipInitialWritesRef.current) return;
     writeLocalStorage(CUSTOM_PIECE_STORAGE_KEY, JSON.stringify(customPieceColors));
   }, [customPieceColors]);
 
   useEffect(() => {
+    if (skipInitialWritesRef.current) return;
     writeLocalStorage(COORDINATES_STORAGE_KEY, String(showCoordinates));
   }, [showCoordinates]);
 
   useEffect(() => {
+    if (skipInitialWritesRef.current) return;
     writeLocalStorage(PIECE_SCALE_STORAGE_KEY, String(pieceScale));
   }, [pieceScale]);
 
   useEffect(() => {
+    if (skipInitialWritesRef.current) return;
     writeLocalStorage(PIECE_ANIMATION_STORAGE_KEY, String(pieceAnimation));
   }, [pieceAnimation]);
 
   useEffect(() => {
+    if (skipInitialWritesRef.current) return;
     writeLocalStorage(SOUND_ENABLED_STORAGE_KEY, String(soundEnabled));
   }, [soundEnabled]);
 
   useEffect(() => {
+    if (skipInitialWritesRef.current) return;
     writeLocalStorage(SOUND_VOLUME_STORAGE_KEY, String(soundVolume));
   }, [soundVolume]);
 
   useEffect(() => {
+    if (skipInitialWritesRef.current) return;
     try {
       writeLocalStorage(
         SITE_THEME_STORAGE_KEY,
@@ -377,6 +404,10 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
       // applies for this session, only the persisted copy is skipped.
     }
   }, [siteThemeId, customSiteColor, backdropEffect, backdropImage, backdropImageOpacity]);
+
+  useEffect(() => {
+    skipInitialWritesRef.current = false;
+  }, []);
 
   useEffect(() => {
     applySiteTheme({ id: siteThemeId, customColor: customSiteColor });
@@ -445,6 +476,16 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     setPieceAnimation(true);
     setSoundEnabledState(true);
     setSoundVolumeState(1);
+    writeLocalStorage(BOARD_STORAGE_KEY, DEFAULT_BOARD_THEME_ID);
+    writeLocalStorage(PIECE_STORAGE_KEY, DEFAULT_PIECE_THEME_ID);
+    removeLocalStorage(LEGACY_PIECE_STORAGE_KEY);
+    writeLocalStorage(CUSTOM_BOARD_STORAGE_KEY, JSON.stringify(DEFAULT_CUSTOM_BOARD_COLORS));
+    writeLocalStorage(CUSTOM_PIECE_STORAGE_KEY, JSON.stringify(DEFAULT_CUSTOM_PIECE_COLORS));
+    writeLocalStorage(COORDINATES_STORAGE_KEY, 'true');
+    writeLocalStorage(PIECE_SCALE_STORAGE_KEY, '100');
+    writeLocalStorage(PIECE_ANIMATION_STORAGE_KEY, 'true');
+    writeLocalStorage(SOUND_ENABLED_STORAGE_KEY, 'true');
+    writeLocalStorage(SOUND_VOLUME_STORAGE_KEY, '1');
   };
 
   const value = useMemo<BoardAppearanceContextValue>(() => {

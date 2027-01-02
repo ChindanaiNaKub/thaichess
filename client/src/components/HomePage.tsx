@@ -4,14 +4,11 @@ import { getDailyPuzzleNumber } from '@shared/dailyPuzzle';
 import { toLocalDayKey } from '@shared/dailyStreak';
 import { captureProductEvent } from '../lib/analytics';
 import { useDailyStreak } from '../lib/dailyStreak';
-import { isDailyPuzzleDone } from '../lib/dailyPuzzle';
-import { LessonProgressProvider } from '../lib/lessonProgress';
+import { isDailyPuzzleDone } from '../lib/dailyPuzzleProgress';
 import { isValidGameCode, liveGameRoute, routes } from '../lib/routes';
 import { useTranslation } from '../lib/i18n';
 import { useHomeDeferredContent } from '../hooks/useHomeDeferredContent';
 import { usePublicLiveGames } from '../hooks/usePublicLiveGames';
-import { usePrefetchQueries } from '../hooks/usePrefetchQueries';
-import { scheduleIdlePrimaryNavPrefetch } from '../lib/routePrefetch';
 import type { PrivateGameColorPreference } from '@shared/types';
 import { HomePageView } from './HomePageView';
 import { REQUEST_PENDING_TIMEOUT_MS } from './quickPlayTimePresets';
@@ -32,7 +29,6 @@ export default function HomePage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
-  const { prefetchGames, prefetchLeaderboard } = usePrefetchQueries();
   const dailyStreak = useDailyStreak();
   const [todayDayKey] = useState(() => toLocalDayKey());
   const dailyPuzzleNumber = getDailyPuzzleNumber(todayDayKey);
@@ -167,28 +163,6 @@ export default function HomePage() {
     };
   }, [createTicket, navigate, selectedColor, selectedTime.increment, selectedTime.initial]);
 
-  // Prefetch likely next pages when idle
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    
-    const prefetchWhenIdle = () => {
-      // Prefetch games and leaderboard data for faster navigation
-      prefetchGames();
-      prefetchLeaderboard();
-    };
-
-    // Use requestIdleCallback if available, otherwise setTimeout
-    if ('requestIdleCallback' in window) {
-      const idleId = window.requestIdleCallback(prefetchWhenIdle, { timeout: 2000 });
-      return () => window.cancelIdleCallback?.(idleId);
-    } else {
-      const timeoutId = setTimeout(prefetchWhenIdle, 1000);
-      return () => clearTimeout(timeoutId);
-    }
-  }, [prefetchGames, prefetchLeaderboard]);
-
-  useEffect(() => scheduleIdlePrimaryNavPrefetch(), []);
-
   const handleCreateGame = () => {
     setCreateError(null);
     setIsCreating(true);
@@ -262,9 +236,8 @@ export default function HomePage() {
   ];
 
   return (
-    <LessonProgressProvider>
-      <HomePageView
-        navigate={navigate}
+    <HomePageView
+      navigate={navigate}
       liveGames={liveGames}
       liveGamesLoading={liveGamesLoading}
       showDeferredContent={showDeferredContent}
@@ -285,15 +258,14 @@ export default function HomePage() {
       joinError={joinError}
       timePresets={TIME_PRESETS}
       learnCards={learnCards}
-        dailyPuzzleNumber={dailyPuzzleNumber}
-        dailyStreak={dailyStreak}
-        dailyPuzzleDone={dailyPuzzleDone}
-        openCreatePanel={openCreatePanel}
-        openJoinPanel={openJoinPanel}
-        closePrivatePanel={closePrivatePanel}
-        handleCreateGame={handleCreateGame}
-        handleJoinGame={handleJoinGame}
-      />
-    </LessonProgressProvider>
+      dailyPuzzleNumber={dailyPuzzleNumber}
+      dailyStreak={dailyStreak}
+      dailyPuzzleDone={dailyPuzzleDone}
+      openCreatePanel={openCreatePanel}
+      openJoinPanel={openJoinPanel}
+      closePrivatePanel={closePrivatePanel}
+      handleCreateGame={handleCreateGame}
+      handleJoinGame={handleJoinGame}
+    />
   );
 }

@@ -150,40 +150,44 @@ export default function HomeHeroBoard({ className }: { className?: string }) {
   }, [active]);
 
   const placePiece = (row: number, col: number) => `translate(${col * 100}%, ${(7 - row) * 100}%)`;
-  const squares = [];
+  const squares = useMemo(() => {
+    const cells = [];
 
-  for (let displayRow = 0; displayRow < 8; displayRow += 1) {
-    for (let displayCol = 0; displayCol < 8; displayCol += 1) {
-      const row = 7 - displayRow;
-      const col = displayCol;
-      squares.push(
-        <div
-          key={`${row}-${col}`}
-          className="relative"
-          style={{ boxShadow: `inset 0 0 0 1px ${boardTheme.gridColor}` }}
-        >
-          {displayCol === 0 && (
-            <span
-              className="board-coordinate board-coordinate-rank top-0.5 left-1"
-              aria-hidden="true"
-              style={{ color: boardTheme.coordinateColor }}
-            >
-              {getBoardRankLabel(row)}
-            </span>
-          )}
-          {displayRow === 7 && (
-            <span
-              className="board-coordinate board-coordinate-file bottom-0.5 right-1"
-              aria-hidden="true"
-              style={{ color: boardTheme.coordinateColor }}
-            >
-              {getBoardFileLabel(col, lang)}
-            </span>
-          )}
-        </div>,
-      );
+    for (let displayRow = 0; displayRow < 8; displayRow += 1) {
+      for (let displayCol = 0; displayCol < 8; displayCol += 1) {
+        const row = 7 - displayRow;
+        const col = displayCol;
+        cells.push(
+          <div
+            key={`${row}-${col}`}
+            className="relative"
+            style={{ boxShadow: `inset 0 0 0 1px ${boardTheme.gridColor}` }}
+          >
+            {displayCol === 0 && (
+              <span
+                className="board-coordinate board-coordinate-rank top-0.5 left-1"
+                aria-hidden="true"
+                style={{ color: boardTheme.coordinateColor }}
+              >
+                {getBoardRankLabel(row)}
+              </span>
+            )}
+            {displayRow === 7 && (
+              <span
+                className="board-coordinate board-coordinate-file bottom-0.5 right-1"
+                aria-hidden="true"
+                style={{ color: boardTheme.coordinateColor }}
+              >
+                {getBoardFileLabel(col, lang)}
+              </span>
+            )}
+          </div>,
+        );
+      }
     }
-  }
+
+    return cells;
+  }, [boardTheme, lang]);
 
   return (
     <div

@@ -1,6 +1,4 @@
-import { createInitialBoard, createInitialGameState, getAllLegalMoves, makeMove } from '@shared/engine';
-import { mulberry32 } from '@shared/random';
-import type { GameState, Piece, PieceColor, PieceType, Position } from '@shared/types';
+import type { PieceColor, PieceType, Position } from '@shared/types';
 
 export interface HomeDemoPly {
   from: Position;
@@ -11,108 +9,91 @@ export interface HomeDemoPly {
   promotedType: PieceType | null;
 }
 
-/** Deterministic seed so every visitor sees the same tidy opening. */
-const DEMO_SEED = 0x4d414b52;
-export const HOME_DEMO_PLY_COUNT = 22;
-
-const CENTER_WEIGHT = 2.4;
-const CAPTURE_WEIGHT = 3.2;
-const PAWN_STEP_WEIGHT = 1.6;
-const KING_STUMBLE_PENALTY = 3;
-
-function scoreDemoMove(state: GameState, move: { from: Position; to: Position }): number {
-  const piece = state.board[move.from.row][move.from.col];
-  const target = state.board[move.to.row][move.to.col];
-  let score = 1;
-
-  if (target) {
-    score += target.type === 'P' ? CAPTURE_WEIGHT : CAPTURE_WEIGHT + 1.6;
-  }
-  if (move.to.col >= 2 && move.to.col <= 5 && move.to.row >= 2 && move.to.row <= 5) {
-    score += CENTER_WEIGHT;
-  }
-  if (piece?.type === 'P') {
-    score += PAWN_STEP_WEIGHT;
-  }
-  if (piece?.type === 'K' && !state.isCheck) {
-    score -= KING_STUMBLE_PENALTY;
-  }
-  return Math.max(0.4, score);
-}
-
-function pickWeighted(entries: Array<{ move: { from: Position; to: Position }; weight: number }>, random: () => number) {
-  const total = entries.reduce((sum, entry) => sum + entry.weight, 0);
-  let threshold = random() * total;
-  for (const entry of entries) {
-    threshold -= entry.weight;
-    if (threshold <= 0) return entry.move;
-  }
-  return entries[entries.length - 1]?.move ?? null;
-}
-
-/**
- * Plays a short self-playing line with the real engine: every ply is a legal
- * move produced by `makeMove`, picked with a seeded weighted shuffle so the
- * demo stays identical between renders and reloads.
- */
-export function buildHomeDemoLine(seed: number = DEMO_SEED, maxPlies: number = HOME_DEMO_PLY_COUNT): HomeDemoPly[] {
-  const random = mulberry32(seed);
-  let state = createInitialGameState(0, 0);
-  const plies: HomeDemoPly[] = [];
-
-  while (!state.gameOver && plies.length < maxPlies) {
-    const legalMoves = getAllLegalMoves(state.board, state.turn);
-    if (legalMoves.length === 0) break;
-
-    const pick = pickWeighted(
-      legalMoves.map((move) => ({ move, weight: scoreDemoMove(state, move) })),
-      random,
-    );
-    if (!pick) break;
-
-    const nextState = makeMove(state, pick.from, pick.to);
-    const played = nextState?.moveHistory[nextState.moveHistory.length - 1];
-    if (!nextState || !played) break;
-
-    plies.push({
-      from: played.from,
-      to: played.to,
-      movingType: played.movedPiece?.type ?? 'P',
-      movingColor: played.movedPiece?.color ?? state.turn,
-      capturedType: played.captured?.type ?? null,
-      promotedType: played.promotion ?? null,
-    });
-    state = nextState;
-  }
-
-  return plies;
-}
-
-export interface HomeDemoPiece extends Piece {
+export interface HomeDemoPiece {
   id: string;
+  type: PieceType;
+  color: PieceColor;
   row: number;
   col: number;
   captured: boolean;
 }
 
+export const HOME_DEMO_PLY_COUNT = 22;
+
+const WHITE_BACK_RANK: readonly PieceType[] = ['R', 'N', 'S', 'K', 'M', 'S', 'N', 'R'];
+const BLACK_BACK_RANK: readonly PieceType[] = ['R', 'N', 'S', 'M', 'K', 'S', 'N', 'R'];
+
+// Precomputed deterministic demo line (seed 0x4d414b52): plays legal Makruk
+// moves from the initial position so the hero board needs no engine at runtime.
+const HOME_DEMO_LINE: readonly HomeDemoPly[] = [
+  { from: { row: 2, col: 5 }, to: { row: 3, col: 5 }, movingType: 'P', movingColor: 'white', capturedType: null, promotedType: null },
+  { from: { row: 5, col: 5 }, to: { row: 4, col: 5 }, movingType: 'P', movingColor: 'black', capturedType: null, promotedType: null },
+  { from: { row: 0, col: 7 }, to: { row: 1, col: 7 }, movingType: 'R', movingColor: 'white', capturedType: null, promotedType: null },
+  { from: { row: 5, col: 2 }, to: { row: 4, col: 2 }, movingType: 'P', movingColor: 'black', capturedType: null, promotedType: null },
+  { from: { row: 0, col: 6 }, to: { row: 2, col: 5 }, movingType: 'N', movingColor: 'white', capturedType: null, promotedType: null },
+  { from: { row: 5, col: 4 }, to: { row: 4, col: 4 }, movingType: 'P', movingColor: 'black', capturedType: null, promotedType: null },
+  { from: { row: 2, col: 0 }, to: { row: 3, col: 0 }, movingType: 'P', movingColor: 'white', capturedType: null, promotedType: null },
+  { from: { row: 5, col: 6 }, to: { row: 4, col: 6 }, movingType: 'P', movingColor: 'black', capturedType: null, promotedType: null },
+  { from: { row: 0, col: 2 }, to: { row: 1, col: 2 }, movingType: 'S', movingColor: 'white', capturedType: null, promotedType: null },
+  { from: { row: 4, col: 6 }, to: { row: 3, col: 5 }, movingType: 'P', movingColor: 'black', capturedType: 'P', promotedType: null },
+  { from: { row: 0, col: 4 }, to: { row: 1, col: 5 }, movingType: 'M', movingColor: 'white', capturedType: null, promotedType: null },
+  { from: { row: 3, col: 5 }, to: { row: 2, col: 4 }, movingType: 'P', movingColor: 'black', capturedType: 'P', promotedType: 'PM' },
+  { from: { row: 2, col: 5 }, to: { row: 3, col: 7 }, movingType: 'N', movingColor: 'white', capturedType: null, promotedType: null },
+  { from: { row: 5, col: 1 }, to: { row: 4, col: 1 }, movingType: 'P', movingColor: 'black', capturedType: null, promotedType: null },
+  { from: { row: 3, col: 7 }, to: { row: 5, col: 6 }, movingType: 'N', movingColor: 'white', capturedType: null, promotedType: null },
+  { from: { row: 7, col: 7 }, to: { row: 6, col: 7 }, movingType: 'R', movingColor: 'black', capturedType: null, promotedType: null },
+  { from: { row: 5, col: 6 }, to: { row: 7, col: 5 }, movingType: 'N', movingColor: 'white', capturedType: 'S', promotedType: null },
+  { from: { row: 7, col: 4 }, to: { row: 7, col: 5 }, movingType: 'K', movingColor: 'black', capturedType: 'N', promotedType: null },
+  { from: { row: 3, col: 0 }, to: { row: 4, col: 1 }, movingType: 'P', movingColor: 'white', capturedType: 'P', promotedType: null },
+  { from: { row: 5, col: 7 }, to: { row: 4, col: 7 }, movingType: 'P', movingColor: 'black', capturedType: null, promotedType: null },
+  { from: { row: 2, col: 3 }, to: { row: 3, col: 3 }, movingType: 'P', movingColor: 'white', capturedType: null, promotedType: null },
+  { from: { row: 4, col: 2 }, to: { row: 3, col: 2 }, movingType: 'P', movingColor: 'black', capturedType: null, promotedType: null },
+];
+
+export function buildHomeDemoLine(): HomeDemoPly[] {
+  return HOME_DEMO_LINE.map((ply) => ({
+    ...ply,
+    from: { ...ply.from },
+    to: { ...ply.to },
+  }));
+}
+
 export function createDemoPieces(generation = 0): HomeDemoPiece[] {
-  const board = createInitialBoard();
   const pieces: HomeDemoPiece[] = [];
 
-  for (let row = 0; row < 8; row += 1) {
+  const addRank = (row: number, types: readonly PieceType[], color: PieceColor) => {
     for (let col = 0; col < 8; col += 1) {
-      const piece = board[row][col];
-      if (!piece) continue;
+      const type = types[col];
+      if (!type) continue;
       pieces.push({
-        id: `${generation}-${row}-${col}-${piece.type}`,
-        type: piece.type,
-        color: piece.color,
+        id: `${generation}-${row}-${col}-${type}`,
+        type,
+        color,
         row,
         col,
         captured: false,
       });
     }
-  }
+  };
+
+  const addPawns = (row: number, color: PieceColor) => {
+    for (let col = 0; col < 8; col += 1) {
+      pieces.push({
+        id: `${generation}-${row}-${col}-P`,
+        type: 'P',
+        color,
+        row,
+        col,
+        captured: false,
+      });
+    }
+  };
+
+  // Same row-major order as scanning createInitialBoard(): rows 0, 2, 5, 7.
+  addRank(0, WHITE_BACK_RANK, 'white');
+  addPawns(2, 'white');
+  addPawns(5, 'black');
+  addRank(7, BLACK_BACK_RANK, 'black');
 
   return pieces;
 }

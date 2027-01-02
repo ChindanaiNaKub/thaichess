@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 let pendingHeadingFocus = false;
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -198,7 +198,8 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
 
   const location = useLocation();
 
-  useLayoutEffect(() => {
+  useEffect(() => {
+    if (!menuOpen) return;
     const node = headerRef.current;
     if (!node) return;
     const measure = () => {
@@ -216,7 +217,7 @@ export default function Header({ active, subtitle, right }: HeaderProps) {
       observer?.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
