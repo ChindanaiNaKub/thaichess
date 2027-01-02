@@ -68,6 +68,8 @@ export function getResultReasonLabel(reason: ResultReason | string | null, t: Tr
       return t('gameover.by_agreement');
     case 'insufficient_material':
       return t('gameover.by_material');
+    case 'repetition':
+      return t('gameover.by_repetition');
     case 'counting_rule':
       return t('gameover.by_counting');
     default:

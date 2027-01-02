@@ -417,6 +417,34 @@ describe('GameManager', () => {
     expect(stopped?.gameState.counting?.active).toBe(false);
   });
 
+  it('accepts the special board-honor request from the side to move under five minutes', async () => {
+    const manager = new GameManager();
+    const room = manager.createGame(timeControl);
+    await manager.joinGame(room.id, 'white-socket');
+    await manager.joinGame(room.id, 'black-socket');
+    const activeRoom = manager.getGame(room.id)!;
+    activeRoom.gameState.board = Array(8).fill(null).map(() => Array(8).fill(null));
+    activeRoom.gameState.board[0][0] = { type: 'K', color: 'white' };
+    activeRoom.gameState.board[2][0] = { type: 'P', color: 'white' };
+    activeRoom.gameState.board[3][0] = { type: 'P', color: 'black' };
+    activeRoom.gameState.board[7][7] = { type: 'K', color: 'black' };
+    activeRoom.gameState.turn = 'black';
+    activeRoom.gameState.whiteTime = 300_000;
+    activeRoom.gameState.blackTime = 299_000;
+
+    expect(manager.startCounting(room.id, 'white-socket')).toBeNull();
+
+    const started = manager.startCounting(room.id, 'black-socket');
+    expect(started?.gameState.counting).toMatchObject({
+      active: true,
+      type: 'board_honor',
+      countingColor: 'black',
+      strongerColor: 'white',
+      currentCount: 0,
+      limit: 128,
+    });
+  });
+
   it('resets the counting number when board-honor counting starts again after stopping', async () => {
     const manager = new GameManager();
     const room = manager.createGame(timeControl);

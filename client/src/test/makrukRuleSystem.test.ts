@@ -61,6 +61,25 @@ describe('Makruk rule system', () => {
     expect(resolveMakrukTimeoutOutcome(drawingBoard, 'black')).toEqual({ winner: null, isDraw: true });
   });
 
+  it('counts an unpromoted Bia next to Ma or Khon for a timeout win', () => {
+    const knightAndPawn = Array.from({ length: 8 }, () => Array(8).fill(null));
+    knightAndPawn[0][0] = { type: 'K', color: 'white' };
+    knightAndPawn[2][2] = { type: 'N', color: 'white' };
+    knightAndPawn[4][4] = { type: 'P', color: 'white' };
+    knightAndPawn[7][7] = { type: 'K', color: 'black' };
+
+    const khonAndPawn = Array.from({ length: 8 }, () => Array(8).fill(null));
+    khonAndPawn[0][0] = { type: 'K', color: 'white' };
+    khonAndPawn[2][2] = { type: 'S', color: 'white' };
+    khonAndPawn[4][4] = { type: 'P', color: 'white' };
+    khonAndPawn[7][7] = { type: 'K', color: 'black' };
+
+    expect(hasMakrukTimeoutWinningMaterial(knightAndPawn, 'white')).toBe(true);
+    expect(resolveMakrukTimeoutOutcome(knightAndPawn, 'black')).toEqual({ winner: 'white', isDraw: false });
+    expect(hasMakrukTimeoutWinningMaterial(khonAndPawn, 'white')).toBe(true);
+    expect(resolveMakrukTimeoutOutcome(khonAndPawn, 'black')).toEqual({ winner: 'white', isDraw: false });
+  });
+
   it('uses promotion-square color for the three-Bia timeout rule', () => {
     const mixedBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
     mixedBoard[0][0] = { type: 'K', color: 'white' };

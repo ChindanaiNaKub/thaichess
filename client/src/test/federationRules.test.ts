@@ -4,6 +4,7 @@ import {
   advanceFederationCounting,
   getFederationCountingState,
   getFederationPositionKey,
+  getSpecialBoardHonorCountingState,
   isThreefoldRepetition,
 } from '@shared/federationRules';
 import type { Board, CountingState, PieceColor } from '@shared/types';
@@ -146,6 +147,38 @@ describe('federation-2569 counting', () => {
     const key = getFederationPositionKey(board('4k3/8/8/8/8/8/8/R3K3'), 'white');
     expect(isThreefoldRepetition([key, 'other', key, key], key)).toBe(true);
     expect(isThreefoldRepetition([key, 'other', key], key)).toBe(false);
+  });
+
+  it('T20 counts a requested board-honor count while Bia stay on the board', () => {
+    const step = advanceFederationCounting(
+      getSpecialBoardHonorCountingState('black'),
+      board('4k3/8/8/8/p7/P7/8/K7'),
+      'black',
+    );
+    expect(step.draw).toBe(false);
+    expect(step.counting).toMatchObject({
+      type: 'board_honor',
+      active: true,
+      countingColor: 'black',
+      currentCount: 1,
+      limit: 128,
+    });
+  });
+
+  it('T21 draws a requested board-honor count at 128 plies with Bia still frozen', () => {
+    const step = advanceFederationCounting(boardHonor(127, 'black'), board('4k3/8/8/8/p7/P7/8/K7'), 'black');
+    expect(step).toEqual({ counting: null, draw: true });
+  });
+
+  it('T22 carries a requested board-honor count on after the last Bia leaves', () => {
+    const step = advanceFederationCounting(boardHonor(10, 'black'), board('4k3/r7/8/8/8/8/R7/3K4'), 'black');
+    expect(step.draw).toBe(false);
+    expect(step.counting).toMatchObject({ type: 'board_honor', currentCount: 11, limit: 128 });
+  });
+
+  it('T23 ignores the board clock while Bia remain and no count was requested', () => {
+    const step = advanceFederationCounting(null, board('4k3/8/8/8/p7/P7/8/K7'), 'black');
+    expect(step).toEqual({ counting: null, draw: false });
   });
 
   it('T19 uses the smallest pieces-honor limit for one Khon and two Ma', () => {

@@ -26,9 +26,11 @@ export function SpectatorResultCard({
             ? 'agreement'
             : gameState.resultReason === 'insufficient_material'
               ? 'material'
-              : gameState.resultReason === 'counting_rule'
-                ? 'counting'
-                : 'unknown'}`)
+              : gameState.resultReason === 'repetition'
+                ? 'repetition'
+                : gameState.resultReason === 'counting_rule'
+                  ? 'counting'
+                  : 'unknown'}`)
     : '';
 
   return (

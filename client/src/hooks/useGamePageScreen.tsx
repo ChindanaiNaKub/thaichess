@@ -3,7 +3,12 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Position, PieceColor, ClientGameState, ClientMoveGameState, Move, PlayerPresence, RatingChangeSummary, TimeControl } from '@shared/types';
 import { applyMoveUpdate } from '../lib/liveGameState';
-import { getLastMoveForView, getLegalMoves } from '@shared/engine';
+import {
+  canStartCounting as canStartCountingNow,
+  canStopCounting as canStopCountingNow,
+  getLastMoveForView,
+  getLegalMoves,
+} from '@shared/engine';
 import { socket, connectSocket } from '../lib/socket';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound, playGameStartSound, playLocalMoveSound } from '../lib/sounds';
 import { useTranslation } from '../lib/i18n';
@@ -635,23 +640,9 @@ export function useGamePageScreen() {
   const playerLatency = localLatencyMs ?? playerPresence.latencyMs;
   const opponentLatency = opponentPresence.latencyMs;
   const opponentDisconnected = opponentPresence.status === 'disconnected';
-  const countingLabel = gameState.counting
-    ? getGameCountingLabel(t, gameState.counting)
-    : null;
-  const canStartCounting = Boolean(
-    gameState.counting &&
-    !gameState.gameOver &&
-    !gameState.counting.active &&
-    playerColor === gameState.counting.countingColor &&
-    gameState.turn === playerColor,
-  );
-  const canStopCounting = Boolean(
-    gameState.counting &&
-    !gameState.gameOver &&
-    gameState.counting.active &&
-    playerColor === gameState.counting.countingColor &&
-    gameState.turn === playerColor,
-  );
+  const countingLabel = getGameCountingLabel(t, gameState);
+  const canStartCounting = Boolean(gameState.turn === playerColor && canStartCountingNow(gameState));
+  const canStopCounting = Boolean(gameState.turn === playerColor && canStopCountingNow(gameState));
   const moveCount = reviewActive ? review.currentMoveHistory.length : gameState.moveHistory.length;
   const visibleMoves = reviewActive ? review.currentMoveHistory : getVisibleMoves();
   const captureBoard = reviewActive ? review.currentState.board : getDisplayBoard();

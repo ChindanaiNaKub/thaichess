@@ -36,14 +36,20 @@ ThaiChess is played on an 8×8 board. Each player starts with 16 pieces:
 
 ### Special Rules
 - **Check & Checkmate** — Same as Western chess
-- **Draws** — Stalemate, threefold repetition, and 50-move rule
+- **Draws** — Stalemate (หมากอับ), threefold repetition of a position, bare kings, mutual agreement, or the counting rule below
+- **No 50-move rule** — Makruk uses counting instead of Western move limits
 
 ## Winning
 
 - **Checkmate** — Opponent's king is in check and has no legal moves
 - **Resignation** — Opponent gives up
-- **Time** — Opponent's time runs out (in timed games)
-- **Counting** — In some variants, the player with more material wins after a certain phase
+- **Time** — Opponent's clock runs out while holding one of the official winning material sets (Khun + Ma/Khon + Met or Bia, Khun + Rua, or Khun + 3 Bia that can still promote); otherwise the game is drawn
+- **Counting (การนับศักดิ์)** — Once no unpromoted Bia remain, counting starts automatically:
+  - **Board honor (ศักดิ์กระดาน)** — 64 counted moves when both sides still have pieces besides the Khun
+  - **Pieces honor (ศักดิ์หมาก)** — 8 (2 Rua), 16 (1 Rua), 22 (2 Khon), 32 (2 Ma), 44 (1 Khon), or 64 (1 Ma, Met, or any number of Bia Ngai) when one side is left with a bare Khun
+  - Counting never restarts after captures, and the pieces-honor limit is fixed when it begins
+  - When the count is complete the stronger side gets one last move; without checkmate the game is drawn
+  - Competition rule ข ๔.๒: with under five minutes left and a frozen Bia formation, the side to move may request the 64-move board-honor count
 
 ## Strategy Tips
 
