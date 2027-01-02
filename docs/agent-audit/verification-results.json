@@ -1,0 +1,37 @@
+[
+  {
+    "command": "npm run verify",
+    "exit_code": 0,
+    "duration_s": 42.21,
+    "summary_note": "Verify chains `npm run lint` (Oxlint + custom query/i18n JS plugins + `scripts/check-repo-guardrails.mjs`), `npm run typecheck` (client+server tsc, includes @ts-expect-error type contract markers), and full `npm test` (`Vitest`).\nStats: Test Files  189 passed (189) | Tests  1105 passed (1105) | Test Files  63 passed (63) | Tests  350 passed (350)",
+    "output_tail": "ster with isolate: false — reuses workers across files instead of one per file\n\n\nNot implemented: Window's scrollTo() method\n(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\n"
+  },
+  {
+    "command": "npm run build",
+    "exit_code": 0,
+    "duration_s": 4.2,
+    "summary_note": "Full client build (`tsc -b` + Vite + prerender + precompress) and server `tsc`.",
+    "output_tail": "\ndist/assets/i18n.en-BIkiFIFy.js                         199.55 kB │ gzip:    51.42 kB\ndist/assets/i18n.th-BZgoPIFe.js                         319.28 kB │ gzip:    65.13 kB\ndist/assets/module-ByfgafGh.js                          342.04 kB │ gzip:   116.68 kB\ndist/assets/puzzlesRuntime-DKf3ETZb.js                  376.00 kB │ gzip:    41.91 kB\n\n✓ built in 656ms\nPrerendered 7 static SEO routes -> dist/seo-prerender.json\nPrecompressed 94 asset files (.br + .gz)\n\n> makruk-server@1.0.0 build\n> tsc\n\n\n"
+  },
+  {
+    "command": "npm run smoke:start --workspace=server",
+    "exit_code": 0,
+    "duration_s": 1.66,
+    "summary_note": "Runs built server entry in production mode against temp local data dir and polls real HTTP health endpoint to healthy->shutdown.",
+    "output_tail": "{\"ts\":\"2027-01-02T15:55:22.678Z\",\"level\":\"info\",\"event\":\"server_shutdown_complete\",\"signal\":\"SIGTERM\",\"uptimeMs\":1057}\n\n2027-01-02T15:55:22.636Z WARN [Better Auth]: [better-auth] Warning: your BETTER_AUTH_SECRET should be at least 32 characters long for adequate security. Generate one with `npx auth secret` or `openssl rand -base64 32`.\n2027-01-02T15:55:22.636Z WARN [Better Auth]: [better-auth] Warning: your BETTER_AUTH_SECRET appears low-entropy. Use a randomly generated secret for production.\n"
+  },
+  {
+    "command": "npm run test:e2e --workspace=client -- live-multiplayer.spec.ts local-game.spec.ts --project=chromium",
+    "exit_code": 0,
+    "duration_s": 12.02,
+    "summary_note": "Playwright real Chromium e2e (CI mode, standard retries=1) on live-multiplayer and local-game flows. JSON reporter verified stats below; zero unexpected unresolved failures.",
+    "output_tail": ")\n(node:2142247) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2142252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2143035) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "playwright_json_stats": {
+      "expected_passed": 4,
+      "flaky_passed_on_retry": 1,
+      "skipped": 0,
+      "unexpected_failed": 0,
+      "duration_ms": 11482.375
+    }
+  }
+]

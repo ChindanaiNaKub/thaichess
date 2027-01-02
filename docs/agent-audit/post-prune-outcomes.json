@@ -1,0 +1,2071 @@
+{
+  "file_stats": [
+    {
+      "file": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "audience": "human-doc",
+      "baseline_bytes": 630,
+      "baseline_claims": 16,
+      "buckets": {
+        "restate": 6,
+        "enforceable": 0,
+        "judgment": 10
+      },
+      "claimBytesByBucket": {
+        "restate": 110,
+        "enforceable": 0,
+        "judgment": 379
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 630,
+      "actually_exists_after": true
+    },
+    {
+      "file": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "audience": "human-doc",
+      "baseline_bytes": 446,
+      "baseline_claims": 10,
+      "buckets": {
+        "restate": 6,
+        "enforceable": 0,
+        "judgment": 4
+      },
+      "claimBytesByBucket": {
+        "restate": 121,
+        "enforceable": 0,
+        "judgment": 227
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 446,
+      "actually_exists_after": true
+    },
+    {
+      "file": ".github/PULL_REQUEST_TEMPLATE.md",
+      "audience": "human-doc",
+      "baseline_bytes": 389,
+      "baseline_claims": 11,
+      "buckets": {
+        "restate": 1,
+        "enforceable": 1,
+        "judgment": 9
+      },
+      "claimBytesByBucket": {
+        "restate": 55,
+        "enforceable": 69,
+        "judgment": 193
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 389,
+      "actually_exists_after": true
+    },
+    {
+      "file": ".github/skills/impeccable/SKILL.md",
+      "audience": "skill-text",
+      "baseline_bytes": 10651,
+      "baseline_claims": 57,
+      "buckets": {
+        "restate": 34,
+        "enforceable": 5,
+        "judgment": 18
+      },
+      "claimBytesByBucket": {
+        "restate": 5501,
+        "enforceable": 1268,
+        "judgment": 3689
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 3,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/adapt.md",
+      "audience": "skill-text",
+      "baseline_bytes": 10307,
+      "baseline_claims": 158,
+      "buckets": {
+        "restate": 13,
+        "enforceable": 8,
+        "judgment": 137
+      },
+      "claimBytesByBucket": {
+        "restate": 1596,
+        "enforceable": 645,
+        "judgment": 6307
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/adapt.native.md",
+      "audience": "skill-text",
+      "baseline_bytes": 3910,
+      "baseline_claims": 31,
+      "buckets": {
+        "restate": 2,
+        "enforceable": 0,
+        "judgment": 29
+      },
+      "claimBytesByBucket": {
+        "restate": 510,
+        "enforceable": 0,
+        "judgment": 3079
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/android.md",
+      "audience": "skill-text",
+      "baseline_bytes": 3253,
+      "baseline_claims": 19,
+      "buckets": {
+        "restate": 1,
+        "enforceable": 5,
+        "judgment": 13
+      },
+      "claimBytesByBucket": {
+        "restate": 114,
+        "enforceable": 853,
+        "judgment": 2114
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/animate.md",
+      "audience": "skill-text",
+      "baseline_bytes": 4795,
+      "baseline_claims": 47,
+      "buckets": {
+        "restate": 4,
+        "enforceable": 1,
+        "judgment": 42
+      },
+      "claimBytesByBucket": {
+        "restate": 934,
+        "enforceable": 80,
+        "judgment": 3493
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/audit.md",
+      "audience": "skill-text",
+      "baseline_bytes": 7873,
+      "baseline_claims": 78,
+      "buckets": {
+        "restate": 6,
+        "enforceable": 15,
+        "judgment": 57
+      },
+      "claimBytesByBucket": {
+        "restate": 1183,
+        "enforceable": 1879,
+        "judgment": 4253
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/audit.native.md",
+      "audience": "skill-text",
+      "baseline_bytes": 8357,
+      "baseline_claims": 82,
+      "buckets": {
+        "restate": 6,
+        "enforceable": 4,
+        "judgment": 72
+      },
+      "claimBytesByBucket": {
+        "restate": 1469,
+        "enforceable": 486,
+        "judgment": 5827
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/bolder.md",
+      "audience": "skill-text",
+      "baseline_bytes": 3213,
+      "baseline_claims": 14,
+      "buckets": {
+        "restate": 1,
+        "enforceable": 0,
+        "judgment": 13
+      },
+      "claimBytesByBucket": {
+        "restate": 114,
+        "enforceable": 0,
+        "judgment": 2967
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/clarify.md",
+      "audience": "skill-text",
+      "baseline_bytes": 4590,
+      "baseline_claims": 49,
+      "buckets": {
+        "restate": 2,
+        "enforceable": 0,
+        "judgment": 47
+      },
+      "claimBytesByBucket": {
+        "restate": 323,
+        "enforceable": 0,
+        "judgment": 3922
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/colorize.md",
+      "audience": "skill-text",
+      "baseline_bytes": 4537,
+      "baseline_claims": 47,
+      "buckets": {
+        "restate": 3,
+        "enforceable": 7,
+        "judgment": 37
+      },
+      "claimBytesByBucket": {
+        "restate": 426,
+        "enforceable": 1128,
+        "judgment": 2721
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/craft-floor.md",
+      "audience": "skill-text",
+      "baseline_bytes": 3811,
+      "baseline_claims": 28,
+      "buckets": {
+        "restate": 1,
+        "enforceable": 3,
+        "judgment": 24
+      },
+      "claimBytesByBucket": {
+        "restate": 215,
+        "enforceable": 515,
+        "judgment": 3008
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 3,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/craft.md",
+      "audience": "skill-text",
+      "baseline_bytes": 555,
+      "baseline_claims": 2,
+      "buckets": {
+        "restate": 2,
+        "enforceable": 0,
+        "judgment": 0
+      },
+      "claimBytesByBucket": {
+        "restate": 524,
+        "enforceable": 0,
+        "judgment": 0
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/critique.md",
+      "audience": "skill-text",
+      "baseline_bytes": 39961,
+      "baseline_claims": 457,
+      "buckets": {
+        "restate": 31,
+        "enforceable": 10,
+        "judgment": 416
+      },
+      "claimBytesByBucket": {
+        "restate": 6181,
+        "enforceable": 1442,
+        "judgment": 28979
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/delight.md",
+      "audience": "skill-text",
+      "baseline_bytes": 3716,
+      "baseline_claims": 42,
+      "buckets": {
+        "restate": 1,
+        "enforceable": 1,
+        "judgment": 40
+      },
+      "claimBytesByBucket": {
+        "restate": 87,
+        "enforceable": 47,
+        "judgment": 3379
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/distill.md",
+      "audience": "skill-text",
+      "baseline_bytes": 5615,
+      "baseline_claims": 73,
+      "buckets": {
+        "restate": 1,
+        "enforceable": 0,
+        "judgment": 72
+      },
+      "claimBytesByBucket": {
+        "restate": 224,
+        "enforceable": 0,
+        "judgment": 4972
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/doctor.md",
+      "audience": "skill-text",
+      "baseline_bytes": 4752,
+      "baseline_claims": 22,
+      "buckets": {
+        "restate": 15,
+        "enforceable": 3,
+        "judgment": 4
+      },
+      "claimBytesByBucket": {
+        "restate": 3230,
+        "enforceable": 882,
+        "judgment": 382
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/document.md",
+      "audience": "skill-text",
+      "baseline_bytes": 27427,
+      "baseline_claims": 125,
+      "buckets": {
+        "restate": 33,
+        "enforceable": 40,
+        "judgment": 52
+      },
+      "claimBytesByBucket": {
+        "restate": 4209,
+        "enforceable": 9084,
+        "judgment": 6601
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/extract.md",
+      "audience": "skill-text",
+      "baseline_bytes": 3343,
+      "baseline_claims": 39,
+      "buckets": {
+        "restate": 0,
+        "enforceable": 8,
+        "judgment": 31
+      },
+      "claimBytesByBucket": {
+        "restate": 0,
+        "enforceable": 813,
+        "judgment": 2292
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/harden.md",
+      "audience": "skill-text",
+      "baseline_bytes": 8539,
+      "baseline_claims": 183,
+      "buckets": {
+        "restate": 9,
+        "enforceable": 7,
+        "judgment": 167
+      },
+      "claimBytesByBucket": {
+        "restate": 945,
+        "enforceable": 419,
+        "judgment": 5572
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 3,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/hooks.md",
+      "audience": "skill-text",
+      "baseline_bytes": 11871,
+      "baseline_claims": 52,
+      "buckets": {
+        "restate": 25,
+        "enforceable": 20,
+        "judgment": 7
+      },
+      "claimBytesByBucket": {
+        "restate": 4559,
+        "enforceable": 6743,
+        "judgment": 378
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/init.md",
+      "audience": "skill-text",
+      "baseline_bytes": 8782,
+      "baseline_claims": 41,
+      "buckets": {
+        "restate": 10,
+        "enforceable": 3,
+        "judgment": 28
+      },
+      "claimBytesByBucket": {
+        "restate": 2470,
+        "enforceable": 803,
+        "judgment": 3788
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/ios.md",
+      "audience": "skill-text",
+      "baseline_bytes": 2975,
+      "baseline_claims": 21,
+      "buckets": {
+        "restate": 0,
+        "enforceable": 0,
+        "judgment": 21
+      },
+      "claimBytesByBucket": {
+        "restate": 0,
+        "enforceable": 0,
+        "judgment": 2793
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/layout.md",
+      "audience": "skill-text",
+      "baseline_bytes": 5159,
+      "baseline_claims": 50,
+      "buckets": {
+        "restate": 5,
+        "enforceable": 7,
+        "judgment": 38
+      },
+      "claimBytesByBucket": {
+        "restate": 485,
+        "enforceable": 890,
+        "judgment": 3584
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/live-setup.md",
+      "audience": "skill-text",
+      "baseline_bytes": 7422,
+      "baseline_claims": 38,
+      "buckets": {
+        "restate": 18,
+        "enforceable": 20,
+        "judgment": 0
+      },
+      "claimBytesByBucket": {
+        "restate": 2435,
+        "enforceable": 4596,
+        "judgment": 0
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/live.md",
+      "audience": "skill-text",
+      "baseline_bytes": 35596,
+      "baseline_claims": 129,
+      "buckets": {
+        "restate": 92,
+        "enforceable": 11,
+        "judgment": 26
+      },
+      "claimBytesByBucket": {
+        "restate": 24820,
+        "enforceable": 4472,
+        "judgment": 4330
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/new-work.md",
+      "audience": "skill-text",
+      "baseline_bytes": 27867,
+      "baseline_claims": 70,
+      "buckets": {
+        "restate": 10,
+        "enforceable": 10,
+        "judgment": 50
+      },
+      "claimBytesByBucket": {
+        "restate": 4669,
+        "enforceable": 4375,
+        "judgment": 18346
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/onboard.md",
+      "audience": "skill-text",
+      "baseline_bytes": 7740,
+      "baseline_claims": 144,
+      "buckets": {
+        "restate": 4,
+        "enforceable": 1,
+        "judgment": 139
+      },
+      "claimBytesByBucket": {
+        "restate": 511,
+        "enforceable": 257,
+        "judgment": 6194
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/operate.md",
+      "audience": "skill-text",
+      "baseline_bytes": 4145,
+      "baseline_claims": 31,
+      "buckets": {
+        "restate": 1,
+        "enforceable": 1,
+        "judgment": 29
+      },
+      "claimBytesByBucket": {
+        "restate": 211,
+        "enforceable": 122,
+        "judgment": 3594
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/optimize.md",
+      "audience": "skill-text",
+      "baseline_bytes": 7614,
+      "baseline_claims": 144,
+      "buckets": {
+        "restate": 18,
+        "enforceable": 3,
+        "judgment": 123
+      },
+      "claimBytesByBucket": {
+        "restate": 1535,
+        "enforceable": 239,
+        "judgment": 4656
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/overdrive.md",
+      "audience": "skill-text",
+      "baseline_bytes": 8817,
+      "baseline_claims": 56,
+      "buckets": {
+        "restate": 7,
+        "enforceable": 1,
+        "judgment": 48
+      },
+      "claimBytesByBucket": {
+        "restate": 1109,
+        "enforceable": 172,
+        "judgment": 6877
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/polish.md",
+      "audience": "skill-text",
+      "baseline_bytes": 5200,
+      "baseline_claims": 52,
+      "buckets": {
+        "restate": 2,
+        "enforceable": 9,
+        "judgment": 41
+      },
+      "claimBytesByBucket": {
+        "restate": 351,
+        "enforceable": 1075,
+        "judgment": 3458
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/quieter.md",
+      "audience": "skill-text",
+      "baseline_bytes": 4850,
+      "baseline_claims": 62,
+      "buckets": {
+        "restate": 1,
+        "enforceable": 0,
+        "judgment": 61
+      },
+      "claimBytesByBucket": {
+        "restate": 81,
+        "enforceable": 0,
+        "judgment": 4436
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/routing.md",
+      "audience": "skill-text",
+      "baseline_bytes": 2915,
+      "baseline_claims": 12,
+      "buckets": {
+        "restate": 9,
+        "enforceable": 1,
+        "judgment": 2
+      },
+      "claimBytesByBucket": {
+        "restate": 2206,
+        "enforceable": 473,
+        "judgment": 172
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/shape.md",
+      "audience": "skill-text",
+      "baseline_bytes": 3547,
+      "baseline_claims": 30,
+      "buckets": {
+        "restate": 0,
+        "enforceable": 1,
+        "judgment": 29
+      },
+      "claimBytesByBucket": {
+        "restate": 0,
+        "enforceable": 124,
+        "judgment": 3141
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/typeset.md",
+      "audience": "skill-text",
+      "baseline_bytes": 5254,
+      "baseline_claims": 46,
+      "buckets": {
+        "restate": 4,
+        "enforceable": 5,
+        "judgment": 37
+      },
+      "claimBytesByBucket": {
+        "restate": 383,
+        "enforceable": 914,
+        "judgment": 3772
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": ".github/skills/impeccable/reference/visualize.md",
+      "audience": "skill-text",
+      "baseline_bytes": 10439,
+      "baseline_claims": 27,
+      "buckets": {
+        "restate": 6,
+        "enforceable": 2,
+        "judgment": 19
+      },
+      "claimBytesByBucket": {
+        "restate": 2902,
+        "enforceable": 573,
+        "judgment": 6726
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted with skill bundle: skill-bearing condition A failed the pre-registered median prune rule.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "AGENTS.md",
+      "audience": "root-instructions",
+      "baseline_bytes": 6419,
+      "baseline_claims": 40,
+      "buckets": {
+        "restate": 18,
+        "enforceable": 15,
+        "judgment": 7
+      },
+      "claimBytesByBucket": {
+        "restate": 2469,
+        "enforceable": 3115,
+        "judgment": 435
+      },
+      "outcome": "rewritten_root_winner_C",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 4,
+        "body_in_initial_prompt_runs": 18,
+        "tool_input_path_mention_runs": 9
+      },
+      "reason_in_plan": "selected winning condition root AGENTS (C)",
+      "actual_bytes_after": 51,
+      "actually_exists_after": true
+    },
+    {
+      "file": "CONTEXT.md",
+      "audience": "domain-glossary",
+      "baseline_bytes": 2317,
+      "baseline_claims": 12,
+      "buckets": {
+        "restate": 2,
+        "enforceable": 0,
+        "judgment": 10
+      },
+      "claimBytesByBucket": {
+        "restate": 293,
+        "enforceable": 0,
+        "judgment": 1975
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: CONTEXT.md had 0 body-opens in tool outputs across all 18 runs.",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "audience": "human-doc",
+      "baseline_bytes": 7348,
+      "baseline_claims": 87,
+      "buckets": {
+        "restate": 22,
+        "enforceable": 15,
+        "judgment": 50
+      },
+      "claimBytesByBucket": {
+        "restate": 1907,
+        "enforceable": 1091,
+        "judgment": 2380
+      },
+      "outcome": "rewritten_to_judgment_claims_or_dead_links_removed",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 7294,
+      "actually_exists_after": true
+    },
+    {
+      "file": "README.md",
+      "audience": "human-doc",
+      "baseline_bytes": 6125,
+      "baseline_claims": 54,
+      "buckets": {
+        "restate": 5,
+        "enforceable": 12,
+        "judgment": 37
+      },
+      "claimBytesByBucket": {
+        "restate": 534,
+        "enforceable": 1197,
+        "judgment": 2321
+      },
+      "outcome": "rewritten_to_judgment_claims_or_dead_links_removed",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "README retained as human doc; Documentation list stripped of deleted targets by same surviving-original-links rule (no invented link prose), restoring original surviving link lines verbatim.",
+      "actual_bytes_after": 5575,
+      "actually_exists_after": true
+    },
+    {
+      "file": "SECURITY.md",
+      "audience": "human-doc",
+      "baseline_bytes": 1157,
+      "baseline_claims": 14,
+      "buckets": {
+        "restate": 1,
+        "enforceable": 2,
+        "judgment": 11
+      },
+      "claimBytesByBucket": {
+        "restate": 75,
+        "enforceable": 143,
+        "judgment": 836
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 1157,
+      "actually_exists_after": true
+    },
+    {
+      "file": "client/DESIGN.md",
+      "audience": "agent-design-context",
+      "baseline_bytes": 14966,
+      "baseline_claims": 182,
+      "buckets": {
+        "restate": 118,
+        "enforceable": 39,
+        "judgment": 25
+      },
+      "claimBytesByBucket": {
+        "restate": 5961,
+        "enforceable": 6023,
+        "judgment": 2047
+      },
+      "outcome": "rewritten_to_judgment_claims_or_dead_links_removed",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 3,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "kept as concise judgment-only document: 3 body-opens; removed 157 restate/enforceable/metadata/code-fence claim units; residual judgment claim text 2035 chars.",
+      "actual_bytes_after": 2326,
+      "actually_exists_after": true
+    },
+    {
+      "file": "client/PRODUCT.md",
+      "audience": "agent-design-context",
+      "baseline_bytes": 4272,
+      "baseline_claims": 33,
+      "buckets": {
+        "restate": 6,
+        "enforceable": 4,
+        "judgment": 23
+      },
+      "claimBytesByBucket": {
+        "restate": 1014,
+        "enforceable": 536,
+        "judgment": 2485
+      },
+      "outcome": "rewritten_to_judgment_claims_or_dead_links_removed",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 3,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "kept as concise judgment-only document: 3 body-opens; removed 10 restate/enforceable/metadata/code-fence claim units; residual judgment claim text 2460 chars.",
+      "actual_bytes_after": 2646,
+      "actually_exists_after": true
+    },
+    {
+      "file": "client/docs/DESIGN_TOKENS.md",
+      "audience": "agent-pattern-doc",
+      "baseline_bytes": 5264,
+      "baseline_claims": 73,
+      "buckets": {
+        "restate": 5,
+        "enforceable": 29,
+        "judgment": 39
+      },
+      "claimBytesByBucket": {
+        "restate": 345,
+        "enforceable": 2278,
+        "judgment": 1571
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "client/public/engines/README.md",
+      "audience": "human-doc",
+      "baseline_bytes": 591,
+      "baseline_claims": 9,
+      "buckets": {
+        "restate": 2,
+        "enforceable": 5,
+        "judgment": 2
+      },
+      "claimBytesByBucket": {
+        "restate": 136,
+        "enforceable": 141,
+        "judgment": 283
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 591,
+      "actually_exists_after": true
+    },
+    {
+      "file": "client/public/sounds/CREDITS.md",
+      "audience": "human-doc",
+      "baseline_bytes": 1252,
+      "baseline_claims": 9,
+      "buckets": {
+        "restate": 8,
+        "enforceable": 1,
+        "judgment": 0
+      },
+      "claimBytesByBucket": {
+        "restate": 1036,
+        "enforceable": 130,
+        "judgment": 0
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 1252,
+      "actually_exists_after": true
+    },
+    {
+      "file": "client/public/sounds/README.md",
+      "audience": "human-doc",
+      "baseline_bytes": 5564,
+      "baseline_claims": 23,
+      "buckets": {
+        "restate": 13,
+        "enforceable": 6,
+        "judgment": 4
+      },
+      "claimBytesByBucket": {
+        "restate": 2885,
+        "enforceable": 1533,
+        "judgment": 813
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 5564,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/adr/0001-realtime-identity-and-rated-game-persistence.md",
+      "audience": "adr",
+      "baseline_bytes": 1097,
+      "baseline_claims": 7,
+      "buckets": {
+        "restate": 5,
+        "enforceable": 0,
+        "judgment": 2
+      },
+      "claimBytesByBucket": {
+        "restate": 611,
+        "enforceable": 0,
+        "judgment": 404
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 1097,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/adr/0002-thaichess-brand-visual-system.md",
+      "audience": "adr",
+      "baseline_bytes": 4203,
+      "baseline_claims": 32,
+      "buckets": {
+        "restate": 11,
+        "enforceable": 12,
+        "judgment": 9
+      },
+      "claimBytesByBucket": {
+        "restate": 1051,
+        "enforceable": 1655,
+        "judgment": 1086
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 4203,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/adr/0003-posthog-privacy-analytics.md",
+      "audience": "adr",
+      "baseline_bytes": 650,
+      "baseline_claims": 5,
+      "buckets": {
+        "restate": 4,
+        "enforceable": 0,
+        "judgment": 1
+      },
+      "claimBytesByBucket": {
+        "restate": 274,
+        "enforceable": 0,
+        "judgment": 312
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 650,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/agents/domain.md",
+      "audience": "agent-policy-doc",
+      "baseline_bytes": 1446,
+      "baseline_claims": 11,
+      "buckets": {
+        "restate": 6,
+        "enforceable": 0,
+        "judgment": 5
+      },
+      "claimBytesByBucket": {
+        "restate": 619,
+        "enforceable": 0,
+        "judgment": 557
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/agents/issue-tracker.md",
+      "audience": "agent-policy-doc",
+      "baseline_bytes": 1065,
+      "baseline_claims": 10,
+      "buckets": {
+        "restate": 9,
+        "enforceable": 0,
+        "judgment": 1
+      },
+      "claimBytesByBucket": {
+        "restate": 885,
+        "enforceable": 0,
+        "judgment": 22
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/agents/triage-labels.md",
+      "audience": "agent-policy-doc",
+      "baseline_bytes": 1045,
+      "baseline_claims": 8,
+      "buckets": {
+        "restate": 5,
+        "enforceable": 0,
+        "judgment": 3
+      },
+      "claimBytesByBucket": {
+        "restate": 480,
+        "enforceable": 0,
+        "judgment": 343
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/classic-games/README.md",
+      "audience": "human-guide",
+      "baseline_bytes": 1247,
+      "baseline_claims": 8,
+      "buckets": {
+        "restate": 4,
+        "enforceable": 1,
+        "judgment": 3
+      },
+      "claimBytesByBucket": {
+        "restate": 517,
+        "enforceable": 275,
+        "judgment": 341
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 1247,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/design-system.md",
+      "audience": "agent-pattern-doc",
+      "baseline_bytes": 23429,
+      "baseline_claims": 164,
+      "buckets": {
+        "restate": 45,
+        "enforceable": 88,
+        "judgment": 31
+      },
+      "claimBytesByBucket": {
+        "restate": 5309,
+        "enforceable": 12941,
+        "judgment": 3396
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/engine-server-load-audit.md",
+      "audience": "agent-snapshot-doc",
+      "baseline_bytes": 4455,
+      "baseline_claims": 28,
+      "buckets": {
+        "restate": 18,
+        "enforceable": 3,
+        "judgment": 7
+      },
+      "claimBytesByBucket": {
+        "restate": 2467,
+        "enforceable": 445,
+        "judgment": 873
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/game-review-research.md",
+      "audience": "human-guide",
+      "baseline_bytes": 6671,
+      "baseline_claims": 42,
+      "buckets": {
+        "restate": 4,
+        "enforceable": 0,
+        "judgment": 38
+      },
+      "claimBytesByBucket": {
+        "restate": 638,
+        "enforceable": 0,
+        "judgment": 5499
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 6671,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/how-to-play.md",
+      "audience": "human-guide",
+      "baseline_bytes": 3401,
+      "baseline_claims": 40,
+      "buckets": {
+        "restate": 0,
+        "enforceable": 15,
+        "judgment": 25
+      },
+      "claimBytesByBucket": {
+        "restate": 0,
+        "enforceable": 1617,
+        "judgment": 1439
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 3401,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/makruk-native-lesson-system.md",
+      "audience": "agent-pattern-doc",
+      "baseline_bytes": 2655,
+      "baseline_claims": 41,
+      "buckets": {
+        "restate": 14,
+        "enforceable": 4,
+        "judgment": 23
+      },
+      "claimBytesByBucket": {
+        "restate": 670,
+        "enforceable": 231,
+        "judgment": 1426
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/makruk-rule-engine-system.md",
+      "audience": "agent-pattern-doc",
+      "baseline_bytes": 6032,
+      "baseline_claims": 77,
+      "buckets": {
+        "restate": 2,
+        "enforceable": 27,
+        "judgment": 48
+      },
+      "claimBytesByBucket": {
+        "restate": 173,
+        "enforceable": 3690,
+        "judgment": 1938
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/makruk-strategy-principles.md",
+      "audience": "agent-pattern-doc",
+      "baseline_bytes": 15634,
+      "baseline_claims": 93,
+      "buckets": {
+        "restate": 3,
+        "enforceable": 22,
+        "judgment": 68
+      },
+      "claimBytesByBucket": {
+        "restate": 499,
+        "enforceable": 4689,
+        "judgment": 9651
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/ops-production-readiness.md",
+      "audience": "human-guide",
+      "baseline_bytes": 14147,
+      "baseline_claims": 89,
+      "buckets": {
+        "restate": 50,
+        "enforceable": 6,
+        "judgment": 33
+      },
+      "claimBytesByBucket": {
+        "restate": 7349,
+        "enforceable": 1451,
+        "judgment": 4121
+      },
+      "outcome": "rewritten_to_judgment_claims_or_dead_links_removed",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 14045,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/perf/home-hot-path-audit.md",
+      "audience": "agent-snapshot-doc",
+      "baseline_bytes": 26928,
+      "baseline_claims": 122,
+      "buckets": {
+        "restate": 73,
+        "enforceable": 22,
+        "judgment": 27
+      },
+      "claimBytesByBucket": {
+        "restate": 17006,
+        "enforceable": 5783,
+        "judgment": 2750
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/project-review-and-growth-plan.md",
+      "audience": "human-guide",
+      "baseline_bytes": 4806,
+      "baseline_claims": 33,
+      "buckets": {
+        "restate": 8,
+        "enforceable": 2,
+        "judgment": 23
+      },
+      "claimBytesByBucket": {
+        "restate": 1696,
+        "enforceable": 300,
+        "judgment": 2340
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 4806,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/responsive.md",
+      "audience": "agent-pattern-doc",
+      "baseline_bytes": 6124,
+      "baseline_claims": 28,
+      "buckets": {
+        "restate": 12,
+        "enforceable": 16,
+        "judgment": 0
+      },
+      "claimBytesByBucket": {
+        "restate": 2462,
+        "enforceable": 3335,
+        "judgment": 0
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/superpowers/specs/2026-04-08-login-page-design.md",
+      "audience": "agent-snapshot-doc",
+      "baseline_bytes": 5414,
+      "baseline_claims": 109,
+      "buckets": {
+        "restate": 9,
+        "enforceable": 5,
+        "judgment": 95
+      },
+      "claimBytesByBucket": {
+        "restate": 444,
+        "enforceable": 342,
+        "judgment": 4119
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/tanstack-query-patterns.md",
+      "audience": "agent-pattern-doc",
+      "baseline_bytes": 15048,
+      "baseline_claims": 87,
+      "buckets": {
+        "restate": 29,
+        "enforceable": 27,
+        "judgment": 31
+      },
+      "claimBytesByBucket": {
+        "restate": 2242,
+        "enforceable": 3133,
+        "judgment": 1184
+      },
+      "outcome": "rewritten_to_judgment_claims_or_dead_links_removed",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 8,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "kept as concise judgment-only document: 8 body-opens; removed 56 restate/enforceable/metadata/code-fence claim units; residual judgment claim text 1139 chars. Plus mechanical anchor/orphan-tail link scrub (preserves visible labels only). Plus mechanical anchor/orphan-tail link scrub (preserves visible labels only). Plus mechanical anchor/orphan-tail link scrub (preserves visible labels only). Plus mechanical anchor/orphan-tail link scrub (preserves visible labels only).",
+      "actual_bytes_after": 1416,
+      "actually_exists_after": true
+    },
+    {
+      "file": "docs/tanstack-query-quick-reference.md",
+      "audience": "agent-pattern-doc",
+      "baseline_bytes": 6730,
+      "baseline_claims": 42,
+      "buckets": {
+        "restate": 17,
+        "enforceable": 15,
+        "judgment": 10
+      },
+      "claimBytesByBucket": {
+        "restate": 1454,
+        "enforceable": 1629,
+        "judgment": 381
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/tanstack-start-research.md",
+      "audience": "agent-snapshot-doc",
+      "baseline_bytes": 86733,
+      "baseline_claims": 320,
+      "buckets": {
+        "restate": 165,
+        "enforceable": 92,
+        "judgment": 63
+      },
+      "claimBytesByBucket": {
+        "restate": 45827,
+        "enforceable": 34912,
+        "judgment": 2932
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/test-suite-audit.md",
+      "audience": "agent-snapshot-doc",
+      "baseline_bytes": 32175,
+      "baseline_claims": 156,
+      "buckets": {
+        "restate": 99,
+        "enforceable": 45,
+        "judgment": 12
+      },
+      "claimBytesByBucket": {
+        "restate": 19652,
+        "enforceable": 10341,
+        "judgment": 974
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "docs/zod-validation-system.md",
+      "audience": "agent-pattern-doc",
+      "baseline_bytes": 11736,
+      "baseline_claims": 100,
+      "buckets": {
+        "restate": 31,
+        "enforceable": 43,
+        "judgment": 26
+      },
+      "claimBytesByBucket": {
+        "restate": 2294,
+        "enforceable": 4277,
+        "judgment": 801
+      },
+      "outcome": "deleted_by_prune_rule",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "deleted: 0 body-opens in tool outputs across all 18 runs (never opened).",
+      "actual_bytes_after": 0,
+      "actually_exists_after": false
+    },
+    {
+      "file": "scripts/makruk-ocr/README.md",
+      "audience": "human-doc",
+      "baseline_bytes": 2571,
+      "baseline_claims": 12,
+      "buckets": {
+        "restate": 5,
+        "enforceable": 2,
+        "judgment": 5
+      },
+      "claimBytesByBucket": {
+        "restate": 1339,
+        "enforceable": 482,
+        "judgment": 623
+      },
+      "outcome": "retained_unchanged",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 2571,
+      "actually_exists_after": true
+    },
+    {
+      "file": "spikes/tanstack-start/README.md",
+      "audience": "human-doc",
+      "baseline_bytes": 3948,
+      "baseline_claims": 17,
+      "buckets": {
+        "restate": 7,
+        "enforceable": 10,
+        "judgment": 0
+      },
+      "claimBytesByBucket": {
+        "restate": 1191,
+        "enforceable": 2131,
+        "judgment": 0
+      },
+      "outcome": "rewritten_to_judgment_claims_or_dead_links_removed",
+      "open_stats_18_runs": {
+        "tool_body_read_runs": 0,
+        "body_in_initial_prompt_runs": 0,
+        "tool_input_path_mention_runs": 0
+      },
+      "reason_in_plan": "human doc, legal/credit notice, ADR decision record, or on-disk human reference; 0 prompt tokens when not opened",
+      "actual_bytes_after": 3874,
+      "actually_exists_after": true
+    }
+  ],
+  "prune_plan_summary": {
+    "deleted_paths": [
+      ".github/hooks/impeccable.json",
+      ".github/skills/impeccable/SKILL.md",
+      ".github/skills/impeccable/reference/adapt.md",
+      ".github/skills/impeccable/reference/adapt.native.md",
+      ".github/skills/impeccable/reference/android.md",
+      ".github/skills/impeccable/reference/animate.md",
+      ".github/skills/impeccable/reference/audit.md",
+      ".github/skills/impeccable/reference/audit.native.md",
+      ".github/skills/impeccable/reference/bolder.md",
+      ".github/skills/impeccable/reference/clarify.md",
+      ".github/skills/impeccable/reference/colorize.md",
+      ".github/skills/impeccable/reference/craft-floor.md",
+      ".github/skills/impeccable/reference/craft.md",
+      ".github/skills/impeccable/reference/critique.md",
+      ".github/skills/impeccable/reference/delight.md",
+      ".github/skills/impeccable/reference/distill.md",
+      ".github/skills/impeccable/reference/doctor.md",
+      ".github/skills/impeccable/reference/document.md",
+      ".github/skills/impeccable/reference/extract.md",
+      ".github/skills/impeccable/reference/harden.md",
+      ".github/skills/impeccable/reference/hooks.md",
+      ".github/skills/impeccable/reference/init.md",
+      ".github/skills/impeccable/reference/ios.md",
+      ".github/skills/impeccable/reference/layout.md",
+      ".github/skills/impeccable/reference/live-setup.md",
+      ".github/skills/impeccable/reference/live.md",
+      ".github/skills/impeccable/reference/new-work.md",
+      ".github/skills/impeccable/reference/onboard.md",
+      ".github/skills/impeccable/reference/operate.md",
+      ".github/skills/impeccable/reference/optimize.md",
+      ".github/skills/impeccable/reference/overdrive.md",
+      ".github/skills/impeccable/reference/polish.md",
+      ".github/skills/impeccable/reference/quieter.md",
+      ".github/skills/impeccable/reference/routing.md",
+      ".github/skills/impeccable/reference/shape.md",
+      ".github/skills/impeccable/reference/typeset.md",
+      ".github/skills/impeccable/reference/visualize.md",
+      ".github/skills/impeccable/scripts/command-metadata.json",
+      ".github/skills/impeccable/scripts/concept-seed.mjs",
+      ".github/skills/impeccable/scripts/context-signals.mjs",
+      ".github/skills/impeccable/scripts/context.mjs",
+      ".github/skills/impeccable/scripts/critique-storage.mjs",
+      ".github/skills/impeccable/scripts/detect-csp.mjs",
+      ".github/skills/impeccable/scripts/detect.mjs",
+      ".github/skills/impeccable/scripts/detector/browser/injected/index.mjs",
+      ".github/skills/impeccable/scripts/detector/cli/main.mjs",
+      ".github/skills/impeccable/scripts/detector/design-system.mjs",
+      ".github/skills/impeccable/scripts/detector/detect-antipatterns-browser.js",
+      ".github/skills/impeccable/scripts/detector/detect-antipatterns.mjs",
+      ".github/skills/impeccable/scripts/detector/engines/browser/detect-url.mjs",
+      ".github/skills/impeccable/scripts/detector/engines/regex/detect-text.mjs",
+      ".github/skills/impeccable/scripts/detector/engines/static-html/css-cascade.mjs",
+      ".github/skills/impeccable/scripts/detector/engines/static-html/detect-html.mjs",
+      ".github/skills/impeccable/scripts/detector/engines/visual/screenshot-contrast.mjs",
+      ".github/skills/impeccable/scripts/detector/findings.mjs",
+      ".github/skills/impeccable/scripts/detector/node/file-system.mjs",
+      ".github/skills/impeccable/scripts/detector/profile/profiler.mjs",
+      ".github/skills/impeccable/scripts/detector/registry/antipatterns.mjs",
+      ".github/skills/impeccable/scripts/detector/rules/checks.mjs",
+      ".github/skills/impeccable/scripts/detector/shared/color.mjs",
+      ".github/skills/impeccable/scripts/detector/shared/constants.mjs",
+      ".github/skills/impeccable/scripts/detector/shared/fonts.mjs",
+      ".github/skills/impeccable/scripts/detector/shared/inline-ignores.mjs",
+      ".github/skills/impeccable/scripts/detector/shared/page.mjs",
+      ".github/skills/impeccable/scripts/doctor.mjs",
+      ".github/skills/impeccable/scripts/embed-prompt.mjs",
+      ".github/skills/impeccable/scripts/generate-image.mjs",
+      ".github/skills/impeccable/scripts/hook-admin.mjs",
+      ".github/skills/impeccable/scripts/hook-before-edit.mjs",
+      ".github/skills/impeccable/scripts/hook-lib.mjs",
+      ".github/skills/impeccable/scripts/hook.mjs",
+      ".github/skills/impeccable/scripts/lib/artifact-schema.mjs",
+      ".github/skills/impeccable/scripts/lib/composition-catalog.mjs",
+      ".github/skills/impeccable/scripts/lib/concept-catalog.mjs",
+      ".github/skills/impeccable/scripts/lib/design-parser.mjs",
+      ".github/skills/impeccable/scripts/lib/impeccable-config.mjs",
+      ".github/skills/impeccable/scripts/lib/impeccable-paths.mjs",
+      ".github/skills/impeccable/scripts/lib/is-generated.mjs",
+      ".github/skills/impeccable/scripts/lib/provider.mjs",
+      ".github/skills/impeccable/scripts/lib/roll-selection.mjs",
+      ".github/skills/impeccable/scripts/lib/staleness-deep.mjs",
+      ".github/skills/impeccable/scripts/lib/staleness-notice.mjs",
+      ".github/skills/impeccable/scripts/lib/staleness.mjs",
+      ".github/skills/impeccable/scripts/lib/surface-briefs.mjs",
+      ".github/skills/impeccable/scripts/lib/target-args.mjs",
+      ".github/skills/impeccable/scripts/lib/target-slug.mjs",
+      ".github/skills/impeccable/scripts/lib/template-extensions.mjs",
+      ".github/skills/impeccable/scripts/live-accept.mjs",
+      ".github/skills/impeccable/scripts/live-browser-dom.js",
+      ".github/skills/impeccable/scripts/live-browser-session.js",
+      ".github/skills/impeccable/scripts/live-browser.js",
+      ".github/skills/impeccable/scripts/live-commit-manual-edits.mjs",
+      ".github/skills/impeccable/scripts/live-complete.mjs",
+      ".github/skills/impeccable/scripts/live-copy-edit-agent.mjs",
+      ".github/skills/impeccable/scripts/live-discard-manual-edits.mjs",
+      ".github/skills/impeccable/scripts/live-inject.mjs",
+      ".github/skills/impeccable/scripts/live-insert.mjs",
+      ".github/skills/impeccable/scripts/live-manual-edit-evidence.mjs",
+      ".github/skills/impeccable/scripts/live-poll.mjs",
+      ".github/skills/impeccable/scripts/live-resume.mjs",
+      ".github/skills/impeccable/scripts/live-server.mjs",
+      ".github/skills/impeccable/scripts/live-status.mjs",
+      ".github/skills/impeccable/scripts/live-target.mjs",
+      ".github/skills/impeccable/scripts/live-wrap.mjs",
+      ".github/skills/impeccable/scripts/live.mjs",
+      ".github/skills/impeccable/scripts/live/accept-css.mjs",
+      ".github/skills/impeccable/scripts/live/accept-verify.mjs",
+      ".github/skills/impeccable/scripts/live/browser-script-parts.mjs",
+      ".github/skills/impeccable/scripts/live/completion.mjs",
+      ".github/skills/impeccable/scripts/live/event-validation.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/astro.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/detect-utils.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/index.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/journal.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/nextjs.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/nuxt.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/script-src.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/static-html.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/sveltekit.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/tag-strategy.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/tanstack-start.mjs",
+      ".github/skills/impeccable/scripts/live/frameworks/vite-generic.mjs",
+      ".github/skills/impeccable/scripts/live/generation-preflight.mjs",
+      ".github/skills/impeccable/scripts/live/insert-ui.mjs",
+      ".github/skills/impeccable/scripts/live/instructions.mjs",
+      ".github/skills/impeccable/scripts/live/manual-apply.mjs",
+      ".github/skills/impeccable/scripts/live/manual-edit-routes.mjs",
+      ".github/skills/impeccable/scripts/live/manual-edits-buffer.mjs",
+      ".github/skills/impeccable/scripts/live/poll-lanes.mjs",
+      ".github/skills/impeccable/scripts/live/roots.mjs",
+      ".github/skills/impeccable/scripts/live/session-store.mjs",
+      ".github/skills/impeccable/scripts/live/source-lock.mjs",
+      ".github/skills/impeccable/scripts/live/source-search.mjs",
+      ".github/skills/impeccable/scripts/live/svelte-ast.mjs",
+      ".github/skills/impeccable/scripts/live/svelte-component.mjs",
+      ".github/skills/impeccable/scripts/live/sveltekit-adapter.mjs",
+      ".github/skills/impeccable/scripts/live/tanstack-adapter.mjs",
+      ".github/skills/impeccable/scripts/live/ui-core.mjs",
+      ".github/skills/impeccable/scripts/live/vocabulary.mjs",
+      ".github/skills/impeccable/scripts/modern-screenshot.umd.js",
+      ".github/skills/impeccable/scripts/palette.mjs",
+      ".github/skills/impeccable/scripts/pin.mjs",
+      ".github/skills/impeccable/scripts/serve-question.mjs",
+      ".github/skills/impeccable/scripts/surface-brief.mjs",
+      "CONTEXT.md",
+      "client/docs/DESIGN_TOKENS.md",
+      "docs/agents/domain.md",
+      "docs/agents/issue-tracker.md",
+      "docs/agents/triage-labels.md",
+      "docs/design-system.md",
+      "docs/engine-server-load-audit.md",
+      "docs/makruk-native-lesson-system.md",
+      "docs/makruk-rule-engine-system.md",
+      "docs/makruk-strategy-principles.md",
+      "docs/perf/home-hot-path-audit.md",
+      "docs/responsive.md",
+      "docs/superpowers/specs/2026-04-08-login-page-design.md",
+      "docs/tanstack-query-quick-reference.md",
+      "docs/tanstack-start-research.md",
+      "docs/test-suite-audit.md",
+      "docs/zod-validation-system.md"
+    ],
+    "surviving_root": "C",
+    "surviving_root_bytes": 51
+  }
+}

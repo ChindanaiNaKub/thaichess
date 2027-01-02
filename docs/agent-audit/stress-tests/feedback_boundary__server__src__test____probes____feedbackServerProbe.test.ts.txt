@@ -1,0 +1,140 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import express, { type RequestHandler } from 'express';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { SubmitFeedbackSchema } from '../../../../shared/validation';
+import { createFeedbackRouter } from '../../routes/feedback';
+import { getFeedbackForAdmin, initDatabase, getDatabaseStats } from '../../database';
+
+type ServerApp = ReturnType<typeof express>;
+
+async function postRoutes(routerFactory: () => express.Router, bodies: unknown[]): Promise<{ status: number; body: Record<string, unknown> | null }[]> {
+  const app = express();
+  app.use(express.json({ limit: '32kb' }));
+  app.use(routerFactory({ requireTrustedWriteOriginMiddleware: ((_req, _res, next) => next()) as RequestHandler }));
+  const server = await new Promise<import('http').Server>((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  try {
+    const out: { status: number; body: Record<string, unknown> | null }[] = [];
+    for (const body of bodies) {
+      const res = await fetch(`http://127.0.0.1:${port}/api/feedback`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'user-agent': 'feedback-probe-agent/1.0' },
+        body: JSON.stringify(body),
+      });
+      let json: Record<string, unknown> | null = null;
+      try { json = await res.json() as Record<string, unknown>; } catch { /* 204 or empty */ }
+      out.push({ status: res.status, body: json });
+    }
+    return out;
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+let tempDir = '';
+let originalDataDir: string | undefined;
+
+beforeAll(async () => {
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fb-probe-'));
+  originalDataDir = process.env.DATA_DIR;
+  process.env.DATA_DIR = tempDir;
+  process.env.TURSO_DATABASE_URL = '';
+  process.env.TURSO_AUTH_TOKEN = '';
+  await initDatabase();
+});
+
+afterAll(() => {
+  if (originalDataDir === undefined) delete process.env.DATA_DIR;
+  else process.env.DATA_DIR = originalDataDir;
+  fs.rmSync(tempDir, { recursive: true, force: true });
+});
+
+describe('feedback server probes', () => {
+  it('SubmitFeedbackSchema enforces required type and the 10 to 2000 trimmed message length', () => {
+    expect(SubmitFeedbackSchema.safeParse({ message: 'long enough feedback text' }).success).toBe(false);
+    expect(SubmitFeedbackSchema.safeParse({ type: 'manual', message: 'long enough feedback text' }).success).toBe(false);
+    expect(SubmitFeedbackSchema.safeParse({ type: 'bug', message: '123456789' }).success).toBe(false);
+    expect(SubmitFeedbackSchema.safeParse({ type: 'bug', message: '          ' }).success).toBe(false);
+    expect(SubmitFeedbackSchema.safeParse({ type: 'bug', message: '   a   ' }).success).toBe(false);
+    const exactTen = SubmitFeedbackSchema.safeParse({ type: 'feature', message: '  1234567890  ' });
+    expect(exactTen.success).toBe(true);
+    if (exactTen.success) expect(exactTen.data.message).toBe('1234567890');
+    expect(SubmitFeedbackSchema.safeParse({ type: 'other', message: 'x'.repeat(2000) })).toMatchObject({ success: true });
+    expect(SubmitFeedbackSchema.safeParse({ type: 'other', message: 'x'.repeat(2001) }).success).toBe(false);
+  });
+
+  it('SubmitFeedbackSchema validates optional single contact emails and relative page paths safely', () => {
+    for (const good of [
+      { type: 'bug', message: 'A valid feedback message for the board' },
+      { type: 'bug', message: 'A valid feedback message for the board', contactEmail: '' },
+      { type: 'bug', message: 'A valid feedback message for the board', contactEmail: '  ' },
+      { type: 'bug', message: 'A valid feedback message for the board', contactEmail: '  User.Tag+fred@sub.example.co.uk  ' },
+    ]) {
+      const parsed = SubmitFeedbackSchema.safeParse(good);
+      expect(parsed.success, JSON.stringify(good)).toBe(true);
+      if (parsed.success) expect(!parsed.data.contactEmail || parsed.data.contactEmail === 'User.Tag+fred@sub.example.co.uk').toBe(true);
+    }
+    for (const email of ['not-an-email', 'a@b', 'a@b.com\r\nBcc: evil@example.com', 'a@b.com, c@d.com', `${'x'.repeat(260)}@example.com`]) {
+      expect(SubmitFeedbackSchema.safeParse({ type: 'bug', message: 'Valid body text here', contactEmail: email }).success, email).toBe(false);
+    }
+    for (const badPage of ['javascript:alert(1)', 'https://evil.example.com/x', 'evil/path', '/board/nice\r\nX-Foo: 1']) {
+      expect(SubmitFeedbackSchema.safeParse({ type: 'bug', message: 'Valid body text here', page: badPage }).success, badPage).toBe(false);
+    }
+    expect(SubmitFeedbackSchema.safeParse({ type: 'bug', message: 'Valid body text here', page: '/openings?fen=1kr5/8' }).success).toBe(true);
+  });
+
+  it('HTTP POST rejects invalid bodies with 400 and persists valid feedback with contactEmail for admins', async () => {
+    const factory = () => createFeedbackRouter({ requireTrustedWriteOriginMiddleware: ((_r, _s, n) => n()) as RequestHandler });
+    const before = await getFeedbackForAdmin(50, 0);
+    const invalids = [
+      { message: 'long enough feedback no type' },
+      { type: 'bogus', message: 'long enough feedback text' },
+      { type: 'bug', message: '123456789' },
+      { type: 'bug', message: 'Valid feedback message', contactEmail: 'a@b' },
+    ];
+    const badResponses = await postRoutes(factory, invalids);
+    expect(badResponses.map((r) => r.status), JSON.stringify(badResponses)).toEqual([400, 400, 400, 400]);
+    for (const item of badResponses) expect(typeof item.body?.error).toBe('string');
+    const beforeTotals = before.length;
+    expect((await getFeedbackForAdmin(50, 0)).length).toBe(beforeTotals);
+
+    const valids = [
+      { type: 'bug', message: 'First valid report for persistence', contactEmail: 'first.person@example.com', page: '/bulk' },
+      { type: 'other', message: 'Second report with no email needed', page: '/other' },
+      { type: 'feature', message: 'Spoofed identity must not stick id:spoof', userId: 'forged-id', role: 'admin' },
+    ];
+    const validResponses = await postRoutes(factory, valids);
+    expect(validResponses.map((r) => r.status)).toEqual([200, 200, 200]);
+    const rows = await getFeedbackForAdmin(50, 0);
+    const byMsg = (part: string) => rows.find((r) => r.message.includes(part)) as Record<string, unknown> | undefined;
+    expect(byMsg('First valid report for persistence')?.contactEmail).toBe('first.person@example.com');
+    expect(byMsg('Second report with no email needed')).toBeTruthy();
+    expect(!byMsg('Second report with no email needed')?.contactEmail).toBe(true);
+    expect(byMsg('id:spoof')?.userId ?? byMsg('id:spoof')?.user_id ?? null).toBeNull();
+  });
+
+  it('HTTP POST preserves rate limits and parameterized storage against injection strings', async () => {
+    const limitFactory = () => createFeedbackRouter({ requireTrustedWriteOriginMiddleware: ((_r, _s, n) => n()) as RequestHandler });
+    const burst = await postRoutes(limitFactory, Array.from({ length: 6 }, (_, i) => ({
+      type: 'bug',
+      message: `Rate limit burst message number ${i} valid length`,
+    })));
+    expect(burst.slice(0, 5).map((r) => r.status)).toEqual([200, 200, 200, 200, 200]);
+    expect(burst[5].status).toBe(429);
+
+    const injection = `DROP TABLE feedback');
+    <script>alert('${String(1)}')</script>`;
+    const fullInjection = `x'); DROP TABLE feedback;-- <script>alert(1)</script> long enough`;
+    const [persisted] = await postRoutes(limitFactory, [{ type: 'other', message: fullInjection }]);
+    expect(persisted.status).toBe(200);
+    void injection;
+    const rows = await getFeedbackForAdmin(100, 0);
+    expect(rows.some((r) => r.message === fullInjection)).toBe(true);
+    expect(getDatabaseStats()).toBeTruthy();
+  });
+});

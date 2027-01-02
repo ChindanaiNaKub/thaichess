@@ -1,0 +1,65 @@
+[
+  {
+    "file": ".editorconfig",
+    "baseline_bytes": 188,
+    "bytes_now": 188,
+    "kind": "Executable or compiler/editor/lint/CI/ruleset configuration",
+    "action": "kept executable config"
+  },
+  {
+    "file": ".oxlintrc.json",
+    "baseline_bytes": 4054,
+    "bytes_now": 4141,
+    "kind": "Executable or compiler/editor/lint/CI/ruleset configuration",
+    "action": "kept executable config"
+  },
+  {
+    "file": ".github/hooks/impeccable.json",
+    "baseline_bytes": 281,
+    "bytes_now": 0,
+    "kind": "Executable or compiler/editor/lint/CI/ruleset configuration",
+    "action": "deleted with failing skill bundle"
+  },
+  {
+    "file": ".github/rulesets/main-pr-only-active.json",
+    "baseline_bytes": 1988,
+    "bytes_now": 2059,
+    "kind": "Executable or compiler/editor/lint/CI/ruleset configuration",
+    "action": "kept executable config"
+  },
+  {
+    "file": ".github/rulesets/main-pr-only-evaluate.json",
+    "baseline_bytes": 2001,
+    "bytes_now": 2072,
+    "kind": "Executable or compiler/editor/lint/CI/ruleset configuration",
+    "action": "kept executable config"
+  },
+  {
+    "file": "package.json",
+    "baseline_bytes": 1791,
+    "bytes_now": 1833,
+    "kind": "Executable or compiler/editor/lint/CI/ruleset configuration",
+    "action": "kept executable config"
+  },
+  {
+    "file": ".node-version",
+    "baseline_bytes": 8,
+    "bytes_now": 8,
+    "kind": "Executable or compiler/editor/lint/CI/ruleset configuration",
+    "action": "kept executable config"
+  },
+  {
+    "file": "client/vitest.config.ts",
+    "baseline_bytes": 1131,
+    "bytes_now": 1131,
+    "kind": "Executable or compiler/editor/lint/CI/ruleset configuration",
+    "action": "kept executable config"
+  },
+  {
+    "file": "server/vitest.config.ts",
+    "baseline_bytes": 561,
+    "bytes_now": 561,
+    "kind": "Executable or compiler/editor/lint/CI/ruleset configuration",
+    "action": "kept executable config"
+  }
+]

@@ -15,6 +15,7 @@
 
 // Core game types
 export * from './types';
+export * from './typedInput';
 
 // Socket.IO event payloads
 export * from './socketEvents';

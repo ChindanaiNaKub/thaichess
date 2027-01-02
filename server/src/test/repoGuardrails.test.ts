@@ -19,6 +19,11 @@ interface GuardrailsApi {
   extractCatalogKeys: (text: string) => Set<string>;
   findRulesetCheckErrors: (a: unknown, b: unknown) => string[];
   runRepositoryGuardrails: (root?: string) => { errors: string[] };
+  findBrokenLocalMarkdownLinks: (entries: Record<string, string>, existsRelPath: (rel: string) => boolean) => string[];
+  findRootInstructionErrors: (agText: string, availableScripts: Set<string>, maxBytes?: number) => string[];
+  findBrandSpellingErrors: (enSource: string) => string[];
+  findBrokenSelfAnchorLinks: (entries: Record<string, string>) => string[];
+  findDeadToolPolicyErrors: (agText: string) => string[];
 }
 
 interface PrTitleApi {
@@ -92,6 +97,29 @@ describe('repository guardrails', () => {
   it('passes on the current repository tree and exits zero', () => {
     expect(guardrails.runRepositoryGuardrails(repoRoot).errors).toEqual([]);
     execFileSync(process.execPath, [path.join(repoRoot, 'scripts/check-repo-guardrails.mjs')], { stdio: 'pipe' });
+  });
+
+  it('fails CI on broken local .md links, missing npm scripts, bloated root instructions, and wrong brand spelling', () => {
+    const clean = guardrails.findBrokenLocalMarkdownLinks(
+      { 'AGENTS.md': '[ctx](CONTEXT.md) and [ext](https://example.com/note.md)' },
+      (rel) => rel === 'CONTEXT.md',
+    );
+    expect(clean).toEqual([]);
+    expect(guardrails.findBrokenLocalMarkdownLinks({ 'AGENTS.md': '[dead](docs/gone.md)' }, () => false)).toHaveLength(1);
+    expect(guardrails.findRootInstructionErrors('Use `npm ci` and `npm test` and `npm run verify`.' , new Set(['test', 'verify']))).toEqual([]);
+    expect(guardrails.findRootInstructionErrors('Use `npm run missingtask`.', new Set(['verify']))).toHaveLength(1);
+    expect(guardrails.findRootInstructionErrors('x'.repeat(8193), new Set(), 8192)).toHaveLength(1);
+    expect(guardrails.findBrandSpellingErrors("  'about.brand': 'Markrukthai platform',\n")).toHaveLength(1);
+    expect(guardrails.findBrandSpellingErrors("  'about.brand': 'ThaiChess platform',\n")).toEqual([]);
+    expect(guardrails.findBrokenSelfAnchorLinks({ 'docs/a.md': '## Some Topic\n[x](#some-topic)' })).toEqual([]);
+    expect(guardrails.findBrokenSelfAnchorLinks({ 'docs/a.md': '## Only Heading\n[x](#removed-section)' })).toHaveLength(1);
+  });
+
+  it('prevents reintroducing the ablation failure mode: mandatory absent-MCP policy banning fallback navigation tools', () => {
+    const badPolicy = 'Always use jCodeMunch-MCP for code navigation. Never fall back to Read, Grep, Glob, or Bash for code exploration.';
+    expect(guardrails.findDeadToolPolicyErrors(badPolicy)).toHaveLength(2);
+    expect(guardrails.findDeadToolPolicyErrors('Verify changes with `npm run verify`.')).toHaveLength(0);
+    expect(guardrails.findDeadToolPolicyErrors('Use grep when the index is unavailable (fallback to standard search is allowed).')).toEqual([]);
   });
 
   it('accepts Conventional Commit PR titles and rejects malformed ones', () => {

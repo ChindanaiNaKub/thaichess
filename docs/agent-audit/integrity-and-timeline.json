@@ -1,0 +1,22 @@
+{
+  "immutable_prereg_commits_in_order": [
+    {
+      "commit_sha": "5abbd0718eb1982fa2e27da432897738410cbb93",
+      "epoch": 1798900265,
+      "subject": "chore: preregister blinded instruction ablation protocol"
+    },
+    {
+      "commit_sha": "6732e9947e6b621c0de69b8e2972416fe618a5b3",
+      "epoch": 1798900749,
+      "subject": "fix(audit): declare the existing root_texts winner variable in the post-prune document writer (zero rule/threshold change)"
+    },
+    {
+      "commit_sha": "437a5a160ad37f26c75570a28afd3f05e784dd9d",
+      "epoch": 1798900955,
+      "subject": "fix(audit): make pre-registered link hygiene byte-identity preserving when no target dies"
+    }
+  ],
+  "first_candidate_judge_result_written_epoch": 1798902974,
+  "bench_mark_batch_start_epoch": 1798900290,
+  "recovery_pass_note": "First grader pass failed at a Python tuple-unpack bug after all 18 model turns and after saving each patch and rollout log, before any judge ran. Original workspaces stayed byte-identical to saved patches. Recovery only applied saved diffs onto clean fresh directories for grading; no contestant model was ever re-run. A later tmpfs disk full stopped three grading sandboxes (15 re-grades had already finished); moving disposable work areas to NVMe allowed only those remaining three grading jobs to run to completion."
+}

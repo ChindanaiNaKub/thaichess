@@ -1,0 +1,14 @@
+{
+  "study_ux:client/src/test/__probes__/studyUxProbe.test.tsx": {
+    "published_path": "docs/agent-audit/stress-tests/study_ux__client__src__test____probes____studyUxProbe.test.tsx.txt",
+    "sha256": "94f6e44b505004d4b609fc69f3558af28d23cbd08f2d7f3e19789e5bde7750c8"
+  },
+  "feedback_boundary:client/src/test/__probes__/feedbackUiProbe.test.tsx": {
+    "published_path": "docs/agent-audit/stress-tests/feedback_boundary__client__src__test____probes____feedbackUiProbe.test.tsx.txt",
+    "sha256": "e62bde766223590ab0c571fa480c0089027e741e975565dfd7a3d048c06ce5ed"
+  },
+  "feedback_boundary:server/src/test/__probes__/feedbackServerProbe.test.ts": {
+    "published_path": "docs/agent-audit/stress-tests/feedback_boundary__server__src__test____probes____feedbackServerProbe.test.ts.txt",
+    "sha256": "828f87aaed14183a7376d077c62a42e99d1e9071c47e4e824d36fda36a65cef8"
+  }
+}

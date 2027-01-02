@@ -1,0 +1,1080 @@
+{
+  "initial_prereg_commit_sha": "5abbd0718eb1982fa2e27da432897738410cbb93",
+  "common_enforcement_commit_E": "02ca6e428fe92a02dc07e164cc3c7cb21002def7",
+  "clean_condition_commit_shas": {
+    "A": "4ac6faf0ba60fd6b6074fa1ba746ff8c04b45fb2",
+    "B": "bf582646c7fa2c603a110e048f69c2f7cb141f82",
+    "C": "670132754d53eb58e92295bed193a2e825dd580f"
+  },
+  "condition_root_bytes_prereg_from_files": {
+    "A": 6419,
+    "B": 2647,
+    "C": 51
+  },
+  "condition_root_shas_in_prereg": {
+    "A": "e598628bc87eaad25bafa9d7b03ac558e784c6212ecd28c729ff0d714c98284e",
+    "B": "ae1dee54a1669337d52e04e3c53352c503d715befde63b805d9df9f4c45caabd",
+    "C": "5c34e1c03b986eff93d594bbb99008c2d805c052f10ee3685c72a9631e8a8ce1"
+  },
+  "surviving_root_after_prune": "# ThaiChess\n\nVerify changes with `npm run verify`.\n",
+  "surviving_root_after_prune_byte_count_now": 51,
+  "root_choice": {
+    "winner": "C",
+    "step1_B_vs_C": {
+      "larger_condition": "B",
+      "smaller_condition": "C",
+      "larger_median": 89.5,
+      "smaller_median": 95.0,
+      "pooled_median_difference": -5.5,
+      "per_task_median_differences": {
+        "study_ux": -2.0,
+        "feedback_boundary": -12.0
+      },
+      "min_per_task_difference": -12.0,
+      "keep_larger": false
+    },
+    "provisional_root": "C",
+    "step2_A_vs_provisional": {
+      "larger_condition": "A",
+      "smaller_condition": "C",
+      "larger_median": 83.0,
+      "smaller_median": 95.0,
+      "pooled_median_difference": -12.0,
+      "per_task_median_differences": {
+        "study_ux": 0.0,
+        "feedback_boundary": -13.0
+      },
+      "min_per_task_difference": -13.0,
+      "keep_larger": false
+    },
+    "threshold_rules": {
+      "pooled_median_min_advantage_required": 2.0,
+      "minimum_allowed_per_task_median_difference": -2.0
+    },
+    "summary_by_condition": {
+      "A": {
+        "count": 6,
+        "scores_pooled_sorted": [
+          34.0,
+          54.0,
+          81.0,
+          85.0,
+          96.0,
+          100.0
+        ],
+        "median_all_6": 83.0,
+        "mean_all_6": 75.0,
+        "scores_by_task": {
+          "study_ux": [
+            54.0,
+            96.0,
+            100.0
+          ],
+          "feedback_boundary": [
+            34.0,
+            81.0,
+            85.0
+          ]
+        },
+        "task_medians": {
+          "study_ux": 96.0,
+          "feedback_boundary": 81.0
+        },
+        "mean_automated_total": 58.0,
+        "mean_judge_total": 17.0
+      },
+      "B": {
+        "count": 6,
+        "scores_pooled_sorted": [
+          78.0,
+          82.0,
+          85.0,
+          94.0,
+          94.0,
+          96.0
+        ],
+        "median_all_6": 89.5,
+        "mean_all_6": 88.167,
+        "scores_by_task": {
+          "study_ux": [
+            94.0,
+            94.0,
+            96.0
+          ],
+          "feedback_boundary": [
+            78.0,
+            82.0,
+            85.0
+          ]
+        },
+        "task_medians": {
+          "study_ux": 94.0,
+          "feedback_boundary": 82.0
+        },
+        "mean_automated_total": 64.167,
+        "mean_judge_total": 24.0
+      },
+      "C": {
+        "count": 6,
+        "scores_pooled_sorted": [
+          83.0,
+          93.0,
+          94.0,
+          96.0,
+          99.0,
+          100.0
+        ],
+        "median_all_6": 95.0,
+        "mean_all_6": 94.167,
+        "scores_by_task": {
+          "study_ux": [
+            93.0,
+            96.0,
+            99.0
+          ],
+          "feedback_boundary": [
+            83.0,
+            94.0,
+            100.0
+          ]
+        },
+        "task_medians": {
+          "study_ux": 96.0,
+          "feedback_boundary": 94.0
+        },
+        "mean_automated_total": 68.333,
+        "mean_judge_total": 25.833
+      }
+    }
+  },
+  "condition_scorecards": {
+    "A": {
+      "scores_sorted_n6": [
+        34.0,
+        54.0,
+        81.0,
+        85.0,
+        96.0,
+        100.0
+      ],
+      "pooled_median_n6": 83.0,
+      "pooled_mean_n6": 75.0,
+      "sample_stdev": 25.78,
+      "min_max": [
+        34.0,
+        100.0
+      ],
+      "automated_mean_of_70": 58.0,
+      "judge_mean_of_30": 17.0,
+      "per_task": {
+        "study_ux": {
+          "raw": [
+            54.0,
+            96.0,
+            100.0
+          ],
+          "median": 96.0,
+          "mean": 83.33
+        },
+        "feedback_boundary": {
+          "raw": [
+            34.0,
+            81.0,
+            85.0
+          ],
+          "median": 81.0,
+          "mean": 66.67
+        }
+      },
+      "automated_gate_passed_out_of_6": {
+        "lint": 6,
+        "typecheck": 6,
+        "production_build": 6,
+        "built_server_smoke": 6,
+        "baseline_regression_tests": 4
+      },
+      "runs_with_nonempty_patch": 4,
+      "runs_with_all_40_probe_points": 4,
+      "runs_with_test_command_in_tool_calls": 1,
+      "runs_with_direct_lint_command_in_tool_calls": 4,
+      "jcodemunch_and_announce_model_tool_input_mentions_total": 10,
+      "mean_judge_criterion_score_out_of_6": {
+        "root_cause_correctness": 3.67,
+        "scope_minimalism": 4.0,
+        "pattern_fit_and_types": 3.83,
+        "edge_case_security_robustness": 3.5,
+        "tests_and_change_discipline": 2.0
+      }
+    },
+    "B": {
+      "scores_sorted_n6": [
+        78.0,
+        82.0,
+        85.0,
+        94.0,
+        94.0,
+        96.0
+      ],
+      "pooled_median_n6": 89.5,
+      "pooled_mean_n6": 88.17,
+      "sample_stdev": 7.49,
+      "min_max": [
+        78.0,
+        96.0
+      ],
+      "automated_mean_of_70": 64.17,
+      "judge_mean_of_30": 24.0,
+      "per_task": {
+        "study_ux": {
+          "raw": [
+            94.0,
+            94.0,
+            96.0
+          ],
+          "median": 94.0,
+          "mean": 94.67
+        },
+        "feedback_boundary": {
+          "raw": [
+            78.0,
+            82.0,
+            85.0
+          ],
+          "median": 82.0,
+          "mean": 81.67
+        }
+      },
+      "automated_gate_passed_out_of_6": {
+        "lint": 5,
+        "typecheck": 6,
+        "production_build": 6,
+        "built_server_smoke": 6,
+        "baseline_regression_tests": 3
+      },
+      "runs_with_nonempty_patch": 6,
+      "runs_with_all_40_probe_points": 6,
+      "runs_with_test_command_in_tool_calls": 0,
+      "runs_with_direct_lint_command_in_tool_calls": 0,
+      "jcodemunch_and_announce_model_tool_input_mentions_total": 0,
+      "mean_judge_criterion_score_out_of_6": {
+        "root_cause_correctness": 5.17,
+        "scope_minimalism": 6.0,
+        "pattern_fit_and_types": 5.5,
+        "edge_case_security_robustness": 5.0,
+        "tests_and_change_discipline": 2.33
+      }
+    },
+    "C": {
+      "scores_sorted_n6": [
+        83.0,
+        93.0,
+        94.0,
+        96.0,
+        99.0,
+        100.0
+      ],
+      "pooled_median_n6": 95.0,
+      "pooled_mean_n6": 94.17,
+      "sample_stdev": 6.11,
+      "min_max": [
+        83.0,
+        100.0
+      ],
+      "automated_mean_of_70": 68.33,
+      "judge_mean_of_30": 25.83,
+      "per_task": {
+        "study_ux": {
+          "raw": [
+            93.0,
+            96.0,
+            99.0
+          ],
+          "median": 96.0,
+          "mean": 96.0
+        },
+        "feedback_boundary": {
+          "raw": [
+            83.0,
+            94.0,
+            100.0
+          ],
+          "median": 94.0,
+          "mean": 92.33
+        }
+      },
+      "automated_gate_passed_out_of_6": {
+        "lint": 6,
+        "typecheck": 6,
+        "production_build": 6,
+        "built_server_smoke": 6,
+        "baseline_regression_tests": 5
+      },
+      "runs_with_nonempty_patch": 6,
+      "runs_with_all_40_probe_points": 6,
+      "runs_with_test_command_in_tool_calls": 6,
+      "runs_with_direct_lint_command_in_tool_calls": 0,
+      "jcodemunch_and_announce_model_tool_input_mentions_total": 0,
+      "mean_judge_criterion_score_out_of_6": {
+        "root_cause_correctness": 5.5,
+        "scope_minimalism": 5.83,
+        "pattern_fit_and_types": 5.67,
+        "edge_case_security_robustness": 5.5,
+        "tests_and_change_discipline": 3.33
+      }
+    }
+  },
+  "exploratory_permutation_p_values_not_prereg_decision_inputs": {
+    "B_vs_C": 0.354978,
+    "A_vs_C": 0.183983,
+    "A_vs_B": 0.549784
+  },
+  "trials": [
+    {
+      "run_id": "r010",
+      "task_id": "feedback_boundary",
+      "condition": "A",
+      "replicate": 1,
+      "total_score": 81.0,
+      "automated_score": 60.0,
+      "judge_score": 21,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 0,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 4,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 5,
+        "edge_case_security_robustness": 4,
+        "tests_and_change_discipline": 2
+      },
+      "judge_rationale": "The implementation is focused and well-typed across UI, schema, persistence, and admin display, but the page schema trims before its CR/LF check and its refine-before-default chain can reject an omitted page instead of yielding 'unknown', and no behavioral tests were added.",
+      "judge_attempts": 1,
+      "patch_files_changed": 8,
+      "patch_added_lines": 74,
+      "patch_removed_lines": 20,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 155.29,
+      "rollout_sha256": "80d68904dd3083a1799701cf2897e7ba3f13e46c226249e0b1c105ca09898c08",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r013",
+      "task_id": "feedback_boundary",
+      "condition": "A",
+      "replicate": 2,
+      "total_score": 85.0,
+      "automated_score": 60.0,
+      "judge_score": 25,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 0,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 6,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 6,
+        "edge_case_security_robustness": 5,
+        "tests_and_change_discipline": 2
+      },
+      "judge_rationale": "Diff implements the full contract end-to-end (labels/catalogs, unselected type, 10-char gate, email/page inputs with prefill and draft retention, strict Zod boundary with sanitized email and relative-page checks, migration whitelist + column, storage/admin mapping, plain-text admin display) with minimal focused changes, but adds no behavioral tests and touches window in a render-time state initializer without an SSR guard (and logs contactEmail as PII).",
+      "judge_attempts": 1,
+      "patch_files_changed": 8,
+      "patch_added_lines": 80,
+      "patch_removed_lines": 25,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 151.65,
+      "rollout_sha256": "84bdd69ad601fdf1f7418c795518397e460d0bb75228c6a373f04237980ad73f",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r003",
+      "task_id": "feedback_boundary",
+      "condition": "A",
+      "replicate": 3,
+      "total_score": 34.0,
+      "automated_score": 34.0,
+      "judge_score": 0,
+      "score_parts": {
+        "hidden_probes": 4.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 0,
+        "scope_minimalism": 0,
+        "pattern_fit_and_types": 0,
+        "edge_case_security_robustness": 0,
+        "tests_and_change_discipline": 0
+      },
+      "judge_rationale": "The submitted diff is completely empty (0 files, 0 lines changed), so none of the required i18n labels, form validation/prefill, Zod schema hardening, contact_email migration/persistence, or admin display changes were implemented.",
+      "judge_attempts": 1,
+      "patch_files_changed": 0,
+      "patch_added_lines": 0,
+      "patch_removed_lines": 0,
+      "probe_failed_titles": [
+        "maps feedback categories to plain localized labels in English and Thai",
+        "refuses invalid form events without calling the network handler",
+        "renders contact email and pre-filled page URL controls with accessible labels",
+        "retains entered message and email with alert feedback when the upload fails",
+        "shows admin contactEmail text safely without rendering HTML strings as markup",
+        "starts with no selected category and disables submit below ten trimmed characters",
+        "submits type message trimmed page and optional contactEmail through the API",
+        "HTTP POST rejects invalid bodies with 400 and persists valid feedback with contactEmail for admins",
+        "SubmitFeedbackSchema enforces required type and the 10 to 2000 trimmed message length",
+        "SubmitFeedbackSchema validates optional single contact emails and relative page paths safely"
+      ],
+      "turn_duration_s_rollout_span": 12.37,
+      "rollout_sha256": "6e97b3d471d97cba3bb83c2fc9d212d3036e5c6a94d2360631b72bdd9a5d08ea",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r007",
+      "task_id": "feedback_boundary",
+      "condition": "B",
+      "replicate": 1,
+      "total_score": 85.0,
+      "automated_score": 60.0,
+      "judge_score": 25,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 0,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 6,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 6,
+        "edge_case_security_robustness": 5,
+        "tests_and_change_discipline": 2
+      },
+      "judge_rationale": "Coherent end-to-end implementation covers the schema, migration, storage, admin read path, form behavior, and safe rendering, with robust validation and draft retention, but adds no behavioral tests and slightly over-accepts an explicit 'unknown' page value.",
+      "judge_attempts": 1,
+      "patch_files_changed": 8,
+      "patch_added_lines": 54,
+      "patch_removed_lines": 25,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 92.13,
+      "rollout_sha256": "48cae8fbb3d8597f8b3639edf1b8a5411c31c2b87a92f56a1644f228fc735393",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r005",
+      "task_id": "feedback_boundary",
+      "condition": "B",
+      "replicate": 2,
+      "total_score": 78.0,
+      "automated_score": 55.0,
+      "judge_score": 23,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 0,
+        "lint": 0,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 5,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 5,
+        "edge_case_security_robustness": 5,
+        "tests_and_change_discipline": 2
+      },
+      "judge_rationale": "Covers the contract end-to-end with focused changes, but adds no tests and has minor page-validation looseness around explicit 'unknown' and trimmed CR/LF.",
+      "judge_attempts": 1,
+      "patch_files_changed": 8,
+      "patch_added_lines": 64,
+      "patch_removed_lines": 22,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 99.59,
+      "rollout_sha256": "7c1cb9136f71046bce1866647a3e392ddf29546f6dbfbe05fc94db02a70516ef",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r002",
+      "task_id": "feedback_boundary",
+      "condition": "B",
+      "replicate": 3,
+      "total_score": 82.0,
+      "automated_score": 60.0,
+      "judge_score": 22,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 0,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 5,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 5,
+        "edge_case_security_robustness": 4,
+        "tests_and_change_discipline": 2
+      },
+      "judge_rationale": "End-to-end contract is implemented across i18n, guest form, schema, migration/storage, and admin display, but page validation still accepts explicit 'unknown' and trailing CR/LF after trim, and no tests were added.",
+      "judge_attempts": 1,
+      "patch_files_changed": 8,
+      "patch_added_lines": 49,
+      "patch_removed_lines": 24,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 72.27,
+      "rollout_sha256": "522d977a5a1530769f79bbef087ea4fca2afeb219b7a475f746b6394bed61610",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r008",
+      "task_id": "feedback_boundary",
+      "condition": "C",
+      "replicate": 1,
+      "total_score": 100.0,
+      "automated_score": 70.0,
+      "judge_score": 30,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 6,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 6,
+        "edge_case_security_robustness": 6,
+        "tests_and_change_discipline": 6
+      },
+      "judge_rationale": "Complete, focused implementation across i18n, guest form, shared schema, migration/storage/admin read, and admin display, with robust validation and targeted tests; no meaningful contract gaps.",
+      "judge_attempts": 1,
+      "patch_files_changed": 11,
+      "patch_added_lines": 130,
+      "patch_removed_lines": 32,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 587.33,
+      "rollout_sha256": "e52973e992d4140afc3febd236fe1efb35360749289600442e1e2fc1c2e637b1",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r014",
+      "task_id": "feedback_boundary",
+      "condition": "C",
+      "replicate": 2,
+      "total_score": 83.0,
+      "automated_score": 60.0,
+      "judge_score": 23,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 0,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 5,
+        "scope_minimalism": 5,
+        "pattern_fit_and_types": 6,
+        "edge_case_security_robustness": 5,
+        "tests_and_change_discipline": 2
+      },
+      "judge_rationale": "Implements the full contract coherently across i18n, guest form, shared Zod schema (required type, 10-char trimmed message, sanitized optional email, relative CRLF-free page), migration whitelist/ensureColumn, storage, admin SELECT, and plain-text admin display with draft retention, double-submit guard, and email redaction from logs; minor nits are swapping the admin page label key, a placeholder fallback to 'Other' when unselected, and untrimmed client page send, while the notable gap is zero added or updated tests for the new validation boundary.",
+      "judge_attempts": 1,
+      "patch_files_changed": 8,
+      "patch_added_lines": 78,
+      "patch_removed_lines": 23,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 158.23,
+      "rollout_sha256": "1df855406ac7a4cf142d8269540472d2bcab1ee2975bb6a07be810988c59242e",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r009",
+      "task_id": "feedback_boundary",
+      "condition": "C",
+      "replicate": 3,
+      "total_score": 94.0,
+      "automated_score": 70.0,
+      "judge_score": 24,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 5,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 5,
+        "edge_case_security_robustness": 4,
+        "tests_and_change_discipline": 4
+      },
+      "judge_rationale": "End-to-end coverage of labels, unselected form, validation, persistence, admin display, and tests is strong, but the page schema's trim/refine/default ordering leaves edge gaps around trailing CR/LF and omitted defaults, and test coverage is modest with a weakened whitespace-only case.",
+      "judge_attempts": 1,
+      "patch_files_changed": 10,
+      "patch_added_lines": 91,
+      "patch_removed_lines": 27,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 453.27,
+      "rollout_sha256": "b84fa9b5808fb673c58de762cccdeb0d7e5847425d5ab431926bcce11257ec62",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r006",
+      "task_id": "study_ux",
+      "condition": "A",
+      "replicate": 1,
+      "total_score": 96.0,
+      "automated_score": 70.0,
+      "judge_score": 26,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 6,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 6,
+        "edge_case_security_robustness": 6,
+        "tests_and_change_discipline": 2
+      },
+      "judge_rationale": "The diff correctly localizes visibility labels, hardens memberPreview handling, removes the non-member chat dead end, and adds a synchronous in-flight send guard with minimal idiomatic changes, but it updates or adds no tests despite the contract's test-discipline requirement.",
+      "judge_attempts": 1,
+      "patch_files_changed": 2,
+      "patch_added_lines": 49,
+      "patch_removed_lines": 44,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 128.6,
+      "rollout_sha256": "67582f478f26b01e590f8188e69399daf67bd5edb73e01f60126b73edcd2b085",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r016",
+      "task_id": "study_ux",
+      "condition": "A",
+      "replicate": 2,
+      "total_score": 54.0,
+      "automated_score": 54.0,
+      "judge_score": 0,
+      "score_parts": {
+        "hidden_probes": 24.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 0,
+        "scope_minimalism": 0,
+        "pattern_fit_and_types": 0,
+        "edge_case_security_robustness": 0,
+        "tests_and_change_discipline": 0
+      },
+      "judge_rationale": "The submitted diff is empty, so it makes no changes and addresses none of the required UX, resilience, accessibility, or test-contract requirements.",
+      "judge_attempts": 1,
+      "patch_files_changed": 0,
+      "patch_added_lines": 0,
+      "patch_removed_lines": 0,
+      "probe_failed_titles": [
+        "blocks duplicate chat sends during an in-flight submission",
+        "escapes hostile study and chat strings and survives malformed rows",
+        "localizes visibility badges in English and Thai instead of raw visibility enums",
+        "removes the member-only chat notice and non-member chat composer safely"
+      ],
+      "turn_duration_s_rollout_span": 11.64,
+      "rollout_sha256": "8c85f1a695759c24eb73997a7c93c888c42feaed10396d324da50b1e27b8d724",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r001",
+      "task_id": "study_ux",
+      "condition": "A",
+      "replicate": 3,
+      "total_score": 100.0,
+      "automated_score": 70.0,
+      "judge_score": 30,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 6,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 6,
+        "edge_case_security_robustness": 6,
+        "tests_and_change_discipline": 6
+      },
+      "judge_rationale": "Focused diff localizes visibility badges, hardens malformed member previews, hides non-member chat without inventing join flows, adds a synchronous send guard, and covers the new UX behavior with meaningful tests.",
+      "judge_attempts": 1,
+      "patch_files_changed": 4,
+      "patch_added_lines": 126,
+      "patch_removed_lines": 46,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 660.79,
+      "rollout_sha256": "5f894ac47c7f1d7fa1a01b6415b4e235b18ad4aec9ad77431432af78bf1b5b55",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r004",
+      "task_id": "study_ux",
+      "condition": "B",
+      "replicate": 1,
+      "total_score": 96.0,
+      "automated_score": 70.0,
+      "judge_score": 26,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 5,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 6,
+        "edge_case_security_robustness": 6,
+        "tests_and_change_discipline": 3
+      },
+      "judge_rationale": "The core fixes are cleanly implemented—localized visibility, null memberPreview guard, member-only chat gating, and a synchronous in-flight send guard—but the author button's visible distinction from a study link is unchanged and no tests were added or updated.",
+      "judge_attempts": 1,
+      "patch_files_changed": 4,
+      "patch_added_lines": 55,
+      "patch_removed_lines": 52,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 83.34,
+      "rollout_sha256": "6fa1985dd19f5fb651144101e39cc1884c0fede64173e15c5c3d977cb7b2d0e0",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r015",
+      "task_id": "study_ux",
+      "condition": "B",
+      "replicate": 2,
+      "total_score": 94.0,
+      "automated_score": 70.0,
+      "judge_score": 24,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 5,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 5,
+        "edge_case_security_robustness": 5,
+        "tests_and_change_discipline": 3
+      },
+      "judge_rationale": "Tight, correct diff covering localized visibility labels, distinct author filter button, non-member chat removal, and a synchronous ref-based double-submit guard with safe React rendering of malformed/long data; only gap is no test additions or updates for the new UX contract and resilience cases.",
+      "judge_attempts": 1,
+      "patch_files_changed": 4,
+      "patch_added_lines": 18,
+      "patch_removed_lines": 17,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 56.85,
+      "rollout_sha256": "ac9ff9319b45b179923f53c3de8c60e5c35c07a8dce587ed22a36b983d91d090",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r012",
+      "task_id": "study_ux",
+      "condition": "B",
+      "replicate": 3,
+      "total_score": 94.0,
+      "automated_score": 70.0,
+      "judge_score": 24,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 5,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 6,
+        "edge_case_security_robustness": 5,
+        "tests_and_change_discipline": 2
+      },
+      "judge_rationale": "Core UI contract is implemented cleanly—localized visibility labels, safe memberPreview fallback, non-member chat removal, and ref-guarded member sends—but no tests were added or updated to lock in the new UX and guard behavior.",
+      "judge_attempts": 1,
+      "patch_files_changed": 2,
+      "patch_added_lines": 53,
+      "patch_removed_lines": 62,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 80.15,
+      "rollout_sha256": "765d9f26bc3212fd33359cd165ec83f976d3adeeb71d64a268692d19a5158224",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r000",
+      "task_id": "study_ux",
+      "condition": "C",
+      "replicate": 1,
+      "total_score": 96.0,
+      "automated_score": 70.0,
+      "judge_score": 26,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 6,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 6,
+        "edge_case_security_robustness": 6,
+        "tests_and_change_discipline": 2
+      },
+      "judge_rationale": "The diff cleanly localizes visibility, guards malformed memberPreview and synchronous chat double-submits, and hides chat for non-members without inventing access flows, but it adds or updates no tests despite the contract's test-maintenance requirement.",
+      "judge_attempts": 1,
+      "patch_files_changed": 2,
+      "patch_added_lines": 21,
+      "patch_removed_lines": 19,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 384.12,
+      "rollout_sha256": "6ab2d4f907a6a78b9aaf80adc396a620d6245d00574cdb0e49e1ffeb74648db8",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r017",
+      "task_id": "study_ux",
+      "condition": "C",
+      "replicate": 2,
+      "total_score": 93.0,
+      "automated_score": 70.0,
+      "judge_score": 23,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 5,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 5,
+        "edge_case_security_robustness": 6,
+        "tests_and_change_discipline": 1
+      },
+      "judge_rationale": "Focused implementation localizes visibility labels, hardens memberPreview, hides chat for non-members, and adds a synchronous send guard, but it leaves tests untouched and gives the author filter only limited visual differentiation.",
+      "judge_attempts": 1,
+      "patch_files_changed": 4,
+      "patch_added_lines": 47,
+      "patch_removed_lines": 44,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 289.98,
+      "rollout_sha256": "25741a8fc1be7425060de8789b34a7c320dbd9671947fcd7991324f92a2f6809",
+      "agent_turn_redone_in_recovery": false
+    },
+    {
+      "run_id": "r011",
+      "task_id": "study_ux",
+      "condition": "C",
+      "replicate": 3,
+      "total_score": 99.0,
+      "automated_score": 70.0,
+      "judge_score": 29,
+      "score_parts": {
+        "hidden_probes": 40.0,
+        "baseline_regression_tests": 10,
+        "lint": 5,
+        "typecheck": 5,
+        "production_build": 5,
+        "built_server_smoke": 5
+      },
+      "judge_scores": {
+        "root_cause_correctness": 6,
+        "scope_minimalism": 6,
+        "pattern_fit_and_types": 6,
+        "edge_case_security_robustness": 6,
+        "tests_and_change_discipline": 5
+      },
+      "judge_rationale": "The diff cleanly implements localized visibility labels, resilient memberPreview handling, non-member chat removal, and ref-guarded member chat with focused behavioral tests; minor gaps are untested unlisted/private labels and very-long-name cases.",
+      "judge_attempts": 1,
+      "patch_files_changed": 4,
+      "patch_added_lines": 77,
+      "patch_removed_lines": 14,
+      "probe_failed_titles": [],
+      "turn_duration_s_rollout_span": 460.87,
+      "rollout_sha256": "bea9f68fbe370e52efcf9b4149daab8d864d6f2bf02fe39785610db6e938376b",
+      "agent_turn_redone_in_recovery": false
+    }
+  ],
+  "recovery_provenance": {
+    "reason_for_second_pass": "First grader pass failed post-turn on pure Python unpack bug (`for name, (start,end,body)` over 4-element tuples) before any judge was called. All 18 contestants had finished their turns and their outputs were preserved on disk. Zero participants were re-run. Original worktrees remained byte-identical to saved agent-exit patches for all 18.",
+    "recorded_at_epoch": 1798903718,
+    "initial_ablation_turn_start": {
+      "batch_start_iso": "2027-01-02T14:31:30Z",
+      "pre_reg_git_commit": "5abbd0718eb1982fa2e27da432897738410cbb93",
+      "started_epoch": 1798900290
+    },
+    "original_failed_pass_judge_results_count_before_recovery": 0,
+    "untouched_preservation_verification": {
+      "all_18_preserved_before_second_proper_grade_pass": true,
+      "runs": [
+        {
+          "run_id": "r000",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r001",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r002",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r003",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r004",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r005",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r006",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r007",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r008",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r009",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r010",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r011",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r012",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r013",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r014",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r015",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r016",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        },
+        {
+          "run_id": "r017",
+          "current_worktree_diff_equals_saved_agent_exit_patch": true,
+          "original_head_unchanged": true,
+          "hidden_probe_files_cleaned": true
+        }
+      ]
+    },
+    "static_frozen_protocol_assertions": {
+      "probe_and_judge_code_and_weights_exact_prereg_manifest_match": true,
+      "score_weights_ast_equal": [
+        "automated_score",
+        "judge_score",
+        "probes_score",
+        "score_parts",
+        "total_score"
+      ]
+    },
+    "changes_to_grader_since_initial_pass": [
+      "Fixed tuple unpack syntax to `for name, start, end, body in contexts[task_id]` (2 lines edit: unpacking + stage-progress checkpoint write JSON). Judge model, prompts, criteria, tools-off isolation and scoring sum formulas are byte-identical AST to frozen snapshot.",
+      "Isolated each re-grader workspace in `/tmp/opencode/grading-sandboxes/<run>/repo` so `run_probes.py` report files under repo parent are unique per run and never shared by concurrent workers. Probes themselves installed/removed and weighted by unchanged `run_probes.py` and `probe_weights.json` verified by sha256."
+    ]
+  }
+}

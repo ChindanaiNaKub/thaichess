@@ -115,6 +115,88 @@ export function findRulesetCheckErrors(activeJson, evaluateJson) {
   return errors;
 }
 
+export function findBrokenLocalMarkdownLinks(entries, existsRelPath) {
+  const errors = [];
+  for (const [fileRel, source] of Object.entries(entries)) {
+    if (fileRel.startsWith('.github/skills/impeccable/')) continue; // Vendored upstream skill manages its own relative refs.
+    for (const match of source.matchAll(/\[[^\]]*\]\(\s*([^)]+?)\s*\)/g)) {
+      const token = match[1].trim().split(/\s+/)[0];
+      if (!token || token.startsWith('#') || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(token)) continue;
+      const pure = token.split('#', 1)[0].split('?', 1)[0];
+      if (!pure.endsWith('.md') && !pure.endsWith('.mdc')) continue;
+      const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(fileRel), pure)).replace(/^\.\//, '');
+      if (resolved.startsWith('..')) continue; // Repo-root-relative GitHub escape links such as ../../issues/new are not local files.
+      if (!existsRelPath(resolved)) {
+        errors.push(`${fileRel}: broken local Markdown link to "${token}"`);
+      }
+    }
+  }
+  return errors;
+}
+
+export function headingAnchorSlugs(text) {
+  const slugs = new Set();
+  for (const line of text.split('\n')) {
+    const match = line.match(/^#{1,6}\s+(.+?)\s*$/);
+    if (!match) continue;
+    const clean = match[1].replace(/`/g, '').replace(/\*/g, '').toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replace(/ /g, '-');
+    slugs.add(clean);
+  }
+  return slugs;
+}
+
+export function findBrokenSelfAnchorLinks(entries) {
+  const errors = [];
+  for (const [fileRel, text] of Object.entries(entries)) {
+    const slugs = headingAnchorSlugs(text);
+    for (const match of text.matchAll(/\[[^\]]*\]\(\s*(#[^)]+?)\s*\)/g)) {
+      const frag = match[1].slice(1).trim();
+      if (frag && !slugs.has(frag)) errors.push(`${fileRel}: broken in-file Markdown anchor link to "${match[1]}"`);
+    }
+  }
+  return errors;
+}
+
+export function findRootInstructionErrors(agText, availableScripts, maxBytes = 8192) {
+  const errors = [];
+  const bytes = Buffer.byteLength(agText, 'utf8');
+  if (bytes > maxBytes) {
+    errors.push(`AGENTS.md is ${bytes} bytes; budget cap is ${maxBytes} bytes (mechanical prompt budget over restated narrative).`);
+  }
+  for (const match of agText.matchAll(/`npm run ([a-zA-Z][\w:-]*)`/g)) {
+    const scriptName = match[1];
+    if (!availableScripts.has(scriptName)) {
+      errors.push(`AGENTS.md cites missing npm script "npm run ${scriptName}"`);
+    }
+  }
+  if (/`npm test`/.test(agText) && !availableScripts.has('test')) {
+    errors.push('AGENTS.md cites missing "npm test" script');
+  }
+  return errors;
+}
+
+export function findDeadToolPolicyErrors(agText) {
+  const errors = [];
+  if (/jcodemunch/i.test(agText)) {
+    errors.push('AGENTS.md mandates a specific external MCP tool (jCodeMunch) that is not guaranteed to exist in harnesses; empirical ablation showed this deadlocks non-interactive runs.');
+  }
+  if (/never fall back to[^\n.]{0,90}(?:read|grep|glob|bash)/i.test(agText)) {
+    errors.push('AGENTS.md forbids fallback to standard code navigation tools; avoid absolute tool bans that block work when optional services are absent.');
+  }
+  return errors;
+}
+
+export function findBrandSpellingErrors(enCatalogSource) {
+  const errors = [];
+  for (const [index, line] of enCatalogSource.split('\n').entries()) {
+    if (!/^\s*['"][^'"]+['"]\s*:\s*["']/.test(line)) continue;
+    if (/Markrukthai|MarkrukThai/.test(line)) {
+      errors.push(`client/src/lib/i18n.en.ts:${index + 1}: public product copy must use ThaiChess rather than repo name Markrukthai/MarkrukThai`);
+    }
+  }
+  return errors;
+}
+
 export function runRepositoryGuardrails(root = repoRoot) {
   const errors = [];
   const budgetPath = path.join(root, 'scripts/ui-style-budgets.json');
@@ -153,6 +235,27 @@ export function runRepositoryGuardrails(root = repoRoot) {
     JSON.parse(fs.readFileSync(path.join(root, '.github/rulesets/main-pr-only-active.json'), 'utf8')),
     JSON.parse(fs.readFileSync(path.join(root, '.github/rulesets/main-pr-only-evaluate.json'), 'utf8')),
   ));
+
+  const markdownFiles = listSourceFiles(
+    root,
+    (f) => /\.mdc?$/.test(f) && !f.includes(`${path.sep}node_modules${path.sep}`) && !f.includes('/.git/') && !f.includes('/dist/'),
+  );
+  const markdownEntries = Object.fromEntries(markdownFiles.map((f) => [
+    path.relative(root, f).split(path.sep).join('/'),
+    fs.readFileSync(f, 'utf8'),
+  ]));
+  const fileSet = new Set(markdownFiles.map((f) => path.relative(root, f).split(path.sep).join('/')));
+  errors.push(...findBrokenLocalMarkdownLinks(markdownEntries, (rel) => fs.existsSync(path.join(root, rel)) || fileSet.has(rel)));
+  errors.push(...findBrokenSelfAnchorLinks(markdownEntries));
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const agPath = path.join(root, 'AGENTS.md');
+  if (fs.existsSync(agPath)) {
+    const rootAgText = fs.readFileSync(agPath, 'utf8');
+    errors.push(...findRootInstructionErrors(rootAgText, new Set(Object.keys(pkg.scripts ?? {}))));
+    errors.push(...findDeadToolPolicyErrors(rootAgText));
+  }
+  errors.push(...findBrandSpellingErrors(fs.readFileSync(path.join(root, 'client/src/lib/i18n.en.ts'), 'utf8')));
 
   return { errors, fileCount: trackedSources.length };
 }

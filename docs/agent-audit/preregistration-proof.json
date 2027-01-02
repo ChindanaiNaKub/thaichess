@@ -1,0 +1,131 @@
+{
+  "prereg_git_commit_sha": "5abbd0718eb1982fa2e27da432897738410cbb93",
+  "prereg_manifest_expected_git_commit_sha": "5abbd0718eb1982fa2e27da432897738410cbb93",
+  "prereg_created_epoch": 1798900265,
+  "prereg_created_iso_utc": "2027-01-02T14:31:05Z",
+  "prereg_bundle_manifest_sha256_in_station": {
+    "claims-inventory-frozen.json": "2f557ec44647ce2353f34ee0dcc7078d0d0058b623ca27bfd2911272838b53dc",
+    "code_snapshot/apply_prune_rules.py": "792758bdfcd690cecf4268fa4da9513abc32a104947ed695717fbe2ddaba6c92",
+    "prereg_info.json": "ae015d8b2907612aecb9b5503df74f657e2cd4a8a9bac861bfe292b594dd8585",
+    "tasks.json": "b2d263b6fd1961403a1ee82fb47c92dd6eca5c0260a6f26d70a0b8d905c280e7",
+    "probe_weights.json": "85703fb7683cdc2971bf817359fc478b57807471e9c6293c4a0b5035e7d4ef0f"
+  },
+  "clean_condition_commit_shas": {
+    "A": "4ac6faf0ba60fd6b6074fa1ba746ff8c04b45fb2",
+    "B": "bf582646c7fa2c603a110e048f69c2f7cb141f82",
+    "C": "670132754d53eb58e92295bed193a2e825dd580f"
+  },
+  "text_only_pairwise_difference_proof": {
+    "A_vs_B": {
+      "files_differing_count": 2,
+      "files_differing": [
+        ".agents/skills/impeccable",
+        "AGENTS.md"
+      ],
+      "identical_non_tested_files_count": 1665
+    },
+    "B_vs_C": {
+      "files_differing_count": 1,
+      "files_differing": [
+        "AGENTS.md"
+      ],
+      "identical_non_tested_files_count": 1665
+    },
+    "A_vs_C": {
+      "files_differing_count": 2,
+      "files_differing": [
+        ".agents/skills/impeccable",
+        "AGENTS.md"
+      ],
+      "identical_non_tested_files_count": 1665
+    }
+  },
+  "common_enforcement_commit_E": "02ca6e428fe92a02dc07e164cc3c7cb21002def7",
+  "canonical_claims_label_digest_mechanism": "For each file (file path -> sha256 of JSON [[startLine,endLine,bucket,category,text],...] in original order), then SHA256 of JSON [per_file_digests_in_sorted_path_order]. Committed JS test checks this exact digest.",
+  "canonical_per_file_label_digests": {
+    ".github/ISSUE_TEMPLATE/bug_report.md": "3d69debe4834f12a4634cd9a32bcf081536d0c16f8ea230b65b600180073d4d0",
+    ".github/ISSUE_TEMPLATE/feature_request.md": "3fb7105925d51dbfa83c9c1d38af92385df04606edb568628f41a9cb7d4f857c",
+    ".github/PULL_REQUEST_TEMPLATE.md": "0326dd1aa644a295629d3b1047ce8e1061e919cb23ff9f95e5e4387365a5ebee",
+    ".github/skills/impeccable/SKILL.md": "9d83b51597f46f67e4fc44dfe8877beeebaee200bf7af403cdef83eae061a99e",
+    ".github/skills/impeccable/reference/adapt.md": "f4a3c6c6b0e7dea3c90af9910d6d49e62d1ba1c9d84e54715049616c0baf924c",
+    ".github/skills/impeccable/reference/adapt.native.md": "5b228f46259c715e1cb5877b1d624b94dae630bb3a66bcc5ba8bf21820baa2e7",
+    ".github/skills/impeccable/reference/android.md": "046c87062b45352730ca2d68446bb47fd67ff341c327ed5af71f71437daee7b8",
+    ".github/skills/impeccable/reference/animate.md": "55449bc04b0a3dde88036b4554fe50859454ed6635d6211aa86394d403897873",
+    ".github/skills/impeccable/reference/audit.md": "fbc0c58b844a62a8ee3f2540f8e9ff66178c9216464769caee7c1693fc2460b3",
+    ".github/skills/impeccable/reference/audit.native.md": "491bfad0ee4c5e6d9a7ea1ad1992e3a18ed92ac8206829473c761170ee94a26b",
+    ".github/skills/impeccable/reference/bolder.md": "e2de1652bc4a9cb7b4943f8f7f3252ff852bf3e1855a16b45e209ec30c48aaee",
+    ".github/skills/impeccable/reference/clarify.md": "5810b03d395f825f5f4d6822ce80862c6f9b94d41051b7130bdf88c22ba7d943",
+    ".github/skills/impeccable/reference/colorize.md": "08f426d10be0611062d4dde74660ede9c0154f6257c300b3273ae48cf3e0bc0e",
+    ".github/skills/impeccable/reference/craft-floor.md": "623ecd39ef2154c363e53cd851dd47320376a94875001cb21f94e4241111cca1",
+    ".github/skills/impeccable/reference/craft.md": "e1a7af78bc72cd7994c674fb5768261dbb87369e357f7070c8921a57b990949b",
+    ".github/skills/impeccable/reference/critique.md": "8aff38441f4fec50b322f6f23e5740293f5d590bd3220eb45c34ac65c3e4f32e",
+    ".github/skills/impeccable/reference/delight.md": "c49b382f13dda7541502e7d2abb6cf7b05c6e016e2059be38260cd01c3b356f9",
+    ".github/skills/impeccable/reference/distill.md": "b31755fdd896ac99f8e045b0ccee44c4c27d196d0c5011787f84faf6932780ef",
+    ".github/skills/impeccable/reference/doctor.md": "699d8f740fd32632c76bb626fe1ba2f71b54b994937d9feb99b8ffb12224e8a9",
+    ".github/skills/impeccable/reference/document.md": "d40feb76c33323ae55964cf3d0f15c181b7326393ec189a23ae72a7e7299ffeb",
+    ".github/skills/impeccable/reference/extract.md": "7acae9d32adadd5f9a9542d19cc885466898ac21bf47950a1a20508269f6a422",
+    ".github/skills/impeccable/reference/harden.md": "e9ee21919665e6cd117b51475f06b2ab0dcd01dd73347edf2024787e91cea5fd",
+    ".github/skills/impeccable/reference/hooks.md": "535d2da5bd7e16d6176287dc9c0ac418c62877350b6112fc3c2e4c2b3bd0b20b",
+    ".github/skills/impeccable/reference/init.md": "a5f5de52603cf02a690f79d809f0b96fb10e679c7fd65c89fa0b78706a20af6c",
+    ".github/skills/impeccable/reference/ios.md": "c2f01976574b393d5d33cbc2ed327b5233e968eaed017ff4d4f8be0c0dd1842f",
+    ".github/skills/impeccable/reference/layout.md": "f551b5200988906c83d3543981d7e592fbc799ee06bf679ef454f95fe159e117",
+    ".github/skills/impeccable/reference/live-setup.md": "ce8fa3406229908beef62daeedffe7fa49f3300720782cdc594102b099c0f28d",
+    ".github/skills/impeccable/reference/live.md": "f8a4e719bd146aeeab3b5c8c1c163a179d942acd0dff8f7e96624d9a7e8b57df",
+    ".github/skills/impeccable/reference/new-work.md": "7919cbb986bd697de1989d4fc30d3ceff7f4e174200508bc36459cf0447220a1",
+    ".github/skills/impeccable/reference/onboard.md": "1ec5e8785d6fe4b457262f02b4373d94e85d700416fad895dd19b716b659b1c8",
+    ".github/skills/impeccable/reference/operate.md": "a74df0d4f05fab7d1c81ac854c1df2ad8e94f1fb2728a6060b736c6944e1c2d9",
+    ".github/skills/impeccable/reference/optimize.md": "02e112f760a0f59e36a43b5a2bb2378bb3fe24f3e6a005773d7557a92443e8cb",
+    ".github/skills/impeccable/reference/overdrive.md": "02c93d307051fa83cc12cba2f03c8ec5fcaf18f8ed65cc3dbae86fb1b8ce5d86",
+    ".github/skills/impeccable/reference/polish.md": "b2983952f3ae4c261e80f4d67220b04018728554e4b4f7841e4465d380d25e42",
+    ".github/skills/impeccable/reference/quieter.md": "e74b19a7d311d807f3225d0290908ba9504ecdc75c1156db754a67939c764c76",
+    ".github/skills/impeccable/reference/routing.md": "b0c9882384bda6ac5a8e4a5d1660c753de2658f73dcd58abe034f9bda649582b",
+    ".github/skills/impeccable/reference/shape.md": "3cc746e2d6eabf080f81193c72db4dfb2d6999bd14818c61610cf4914183c8a2",
+    ".github/skills/impeccable/reference/typeset.md": "97e66e2d60f706aee567364d999311b53d3cc0f98ab263cde028b926f058a314",
+    ".github/skills/impeccable/reference/visualize.md": "6b5d2443cbe52fb4d635baab67f6ce07a884321aa582473f165fdea9c6bdf9bd",
+    "AGENTS.md": "ba1ab85006a73a4a23b9251e81c8fb1eeef08133fa9200142000c3593e5c7b4c",
+    "CONTEXT.md": "24091e3d588b64d4b13fe5f6c0d2ea298d7a05d19f0a79ff7ff975cee5069ff5",
+    "CONTRIBUTING.md": "73b437f3ada3c8e188361bfadfd4150a9bddae505fa19ff6d8c67e49acef4e0e",
+    "README.md": "2c5e77a7eabe303a9a307db7b8783bd22a95a66151da48894db1eebe0c22917f",
+    "SECURITY.md": "13a11e981108f82acc00878c3804725e9a5d756b4289b4c06c0b40cdb5b65bb7",
+    "client/DESIGN.md": "5331ed2e3c7967f991a1ddc9ccebbbe853a9e859d7b533b06550c70885f322c0",
+    "client/PRODUCT.md": "cf8a51f0bed809e9d75e88f6bac45f4299b8f0ad884ac8e5dabd5d7bd59c0422",
+    "client/docs/DESIGN_TOKENS.md": "9a2792f7587a3f222e2b9eccbf9c88be9dfcf47ab5ba4f7396f2af15d41b5bdb",
+    "client/public/engines/README.md": "d3117ed4ae3ac233652dd0a0cf234260056c709204cd595ba1836665a5a066d7",
+    "client/public/sounds/CREDITS.md": "da8859a18078b1e955b347db7023d4e0869d550640beced2efcc99c4d03f8082",
+    "client/public/sounds/README.md": "096c5600a857152560a99066eea35ef9d1b986b9e9a2c90a47d71385d5789a29",
+    "docs/adr/0001-realtime-identity-and-rated-game-persistence.md": "9fbd78c2410866534b53a423769578e8755582094a50036517e9ded17f920150",
+    "docs/adr/0002-thaichess-brand-visual-system.md": "c2b3356439a2eacd6f76596cd095c481c3968ce9f961583754bc0082d7401c05",
+    "docs/adr/0003-posthog-privacy-analytics.md": "9d2e1f63b0571df5789282fbffdffa3234d9e3330eb9a23e18f2e3034884c23b",
+    "docs/agents/domain.md": "3947ed8884b24dfcc36794910eb9a8e5758a684e5c4ea516dff2483031176659",
+    "docs/agents/issue-tracker.md": "b93dff62c2b99bb11eec9258e9bb39a52aa6b5129e5204d707447949daaa6c9a",
+    "docs/agents/triage-labels.md": "781ac836f17240513221413ec21ccced32469381a40bc6ae940ddb95819b1502",
+    "docs/classic-games/README.md": "61c0ff7d09ea9f94b717e2af0171ee85074b6cd59ce586f0c4a72a016987923b",
+    "docs/design-system.md": "fc3cb60b62da389a32425324c67cbca09a4005225dca0b977a13baae9bc56d9d",
+    "docs/engine-server-load-audit.md": "a959d4600313cafde25935f7ef4a615b2f422f2777dca460d6e1be88fe1a79ef",
+    "docs/game-review-research.md": "599f7d8896d6c9cc43c7874f757a2a2e5a908c2eb9ab505a219fcaed9b133d7b",
+    "docs/how-to-play.md": "13883a6323f45f7752a64bfd12e953ebf914dc78039f61a0ea406bfb3ea0e2d5",
+    "docs/makruk-native-lesson-system.md": "ab07707109974e8538d08be90249b4a8f04b2c6c0ecada2ee2f1bf8b7889db48",
+    "docs/makruk-rule-engine-system.md": "635df89ecda9eb1f0617411ea9f30119002972f5e5f9561039dfc78135f92c56",
+    "docs/makruk-strategy-principles.md": "2307d929011d9f8d68044d194bec33ba68383570b15dfa106662bbcfed78ada4",
+    "docs/ops-production-readiness.md": "abee3e9ff16b908c442252e9d6a00c01fbed913f3c31d1c6042e715d132bfc30",
+    "docs/perf/home-hot-path-audit.md": "e4f08f613ef30ce995f83ddf7943f7f128eee6917d7254c7c48d90df1f48b901",
+    "docs/project-review-and-growth-plan.md": "860d633c49862f2f1e5f3fd79c4cc4a8f799a085e486933164dede3ccdafc272",
+    "docs/responsive.md": "527e1110d485d7f3b002095a09f9baa2327fbdb0681ba7045cc2173b6c609896",
+    "docs/superpowers/specs/2026-04-08-login-page-design.md": "4720b337aa2e91c84b822cd614e39a62e7ad4934435caa756f5c5704496025e8",
+    "docs/tanstack-query-patterns.md": "fdc62fe2920b7b29d052d289a833ce2740f0074240448bf17103a4f7c3e4eff7",
+    "docs/tanstack-query-quick-reference.md": "d15d2b68eb745b0fdf079f4fc3308d861f453c4d1826bb4c1bf9c72f0f69802c",
+    "docs/tanstack-start-research.md": "993664e697f54e605dd3f938099079fd57f2b166675bbc9573747e910a4576d3",
+    "docs/test-suite-audit.md": "4d5bb5d0fbfe58081ea0a7aab611276ccb52046ee59a5a23a314d9879d77a82c",
+    "docs/zod-validation-system.md": "7bd850eac1fdf736f4e3293b5ab6fe410a7ede22d68d0a485c5b737a8798395c",
+    "scripts/makruk-ocr/README.md": "513eecb2f7f990dbb5aa0850247daef20e918bba93c4d3b37928504efe6e3223",
+    "spikes/tanstack-start/README.md": "172eeaefdd26ad1233915f4a4016050bd4dae96e1321af1ce15b2df82848214d"
+  },
+  "canonical_overall_label_digest": "c5253f17a84227835d374f7a8f01d9246bbfa097a8e6ca1c819db3ee54000c62",
+  "frozen_preregistered_prune_script_sha256_original_initial": "792758bdfcd690cecf4268fa4da9513abc32a104947ed695717fbe2ddaba6c92",
+  "applied_prune_script_sha256_after_documented_binding_and_identity_repairs": "5dd83760ca76a575779728f5b988841d5b1fae9f33c77745682e1992249cc0ac",
+  "prereg_amendment_commits_mechanical_repairs_only": [
+    "5abbd0718eb1982fa2e27da432897738410cbb93 1798900265 chore: preregister blinded instruction ablation protocol",
+    "6732e9947e6b621c0de69b8e2972416fe618a5b3 1798900749 fix(audit): declare the existing root_texts winner variable in the post-prune document writer (zero rule/threshold change)",
+    "437a5a160ad37f26c75570a28afd3f05e784dd9d 1798900955 fix(audit): make pre-registered link hygiene byte-identity preserving when no target dies"
+  ]
+}

@@ -4,7 +4,7 @@
 
 ## Current hosting (authoritative)
 
-**Active stack today: Northflank free cloud + Turso only.**  
+**Active stack today: Northflank free cloud + Turso only.**
 Nothing else hosts the app — no DigitalOcean droplet, no Render, no Oracle VM, no Fly/Railway/Vercel for production.
 
 | Layer | Provider | Notes |
@@ -33,7 +33,7 @@ Brief history only (not current): older deploys used Render free, then a Digital
 
 ## Engine CPU / RAM (client WASM vs server)
 
-See **[`docs/engine-server-load-audit.md`](./engine-server-load-audit.md)** (#247).
+See **** (#247).
 
 Summary: bot play and position review prefer browser Fairy-Stockfish WASM; keep `shared/engine` on the server for live Games. Avoid setting `FAIRY_STOCKFISH_BINARY_PATH` / `FAIRY_STOCKFISH_SERVICE_URL` on Northflank unless you need server Analysis fallbacks — unset keeps Sandbox RAM for Socket.IO + persistence.
 
@@ -83,7 +83,7 @@ Restore from dump: `turso db create thaichess-from-dump --from-dump ./path/to/du
 | Workload | Who pays CPU/RAM | Fit on 512 MB |
 |----------|------------------|---------------|
 | Homepage, static assets, puzzles UI | Mostly client + Envoy cache | Fine |
-| Bot play / analysis | Prefer **browser WASM** ([engine audit](./engine-server-load-audit.md)) | Fine if `FAIRY_STOCKFISH_*` **unset** on Northflank |
+| Bot play / analysis | Prefer **browser WASM** (engine audit) | Fine if `FAIRY_STOCKFISH_*` **unset** on Northflank |
 | Live multiplayer + clocks | **This one Node process** + Socket.IO | Fine for a **handful** of concurrent Games |
 | Finished rated Games | Turso (off-box) | Fine within Turso free quotas |
 
