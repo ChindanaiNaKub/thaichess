@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 
 interface MetaLine {
@@ -51,6 +50,8 @@ const auditDir = path.join(repoRoot, 'docs/agent-audit');
 // Pre-registered before any candidate turn (anchor computed from frozen claims-inventory-frozen.json at epoch 1798900265):
 const PRE_REGISTERED_CANONICAL_LABEL_DIGEST = 'c5253f17a84227835d374f7a8f01d9246bbfa097a8e6ca1c819db3ee54000c62';
 const PREREG_OUTCOME_RECORD_SHA256 = 'a92a4a34a63942b22b72ef341f9a3536ae7a2e910420e4e97a2fd9ab51e8074b';
+const BASELINE_FILE_HASH_MANIFEST_SHA256 = 'c2a9def412d8332c30f6040dffa49d2e51faf43f66ec11cc732d0a94aff65847';
+const BASELINE_COMMIT_SHA = 'd201aa5044e3ba5ee5b1bf83a2add496325983ac';
 
 describe('pre-registered agent-text inventory integrity and post-prune outcomes', () => {
   const rawLines = fs.readFileSync(path.join(auditDir, 'claims-inventory.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line) as unknown);
@@ -90,15 +91,29 @@ describe('pre-registered agent-text inventory integrity and post-prune outcomes'
   });
 
   it('keeps baseline byte sizes pinned to original git commit while reporting real post-prune outcomes', () => {
+    // CI checks out shallow refs and squash merges do not retain d201aa50 ancestry, so pin
+    // SHA256+size digests from that commit instead of requiring `git show d201aa50:` to work.
+    const rawBaselineManifest = fs.readFileSync(path.join(auditDir, 'baseline-file-sha256.json'), 'utf8');
+    expect(sha256(rawBaselineManifest), 'baseline file hash manifest must stay immutable').toBe(BASELINE_FILE_HASH_MANIFEST_SHA256);
+    const baselineManifest = JSON.parse(rawBaselineManifest) as {
+      base_commit: string;
+      files: Record<string, { bytes: number; sha256: string }>;
+    };
+    expect(baselineManifest.base_commit).toBe(BASELINE_COMMIT_SHA);
+    expect(meta.base_commit).toBe(BASELINE_COMMIT_SHA);
+
     const seenPaths = new Set<string>();
     for (const f of files) {
       seenPaths.add(f.path);
-      const originalBuffer = execFileSync('git', ['show', `d201aa50:${f.path}`], { cwd: repoRoot, maxBuffer: 20 * 1024 * 1024 });
-      expect(originalBuffer.length, f.path).toBe(f.bytes_before);
+      const baselineEntry = baselineManifest.files[f.path];
+      expect(baselineEntry, f.path).toBeDefined();
+      if (!baselineEntry) continue;
+      expect(baselineEntry.bytes, f.path).toBe(f.bytes_before);
 
       const outcome = outcomesByFile.get(f.path);
       expect(outcome, f.path).toBeDefined();
       if (!outcome) continue;
+      expect(outcome.baseline_bytes, f.path).toBe(f.bytes_before);
       const exists = fs.existsSync(path.join(repoRoot, f.path));
       const actualBytes = exists ? fs.statSync(path.join(repoRoot, f.path)).size : 0;
       if (userCleanup.deleted_files[f.path]) {
@@ -119,9 +134,14 @@ describe('pre-registered agent-text inventory integrity and post-prune outcomes'
         expect(exists, `${f.path} must actually be deleted`).toBe(false);
       } else {
         expect(exists, `${f.path} must actually exist`).toBe(true);
+        if (exists && outcome.outcome === 'retained_unchanged') {
+          expect(actualBytes, f.path).toBe(baselineEntry.bytes);
+          const currentText = fs.readFileSync(path.join(repoRoot, f.path), 'utf8');
+          expect(sha256(currentText), `${f.path} unchanged content must match d201aa50 SHA256`).toBe(baselineEntry.sha256);
+        }
       }
-
     }
+    expect(Object.keys(baselineManifest.files)).toHaveLength(76);
     expect(seenPaths.size).toBe(76);
     expect(fs.existsSync(path.join(repoRoot, 'AGENTS.md'))).toBe(true);
     const agentsSize = fs.statSync(path.join(repoRoot, 'AGENTS.md')).size;
