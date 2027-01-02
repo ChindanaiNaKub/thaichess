@@ -70,6 +70,12 @@ describe('getLegacyRedirectPath', () => {
     expect(getLegacyRedirectPath('/puzzles/themes')).toBe('/puzzles');
   });
 
+  it('keeps canonical puzzle pages out of the legacy puzzle redirect', () => {
+    expect(getLegacyRedirectPath('/puzzles/daily')).toBeNull();
+    expect(getLegacyRedirectPath('/puzzles/random')).toBeNull();
+    expect(getLegacyRedirectPath('/puzzles/streak')).toBeNull();
+  });
+
   it('leaves canonical paths and nested unknown paths untouched', () => {
     expect(getLegacyRedirectPath('/lessons')).toBeNull();
     expect(getLegacyRedirectPath('/quick-play')).toBeNull();
