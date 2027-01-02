@@ -35,10 +35,12 @@ const PRIMARY_NAV_PREFETCHERS: Array<() => Promise<unknown>> = [
   loadLiveGamesRoute,
 ];
 
-function connectionSaveData(): boolean {
+function shouldSkipPrefetch(): boolean {
   if (typeof navigator === 'undefined') return false;
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  return Boolean(connection?.saveData);
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return Boolean(connection?.saveData)
+    || connection?.effectiveType === 'slow-2g'
+    || connection?.effectiveType === '2g';
 }
 
 export function prefetchRoute(path: string): void {
@@ -119,28 +121,53 @@ export function prefetchRoute(path: string): void {
 }
 
 export function prefetchPrimaryNavRoutes(): void {
-  if (connectionSaveData()) return;
+  if (shouldSkipPrefetch()) return;
   for (const load of PRIMARY_NAV_PREFETCHERS) {
     void load();
   }
 }
 
 export function scheduleIdlePrimaryNavPrefetch(): () => void {
-  if (typeof window === 'undefined' || connectionSaveData()) {
+  if (typeof window === 'undefined' || shouldSkipPrefetch()) {
     return () => undefined;
   }
 
+  let cancelled = false;
+  let delayId: ReturnType<typeof setTimeout> | undefined;
+  let idleId: number | undefined;
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
   const run = () => {
-    prefetchPrimaryNavRoutes();
+    if (!cancelled) prefetchPrimaryNavRoutes();
   };
 
-  if ('requestIdleCallback' in window) {
-    const idleId = window.requestIdleCallback(run, { timeout: 2500 });
-    return () => window.cancelIdleCallback?.(idleId);
+  const schedule = () => {
+    if (cancelled) return;
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(run, { timeout: 4000 });
+    } else {
+      timeoutId = setTimeout(run, 2000);
+    }
+  };
+
+  // Wait for load plus a quiet period so prefetching never competes with first paint.
+  const scheduleLater = () => {
+    if (!cancelled) delayId = setTimeout(schedule, 10000);
+  };
+
+  if (document.readyState === 'complete') {
+    scheduleLater();
+  } else {
+    window.addEventListener('load', scheduleLater, { once: true });
   }
 
-  const timeoutId = setTimeout(run, 1200);
-  return () => clearTimeout(timeoutId);
+  return () => {
+    cancelled = true;
+    window.removeEventListener('load', scheduleLater);
+    if (delayId !== undefined) clearTimeout(delayId);
+    if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
+  };
 }
 
 export function routePrefetchHandlers(path: string): {

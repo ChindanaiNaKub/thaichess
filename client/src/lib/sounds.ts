@@ -235,10 +235,8 @@ function primeAudio(): void {
 }
 
 if (typeof window !== 'undefined') {
-  // Fetch and decode every cue up front, and unlock the audio graph on the first
-  // gesture, so a move plays straight from memory instead of waiting on the
-  // network, the decoder, or an asynchronous resume.
-  primeAudio();
+  // Fetch and decode every cue on the first gesture, so a move plays straight
+  // from memory instead of waiting on the network, the decoder, or a resume.
   window.addEventListener('pointerdown', primeAudio, { passive: true });
   window.addEventListener('keydown', primeAudio);
   window.addEventListener('touchstart', primeAudio, { passive: true });

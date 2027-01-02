@@ -1,6 +1,7 @@
 import type { SeoPuzzleEntry } from './seoPuzzleManifest';
 import type { PuzzlePiecePlacement } from './puzzlePosition';
 import type { PieceColor, PieceType } from './types';
+import { routes } from './appRoutePaths';
 
 /** Puzzle data is injected so the client loads the puzzle catalogue only on puzzle routes. */
 export interface SeoPuzzleSource {
@@ -759,6 +760,50 @@ export function getPublicSeoRoute(
     };
   }
 
+  if (cleanPath === '/chess-to-makruk') {
+    return {
+      title: 'Chess to Makruk: Guide for Chess Players | ThaiChess',
+      description: 'Learn how chess skills transfer to Makruk, the Thai chess game. Compare piece moves, openings, and endgame rules with a practical guide for chess players.',
+      path: '/chess-to-makruk',
+      lang: 'en',
+      keywords: [...defaultKeywords, 'chess to makruk', 'makruk for chess players', 'Thai chess for chess players'],
+      type: 'article',
+      image: defaultImage,
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: 'Chess to Makruk: Guide for Chess Players',
+          about: ['Makruk', 'Thai chess', 'chess to Makruk'],
+          url: `${baseUrl}/chess-to-makruk`,
+          description: 'A practical transition guide from chess to Makruk, covering piece movement changes, openings, and the counting rule.',
+          inLanguage: 'en',
+          image: defaultImage,
+        },
+      ],
+      snapshot: {
+        heading: { text: 'Chess to Makruk', lang: 'en' },
+        paragraphs: [
+          { text: 'If you already play chess, most of Makruk will feel familiar. The board is 8x8 and the goal is checkmate, but the met is weaker than a queen and the khon moves differently from a bishop.', lang: 'en' },
+          { text: 'Pawns start on rank 3 and promote to met on rank 6. There is no castling, no en passant, and no two-square pawn jump.', lang: 'en' },
+          { text: 'Try each changed piece on an interactive board, then use the counting rule when no pawns remain to understand Makruk endgames.', lang: 'en' },
+        ],
+        bullets: [
+          { text: 'The met moves one square diagonally in any direction.', lang: 'en' },
+          { text: 'The khon moves one square diagonally or one square forward.', lang: 'en' },
+          { text: 'Pawns begin on rank 3 and never move two squares.', lang: 'en' },
+          { text: 'The counting rule limits how long the stronger side can try to win.', lang: 'en' },
+        ],
+        links: [
+          { href: '/what-is-makruk', label: 'What is Makruk?', lang: 'en' },
+          { href: '/how-to-play-makruk', label: 'How to play Makruk', lang: 'en' },
+          { href: '/puzzles', label: 'Makruk puzzles', lang: 'en' },
+          { href: '/lessons', label: 'Makruk lessons', lang: 'en' },
+        ],
+      },
+    };
+  }
+
   if (cleanPath === '/puzzles') {
     return {
       title: 'ThaiChess Puzzles | Practice Makruk Tactics Online',
@@ -1305,28 +1350,20 @@ export function getNotFoundSeoRoute(pathname: string): SeoRouteData {
   };
 }
 
+export function isIndexableSelfCanonicalPath(
+  pathname: string,
+  baseUrl = 'https://thaichess.dev',
+  puzzles?: SeoPuzzleSource,
+): boolean {
+  const seo = getPublicSeoRoute(pathname, baseUrl, puzzles);
+  return !(seo.robots ?? '').includes('noindex') && seo.path === pathname;
+}
+
 export function getIndexablePaths(puzzles?: SeoPuzzleSource): string[] {
-  return [
-    '/',
-    '/about',
-    '/games',
-    '/database',
-    '/openings',
-    '/leaderboard',
-    '/what-is-makruk',
-    '/how-to-play-makruk',
-    '/play-makruk-online',
-    '/makruk-strategy',
-    '/kramnik-plays-makruk',
-    '/lessons',
-    '/puzzles',
-    '/training/coordinate',
-    '/quick-play',
-    '/bot',
-    '/local',
-    '/studies',
-    ...(puzzles?.paths() ?? []),
-  ];
+  const staticPaths = Object.values(routes).filter(
+    (path) => !path.includes(':') && isIndexableSelfCanonicalPath(path, 'https://thaichess.dev', puzzles),
+  );
+  return [...new Set([...staticPaths, ...(puzzles?.paths() ?? [])])];
 }
 
 export function getStudySitemapPaths(studies: Array<{ id: string }>): string[] {

@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
+import fs from 'node:fs';
 import path from 'path';
 
 export default defineConfig(({ command, mode }) => {
@@ -48,6 +49,13 @@ export default defineConfig(({ command, mode }) => {
     // Monorepo: shared `.env` / `.env.example` live at the repo root (not client/).
     envDir,
     plugins: [
+      {
+        name: 'inline-theme-boot',
+        transformIndexHtml(html) {
+          const source = fs.readFileSync(path.resolve(import.meta.dirname, 'public/theme-boot.js'), 'utf8');
+          return html.replace('<script src="/theme-boot.js"></script>', `<script>${source}</script>`);
+        },
+      },
       react(),
       tailwindcss(),
       ...(isBuild && env.SENTRY_AUTH_TOKEN
