@@ -11,11 +11,13 @@ describe('scheduleIdlePrimaryNavPrefetch', () => {
   afterEach(() => {
     Reflect.deleteProperty(navigator, 'connection');
     if (readyState) Object.defineProperty(document, 'readyState', readyState);
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  it('waits for the load event before scheduling prefetch', () => {
+  it('waits for the load event and a quiet period before scheduling prefetch', () => {
+    vi.useFakeTimers();
     setConnection({ effectiveType: '4g' });
     Object.defineProperty(document, 'readyState', { value: 'interactive', configurable: true });
     const idle = vi.fn(() => 1);
@@ -26,6 +28,9 @@ describe('scheduleIdlePrimaryNavPrefetch', () => {
     expect(idle).not.toHaveBeenCalled();
 
     window.dispatchEvent(new Event('load'));
+    vi.advanceTimersByTime(9999);
+    expect(idle).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
     expect(idle).toHaveBeenCalledTimes(1);
 
     cleanup();
