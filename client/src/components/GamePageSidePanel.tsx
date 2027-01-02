@@ -8,7 +8,6 @@ import {
   countingLabelClass,
   countingPanelClass,
   countingStartButtonClass,
-  countingStopButtonClass,
   countingTitleClass,
 } from './countingChrome';
 import GameOverPanel from './GameOverPanel';
@@ -58,8 +57,8 @@ type GamePageSidePanelProps = {
   gameState: ClientGameState;
   playerColor: PieceColor | null;
   countingLabel: string | null;
-  /** Which counting action is available right now, if any. */
-  countingAction: 'start' | 'stop' | null;
+  /** Whether the special board-honor count of ข้อ ข ๔.๒ can be requested right now. */
+  canStartCounting: boolean;
   gameOverInfo: GameOverInfo | null;
   rematchLabel: string;
   rematchNotice: string | null;
@@ -82,7 +81,6 @@ type GamePageSidePanelProps = {
   onOfferDraw: () => void;
   onResign: () => void;
   onStartCounting: () => void;
-  onStopCounting: () => void;
   onShowGuide: () => void;
   /** Draw/resign in this panel (desktop). Mobile uses GameMobileActions under the board. */
   showHighStakesActions?: boolean;
@@ -98,7 +96,7 @@ export function GamePageSidePanel({
   gameState,
   playerColor,
   countingLabel,
-  countingAction,
+  canStartCounting,
   gameOverInfo,
   rematchLabel,
   rematchNotice,
@@ -121,7 +119,6 @@ export function GamePageSidePanel({
   onOfferDraw,
   onResign,
   onStartCounting,
-  onStopCounting,
   onShowGuide,
   showHighStakesActions = true,
   endgamePeakOpen = false,
@@ -139,8 +136,8 @@ export function GamePageSidePanel({
             {t('game.counting_title')}
           </div>
           <div className={countingLabelClass}>{countingLabel}</div>
-          {countingAction === 'start' && <CountingStartConsequence t={t} />}
-          {countingAction === 'start' && (
+          {canStartCounting && <CountingStartConsequence t={t} />}
+          {canStartCounting && (
             <button type="button"
               onClick={onStartCounting}
               className={`mt-3 w-full ${countingStartButtonClass}`}
@@ -148,15 +145,7 @@ export function GamePageSidePanel({
               {t('game.counting_start')}
             </button>
           )}
-          {countingAction === 'stop' && (
-            <button type="button"
-              onClick={onStopCounting}
-              className={`mt-3 w-full ${countingStopButtonClass}`}
-            >
-              {t('game.counting_stop')}
-            </button>
-          )}
-          {countingAction !== 'start' ? <CountingHelpDisclosure t={t} /> : null}
+          {!canStartCounting ? <CountingHelpDisclosure t={t} /> : null}
         </div>
       )}
 

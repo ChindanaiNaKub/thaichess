@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialGameState, getPositionAtPly, makeMove, startCounting } from '@shared/engine';
+import { createInitialGameState, getPositionAtPly, makeMove } from '@shared/engine';
 import { serializeBoardPosition } from '@shared/engineAdapter';
 
 describe('getPositionAtPly', () => {
@@ -30,22 +30,20 @@ describe('getPositionAtPly', () => {
     state.board[4][3] = { type: 'R', color: 'white' };
     state.turn = 'white';
     state.counting = {
-      active: false,
+      active: true,
       type: 'board_honor',
       countingColor: 'white',
-      strongerColor: 'white',
+      strongerColor: 'black',
       currentCount: 0,
       startCount: 0,
       limit: 64,
       finalAttackPending: false,
     };
 
-    const countingStarted = startCounting(state);
-    if (!countingStarted) throw new Error('counting should start');
-    const afterMove = makeMove(countingStarted, { row: 4, col: 3 }, { row: 4, col: 4 });
+    const afterMove = makeMove(state, { row: 4, col: 3 }, { row: 4, col: 4 });
     if (!afterMove) throw new Error('sample counting move failed');
 
-    const replayed = getPositionAtPly(afterMove.moveHistory, 0, countingStarted);
+    const replayed = getPositionAtPly(afterMove.moveHistory, 0, state);
     expect(replayed.turn).toBe(afterMove.turn);
     expect(replayed.counting?.active).toBe(true);
     expect(replayed.counting?.currentCount).toBe(afterMove.counting?.currentCount);

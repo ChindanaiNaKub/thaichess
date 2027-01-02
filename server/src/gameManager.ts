@@ -3,7 +3,7 @@ import {
   GameRoom, TimeControl, PieceColor, PrivateGameColorPreference, GameMode,
   Position, ClientGameState, Move, PublicLiveGameSummary, PlayerPresence, PlayerPresenceStatus,
 } from '../../shared/types';
-import { createInitialGameState, makeMove, startCounting, stopCounting } from '../../shared/engine';
+import { createInitialGameState, makeMove, startCounting } from '../../shared/engine';
 import { resolveMakrukTimeoutOutcome } from '../../shared/makrukRules';
 
 type DeferredLock = {
@@ -455,22 +455,6 @@ export class GameManager {
     this.markPlayerInteraction(room, playerColor);
 
     const newState = startCounting(room.gameState);
-    if (!newState) return null;
-
-    room.gameState = newState;
-    this.touchGame(gameId);
-    return room;
-  }
-
-  stopCounting(gameId: string, socketId: string): GameRoom | null {
-    const room = this.games.get(gameId);
-    if (!room || room.status !== 'playing') return null;
-
-    const playerColor = this.getPlayerColor(room, socketId);
-    if (!playerColor || playerColor !== room.gameState.turn) return null;
-    this.markPlayerInteraction(room, playerColor);
-
-    const newState = stopCounting(room.gameState);
     if (!newState) return null;
 
     room.gameState = newState;

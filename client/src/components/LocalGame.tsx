@@ -2,8 +2,8 @@ import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Position, PieceColor, Move, GameState } from '@shared/types';
 import {
-  getLegalMoves, makeMove, createInitialGameState, createInitialBoard, getLastMoveForView,
-  startCounting, stopCounting,
+  canRequestSpecialBoardHonorCount, canStartCounting, getLegalMoves, makeMove,
+  createInitialGameState, createInitialBoard, getLastMoveForView, startCounting,
 } from '@shared/engine';
 import { resolveMakrukTimeoutOutcome } from '@shared/makrukRules';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound } from '../lib/sounds';
@@ -41,7 +41,6 @@ import {
   countingLabelClass,
   countingPanelClass,
   countingStartButtonClass,
-  countingStopButtonClass,
   countingTitleClass,
 } from './countingChrome';
 import MoveHistory from './MoveHistory';
@@ -393,9 +392,10 @@ function useLocalGameScreen() {
         current: gameState.counting.currentCount,
         limit: gameState.counting.limit,
       })
-    : null;
-  const canStartLocalCounting = Boolean(gameState.counting && !gameState.gameOver && !gameState.counting.active && gameState.turn === gameState.counting.countingColor);
-  const canStopLocalCounting = Boolean(gameState.counting && !gameState.gameOver && gameState.counting.active && gameState.turn === gameState.counting.countingColor);
+    : canRequestSpecialBoardHonorCount(gameState)
+      ? t('game.counting_special_available')
+      : null;
+  const canStartLocalCounting = canStartCounting(gameState);
   const moveCount = reviewActive ? reviewMoveHistory.length : gameState.moveHistory.length;
   const visibleMoves = reviewActive ? reviewMoveHistory : getVisibleMoves();
   const topCaptureSummary = getCapturedSummary(visibleMoves, topColor);
@@ -408,11 +408,6 @@ function useLocalGameScreen() {
 
   const handleStartCounting = () => {
     const newState = startCounting(gameState);
-    if (newState) setGameState(newState);
-  };
-
-  const handleStopCounting = () => {
-    const newState = stopCounting(gameState);
     if (newState) setGameState(newState);
   };
 
@@ -485,9 +480,7 @@ function useLocalGameScreen() {
               t={t}
               label={countingLabel}
               canStart={canStartLocalCounting}
-              canStop={canStopLocalCounting}
               onStart={handleStartCounting}
-              onStop={handleStopCounting}
               onResign={handleResign}
               leaveUrgent={countingLeaveUrgent}
             />
@@ -554,14 +547,6 @@ function useLocalGameScreen() {
                     className={`mt-3 w-full ${countingStartButtonClass}`}
                   >
                     {t('game.counting_start')}
-                  </button>
-                )}
-                {canStopLocalCounting && (
-                  <button type="button"
-                    onClick={handleStopCounting}
-                    className={`mt-3 w-full ${countingStopButtonClass}`}
-                  >
-                    {t('game.counting_stop')}
                   </button>
                 )}
                 {!canStartLocalCounting ? <CountingHelpDisclosure t={t} /> : null}

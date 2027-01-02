@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -177,6 +177,32 @@ describe('LocalGame', () => {
     expect(screen.getByTestId('game-mobile-actions')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /game.resign/i })).toBeInTheDocument();
     expect(screen.getByTestId('local-side-meta')).toBeInTheDocument();
+  });
+
+  it('declares a threefold repetition draw when both sides repeat the same knight moves', () => {
+    renderLocalGame();
+
+    const shuffle = [
+      [{ row: 0, col: 1 }, { row: 1, col: 3 }],
+      [{ row: 7, col: 1 }, { row: 6, col: 3 }],
+      [{ row: 1, col: 3 }, { row: 0, col: 1 }],
+      [{ row: 6, col: 3 }, { row: 7, col: 1 }],
+    ];
+
+    for (let ply = 0; ply < 8; ply += 1) {
+      const [from, to] = shuffle[ply % shuffle.length];
+      act(() => {
+        boardPropsMock.mock.calls.at(-1)?.[0]?.onSquareClick(from);
+      });
+      act(() => {
+        boardPropsMock.mock.calls.at(-1)?.[0]?.onSquareClick(to);
+      });
+    }
+
+    expect(gameOverModalPropsMock).toHaveBeenCalledWith(expect.objectContaining({
+      reason: 'threefold_repetition',
+      winner: null,
+    }));
   });
 
   it('keeps hot-seat climax color-victorious even after flipping view-as', () => {

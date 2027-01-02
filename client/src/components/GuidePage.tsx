@@ -153,13 +153,13 @@ const GUIDE_CONTENT: Record<Language, Record<GuideSlug, GuideContent>> = {
           title: 'Promotion and winning',
           paragraphs: [
             'When a pawn reaches the sixth rank, it promotes to a promoted Met. That matters because promotion is more modest than in western chess. You improve the piece, but you do not suddenly get a full queen.',
-            'You still win by checkmate. Draws can also happen through stalemate, agreement, insufficient material, or the counting rule in certain endgames.',
+            'You still win by checkmate. Draws can also happen through stalemate, agreement, insufficient material, threefold repetition, or the counting rule in certain endgames.',
           ],
         },
         {
           title: 'The counting rule',
           paragraphs: [
-            'This is the part that confuses most new players. In some late endgames, the stronger side has a limited number of moves to force progress. If that side fails, the game can be drawn.',
+            'This is the part that confuses most new players. Once no unpromoted Bia remain, counting starts on its own: the stronger side has a limited number of moves to force progress. If that side fails, the game is drawn.',
             'You do not need to master every detail on day one. Just remember that Makruk cares about technical conversion, not only material advantage.',
           ],
         },
@@ -383,13 +383,13 @@ const GUIDE_CONTENT: Record<Language, Record<GuideSlug, GuideContent>> = {
           title: 'การหงายและการชนะ',
           paragraphs: [
             'เมื่อเบี้ยเดินถึงตาที่หก จะหงายเป็นเบี้ยหงาย ซึ่งเดินแบบเม็ด การหงายในหมากรุกไทยจึงไม่รุนแรงเท่าการโปรโมตเป็นควีนในหมากรุกสากล',
-            'เกมยังชนะด้วยการรุกจนได้เหมือนเดิม และยังมีผลเสมอจากอับ ตกลงเสมอ ตัวหมากไม่พอ หรือกฎการนับในบางเอ็นด์เกม',
+            'เกมยังชนะด้วยการรุกจนได้เหมือนเดิม และยังมีผลเสมอจากอับ ตกลงเสมอ ตัวหมากไม่พอ เดินซ้ำสามครั้ง หรือกฎการนับในบางเอ็นด์เกม',
           ],
         },
         {
           title: 'กฎการนับ',
           paragraphs: [
-            'นี่คือส่วนที่ผู้เล่นใหม่มักงงที่สุด ในบางเอ็นด์เกม ฝ่ายที่ได้เปรียบจะมีจำนวนตาเดินจำกัดเพื่อบีบให้ชนะ หากทำไม่ได้ เกมอาจเสมอ',
+            'นี่คือส่วนที่ผู้เล่นใหม่มักงงที่สุด เมื่อไม่มีเบี้ยคว่ำเหลืออยู่บนกระดาน การนับจะเริ่มเองทันที ฝ่ายที่ได้เปรียบจะมีจำนวนตาเดินจำกัดเพื่อบีบให้ชนะ หากทำไม่ได้ เกมจะเสมอ',
             'วันแรกยังไม่ต้องจำทุกกรณี แค่เข้าใจก่อนว่าหมากรุกไทยให้ความสำคัญกับการเปลี่ยนความได้เปรียบให้สำเร็จ ไม่ใช่แค่มีตัวมากกว่าแล้วจบ',
           ],
         },

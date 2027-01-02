@@ -85,7 +85,7 @@ export interface MakrukRulePuzzleSystem {
 export const MAKRUK_RULE_PUZZLE_SYSTEM: MakrukRulePuzzleSystem = {
   designPrinciples: [
     'Treat counting as a first-class Makruk outcome, not as a side note.',
-    'Allow decision puzzles as well as move puzzles when the correct action is to start Sak Kradan or recognize Sak Mak.',
+    'Allow decision puzzles as well as move puzzles when the correct action is to recognize automatic counting or request the special count of ข้อ ข ๔.๒.',
     'Evaluate puzzles by official Makruk result states: win, draw, checkmate, timeout resolution, or counting exhaustion.',
     'Store counting context beside the board so puzzle validation can distinguish ordinary tactics from count-sensitive tactics.',
   ],
@@ -141,10 +141,10 @@ export const MAKRUK_RULE_PUZZLE_SYSTEM: MakrukRulePuzzleSystem = {
       tags: ['counting', 'sak-mak', 'evaluation', 'draw'],
     },
     {
-      id: 'claim-sak-kradan',
-      title: 'Claim The Right Draw Resource',
-      goal: 'choose-counting-action',
-      prompt: 'No unpromoted pawns remain. Black is behind in material and cannot agree a draw. What is the correct Makruk action?',
+      id: 'sak-kradan-starts-automatically',
+      title: 'Board Honor Starts On Its Own',
+      goal: 'evaluate-counting-outcome',
+      prompt: 'No unpromoted pawns remain and both sides still have pieces besides the Khun. Black is behind in material. What is the correct Makruk ruling right now?',
       board: board(
         ['c2', 'K', 'white'],
         ['d5', 'R', 'white'],
@@ -154,22 +154,22 @@ export const MAKRUK_RULE_PUZZLE_SYSTEM: MakrukRulePuzzleSystem = {
       toMove: 'black',
       counting: {
         type: 'board_honor',
-        active: false,
+        active: true,
         countingColor: 'black',
         strongerColor: 'white',
         currentCount: 0,
         limit: 64,
       },
-      expectedAction: { type: 'start-board-honor' },
+      expectedAction: { type: 'evaluate', verdict: 'draw' },
       feedback: {
-        correct: 'Yes. This is a Sak Kradan position, so the right resource is to declare board-honor counting.',
-        incorrect: 'The Makruk-native resource here is not a random waiting move. It is the decision to start Sak Kradan.',
+        correct: 'Correct. Board-honor counting starts automatically once no unpromoted pawns remain, and Black counts 64 moves.',
+        incorrect: 'Nobody has to claim Sak Kradan under the current rules. It starts automatically for the weaker side.',
       },
       evaluation: {
         result: 'draw',
-        reason: 'Black can invoke Sak Kradan because no unpromoted pawns remain and Black is the materially weaker side.',
+        reason: 'Board-honor counting starts automatically because no unpromoted pawns remain and Black is the materially weaker side.',
       },
-      tags: ['counting', 'sak-kradan', 'decision', 'draw-resource'],
+      tags: ['counting', 'sak-kradan', 'automatic', 'draw-resource'],
     },
     {
       id: 'win-before-sak-mak-closes',

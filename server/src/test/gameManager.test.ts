@@ -1,6 +1,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { GameManager } from '../gameManager';
-import type { GameRoom, TimeControl } from '../../../shared/types';
+import { buildPositionKey } from '../../../shared/engine';
+import type { Board, GameRoom, TimeControl } from '../../../shared/types';
 
 const timeControl: TimeControl = { initial: 300, increment: 2 };
 
@@ -359,58 +360,93 @@ describe('GameManager', () => {
     expect(manager.getBlockingPlayerGame('creator-socket')).toBeNull();
   });
 
-  it('starts and stops counting only for the current player and active counting state', async () => {
+  it('accepts the special board-honor count request only for the player to move under five minutes', async () => {
     const manager = new GameManager();
     const room = manager.createGame(timeControl);
     await manager.joinGame(room.id, 'white-socket');
     await manager.joinGame(room.id, 'black-socket');
     const activeRoom = manager.getGame(room.id)!;
-    activeRoom.gameState.counting = {
-      active: false,
-      type: 'board_honor',
-      countingColor: 'white',
-      strongerColor: 'black',
-      currentCount: 0,
-      limit: 64,
-      finalAttackPending: false,
-    };
+    const frozenPawnBoard: Board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    frozenPawnBoard[0][4] = { type: 'K', color: 'white' };
+    frozenPawnBoard[2][0] = { type: 'P', color: 'white' };
+    frozenPawnBoard[3][0] = { type: 'P', color: 'black' };
+    frozenPawnBoard[7][4] = { type: 'K', color: 'black' };
+    activeRoom.gameState.board = frozenPawnBoard;
+    activeRoom.gameState.whiteTime = 240_000;
+    activeRoom.gameState.blackTime = 240_000;
 
     expect(manager.startCounting(room.id, 'black-socket')).toBeNull();
 
     const started = manager.startCounting(room.id, 'white-socket');
-    expect(started?.gameState.counting?.active).toBe(true);
+    expect(started?.gameState.counting).toMatchObject({
+      active: true,
+      type: 'board_honor',
+      countingColor: 'white',
+      strongerColor: 'black',
+      currentCount: 0,
+      limit: 64,
+      special: true,
+    });
 
-    expect(manager.stopCounting(room.id, 'black-socket')).toBeNull();
-
-    const stopped = manager.stopCounting(room.id, 'white-socket');
-    expect(stopped?.gameState.counting?.active).toBe(false);
+    expect(manager.startCounting(room.id, 'white-socket')).toBeNull();
   });
 
-  it('resets the counting number when board-honor counting starts again after stopping', async () => {
+  it('refuses the special board-honor count request when the clock is still above five minutes', async () => {
     const manager = new GameManager();
     const room = manager.createGame(timeControl);
     await manager.joinGame(room.id, 'white-socket');
     await manager.joinGame(room.id, 'black-socket');
     const activeRoom = manager.getGame(room.id)!;
-    activeRoom.gameState.counting = {
-      active: false,
-      type: 'board_honor',
-      countingColor: 'white',
-      strongerColor: 'black',
-      currentCount: 12,
-      startCount: 0,
-      limit: 64,
-      finalAttackPending: true,
-    };
+    const frozenPawnBoard: Board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    frozenPawnBoard[0][4] = { type: 'K', color: 'white' };
+    frozenPawnBoard[2][0] = { type: 'P', color: 'white' };
+    frozenPawnBoard[3][0] = { type: 'P', color: 'black' };
+    frozenPawnBoard[7][4] = { type: 'K', color: 'black' };
+    activeRoom.gameState.board = frozenPawnBoard;
+    activeRoom.gameState.whiteTime = 300_000;
+    activeRoom.gameState.blackTime = 300_000;
 
-    const restarted = manager.startCounting(room.id, 'white-socket');
+    expect(manager.startCounting(room.id, 'white-socket')).toBeNull();
+  });
 
-    expect(restarted?.gameState.counting).toMatchObject({
-      active: true,
-      currentCount: 0,
-      startCount: 0,
-      finalAttackPending: false,
-    });
+  it('ends a live game as a threefold repetition draw', async () => {
+    const manager = new GameManager();
+    const room = manager.createGame(timeControl);
+    await manager.joinGame(room.id, 'white-socket');
+    await manager.joinGame(room.id, 'black-socket');
+    const activeRoom = manager.getGame(room.id)!;
+    const board: Board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    board[0][0] = { type: 'K', color: 'white' };
+    board[0][1] = { type: 'R', color: 'white' };
+    board[7][7] = { type: 'K', color: 'black' };
+    board[7][5] = { type: 'N', color: 'black' };
+    activeRoom.gameState.board = board;
+    activeRoom.gameState.turn = 'white';
+    activeRoom.gameState.positionKeys = [buildPositionKey(board, 'white')];
+
+    const shuffle = [
+      { socket: 'white-socket', from: { row: 0, col: 1 }, to: { row: 1, col: 1 } },
+      { socket: 'black-socket', from: { row: 7, col: 5 }, to: { row: 5, col: 4 } },
+      { socket: 'white-socket', from: { row: 1, col: 1 }, to: { row: 0, col: 1 } },
+      { socket: 'black-socket', from: { row: 5, col: 4 }, to: { row: 7, col: 5 } },
+    ];
+
+    for (let ply = 0; ply < 7; ply += 1) {
+      const move = shuffle[ply % shuffle.length];
+      const result = manager.makeMove(room.id, move.socket, move.from, move.to);
+      expect(result.success).toBe(true);
+      expect(result.room?.gameState.gameOver).toBe(false);
+    }
+
+    const finalMove = shuffle[shuffle.length - 1];
+    const result = manager.makeMove(room.id, finalMove.socket, finalMove.from, finalMove.to);
+
+    expect(result.success).toBe(true);
+    expect(result.room?.status).toBe('finished');
+    expect(result.room?.gameState.isDraw).toBe(true);
+    expect(result.room?.gameState.winner).toBeNull();
+    expect(result.room?.gameState.resultReason).toBe('threefold_repetition');
+    expect(result.room?.gameState.counting).toBeNull();
   });
 
   it('ends the game on timeout when the running clock expires', async () => {

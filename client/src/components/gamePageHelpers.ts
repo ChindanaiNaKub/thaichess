@@ -73,10 +73,6 @@ export function handleStartCounting() {
   socket.emit('start_counting');
 }
 
-export function handleStopCounting() {
-  socket.emit('stop_counting');
-}
-
 export function updateOpponentPresenceStatus(
   gameState: ClientGameState | null,
   status: PlayerPresence['status'],

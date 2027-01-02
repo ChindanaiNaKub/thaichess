@@ -61,6 +61,32 @@ describe('Makruk rule system', () => {
     expect(resolveMakrukTimeoutOutcome(drawingBoard, 'black')).toEqual({ winner: null, isDraw: true });
   });
 
+  it('counts an unpromoted Bia toward timeout material and needs three Bia that can still advance', () => {
+    const knightAndPawn = Array.from({ length: 8 }, () => Array(8).fill(null));
+    knightAndPawn[0][0] = { type: 'K', color: 'white' };
+    knightAndPawn[2][2] = { type: 'N', color: 'white' };
+    knightAndPawn[3][3] = { type: 'P', color: 'white' };
+    knightAndPawn[7][7] = { type: 'K', color: 'black' };
+
+    expect(hasMakrukTimeoutWinningMaterial(knightAndPawn, 'white')).toBe(true);
+
+    const threePawns = Array.from({ length: 8 }, () => Array(8).fill(null));
+    threePawns[0][7] = { type: 'K', color: 'white' };
+    threePawns[2][0] = { type: 'P', color: 'white' };
+    threePawns[3][0] = { type: 'P', color: 'white' };
+    threePawns[4][0] = { type: 'P', color: 'white' };
+    threePawns[7][7] = { type: 'K', color: 'black' };
+
+    expect(hasMakrukTimeoutWinningMaterial(threePawns, 'white')).toBe(true);
+
+    const blockedPawns = threePawns.map(row => row.map(cell => (cell ? { ...cell } : null)));
+    blockedPawns[7][7] = null;
+    blockedPawns[5][0] = { type: 'K', color: 'black' };
+
+    expect(hasMakrukTimeoutWinningMaterial(blockedPawns, 'white')).toBe(false);
+    expect(hasMakrukTimeoutWinningMaterial(knightAndPawn, 'black')).toBe(false);
+  });
+
   it('ships a rule-native puzzle system with counting goals and a legal counted win example', () => {
     expect(MAKRUK_RULE_PUZZLE_SYSTEM.supportedGoals).toContain('evaluate-counting-outcome');
     expect(MAKRUK_RULE_PUZZLE_SYSTEM.supportedGoals).toContain('choose-counting-action');

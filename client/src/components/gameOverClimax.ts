@@ -15,6 +15,7 @@ export function getGameOverReasonText(
     case 'stalemate': return t('gameover.by_stalemate');
     case 'draw_agreement': return t('gameover.by_agreement');
     case 'insufficient_material': return t('gameover.by_material');
+    case 'threefold_repetition': return t('gameover.by_repetition');
     case 'counting_rule': return t('gameover.by_counting');
     default: return t('gameover.by_unknown');
   }

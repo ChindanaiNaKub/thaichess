@@ -31,6 +31,32 @@ test.describe('Local Game', () => {
     await expect(destinationSquare).toHaveClass(/board-square-lastmove/);
   });
 
+  test('ends the game as a draw when both sides repeat the same moves three times', async ({ page }) => {
+    await gotoLocalGame(page);
+
+    const shuffle = [
+      { from: 'board-square-0-1', to: 'board-square-1-3', piece: 'board-piece-1-3' },
+      { from: 'board-square-7-1', to: 'board-square-6-3', piece: 'board-piece-6-3' },
+      { from: 'board-square-1-3', to: 'board-square-0-1', piece: 'board-piece-0-1' },
+      { from: 'board-square-6-3', to: 'board-square-7-1', piece: 'board-piece-7-1' },
+    ];
+
+    for (let ply = 0; ply < 7; ply += 1) {
+      const move = shuffle[ply % shuffle.length];
+      await page.getByTestId(move.from).click();
+      await page.getByTestId(move.to).click();
+      await expect(page.getByTestId(move.piece)).toBeVisible();
+    }
+
+    await expect(page.getByTestId('game-over-modal')).toHaveCount(0);
+
+    const lastMove = shuffle[shuffle.length - 1];
+    await page.getByTestId(lastMove.from).click();
+    await page.getByTestId(lastMove.to).click();
+
+    await expect(page.getByTestId('game-over-modal')).toBeVisible({ timeout: 10000 });
+  });
+
   test('keeps the page anchored while move history auto-scrolls on tablet layouts', async ({ page }) => {
     test.slow();
     await page.setViewportSize({ width: 820, height: 1180 });
@@ -39,25 +65,44 @@ test.describe('Local Game', () => {
     const initialScrollY = await page.evaluate(() => window.scrollY);
     const initialBoardTop = await page.getByTestId('board').evaluate((element) => element.getBoundingClientRect().top);
 
-    const repeatableMoves = [
-      { from: 'board-square-0-1', to: 'board-square-1-3', piece: 'board-piece-1-3' },
-      { from: 'board-square-7-1', to: 'board-square-6-3', piece: 'board-piece-6-3' },
-      { from: 'board-square-1-3', to: 'board-square-0-1', piece: 'board-piece-0-1' },
-      { from: 'board-square-6-3', to: 'board-square-7-1', piece: 'board-piece-7-1' },
+    // Each position must be unique: threefold repetition ends a Makruk game as a draw.
+    const progressingMoves = [
+      { from: 'board-square-2-0', to: 'board-square-3-0', piece: 'board-piece-3-0' },
+      { from: 'board-square-5-7', to: 'board-square-4-7', piece: 'board-piece-4-7' },
+      { from: 'board-square-2-1', to: 'board-square-3-1', piece: 'board-piece-3-1' },
+      { from: 'board-square-5-6', to: 'board-square-4-6', piece: 'board-piece-4-6' },
+      { from: 'board-square-2-2', to: 'board-square-3-2', piece: 'board-piece-3-2' },
+      { from: 'board-square-5-5', to: 'board-square-4-5', piece: 'board-piece-4-5' },
+      { from: 'board-square-2-3', to: 'board-square-3-3', piece: 'board-piece-3-3' },
+      { from: 'board-square-5-4', to: 'board-square-4-4', piece: 'board-piece-4-4' },
+      { from: 'board-square-2-4', to: 'board-square-3-4', piece: 'board-piece-3-4' },
+      { from: 'board-square-5-3', to: 'board-square-4-3', piece: 'board-piece-4-3' },
+      { from: 'board-square-2-5', to: 'board-square-3-5', piece: 'board-piece-3-5' },
+      { from: 'board-square-5-2', to: 'board-square-4-2', piece: 'board-piece-4-2' },
+      { from: 'board-square-2-6', to: 'board-square-3-6', piece: 'board-piece-3-6' },
+      { from: 'board-square-5-1', to: 'board-square-4-1', piece: 'board-piece-4-1' },
+      { from: 'board-square-2-7', to: 'board-square-3-7', piece: 'board-piece-3-7' },
+      { from: 'board-square-5-0', to: 'board-square-4-0', piece: 'board-piece-4-0' },
+      { from: 'board-square-0-3', to: 'board-square-1-3', piece: 'board-piece-1-3' },
+      { from: 'board-square-7-4', to: 'board-square-6-4', piece: 'board-piece-6-4' },
+      { from: 'board-square-1-3', to: 'board-square-1-2', piece: 'board-piece-1-2' },
+      { from: 'board-square-6-4', to: 'board-square-6-3', piece: 'board-piece-6-3' },
+      { from: 'board-square-1-2', to: 'board-square-2-2', piece: 'board-piece-2-2' },
+      { from: 'board-square-6-3', to: 'board-square-5-3', piece: 'board-piece-5-3' },
+      { from: 'board-square-2-2', to: 'board-square-2-1', piece: 'board-piece-2-1' },
+      { from: 'board-square-5-3', to: 'board-square-5-2', piece: 'board-piece-5-2' },
     ];
 
-    for (let cycle = 0; cycle < 6; cycle += 1) {
-      for (const move of repeatableMoves) {
-        const fromSquare = page.getByTestId(move.from);
-        const toSquare = page.getByTestId(move.to);
+    for (const move of progressingMoves) {
+      const fromSquare = page.getByTestId(move.from);
+      const toSquare = page.getByTestId(move.to);
 
-        await fromSquare.click();
-        await expect(fromSquare).toHaveClass(/board-square-selected/);
-        await expect(toSquare.locator('.legal-dot, .legal-capture')).toHaveCount(1);
-        await toSquare.click();
-        await expect(page.getByTestId(move.piece)).toBeVisible();
-        await expect(fromSquare).not.toHaveClass(/board-square-selected/);
-      }
+      await fromSquare.click();
+      await expect(fromSquare).toHaveClass(/board-square-selected/);
+      await expect(toSquare.locator('.legal-dot, .legal-capture')).toHaveCount(1);
+      await toSquare.click();
+      await expect(page.getByTestId(move.piece)).toBeVisible();
+      await expect(fromSquare).not.toHaveClass(/board-square-selected/);
     }
 
     const scrollY = await page.evaluate(() => window.scrollY);

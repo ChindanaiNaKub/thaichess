@@ -52,7 +52,6 @@ export type BotGameActiveViewProps = {
   counting: {
     label: string | null;
     start: (() => void) | null;
-    stop: (() => void) | null;
   };
   playerCaptureSummary: CaptureSummary;
   botCaptureSummary: CaptureSummary;
@@ -226,9 +225,7 @@ export function BotGameActiveView({
               t={t}
               label={counting.label}
               canStart={Boolean(counting.start)}
-              canStop={Boolean(counting.stop)}
               onStart={counting.start ?? undefined}
-              onStop={counting.stop ?? undefined}
               onResign={onResign}
               resignLabelKey="bot.resign"
               confirmMessageKey="bot.resign_confirm"
@@ -284,7 +281,7 @@ export function BotGameActiveView({
             levelLabel={levelLabel}
             difficultyLabel={difficultyLabel}
             estimatedEloLabel={estimatedEloLabel}
-            counting={showCounting && lgUp ? counting : { label: null, start: null, stop: null }}
+            counting={showCounting && lgUp ? counting : { label: null, start: null }}
             currentGameId={currentGameId}
             gameOverInfo={gameOverInfo}
             botChat={botChat}

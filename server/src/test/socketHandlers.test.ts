@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildPositionKey } from '../../../shared/engine';
 import { createSocketConnectionHandler, tryMatchmakeQueue } from '../socketHandlers';
 import { GameManager } from '../gameManager';
 import { MatchmakingQueue } from '../matchmaking';
 import { SocketRateLimiter } from '../security';
 import { MonitoringStore } from '../monitoring';
-import type { TimeControl } from '../../../shared/types';
+import type { Board, TimeControl } from '../../../shared/types';
 import type { AuthUser } from '../database';
 
 const timeControl: TimeControl = { initial: 300, increment: 0 };
@@ -534,46 +535,84 @@ describe('socket entry handlers', () => {
     expect(gameManager.getGame(roomB.id)?.spectators).toEqual([]);
   });
 
-  it('emits updated counting state to both players when counting starts', async () => {
+  it('ends a live game on threefold repetition and reports the reason to both players', async () => {
     const room = gameManager.createGame(timeControl);
     await gameManager.joinGame(room.id, 'white-socket');
     await gameManager.joinGame(room.id, 'black-socket');
     const activeRoom = gameManager.getGame(room.id)!;
-    activeRoom.gameState.counting = {
-      active: false,
-      type: 'board_honor',
-      countingColor: 'white',
-      strongerColor: 'black',
-      currentCount: 9,
-      startCount: 0,
-      limit: 64,
-      finalAttackPending: true,
-    };
+    const board: Board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    board[0][0] = { type: 'K', color: 'white' };
+    board[0][1] = { type: 'R', color: 'white' };
+    board[7][7] = { type: 'K', color: 'black' };
+    board[7][5] = { type: 'N', color: 'black' };
+    activeRoom.gameState.board = board;
+    activeRoom.gameState.turn = 'white';
+    activeRoom.gameState.positionKeys = [buildPositionKey(board, 'white')];
+
+    const deps = createHandlerDeps();
+    const whiteSocket = createSocketMock('white-socket');
+    const blackSocket = createSocketMock('black-socket');
+    createSocketConnectionHandler(deps as never)(whiteSocket as never);
+    createSocketConnectionHandler(deps as never)(blackSocket as never);
+
+    const shuffle = [
+      { socket: whiteSocket, from: { row: 0, col: 1 }, to: { row: 1, col: 1 } },
+      { socket: blackSocket, from: { row: 7, col: 5 }, to: { row: 5, col: 4 } },
+      { socket: whiteSocket, from: { row: 1, col: 1 }, to: { row: 0, col: 1 } },
+      { socket: blackSocket, from: { row: 5, col: 4 }, to: { row: 7, col: 5 } },
+    ];
+
+    for (let ply = 0; ply < 8; ply += 1) {
+      const move = shuffle[ply % shuffle.length];
+      move.socket.trigger('make_move', { from: move.from, to: move.to });
+      await Promise.resolve();
+    }
+
+    for (const seat of ['white-socket', 'black-socket']) {
+      expect(ioMock.to(seat).emitMock).toHaveBeenCalledWith(
+        'game_over',
+        expect.objectContaining({ reason: 'threefold_repetition', winner: null }),
+      );
+    }
+    expect(deps.saveGameToDb).toHaveBeenCalledWith(
+      expect.objectContaining({ id: room.id }),
+      'threefold_repetition',
+    );
+    expect(gameManager.getGame(room.id)?.status).toBe('finished');
+  });
+
+  it('emits the special board-honor count to both players when it is requested', async () => {
+    const room = gameManager.createGame(timeControl);
+    await gameManager.joinGame(room.id, 'white-socket');
+    await gameManager.joinGame(room.id, 'black-socket');
+    const activeRoom = gameManager.getGame(room.id)!;
+    const frozenPawnBoard: Board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    frozenPawnBoard[0][4] = { type: 'K', color: 'white' };
+    frozenPawnBoard[2][0] = { type: 'P', color: 'white' };
+    frozenPawnBoard[3][0] = { type: 'P', color: 'black' };
+    frozenPawnBoard[7][4] = { type: 'K', color: 'black' };
+    activeRoom.gameState.board = frozenPawnBoard;
+    activeRoom.gameState.whiteTime = 240_000;
+    activeRoom.gameState.blackTime = 240_000;
 
     const socket = connectSocket('white-socket');
     socket.trigger('start_counting');
 
-    expect(ioMock.to('white-socket').emitMock).toHaveBeenCalledWith(
-      'game_state',
-      expect.objectContaining({
-        counting: expect.objectContaining({
-          active: true,
-          currentCount: 0,
-          startCount: 0,
-          finalAttackPending: false,
+    for (const seat of ['white-socket', 'black-socket']) {
+      expect(ioMock.to(seat).emitMock).toHaveBeenCalledWith(
+        'game_state',
+        expect.objectContaining({
+          counting: expect.objectContaining({
+            active: true,
+            type: 'board_honor',
+            countingColor: 'white',
+            currentCount: 0,
+            startCount: 0,
+            limit: 64,
+            special: true,
+          }),
         }),
-      }),
-    );
-    expect(ioMock.to('black-socket').emitMock).toHaveBeenCalledWith(
-      'game_state',
-      expect.objectContaining({
-        counting: expect.objectContaining({
-          active: true,
-          currentCount: 0,
-          startCount: 0,
-          finalAttackPending: false,
-        }),
-      }),
-    );
+      );
+    }
   });
 });

@@ -91,7 +91,6 @@ export const SocketEventSchemas = {
   // Events with no payload
   resign: z.void(),
   start_counting: z.void(),
-  stop_counting: z.void(),
   offer_draw: z.void(),
   request_rematch: z.void(),
   cancel_matchmaking: z.void(),

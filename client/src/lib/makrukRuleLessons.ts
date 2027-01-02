@@ -127,7 +127,7 @@ export const MAKRUK_RULE_LESSON_TRACKS: MakrukRuleLessonTrack[] = [
       'when-to-claim-sak-kradan',
       'timeout-needs-winning-material',
     ],
-    promise: 'Turn Sak Mak and Sak Kradan into practical decisions you can make over the board.',
+    promise: 'Know exactly when Sak Mak and Sak Kradan start, and what they mean for the result.',
   },
 ];
 
@@ -240,7 +240,7 @@ export const MAKRUK_RULE_LESSONS: MakrukRuleLesson[] = [
             id: 'generic-repetition',
             label: 'Generic chess repetition logic',
             correct: false,
-            feedback: 'The rule engine should stay Makruk-native and reason from Makruk draw rules first.',
+            feedback: 'Threefold repetition is an official Makruk draw too, but it does not replace counting as the Makruk-specific ending rule.',
           },
         ],
       },
@@ -298,7 +298,7 @@ export const MAKRUK_RULE_LESSONS: MakrukRuleLesson[] = [
             id: 'manual-request',
             label: 'Black must request the count first.',
             correct: false,
-            feedback: 'That is Sak Kradan logic, not Sak Mak.',
+            feedback: 'No. The current rules start both Sak Mak and Sak Kradan on their own once no unpromoted pawns remain.',
           },
           {
             id: 'no-count',
@@ -332,7 +332,7 @@ export const MAKRUK_RULE_LESSONS: MakrukRuleLesson[] = [
             id: 'black-must-request',
             label: 'Black must request the draw first.',
             correct: false,
-            feedback: 'Not for Sak Mak. It starts automatically.',
+            feedback: 'No request is needed. Counting starts automatically.',
           },
         ],
       },
@@ -347,15 +347,15 @@ export const MAKRUK_RULE_LESSONS: MakrukRuleLesson[] = [
   },
   {
     id: 'when-to-claim-sak-kradan',
-    title: 'When To Claim Sak Kradan',
-    objective: 'Teach that Sak Kradan is a player decision for the weaker side once no unpromoted pawns remain.',
-    rulesCovered: ['No unpromoted pawns', 'Materially weaker side claims the count', 'Count only the escaping side moves'],
+    title: 'When Sak Kradan Starts',
+    objective: 'Teach that Sak Kradan starts automatically for the weaker side once no unpromoted pawns remain.',
+    rulesCovered: ['No unpromoted pawns', 'Weaker side counts automatically', 'Count only the escaping side moves'],
     scenes: [
       {
         id: 'sak-kradan-1',
         board: sakKradanBoard,
         toMove: 'black',
-        caption: 'Black is the weaker side and can choose the counting resource.',
+        caption: 'Black is the weaker side, so board-honor counting applies from here.',
       },
     ],
     steps: [
@@ -363,8 +363,8 @@ export const MAKRUK_RULE_LESSONS: MakrukRuleLesson[] = [
         id: 'sak-kradan-coach',
         kind: 'coach',
         sceneId: 'sak-kradan-1',
-        title: 'This one is declared',
-        body: 'Unlike Sak Mak, Sak Kradan belongs to the weaker side as a conscious draw resource when agreement fails.',
+        title: 'This one starts on its own too',
+        body: 'The current rules start Sak Kradan automatically for the weaker side as soon as no unpromoted pawns remain. Nobody has to announce it.',
       },
       {
         id: 'sak-kradan-choice',
@@ -375,16 +375,16 @@ export const MAKRUK_RULE_LESSONS: MakrukRuleLesson[] = [
         prompt: 'What should Black do here under the official rules?',
         options: [
           {
-            id: 'claim',
-            label: 'Declare Sak Kradan',
+            id: 'automatic',
+            label: 'Sak Kradan is already running: Black counts 64 moves from now.',
             correct: true,
-            feedback: 'Correct. This is the Makruk-native draw resource for the weaker side.',
+            feedback: 'Correct. Board-honor counting starts automatically once no unpromoted pawns remain.',
           },
           {
             id: 'wait',
             label: 'Play a waiting move and hope for a repetition draw',
             correct: false,
-            feedback: 'The system should teach the official counting action here, not a generic repetition shortcut.',
+            feedback: 'Counting is the Makruk-native resource here; repetition is only a fallback draw.',
           },
           {
             id: 'sak-mak',
@@ -399,7 +399,7 @@ export const MAKRUK_RULE_LESSONS: MakrukRuleLesson[] = [
         kind: 'wrap',
         sceneId: 'sak-kradan-1',
         title: 'Sak Kradan principle',
-        body: 'If no unpromoted pawns remain and you are the weaker side, Sak Kradan is a decision tool you should recognize instantly.',
+        body: 'If no unpromoted pawns remain and you are the weaker side, Sak Kradan starts automatically and gives you 64 counted moves.',
       },
     ],
   },

@@ -536,6 +536,48 @@ describe('BotGame', () => {
     expect(typeof body.id).toBe('string');
   });
 
+  it('declares a threefold repetition draw in a bot game and saves the reason', async () => {
+    const botKnightShuffle = [
+      { from: { row: 7, col: 1 }, to: { row: 6, col: 3 } },
+      { from: { row: 6, col: 3 }, to: { row: 7, col: 1 } },
+    ];
+    let botCall = 0;
+    requestLocalBotMoveMock.mockImplementation(async () => botKnightShuffle[botCall++ % botKnightShuffle.length]);
+
+    renderBotGame();
+    fireEvent.click(screen.getAllByTestId('start-game-button')[0]);
+
+    const playerMoves = [
+      [{ row: 0, col: 1 }, { row: 1, col: 3 }],
+      [{ row: 1, col: 3 }, { row: 0, col: 1 }],
+      [{ row: 0, col: 1 }, { row: 1, col: 3 }],
+      [{ row: 1, col: 3 }, { row: 0, col: 1 }],
+    ];
+
+    for (const [from, to] of playerMoves) {
+      await waitFor(() => {
+        expect(boardPropsMock.mock.calls.at(-1)?.[0]?.isMyTurn).toBe(true);
+      }, { timeout: 3000 });
+
+      await act(async () => {
+        boardPropsMock.mock.calls.at(-1)?.[0]?.onSquareClick(from);
+      });
+      await act(async () => {
+        boardPropsMock.mock.calls.at(-1)?.[0]?.onSquareClick(to);
+      });
+    }
+
+    await waitFor(() => {
+      const [, request] = fetchMock.mock.calls.find(([url]) => url === '/api/games/bot') ?? [];
+      const body = JSON.parse(String(request?.body ?? '{}'));
+      expect(body).toMatchObject({
+        result: 'draw',
+        resultReason: 'threefold_repetition',
+        moveCount: 8,
+      });
+    }, { timeout: 5000 });
+  }, 20_000);
+
   it('uses the queued matchmaking clock when opened from bot fallback', () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: Infinity } },

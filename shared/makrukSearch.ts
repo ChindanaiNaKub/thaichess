@@ -275,7 +275,7 @@ function freshCounting(pos: Position): CountingTracker | null {
     type: 'board_honor',
     countingColor,
     strongerColor: countingColor === WHITE ? BLACK : WHITE,
-    active: false,
+    active: true,
     startCount: 0,
     currentCount: 0,
     limit: 64,
@@ -290,30 +290,34 @@ interface CountingAdvance {
 
 function advanceCounting(pos: Position, previous: CountingTracker | null, mover: number): CountingAdvance {
   const fresh = freshCounting(pos);
-  if (!fresh) return { counting: null, drawn: false };
+  let counting: CountingTracker | null;
 
-  let counting: CountingTracker;
-  if (
-    previous &&
-    previous.type === fresh.type &&
-    previous.countingColor === fresh.countingColor &&
-    previous.strongerColor === fresh.strongerColor
-  ) {
-    counting = {
-      type: fresh.type,
-      countingColor: fresh.countingColor,
-      strongerColor: fresh.strongerColor,
-      active: previous.active,
-      startCount: previous.startCount,
-      currentCount: previous.currentCount,
-      limit: previous.type === 'pieces_honor' ? previous.limit : fresh.limit,
-      finalAttackPending: previous.finalAttackPending,
-    };
+  if (!previous?.active) {
+    counting = fresh ? { ...fresh } : null;
+  } else if (!fresh && pos.pawns === 0 && pos.nonKing[WHITE] === 0 && pos.nonKing[BLACK] === 0) {
+    return { counting: null, drawn: false };
+  } else if (fresh?.type === 'pieces_honor') {
+    counting = previous.type === 'pieces_honor'
+      ? {
+          ...previous,
+          countingColor: fresh.countingColor,
+          strongerColor: fresh.strongerColor,
+        }
+      : { ...fresh };
   } else {
-    counting = { ...fresh };
+    counting = {
+      ...previous,
+      type: 'board_honor',
+      limit: 64,
+    };
   }
 
-  if (counting.type === 'pieces_honor' && totalPieces(pos) + 1 > counting.limit) {
+  if (!counting) return { counting: null, drawn: false };
+
+  const enteredPiecesHonor = counting.type === 'pieces_honor'
+    && !(previous?.active && previous.type === 'pieces_honor');
+
+  if (enteredPiecesHonor && totalPieces(pos) + 1 > counting.limit) {
     return { counting, drawn: true };
   }
 

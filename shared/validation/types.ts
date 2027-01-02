@@ -24,6 +24,7 @@ export const ResultReasonSchema = z.enum([
   'checkmate',
   'stalemate',
   'insufficient_material',
+  'threefold_repetition',
   'counting_rule',
   'draw_agreement',
   'resignation',
@@ -86,6 +87,7 @@ export const CountingStateSchema = z.object({
   startCount: z.number().int().min(0).optional(),
   limit: z.number().int().min(0),
   finalAttackPending: z.boolean(),
+  special: z.boolean().optional(),
 });
 export type CountingState = z.infer<typeof CountingStateSchema>;
 
@@ -106,6 +108,7 @@ export const GameStateSchema = z.object({
   blackTime: z.number().int().min(0),
   lastMoveTime: z.number().int().min(0),
   moveCount: z.number().int().min(0),
+  positionKeys: z.array(z.string()).optional(),
 });
 export type GameState = z.infer<typeof GameStateSchema>;
 

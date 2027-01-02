@@ -2,7 +2,11 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Position, PieceColor, ClientGameState, Move, PlayerPresence, RatingChangeSummary, TimeControl } from '@shared/types';
-import { getLastMoveForView, getLegalMoves } from '@shared/engine';
+import {
+  canStartCounting as canRequestCounting,
+  getLastMoveForView,
+  getLegalMoves,
+} from '@shared/engine';
 import { socket, connectSocket } from '../lib/socket';
 import { playMoveSound, playCaptureSound, playCheckSound, playGameOverSound, playGameStartSound } from '../lib/sounds';
 import { useTranslation } from '../lib/i18n';
@@ -39,7 +43,6 @@ import {
   HEARTBEAT_INTERVAL_MS,
   handleOfferDraw,
   handleStartCounting,
-  handleStopCounting,
   getGameCountingLabel,
   resolveHeartbeatClientStatus,
   updateOpponentPresenceStatus,
@@ -638,23 +641,8 @@ export function useGamePageScreen() {
   const playerLatency = localLatencyMs ?? playerPresence.latencyMs;
   const opponentLatency = opponentPresence.latencyMs;
   const opponentDisconnected = opponentPresence.status === 'disconnected';
-  const countingLabel = gameState.counting
-    ? getGameCountingLabel(t, gameState.counting)
-    : null;
-  const canStartCounting = Boolean(
-    gameState.counting &&
-    !gameState.gameOver &&
-    !gameState.counting.active &&
-    playerColor === gameState.counting.countingColor &&
-    gameState.turn === playerColor,
-  );
-  const canStopCounting = Boolean(
-    gameState.counting &&
-    !gameState.gameOver &&
-    gameState.counting.active &&
-    playerColor === gameState.counting.countingColor &&
-    gameState.turn === playerColor,
-  );
+  const countingLabel = getGameCountingLabel(t, gameState);
+  const canStartCounting = Boolean(playerColor && gameState.turn === playerColor && canRequestCounting(gameState));
   const moveCount = reviewActive ? review.currentMoveHistory.length : gameState.moveHistory.length;
   const visibleMoves = reviewActive ? review.currentMoveHistory : getVisibleMoves();
   const playerCaptureSummary = getCapturedSummary(visibleMoves, playerColor || 'white');
@@ -738,7 +726,6 @@ export function useGamePageScreen() {
       counting={{
         label: countingLabel,
         canStart: canStartCounting,
-        canStop: canStopCounting,
       }}
       myDisplayName={myDisplayName}
       opponentDisplayName={opponentDisplayName}
@@ -780,8 +767,7 @@ export function useGamePageScreen() {
       onOfferDraw={handleOfferDraw}
       onResign={handleResign}
       onStartCounting={handleStartCounting}
-      onStopCounting={handleStopCounting}
-      onShowGuide={() => setShowGuide(true)}
+          onShowGuide={() => setShowGuide(true)}
       onCloseGuide={() => setShowGuide(false)}
     />
   );

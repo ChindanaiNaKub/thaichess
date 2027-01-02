@@ -78,7 +78,6 @@ export type GamePageActiveViewProps = {
   counting: {
     label: string | null;
     canStart: boolean;
-    canStop: boolean;
   };
   myDisplayName: string;
   opponentDisplayName: string;
@@ -120,7 +119,6 @@ export type GamePageActiveViewProps = {
   onOfferDraw: () => void;
   onResign: () => void;
   onStartCounting: () => void;
-  onStopCounting: () => void;
   onShowGuide: () => void;
   onCloseGuide: () => void;
 };
@@ -420,7 +418,6 @@ export function GamePageActiveView({
   onOfferDraw,
   onResign,
   onStartCounting,
-  onStopCounting,
   onShowGuide,
   onCloseGuide,
 }: GamePageActiveViewProps) {
@@ -532,9 +529,7 @@ export function GamePageActiveView({
               t={t}
               label={counting.label}
               canStart={counting.canStart}
-              canStop={counting.canStop}
               onStart={onStartCounting}
-              onStop={onStopCounting}
               onOfferDraw={onOfferDraw}
               onResign={onResign}
               leaveUrgent={countingLeaveUrgent}
@@ -580,7 +575,7 @@ export function GamePageActiveView({
             gameState={gameState}
             playerColor={playerColor}
             countingLabel={showCounting && lgUp ? counting.label : null}
-            countingAction={counting.canStart ? 'start' : counting.canStop ? 'stop' : null}
+            canStartCounting={counting.canStart}
             gameOverInfo={gameOverInfo}
             rematchLabel={rematch.label}
             rematchNotice={rematch.notice}
@@ -603,7 +598,6 @@ export function GamePageActiveView({
             onOfferDraw={onOfferDraw}
             onResign={onResign}
             onStartCounting={onStartCounting}
-            onStopCounting={onStopCounting}
             onShowGuide={onShowGuide}
             showHighStakesActions={lgUp}
             endgamePeakOpen={overlays.showGameOverModal}

@@ -92,7 +92,7 @@ describe('GamePageSidePanel high-stakes layout', () => {
         gameState={playingState()}
         playerColor="white"
         countingLabel={null}
-        countingAction={null}
+        canStartCounting={false}
         gameOverInfo={null}
         rematchLabel="rematch"
         rematchNotice={null}
@@ -115,7 +115,6 @@ describe('GamePageSidePanel high-stakes layout', () => {
         onOfferDraw={vi.fn()}
         onResign={vi.fn()}
         onStartCounting={vi.fn()}
-        onStopCounting={vi.fn()}
         onShowGuide={vi.fn()}
         showHighStakesActions
       />,
@@ -139,7 +138,7 @@ describe('GamePageSidePanel high-stakes layout', () => {
         gameState={playingState()}
         playerColor="white"
         countingLabel="White counting 12 / 64"
-        countingAction={null}
+        canStartCounting={false}
         gameOverInfo={null}
         rematchLabel="rematch"
         rematchNotice={null}
@@ -162,7 +161,6 @@ describe('GamePageSidePanel high-stakes layout', () => {
         onOfferDraw={vi.fn()}
         onResign={vi.fn()}
         onStartCounting={vi.fn()}
-        onStopCounting={vi.fn()}
         onShowGuide={vi.fn()}
         showHighStakesActions
       />,
@@ -180,7 +178,7 @@ describe('GamePageSidePanel high-stakes layout', () => {
         gameState={playingState()}
         playerColor="white"
         countingLabel="White counting 12 / 64"
-        countingAction={null}
+        canStartCounting={false}
         gameOverInfo={null}
         rematchLabel="rematch"
         rematchNotice={null}
@@ -203,7 +201,6 @@ describe('GamePageSidePanel high-stakes layout', () => {
         onOfferDraw={vi.fn()}
         onResign={vi.fn()}
         onStartCounting={vi.fn()}
-        onStopCounting={vi.fn()}
         onShowGuide={vi.fn()}
         showHighStakesActions
         leaveUrgent
@@ -233,7 +230,7 @@ describe('GamePageSidePanel high-stakes layout', () => {
         gameState={overState}
         playerColor="white"
         countingLabel={null}
-        countingAction={null}
+        canStartCounting={false}
         gameOverInfo={{ reason: 'checkmate', winner: 'white', ratingChange: null }}
         rematchLabel="rematch"
         rematchNotice={null}
@@ -256,7 +253,6 @@ describe('GamePageSidePanel high-stakes layout', () => {
         onOfferDraw={vi.fn()}
         onResign={vi.fn()}
         onStartCounting={vi.fn()}
-        onStopCounting={vi.fn()}
         onShowGuide={vi.fn()}
         endgamePeakOpen
       />,
@@ -272,7 +268,7 @@ describe('GamePageSidePanel high-stakes layout', () => {
         gameState={overState}
         playerColor="white"
         countingLabel={null}
-        countingAction={null}
+        canStartCounting={false}
         gameOverInfo={{ reason: 'checkmate', winner: 'white', ratingChange: null }}
         rematchLabel="rematch"
         rematchNotice={null}
@@ -295,7 +291,6 @@ describe('GamePageSidePanel high-stakes layout', () => {
         onOfferDraw={vi.fn()}
         onResign={vi.fn()}
         onStartCounting={vi.fn()}
-        onStopCounting={vi.fn()}
         onShowGuide={vi.fn()}
         endgamePeakOpen={false}
       />,

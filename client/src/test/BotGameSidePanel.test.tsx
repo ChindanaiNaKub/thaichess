@@ -94,7 +94,7 @@ function renderPanel(
       levelLabel="Level 1"
       difficultyLabel="Easy"
       estimatedEloLabel="Elo 800"
-      counting={{ label: null, start: null, stop: null }}
+      counting={{ label: null, start: null }}
       currentGameId={null}
       gameOverInfo={gameState.gameOver ? { reason: 'checkmate', winner: 'white' } : null}
       botChat={options.botChat ?? null}

@@ -191,6 +191,37 @@ export function isMakrukPiecesHonorImmediateDraw(board: Board, strongerColor: Pi
   return countPieces(board) + 1 > limit;
 }
 
+/** Competition rule ข ๔.๒: a special board-honor count may be requested under five minutes. */
+export const SPECIAL_BOARD_HONOR_CLOCK_MS = 5 * 60 * 1000;
+
+export function hasPawnMoveAvailable(board: Board): boolean {
+  for (let row = 0; row < 8; row += 1) {
+    for (let col = 0; col < 8; col += 1) {
+      const piece = board[row][col];
+      if (piece?.type !== 'P') continue;
+
+      const forward = piece.color === 'white' ? 1 : -1;
+      const nextRow = row + forward;
+      if (nextRow < 0 || nextRow > 7) continue;
+
+      if (!board[nextRow][col]) {
+        return true;
+      }
+
+      for (const dc of [-1, 1]) {
+        const nextCol = col + dc;
+        if (nextCol < 0 || nextCol > 7) continue;
+        const target = board[nextRow][nextCol];
+        if (target && target.color !== piece.color) {
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
+}
+
 export function getMakrukCountingState(board: Board): CountingState | null {
   if (hasUnpromotedPawns(board)) {
     return null;
@@ -231,7 +262,7 @@ export function getMakrukCountingState(board: Board): CountingState | null {
   const strongerColor: PieceColor = countingColor === 'white' ? 'black' : 'white';
 
   return {
-    active: false,
+    active: true,
     type: 'board_honor',
     countingColor,
     strongerColor,
@@ -242,18 +273,17 @@ export function getMakrukCountingState(board: Board): CountingState | null {
   };
 }
 
-function hasBiaThiamTriple(board: Board, color: PieceColor): boolean {
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col <= 5; col += 1) {
-      const left = board[row][col];
-      const center = board[row][col + 1];
-      const right = board[row][col + 2];
+function hasAdvanceablePawn(board: Board, color: PieceColor): boolean {
+  const forward = color === 'white' ? 1 : -1;
 
-      if (
-        left?.color === color && left.type === 'P' &&
-        center?.color === color && center.type === 'P' &&
-        right?.color === color && right.type === 'P'
-      ) {
+  for (let row = 0; row < 8; row += 1) {
+    for (let col = 0; col < 8; col += 1) {
+      const piece = board[row][col];
+      if (piece?.color !== color || piece.type !== 'P') continue;
+
+      const nextRow = row + forward;
+      if (nextRow < 0 || nextRow > 7) continue;
+      if (!board[nextRow][col]) {
         return true;
       }
     }
@@ -267,22 +297,26 @@ export function hasMakrukTimeoutWinningMaterial(board: Board, color: PieceColor)
   const knights = countPiecesOfType(board, color, 'N');
   const khons = countPiecesOfType(board, color, 'S');
   const metLike = countPiecesOfType(board, color, 'M') + countPiecesOfType(board, color, 'PM');
+  const pawns = countPiecesOfType(board, color, 'P');
+  const metOrPawn = metLike + pawns;
 
   if (rooks >= 1) {
     return true;
   }
 
-  if (knights >= 1 && metLike >= 1) {
+  if (knights >= 1 && metOrPawn >= 1) {
     return true;
   }
 
-  if (khons >= 1 && metLike >= 1) {
+  if (khons >= 1 && metOrPawn >= 1) {
     return true;
   }
 
-  // Gameindy lists "Khun + Bia Thiam 3". The manual names the formation but does not
-  // formalize its geometry, so we model it as three same-rank adjacent unpromoted pawns.
-  return hasBiaThiamTriple(board, color);
+  // กติกา ๒๕๖๙ ข้อ ข ๑.๓ lists "Khun + 3 Bia" and adds that at least one of them must
+  // still be able to promote into a Met that moves on squares the other two do not cover.
+  // The clause is not formalized by the association, so we read it as the formation not
+  // being fully blocked: at least one Bia can still advance.
+  return pawns >= 3 && hasAdvanceablePawn(board, color);
 }
 
 export function resolveMakrukTimeoutOutcome(board: Board, flaggedColor: PieceColor): MakrukTimeoutOutcome {

@@ -7,7 +7,7 @@ import { getBotDialoguePack } from '@shared/botDialogueCatalog';
 import type { Position, PieceColor, Move, GameState } from '@shared/types';
 import {
   getLegalMoves, makeMove, createInitialGameState, getLastMoveForView,
-  startCounting, stopCounting,
+  canStartCounting, startCounting,
 } from '@shared/engine';
 import { buildInlineAnalysisRoute, requestBotMove } from '../lib/analysis';
 import {
@@ -241,15 +241,6 @@ export function useBotGameScreen() {
     if (failedBotMoveKeyRef.current === botMoveKey) {
       setBotThinking(false);
       return;
-    }
-
-    const counting = gameState.counting;
-    if (counting && !counting.active && counting.countingColor === botColor) {
-      const countedState = startCounting(gameStateRef.current);
-      if (countedState) {
-        setGameState(countedState);
-        return;
-      }
     }
 
     setBotThinking(true);
@@ -744,11 +735,8 @@ export function useBotGameScreen() {
     );
   }
 
-  const countingLabel = gameState.counting
-    ? getBotCountingLabel(t, gameState.counting)
-    : null;
-  const canStartBotCounting = Boolean(gameState.counting && !gameState.gameOver && !gameState.counting.active && isPlayerTurn && playerColor === gameState.counting.countingColor);
-  const canStopBotCounting = Boolean(gameState.counting && !gameState.gameOver && gameState.counting.active && isPlayerTurn && playerColor === gameState.counting.countingColor);
+  const countingLabel = getBotCountingLabel(t, gameState);
+  const canStartBotCounting = Boolean(isPlayerTurn && canStartCounting(gameState));
   const moveCount = reviewActive ? review.currentMoveHistory.length : gameState.moveHistory.length;
   const visibleMoves = reviewActive ? review.currentMoveHistory : getVisibleMoves();
   const playerCaptureSummary = getCapturedSummary(visibleMoves, playerColor);
@@ -764,11 +752,6 @@ export function useBotGameScreen() {
 
   const handleStartCounting = () => {
     const newState = startCounting(gameState);
-    if (newState) setGameState(newState);
-  };
-
-  const handleStopCounting = () => {
-    const newState = stopCounting(gameState);
     if (newState) setGameState(newState);
   };
 
@@ -796,7 +779,6 @@ export function useBotGameScreen() {
       counting={{
         label: countingLabel,
         start: canStartBotCounting ? handleStartCounting : null,
-        stop: canStopBotCounting ? handleStopCounting : null,
       }}
       playerCaptureSummary={playerCaptureSummary}
       botCaptureSummary={botCaptureSummary}

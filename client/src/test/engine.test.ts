@@ -3,13 +3,14 @@ import type { Board, Piece, Move } from '@shared/types';
 import {
   createInitialBoard,
   createInitialGameState,
+  createPositionState,
   getLastMoveForView,
   getLegalMoves,
   getMoveAtIndex,
   isInCheck,
   makeMove,
+  canStartCounting,
   startCounting,
-  stopCounting,
   hasAnyLegalMoves,
   posToAlgebraic,
   moveToNotation,
@@ -523,7 +524,7 @@ describe('Game Engine', () => {
       });
     });
 
-    it('should allow only board-honor counting to start and stop manually', () => {
+    it('should not offer a manual counting request once counting is already running', () => {
       const board: Board = Array(8).fill(null).map(() => Array(8).fill(null));
       board[0][0] = { type: 'K', color: 'white' };
       board[0][1] = { type: 'R', color: 'white' };
@@ -534,7 +535,7 @@ describe('Game Engine', () => {
       state.board = board;
       state.turn = 'black';
       state.counting = {
-        active: false,
+        active: true,
         type: 'board_honor',
         countingColor: 'black',
         strongerColor: 'white',
@@ -544,15 +545,11 @@ describe('Game Engine', () => {
         finalAttackPending: false,
       };
 
-      const started = startCounting(state);
-      expect(started?.counting?.active).toBe(true);
-      expect(started?.counting?.currentCount).toBe(0);
-
-      const stopped = stopCounting(started!);
-      expect(stopped?.counting?.active).toBe(false);
+      expect(canStartCounting(state)).toBe(false);
+      expect(startCounting(state)).toBeNull();
     });
 
-    it('should not allow manual start or stop for Sak Mak because it is automatic', () => {
+    it('should not allow a manual counting request for Sak Mak because it is automatic', () => {
       const board: Board = Array(8).fill(null).map(() => Array(8).fill(null));
       board[0][0] = { type: 'K', color: 'white' };
       board[0][1] = { type: 'R', color: 'white' };
@@ -572,8 +569,8 @@ describe('Game Engine', () => {
         finalAttackPending: false,
       };
 
+      expect(canStartCounting(state)).toBe(false);
       expect(startCounting(state)).toBeNull();
-      expect(stopCounting(state)).toBeNull();
     });
 
     it('should keep the original pieces-honor limit after captures', () => {
@@ -722,6 +719,196 @@ describe('Game Engine', () => {
       expect(newState?.isDraw).toBe(true);
       expect(newState?.gameOver).toBe(true);
       expect(newState?.resultReason).toBe('counting_rule');
+    });
+
+    it('should start board-honor counting automatically once no unpromoted pawns remain', () => {
+      const board: Board = Array(8).fill(null).map(() => Array(8).fill(null));
+      board[0][0] = { type: 'K', color: 'white' };
+      board[0][1] = { type: 'R', color: 'white' };
+      board[7][7] = { type: 'K', color: 'black' };
+      board[6][6] = { type: 'S', color: 'black' };
+
+      const state = createInitialGameState(300000, 300000);
+      state.board = board;
+      state.turn = 'black';
+
+      const newState = makeMove(state, { row: 7, col: 7 }, { row: 7, col: 6 });
+
+      expect(newState?.counting).toMatchObject({
+        active: true,
+        type: 'board_honor',
+        countingColor: 'black',
+        strongerColor: 'white',
+        currentCount: 1,
+        limit: 64,
+      });
+    });
+
+    it('should keep counting through captures instead of restarting', () => {
+      const board: Board = Array(8).fill(null).map(() => Array(8).fill(null));
+      board[0][0] = { type: 'K', color: 'white' };
+      board[0][1] = { type: 'R', color: 'white' };
+      board[1][4] = { type: 'R', color: 'white' };
+      board[7][7] = { type: 'K', color: 'black' };
+      board[2][4] = { type: 'S', color: 'black' };
+
+      const state = createInitialGameState(300000, 300000);
+      state.board = board;
+      state.turn = 'black';
+      state.counting = {
+        active: true,
+        type: 'board_honor',
+        countingColor: 'black',
+        strongerColor: 'white',
+        currentCount: 11,
+        startCount: 0,
+        limit: 64,
+        finalAttackPending: false,
+      };
+
+      const newState = makeMove(state, { row: 2, col: 4 }, { row: 1, col: 4 });
+
+      expect(newState?.board[1][4]).toEqual({ type: 'S', color: 'black' });
+      expect(newState?.counting).toMatchObject({
+        active: true,
+        type: 'board_honor',
+        countingColor: 'black',
+        currentCount: 12,
+        limit: 64,
+      });
+    });
+
+    it('should keep the count alive when captures even the material', () => {
+      const board: Board = Array(8).fill(null).map(() => Array(8).fill(null));
+      board[0][0] = { type: 'K', color: 'white' };
+      board[0][1] = { type: 'R', color: 'white' };
+      board[0][2] = { type: 'R', color: 'white' };
+      board[7][7] = { type: 'K', color: 'black' };
+      board[6][1] = { type: 'R', color: 'black' };
+
+      const state = createInitialGameState(300000, 300000);
+      state.board = board;
+      state.turn = 'black';
+      state.counting = {
+        active: true,
+        type: 'board_honor',
+        countingColor: 'black',
+        strongerColor: 'white',
+        currentCount: 20,
+        startCount: 0,
+        limit: 64,
+        finalAttackPending: false,
+      };
+
+      const newState = makeMove(state, { row: 6, col: 1 }, { row: 0, col: 1 });
+
+      expect(newState?.board[0][1]).toEqual({ type: 'R', color: 'black' });
+      expect(newState?.counting).toMatchObject({
+        active: true,
+        type: 'board_honor',
+        countingColor: 'black',
+        strongerColor: 'white',
+        currentCount: 21,
+        limit: 64,
+      });
+    });
+
+    it('should allow the special board-honor request only under five minutes with frozen pawns', () => {
+      const board: Board = Array(8).fill(null).map(() => Array(8).fill(null));
+      board[0][0] = { type: 'K', color: 'white' };
+      board[2][0] = { type: 'P', color: 'white' };
+      board[3][0] = { type: 'P', color: 'black' };
+      board[7][7] = { type: 'K', color: 'black' };
+
+      const fastState = createInitialGameState(300000, 299000);
+      fastState.board = board;
+      fastState.turn = 'black';
+
+      expect(canStartCounting(fastState)).toBe(true);
+      const started = startCounting(fastState);
+      expect(started?.counting).toMatchObject({
+        active: true,
+        type: 'board_honor',
+        countingColor: 'black',
+        strongerColor: 'white',
+        currentCount: 0,
+        limit: 64,
+        special: true,
+      });
+
+      const slowState = createInitialGameState(300000, 300000);
+      slowState.board = board;
+      slowState.turn = 'black';
+      expect(canStartCounting(slowState)).toBe(false);
+
+      const movingPawnBoard: Board = board.map(row => row.map(cell => (cell ? { ...cell } : null)));
+      movingPawnBoard[3][0] = null;
+      const movingState = createInitialGameState(300000, 1000);
+      movingState.board = movingPawnBoard;
+      movingState.turn = 'black';
+      expect(canStartCounting(movingState)).toBe(false);
+    });
+
+    it('should draw when the same position repeats three times', () => {
+      const board: Board = Array(8).fill(null).map(() => Array(8).fill(null));
+      board[0][0] = { type: 'K', color: 'white' };
+      board[0][1] = { type: 'R', color: 'white' };
+      board[7][7] = { type: 'K', color: 'black' };
+
+      let state = createPositionState(board, 'white', {
+        active: false,
+        type: 'pieces_honor',
+        countingColor: 'black',
+        strongerColor: 'white',
+        currentCount: 3,
+        startCount: 3,
+        limit: 16,
+        finalAttackPending: false,
+      });
+      state.whiteTime = 300000;
+      state.blackTime = 300000;
+
+      const shuffle = [
+        { from: { row: 0, col: 1 }, to: { row: 1, col: 1 } },
+        { from: { row: 7, col: 7 }, to: { row: 7, col: 6 } },
+        { from: { row: 1, col: 1 }, to: { row: 0, col: 1 } },
+        { from: { row: 7, col: 6 }, to: { row: 7, col: 7 } },
+      ];
+
+      for (let ply = 0; ply < 7; ply += 1) {
+        const move = shuffle[ply % shuffle.length];
+        state = makeMove(state, move.from, move.to)!;
+        expect(state.gameOver).toBe(false);
+      }
+
+      state = makeMove(state, shuffle[shuffle.length - 1].from, shuffle[shuffle.length - 1].to)!;
+
+      expect(state.isDraw).toBe(true);
+      expect(state.gameOver).toBe(true);
+      expect(state.winner).toBeNull();
+      expect(state.resultReason).toBe('threefold_repetition');
+    });
+
+    it('should draw a real game from the opening when both sides repeat knight moves', () => {
+      const shuffle = [
+        { from: { row: 0, col: 1 }, to: { row: 1, col: 3 } },
+        { from: { row: 7, col: 1 }, to: { row: 6, col: 3 } },
+        { from: { row: 1, col: 3 }, to: { row: 0, col: 1 } },
+        { from: { row: 6, col: 3 }, to: { row: 7, col: 1 } },
+      ];
+
+      let state = createInitialGameState(600000, 600000);
+      for (let ply = 0; ply < 7; ply += 1) {
+        const move = shuffle[ply % shuffle.length];
+        state = makeMove(state, move.from, move.to)!;
+        expect(state.gameOver).toBe(false);
+      }
+
+      state = makeMove(state, shuffle[shuffle.length - 1].from, shuffle[shuffle.length - 1].to)!;
+
+      expect(state.isDraw).toBe(true);
+      expect(state.winner).toBeNull();
+      expect(state.resultReason).toBe('threefold_repetition');
     });
 
     it('should mark stalemate as a draw', () => {

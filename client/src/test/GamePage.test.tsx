@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createInitialGameState } from '@shared/engine';
-import type { ClientGameState, LastMove, Move, PieceColor } from '@shared/types';
+import type { Board, ClientGameState, LastMove, Move, PieceColor } from '@shared/types';
 import GamePage from '../components/GamePage';
 
 const {
@@ -637,20 +637,20 @@ describe('GamePage', () => {
     expect(moveHistoryPropsMock.mock.lastCall?.[0].currentMoveIndex).toBeUndefined();
   });
 
-  it('updates clocks, clears banners, and supports both counting actions', async () => {
+  it('updates clocks, clears banners, and supports the special board-honor count request', async () => {
     renderGamePage('/game/counting-room');
+
+    const frozenPawnBoard: Board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    frozenPawnBoard[0][4] = { type: 'K', color: 'white' };
+    frozenPawnBoard[2][0] = { type: 'P', color: 'white' };
+    frozenPawnBoard[3][0] = { type: 'P', color: 'black' };
+    frozenPawnBoard[7][4] = { type: 'K', color: 'black' };
 
     await act(async () => {
       emitSocketEvent('game_joined', joinPayload({
-        counting: {
-          active: false,
-          type: 'board_honor',
-          countingColor: 'white',
-          strongerColor: 'black',
-          currentCount: 0,
-          limit: 64,
-          finalAttackPending: false,
-        },
+        board: frozenPawnBoard,
+        whiteTime: 240_000,
+        counting: null,
       }));
     });
 
@@ -672,16 +672,18 @@ describe('GamePage', () => {
       emitSocketEvent('draw_declined');
       emitSocketEvent('opponent_reconnected');
       emitSocketEvent('game_state', makeGameState({
+        board: frozenPawnBoard,
         whiteTime: 111_000,
         blackTime: 222_000,
         counting: {
           active: true,
-          type: 'pieces_honor',
+          type: 'board_honor',
           countingColor: 'white',
           strongerColor: 'black',
           currentCount: 5,
           limit: 64,
           finalAttackPending: false,
+          special: true,
         },
       }));
     });
@@ -702,10 +704,7 @@ describe('GamePage', () => {
 
     expect(screen.queryByText('game.draw_offer_received')).not.toBeInTheDocument();
     expect(screen.queryByText('game.opponent_dc')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'game.counting_stop' })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'game.counting_stop' }));
-    expect(socketMock.emit).toHaveBeenCalledWith('stop_counting');
+    expect(screen.queryByRole('button', { name: 'game.counting_start' })).not.toBeInTheDocument();
     expect(boardPropsMock.mock.lastCall?.[0].isMyTurn).toBe(true);
   });
 

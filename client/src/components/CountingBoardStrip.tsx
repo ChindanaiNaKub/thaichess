@@ -6,7 +6,6 @@ import {
   countingLabelClass,
   countingPanelClass,
   countingStartButtonClass,
-  countingStopButtonClass,
   countingTitleClass,
 } from './countingChrome';
 import ResignConfirmControls from './ResignConfirmControls';
@@ -15,9 +14,7 @@ type CountingBoardStripProps = {
   t: TranslateFn;
   label: string;
   canStart?: boolean;
-  canStop?: boolean;
   onStart?: () => void;
-  onStop?: () => void;
   /** Live games: optional draw escape while counting owns the board-adjacent lane. */
   onOfferDraw?: () => void;
   /** Safety exit while thumb-zone GameMobileActions are demoted during counting. */
@@ -82,9 +79,7 @@ export default function CountingBoardStrip({
   t,
   label,
   canStart = false,
-  canStop = false,
   onStart,
-  onStop,
   onOfferDraw,
   onResign,
   resignLabelKey = 'game.resign',
@@ -129,16 +124,6 @@ export default function CountingBoardStrip({
         </>
       ) : (
         <>
-          {canStop && onStop ? (
-            <button
-              type="button"
-              onClick={onStop}
-              className={`mt-2 w-full ${countingStopButtonClass} text-xs sm:text-sm`}
-            >
-              {t('game.counting_stop')}
-            </button>
-          ) : null}
-
           <CountingHelpDisclosure t={t} />
 
           {showExits ? (

@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type { Board } from '@shared/types';
 import CountingBoardStrip from '../components/CountingBoardStrip';
+import { getCountingLabel } from '../lib/countingLabel';
 
 vi.mock('../lib/i18n', () => ({
   useTranslation: () => ({
@@ -49,6 +51,28 @@ describe('counting chrome', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(toggle).toHaveAttribute('data-urgent', 'true');
     expect(screen.getByTestId('counting-board-strip-exits')).toBeInTheDocument();
+  });
+
+  it('shows the special board-honor count label only when the clock and frozen Bia allow it', () => {
+    const frozenPawns: Board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    frozenPawns[0][4] = { type: 'K', color: 'white' };
+    frozenPawns[2][0] = { type: 'P', color: 'white' };
+    frozenPawns[3][0] = { type: 'P', color: 'black' };
+    frozenPawns[7][4] = { type: 'K', color: 'black' };
+
+    const t = (key: string) => key;
+    const base = {
+      board: frozenPawns,
+      turn: 'white' as const,
+      whiteTime: 240_000,
+      blackTime: 240_000,
+      counting: null,
+      gameOver: false,
+    };
+
+    expect(getCountingLabel(t, base)).toBe('game.counting_special_available');
+    expect(getCountingLabel(t, { ...base, whiteTime: 300_000 })).toBeNull();
+    expect(getCountingLabel(t, { ...base, gameOver: true })).toBeNull();
   });
 
   it('keeps help and leave at the top level after Start is no longer available', () => {

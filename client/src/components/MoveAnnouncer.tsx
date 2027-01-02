@@ -22,6 +22,7 @@ const REASON_KEYS: Record<string, string> = {
   stalemate: 'gameover.by_stalemate',
   draw_agreement: 'gameover.by_agreement',
   insufficient_material: 'gameover.by_material',
+  threefold_repetition: 'gameover.by_repetition',
   counting_rule: 'gameover.by_counting',
 };
 

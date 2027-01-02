@@ -71,6 +71,7 @@ function formatReasonLabel(reason: string, t: ReturnType<typeof useTranslation>[
     stalemate: 'games.reason_stalemate',
     draw_agreement: 'games.reason_agreement',
     insufficient_material: 'games.reason_material',
+    threefold_repetition: 'games.reason_repetition',
     counting_rule: 'games.reason_counting',
     draw: 'games.reason_draw',
   };

@@ -1,7 +1,10 @@
 import { Board, Piece, PieceColor, PieceType, Position, Move, GameState, CountingState, ResultReason, LastMove } from './types';
 import {
+  SPECIAL_BOARD_HONOR_CLOCK_MS,
   getMakrukCountingState,
   hasBareKingsOnly,
+  hasPawnMoveAvailable,
+  hasUnpromotedPawns,
   isMakrukPiecesHonorImmediateDraw,
 } from './makrukRules';
 
@@ -30,8 +33,10 @@ export function createInitialBoard(): Board {
 }
 
 export function createInitialGameState(whiteTime: number, blackTime: number): GameState {
+  const board = createInitialBoard();
+
   return {
-    board: createInitialBoard(),
+    board,
     turn: 'white',
     moveHistory: [],
     lastMove: null,
@@ -47,6 +52,7 @@ export function createInitialGameState(whiteTime: number, blackTime: number): Ga
     blackTime,
     lastMoveTime: Date.now(),
     moveCount: 0,
+    positionKeys: [buildPositionKey(board, 'white')],
   };
 }
 
@@ -98,80 +104,126 @@ function cloneCountingState(counting: CountingState): CountingState {
   return { ...counting };
 }
 
-function getNextCountingState(previous: CountingState | null, board: Board): CountingState | null {
-  const fresh = getInitialCountingState(board);
-  if (!fresh) return null;
+const BOARD_HONOR_LIMIT = 64;
+const REPETITION_DRAW_COUNT = 3;
 
-  if (
-    previous &&
-    previous.type === fresh.type &&
-    previous.countingColor === fresh.countingColor &&
-    previous.strongerColor === fresh.strongerColor
-  ) {
-    return {
-      ...fresh,
-      active: previous.active,
-      startCount: previous.startCount ?? fresh.startCount ?? fresh.currentCount,
-      currentCount: previous.currentCount,
-      limit: previous.type === 'pieces_honor' ? previous.limit : fresh.limit,
-      finalAttackPending: previous.finalAttackPending,
-    };
+export function buildPositionKey(board: Board, turn: PieceColor): string {
+  let key = turn === 'white' ? 'w' : 'b';
+
+  for (let row = 0; row < 8; row += 1) {
+    for (let col = 0; col < 8; col += 1) {
+      const piece = board[row][col];
+      if (!piece) {
+        key += '.';
+      } else {
+        key += piece.color === 'white' ? piece.type.toLowerCase() : piece.type;
+      }
+    }
   }
 
-  return fresh;
+  return key;
+}
+
+function getNextPositionKeys(state: GameState, board: Board, turn: PieceColor): string[] {
+  const previousKeys = state.positionKeys ?? [buildPositionKey(state.board, state.turn)];
+  return [...previousKeys, buildPositionKey(board, turn)];
+}
+
+function withoutSpecial(counting: CountingState): CountingState {
+  const next = { ...counting };
+  delete next.special;
+  return next;
+}
+
+/**
+ * กติกา ๒๕๖๙ ข้อ ก ๕.๑–๕.๓: counting starts by itself and never restarts after captures.
+ * The only transition is board honor -> pieces honor when one side is reduced to a bare Khun.
+ */
+function getNextCountingState(previous: CountingState | null, board: Board): CountingState | null {
+  const fresh = getInitialCountingState(board);
+
+  if (!previous?.active) {
+    return fresh;
+  }
+
+  if (!fresh && hasBareKingsOnly(board)) {
+    return null;
+  }
+
+  if (fresh?.type === 'pieces_honor') {
+    if (previous.type === 'pieces_honor') {
+      return {
+        ...withoutSpecial(previous),
+        countingColor: fresh.countingColor,
+        strongerColor: fresh.strongerColor,
+      };
+    }
+
+    return { ...fresh, active: true };
+  }
+
+  const continuing: CountingState = {
+    ...previous,
+    type: 'board_honor',
+    limit: BOARD_HONOR_LIMIT,
+  };
+
+  if (hasUnpromotedPawns(board)) {
+    continuing.special = previous.special;
+  } else {
+    delete continuing.special;
+  }
+
+  return continuing;
 }
 
 function getAutomaticDrawReason(board: Board): ResultReason | null {
   return hasBareKingsOnly(board) ? 'insufficient_material' : null;
 }
 
-export function canStartCounting(state: GameState): boolean {
-  return Boolean(
-    state.counting &&
-    state.counting.type === 'board_honor' &&
-    !state.gameOver &&
-    !state.counting.active &&
-    state.turn === state.counting.countingColor,
-  );
+/** The slice of game state needed to decide whether a counting request is legal. */
+export interface CountingRequestState {
+  board: Board;
+  turn: PieceColor;
+  whiteTime: number;
+  blackTime: number;
+  counting: CountingState | null;
+  gameOver: boolean;
 }
 
-export function canStopCounting(state: GameState): boolean {
-  return Boolean(
-    state.counting &&
-    state.counting.type === 'board_honor' &&
-    !state.gameOver &&
-    state.counting.active &&
-    state.turn === state.counting.countingColor,
-  );
+/**
+ * กติกา ๒๕๖๙ ข้อ ข ๔.๒: with Bia still on the board a player under five minutes may ask
+ * for a board-honor count, provided the Bia formation can no longer change.
+ */
+export function canRequestSpecialBoardHonorCount(state: CountingRequestState): boolean {
+  if (state.gameOver) return false;
+  if (state.counting?.active) return false;
+  if (!hasUnpromotedPawns(state.board)) return false;
+  if (hasPawnMoveAvailable(state.board)) return false;
+
+  const sideTime = state.turn === 'white' ? state.whiteTime : state.blackTime;
+  return sideTime < SPECIAL_BOARD_HONOR_CLOCK_MS;
+}
+
+export function canStartCounting(state: CountingRequestState): boolean {
+  return canRequestSpecialBoardHonorCount(state);
 }
 
 export function startCounting(state: GameState): GameState | null {
-  if (!canStartCounting(state) || !state.counting) return null;
-
-  const fresh = getInitialCountingState(state.board);
-  const startCount = state.counting.startCount ?? fresh?.startCount ?? fresh?.currentCount ?? state.counting.currentCount;
+  if (!canStartCounting(state)) return null;
 
   return {
     ...state,
     counting: {
-      ...state.counting,
       active: true,
-      currentCount: startCount,
-      startCount,
+      type: 'board_honor',
+      countingColor: state.turn,
+      strongerColor: state.turn === 'white' ? 'black' : 'white',
+      currentCount: 0,
+      startCount: 0,
+      limit: BOARD_HONOR_LIMIT,
       finalAttackPending: false,
-    },
-  };
-}
-
-export function stopCounting(state: GameState): GameState | null {
-  if (!canStopCounting(state) || !state.counting) return null;
-
-  return {
-    ...state,
-    counting: {
-      ...state.counting,
-      active: false,
-      finalAttackPending: false,
+      special: true,
     },
   };
 }
@@ -481,13 +533,22 @@ export function makeMove(state: GameState, from: Position, to: Position): GameSt
 
   const isCheckmate = check && !hasLegal;
   const isStalemate = !check && !hasLegal;
-  let counting = getNextCountingState(state.counting, newBoard);
+  const positionKeys = getNextPositionKeys(state, newBoard, nextTurn);
+  const currentPositionKey = positionKeys[positionKeys.length - 1];
+  const repeatedPosition = positionKeys.filter(key => key === currentPositionKey).length >= REPETITION_DRAW_COUNT;
+  const previousCounting = state.counting;
+  let counting = getNextCountingState(previousCounting, newBoard);
+  const enteredPiecesHonor = Boolean(
+    counting &&
+    counting.type === 'pieces_honor' &&
+    !(previousCounting?.active && previousCounting.type === 'pieces_honor'),
+  );
   let winner: PieceColor | null = isCheckmate ? state.turn : null;
   let resultReason: ResultReason = isCheckmate ? 'checkmate' : null;
   let isDraw = false;
   let gameOver = false;
 
-  if (!gameOver && counting?.type === 'pieces_honor' && isMakrukPiecesHonorImmediateDraw(newBoard, counting.strongerColor)) {
+  if (!gameOver && counting?.type === 'pieces_honor' && enteredPiecesHonor && isMakrukPiecesHonorImmediateDraw(newBoard, counting.strongerColor)) {
     isDraw = true;
     gameOver = true;
     winner = null;
@@ -537,6 +598,13 @@ export function makeMove(state: GameState, from: Position, to: Position): GameSt
     resultReason = 'stalemate';
   }
 
+  if (!gameOver && repeatedPosition) {
+    isDraw = true;
+    gameOver = true;
+    winner = null;
+    resultReason = 'threefold_repetition';
+  }
+
   if (!gameOver) {
     const automaticDrawReason = getAutomaticDrawReason(newBoard);
     if (automaticDrawReason) {
@@ -562,6 +630,7 @@ export function makeMove(state: GameState, from: Position, to: Position): GameSt
     resultReason,
     counting: gameOver ? null : counting,
     moveCount: state.moveCount + 1,
+    positionKeys,
   };
 }
 
@@ -617,6 +686,7 @@ function applyRecordedMoveForReplay(state: GameState, move: Move): GameState {
     resultReason,
     counting: null,
     moveCount: state.moveCount + 1,
+    positionKeys: getNextPositionKeys(state, board, nextTurn),
   };
 }
 
@@ -667,6 +737,7 @@ export function getPositionAtPly(moves: Move[], plyIndex: number, initialState?:
             }
           : null,
         counting: initialState.counting ? { ...initialState.counting } : null,
+        positionKeys: [buildPositionKey(initialState.board, initialState.turn)],
       }
     : createInitialGameState(0, 0);
 
@@ -733,6 +804,7 @@ export function createPositionState(
     blackTime: 0,
     lastMoveTime: 0,
     moveCount: 0,
+    positionKeys: [buildPositionKey(board, turn)],
   };
 }
 

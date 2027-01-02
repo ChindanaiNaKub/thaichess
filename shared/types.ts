@@ -6,6 +6,7 @@ export type ResultReason =
   | 'checkmate'
   | 'stalemate'
   | 'insufficient_material'
+  | 'threefold_repetition'
   | 'counting_rule'
   | 'draw_agreement'
   | 'resignation'
@@ -57,6 +58,8 @@ export interface CountingState {
   startCount?: number;
   limit: number;
   finalAttackPending: boolean;
+  /** True for the special board-honor count requested while Bia are still on the board. */
+  special?: boolean;
 }
 
 export interface GameState {
@@ -76,6 +79,7 @@ export interface GameState {
   blackTime: number;
   lastMoveTime: number;
   moveCount: number;
+  positionKeys?: string[];
 }
 
 export type TimeControl = {
@@ -204,7 +208,6 @@ export interface ClientToServerEvents {
   make_move: (data: { from: Position; to: Position }) => void;
   resign: () => void;
   start_counting: () => void;
-  stop_counting: () => void;
   offer_draw: () => void;
   respond_draw: (data: { accept: boolean }) => void;
   request_rematch: () => void;

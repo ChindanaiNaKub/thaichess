@@ -11,7 +11,6 @@ import {
   countingLabelClass,
   countingPanelClass,
   countingStartButtonClass,
-  countingStopButtonClass,
   countingTitleClass,
 } from './countingChrome';
 import GameOverPanel from './GameOverPanel';
@@ -73,7 +72,6 @@ type BotGameSidePanelProps = {
   counting: {
     label: string | null;
     start: (() => void) | null;
-    stop: (() => void) | null;
   };
   currentGameId: string | null;
   gameOverInfo: { reason: string; winner: PieceColor | null } | null;
@@ -346,11 +344,6 @@ export function BotGameSidePanel({
           {counting.start && (
             <button type="button" onClick={counting.start} className={`mt-3 w-full ${countingStartButtonClass}`}>
               {t('game.counting_start')}
-            </button>
-          )}
-          {counting.stop && (
-            <button type="button" onClick={counting.stop} className={`mt-3 w-full ${countingStopButtonClass}`}>
-              {t('game.counting_stop')}
             </button>
           )}
           {!counting.start ? <CountingHelpDisclosure t={t} /> : null}

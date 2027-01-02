@@ -24,6 +24,7 @@ export const PuzzleOutcomeReasonSchema = z.enum([
   'checkmate',
   'stalemate',
   'insufficient_material',
+  'threefold_repetition',
   'counting_rule',
   'draw_agreement',
   'resignation',

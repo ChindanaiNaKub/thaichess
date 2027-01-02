@@ -721,17 +721,6 @@ export function createSocketConnectionHandler(deps: SocketHandlerDeps) {
       emitGameStateToParticipants(deps.io, deps.gameManager, room);
     });
 
-    socket.on('stop_counting', () => {
-      if (!enforceSocketRateLimit(socket, 'control_action', deps)) return;
-      const gameId = deps.gameManager.getPlayerGame(socket.data.playerId);
-      if (!gameId) return;
-
-      const room = deps.gameManager.stopCounting(gameId, socket.id);
-      if (!room) return;
-
-      emitGameStateToParticipants(deps.io, deps.gameManager, room);
-    });
-
     socket.on('respond_draw', (payload) => {
       if (!enforceSocketRateLimit(socket, 'control_action', deps)) return;
       
