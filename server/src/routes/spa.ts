@@ -48,6 +48,56 @@ async function entityExists(pathname: string, gameManager?: GameManager): Promis
 export function createSpaRouter(deps: SpaRouterDeps): Router {
   const { clientDist, gameManager } = deps;
   const router = Router();
+  const indexPath = path.join(clientDist, 'index.html');
+  const prerenderPath = path.join(clientDist, 'seo-prerender.json');
+  let cachedTemplate: string | undefined;
+  let cachedPrerenderMap: Record<string, string> | undefined;
+
+  function readTemplate(): string {
+    if (cachedTemplate === undefined) {
+      cachedTemplate = fs.readFileSync(indexPath, 'utf8');
+    }
+    return cachedTemplate;
+  }
+
+  function readPrerenderMap(): Record<string, string> {
+    if (cachedPrerenderMap !== undefined) return cachedPrerenderMap;
+
+    const map: Record<string, string> = {};
+    cachedPrerenderMap = map;
+
+    let raw: string;
+    try {
+      raw = fs.readFileSync(prerenderPath, 'utf8');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        logWarn('spa_prerender_manifest_load_failed', {
+          path: prerenderPath,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+      return map;
+    }
+
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Expected a JSON object');
+      }
+      for (const [key, value] of Object.entries(parsed)) {
+        if (key.startsWith('/') && !key.includes('<') && typeof value === 'string' && value.trim().length > 0) {
+          map[key] = value;
+        }
+      }
+    } catch (error) {
+      logWarn('spa_prerender_manifest_load_failed', {
+        path: prerenderPath,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+
+    return map;
+  }
 
   // SPA fallback (must be mounted last)
   router.get('*', async (req, res) => {
@@ -63,8 +113,6 @@ export function createSpaRouter(deps: SpaRouterDeps): Router {
       return;
     }
 
-    const indexPath = path.join(clientDist, 'index.html');
-
     // Unknown application routes are a real 404: the rendered shell carries a
     // noindex "Page Not Found" route (shared/seo.ts fallback), so Google never
     // sees an indexable duplicate of the homepage for garbage URLs.
@@ -75,7 +123,7 @@ export function createSpaRouter(deps: SpaRouterDeps): Router {
         const exists = await entityExists(req.path, gameManager);
         if (exists === false) isKnownRoute = false;
       }
-      const template = fs.readFileSync(indexPath, 'utf8');
+      const template = readTemplate();
       let study: SeoStudyData | undefined;
       const studyMatch = req.path.match(/^\/study\/([^/]+)/);
       if (studyMatch) {
@@ -96,7 +144,20 @@ export function createSpaRouter(deps: SpaRouterDeps): Router {
           });
         }
       }
-      const html = renderSeoHtml(template, req.path, getSiteUrl(req), study);
+      const normalizedPath = req.path.length > 1 ? req.path.replace(/\/+$/, '') || '/' : req.path;
+      let html: string;
+      const prerenderedInner = isKnownRoute ? readPrerenderMap()[normalizedPath] : undefined;
+      if (prerenderedInner) {
+        html = renderSeoHtml(template, req.path, getSiteUrl(req), study, { skipSnapshot: true });
+        if (html.includes('<div id="root"></div>')) {
+          // Function replacer prevents `$&` / `$'` in serialized React HTML from expanding in String.replace.
+          html = html.replace('<div id="root"></div>', () => `<div id="root">${prerenderedInner}</div>`);
+        } else {
+          html = renderSeoHtml(template, req.path, getSiteUrl(req), study);
+        }
+      } else {
+        html = renderSeoHtml(template, req.path, getSiteUrl(req), study);
+      }
       res.status(isKnownRoute ? 200 : 404);
       res.setHeader('Cache-Control', SPA_HTML_CACHE_CONTROL);
       res.type('html').send(html);

@@ -121,6 +121,30 @@ describe('renderSeoHtml', () => {
     expect(guideTh).toContain('<meta property="og:locale" content="th_TH" />');
   });
 
+  it('renders chess-to-makruk as an indexable English guide', () => {
+    const html = renderSeoHtml(template, '/chess-to-makruk', 'https://thaichess.dev');
+
+    expect(html).not.toContain('<title>Page Not Found | ThaiChess</title>');
+    expect(html).toContain('<title>Chess to Makruk: Guide for Chess Players | ThaiChess</title>');
+    expect(html).toContain('<link rel="canonical" href="https://thaichess.dev/chess-to-makruk" />');
+    expect(html).toContain('<meta name="robots" content="index, follow');
+    expect(html).not.toContain('noindex');
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('application/ld+json');
+    expect(html).toContain('data-seo-snapshot="true"');
+    expect(getIndexablePaths()).toContain('/chess-to-makruk');
+  });
+
+  it('can skip snapshot injection while keeping per-route head metadata', () => {
+    const html = renderSeoHtml(template, '/about', 'https://thaichess.dev', undefined, { skipSnapshot: true });
+
+    expect(html).toContain('<div id="root"></div>');
+    expect(html).not.toContain('data-seo-snapshot="true"');
+    expect(html).toContain('<title>About ThaiChess | Learn Makruk and the Mission Behind the Site</title>');
+    expect(html).toContain('<link rel="canonical" href="https://thaichess.dev/about" />');
+    expect(html).toContain('application/ld+json');
+  });
+
   it('strips stale hreflang/alternate tags already present in the template', () => {
     const staleTemplate = template.replace('</head>', '  <link rel="alternate" hreflang="en" href="https://thaichess.dev/" />\n  <link rel="alternate" hreflang="th" href="https://thaichess.dev/" />\n  <meta property="og:locale:alternate" content="th_TH" />\n  </head>');
     const html = renderSeoHtml(staleTemplate, '/', 'https://thaichess.dev');

@@ -62,6 +62,14 @@ describe('getLegacyRedirectPath', () => {
     expect(getLegacyRedirectPath('/makruk-kramnik')).toBe('/kramnik-plays-makruk');
   });
 
+  it('redirects legacy puzzle paths to the canonical puzzle route', () => {
+    expect(getLegacyRedirectPath('/puzzles/7001')).toBe('/puzzle/7001');
+    expect(getLegacyRedirectPath('/puzzles/7001/')).toBe('/puzzle/7001');
+    expect(getLegacyRedirectPath('/puzzles/unknown')).toBe('/puzzles');
+    expect(getLegacyRedirectPath('/puzzles')).toBeNull();
+    expect(getLegacyRedirectPath('/puzzles/themes')).toBe('/puzzles');
+  });
+
   it('leaves canonical paths and nested unknown paths untouched', () => {
     expect(getLegacyRedirectPath('/lessons')).toBeNull();
     expect(getLegacyRedirectPath('/quick-play')).toBeNull();
